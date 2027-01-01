@@ -53,53 +53,59 @@ func _pick_kinds(w, s, l, tries: int) -> Dictionary:
 func _test_confide() -> void:
 	var g = _fresh()
 	var w = g.w
-	# A teller the day-1 confidant bonus can bring to name its gift, and not yet so open that
-	# it names it every time by day 2 (when the day's own openness takes over): whether it does
-	# also rests on its role's own disclosure score and that day's fear roll, which vary by
-	# deal (Beadle, on #remove-drops: the setup reshuffle made the first candidate a Warden
-	# afraid on day 1, then a Night Watch whose gift holds back its claims).
+	# A middling teller and listener, on a day when neither the gift nor silence is certain. Which candidate that is rests on its role's own
+	# disclosure score and that day's fear, which vary by deal.
 	var s = null
 	var l = null
-	var on_day1: Dictionary = {}
+	var needing: Dictionary = {}
 	for cand in w.living_good().filter(func(n): return n.secret.is_empty() and C.hint_package(w, n.role) != ""):
 		var lis = w.living_good().filter(func(n): return n != cand)[0]
 		cand.claim_public = false
 		cand.protect_lock = false
 		cand.pressure = 0.0
 		cand.traits["privacy"] = 0.5
-		cand.npc_trust[lis.id] = 0.5   # a middling listener: a hint is the usual answer
+		cand.npc_trust[lis.id] = 0.5
 		lis.known_claims.erase(cand.id)
 		cand.confided = false
-		w.confides_made = 0   # the case's first morning may already have used the town's confidings
-		w.day = 1
-		var kinds: Dictionary = _pick_kinds(w, cand, lis, 600)
 		w.day = 2
-		var later: Dictionary = _pick_kinds(w, cand, lis, 600)
-		w.day = 1
-		# Not so open that it names the gift every time by day 2, or the bonus can't show.
-		if kinds.get("role_claim", 0) > 0 and later.get("role_hint", 0) > 0:
+		var kinds: Dictionary = _pick_kinds(w, cand, lis, 600)
+		if kinds.get("role_claim", 0) > 0 and kinds.get("role_hint", 0) > 0:
 			s = cand
 			l = lis
-			on_day1 = kinds
+			needing = kinds
 			break
 	if s == null:
-		_check(false, "a teller the day-1 confidant bonus can bring to a claim, in this deal")
+		_check(false, "a teller who sometimes names its gift and sometimes hints, in this deal")
 		return
-	w.day = 2
-	var on_day2: Dictionary = _pick_kinds(w, s, l, 600)
-	_check(on_day1.get("role_claim", 0) > on_day2.get("role_claim", 0), "on day 1 the confidant bonus makes the gift itself likelier (%s vs %s)" % [str(on_day1), str(on_day2)])
-	w.day = 1
-	w.confides_made = Tuning.Social.CONFIDE_MAX_PER_GAME
-	var capped: Dictionary = _pick_kinds(w, s, l, 600)
-	_check(capped.get("role_claim", 0) < on_day1.get("role_claim", 0), "once the town has had its confidings, the bonus is gone (%s)" % str(capped))
-	w.confides_made = 0
+	# The need to tell one person grows each day (Michael, Dec 29), and is met once they have.
+	s.confided = true
+	var met: Dictionary = _pick_kinds(w, s, l, 600)
+	_check(met.get("role_claim", 0) < needing.get("role_claim", 0), "someone who has told one person looks for another less (%s vs %s)" % [str(met), str(needing)])
+	s.confided = false
+	# Having told the player meets the need too, but the first neighbour told still warms to them: "it shouldn't be dependent on what the player knows"
+	# (Michael, Dec 31). The player is told first here, then the neighbour.
+	s.max_tier = 3
+	_check(load("res://sim/reveal_timing.gd").need_to_tell(w, s) == 0.0, "having told the player, it needs nobody else")
+	var open_up: Dictionary = {"role": s.role, "can_claim": true, "can_hint": true, "package": C.hint_package(w, s.role)}
+	var tells := func():
+		for i in 400:
+			var it = Social._gift_disclosure(w, s, l, open_up, 1.0)
+			if it != null and str(it.kind) == "role_claim":
+				return it
+		return null
+	var item = tells.call()
+	if item == null:
+		_check(false, "it tells the neighbour its gift, in this deal")
+		return
 	var lt0: float = l.npc_trust.get(s.id, 0.5)
 	var st0: float = s.npc_trust.get(l.id, 0.5)
-	var item: Dictionary = {"kind": "role_claim", "about": s.id, "from": s.id, "role": s.role, "key": "role_claim:" + s.id, "lie": false, "confide": true}
 	Social._deliver(w, s, l, item)
-	_check(s.confided and w.confides_made == 1, "telling one person closes their window and counts toward the town's cap")
+	_check(s.confided, "telling one person meets the need")
 	_check(l.npc_trust[s.id] >= lt0 + Tuning.Social.CONFIDE_TRUST_LISTENER - 1e-9, "the listener warms to the one who confided (%.2f -> %.2f)" % [lt0, l.npc_trust[s.id]])
 	_check(s.npc_trust[l.id] >= st0 + Tuning.Social.CONFIDE_TRUST_TELLER - 1e-9 and s.npc_trust[l.id] - st0 < l.npc_trust[s.id] - lt0 + 1e-9, "the confider warms a little less")
+	var second = tells.call()
+	_check(second == null or not bool(second.confide), "a second neighbour told is no confiding")
+	s.max_tier = 0
 
 
 func _test_yesterday_gossip() -> void:

@@ -90,7 +90,6 @@ var meeting = {}
 
 ## Player tools and night choices.
 var tools = {"ward": 1, "clemency": 1}
-var confides_made: int = 0              # day-1 confidant claims so far (Social._gift_disclosure; capped)
 var daily_npc_shares: Array = []    # Non-strategizing NPC-to-NPC items spoken today
 var _evening_chats_done_day: int = -1
 var initial_good_roles: Array = []  # Good roles dealt at case start (unaffected by death/curse)

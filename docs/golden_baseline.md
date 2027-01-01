@@ -68,14 +68,23 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Jan 1, evil's Psychologist): `baseline_817eaa9`
+### Current baseline (Jan 1, when each gift comes out): `baseline_1570ded`
+
+`tools/golden/baseline_1570ded/` is a local Linux capture of `claude/beadle-reveal-timing` at `1570ded` (main at `1d6da5c6` merged in), captured twice and identical. Each gift now has its usual day for coming out before the town, and people need to tell somebody by then (Michael, Dec 29 to 31). That changes whom people talk to from day 1, so all five games go their own way from there.
+- **42 (7 NPCs):** two claim on day 1, where three did, and four by day 3, where six had. On day 3 Finnegan, who is good, hangs with 4 votes, where Merritt, the Demon, hanged with 3 and good won. Desmond, Kiran and Agnes die in the night, where Agnes and Nisha did. Still running at day 4.
+- **900 (7 NPCs):** Jory's Clerk comes out on day 2, where it was day 1, and Isobel's Surveyor on day 1, where it was day 2. On day 3 Kiran, the Changeling, hangs with 3 votes, where Constance, the Demon, did and good won. Still running at day 4.
+- **54875 (10 NPCs):** one claims on day 1, where six did. Isobel, the Changeling, hangs on day 2 with the same 7 votes. On day 3 Jory, the Demon, and Agnes, the Revenant, tie at 4 and nobody hangs, where Agnes hanged with 5. Still running at day 4 in both.
+- **692 (10 NPCs):** the same people claim on the same days, but for Howell, the Demon, who no longer claims on day 3. Merritt hangs on day 1 with 9 votes and Constance, the Poisoner, on day 3 with 4, as before, though others nominate. The same people die, and it's still running at day 4 in both.
+- **98933 (10 NPCs):** on day 2 Isobel, who is good, hangs with 5 votes, and on day 3 Edda, the Demon, with 5, so good wins. Nobody hanged before, and it was still running at day 4.
+
+### Previous baseline (Jan 1, evil's Psychologist): `baseline_817eaa9` (replaced Jan 1)
 
 `tools/golden/baseline_817eaa9/` is a local Linux capture of `claude/verger-psychologist-bluff` at `817eaa9` (main at `375ed72d` merged in), captured twice and identical. Evil's fake Psychologist gives up a teammate already lost, sets its scapegoat's words beside those of whoever the town talks against least, and seldom swears nobody lied (Michael, Dec 30 and 31).
 - **42 (7 NPCs):** on day 1 Isobel, the Poisoner, still casts doubt on Finnegan's Surveyor reading, but beside Kiran's words where it was Finnegan's own. Day 2 then goes another way: Merritt, the Demon, is nominated and gets 3 votes, and nobody hangs, where Finnegan, who is good, hanged with 4. On day 3 Merritt hangs with 3 votes of 5 and good wins. The earlier game was still running at day 4. Agnes and Nisha die in the night in both.
 - **54875 (10 NPCs):** evil's Psychologist says the same as before, but picks it with different random draws, so people meet elsewhere on day 2. Isobel hangs with the same 7 votes, nominated by Odette where it was Constance, and Agnes with the same 5, nominated by Greta where it was Howell. On night 3 the Demon kills Greta, where it killed Edda. Still running at day 4 in both.
 - **692, 900 and 98933:** identical to `baseline_d35c3af`.
 
-### Previous baseline (Jan 1, what a Medium learns of the dead): `baseline_d35c3af` (replaced Jan 1)
+### Earlier baseline (Jan 1, what a Medium learns of the dead): `baseline_d35c3af` (replaced Jan 1)
 
 `tools/golden/baseline_d35c3af/` is a local Linux capture of `claude/quill-medium-gift` at `d35c3af` (main at `ad6423706` merged in), captured twice and identical. A working Medium with nothing better to learn learns the dead person's real gift, or a Burden they never told, and evil's made-up message can say the same (Michael, Dec 29 to 31).
 - **54875 (10 NPCs):** on night 2 Howell's Medium learns that Desmond was Unrequited and loved Isobel, where it learned nothing new, and tells the town on day 3. Howell then nominates Agnes, the Revenant, where it was Greta, and Agnes hangs with 5 votes, where nobody hanged that day. Their curse turns one of those who voted for it, and the Demon kills Edda that night, where it killed Lian. Still running at day 4 in both.

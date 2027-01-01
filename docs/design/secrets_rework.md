@@ -335,8 +335,8 @@ Michael's idea: deal some secrets as already known to another townsperson, so th
 can expose them. This answers "semi-hidden secrets are annoying" without making the holders
 chatty.
 
-- **Code precedent:** the day-1 gift confidant (`npc.confided`, `Social._gift_disclosure`,
-  `Tuning.Social.SHARE_ROLE_CONFIDE_BONUS`).
+- **Code precedent:** telling one person one's gift (`npc.confided`, `Social._gift_disclosure`,
+  `RevealTiming.need_to_tell`).
 - **What it buys:**
   - The player finds a secret by asking around, not only by pressing the holder.
   - The gossip network gets a job.
