@@ -7,6 +7,16 @@ places being shaped live in role_exploration.md. Built, settled and closed items
 [BACKLOG_COMPLETED.md](BACKLOG_COMPLETED.md). BACKLOG_POLISH.md and BACKLOG_WATCH.md were folded in
 and removed on Dec 20.
 
+**Goals (Michael, Jan 1).** No new features for the time being.
+- **Immediate:**
+  1. finish count-aware voting;
+  2. finish good NPCs lying tactically;
+  3. finish the current fixes, and any that playtests turn up over the next couple of days.
+- **Secondary:**
+  1. finish the role docs (`docs/roles/`);
+  2. finish the dialogue pass;
+  3. keep exploring the Conspiracist, which "can merge if it goes in cleanly, but not a high priority".
+
 **Hold on new backlog work (Michael, Dec 21):** no lead picks up a new backlog item until Michael
 lifts the hold. Work already assigned continues. **Lifted for the Priority section only** (Michael,
 Dec 23). Each priority item goes to Michael through Seneschal before it's built, since some still need
