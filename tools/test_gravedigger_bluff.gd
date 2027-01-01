@@ -78,17 +78,15 @@ func _init() -> void:
 	# do among themselves). Once they've told evil itself, in private, it can confirm it.
 	hanged.claim_public = false
 	hanged.max_tier = 3
-	var confirms := func() -> int:
-		var n := 0
-		for i in range(200):
-			if "confirmed" in str(role_def.generate_bluff_reading(w, digger, {"bluffs": {}}, "", null, []).why):
-				n += 1
-		return n
+	# Its roll to frame them is set to no, so that what it knows decides the rest.
+	w.decision_draw_override = func(_d, _p, _who, topic, _target, _event, draw, _n): return 1.0 if topic == "gravedigger_frame" else draw
+	var confirms := func() -> bool: return "confirmed" in str(role_def.generate_bluff_reading(w, digger, {"bluffs": {}}, "", null, []).why)
 	var entry := {"data": {"executed": hanged.id, "role": "clerk"}}
-	check(confirms.call() == 0 and not role_def.bluff_alternatives(w, digger, {"bluffs": {}}, "", null, entry).any(func(x): return "own claim" in str(x.why)), "told only to the Demonologist, their gift isn't evil's to confirm")
+	check(not confirms.call() and not role_def.bluff_alternatives(w, digger, {"bluffs": {}}, "", null, entry).any(func(x): return "own claim" in str(x.why)), "told only to the Demonologist, their gift isn't evil's to confirm")
 	digger.intel["test_claim"] = {"kind": "heard_claim", "about": hanged.id, "teller": hanged.id, "role": "medium", "day": w.day}   # as a private telling leaves it
-	check(confirms.call() > 0 and role_def.bluff_alternatives(w, digger, {"bluffs": {}}, "", null, entry).any(func(x): return "own claim" in str(x.why)), "told to evil in private, it is")
+	check(confirms.call() and role_def.bluff_alternatives(w, digger, {"bluffs": {}}, "", null, entry).any(func(x): return "own claim" in str(x.why)), "told to evil in private, it is")
 	digger.intel.erase("test_claim")
+	w.decision_draw_override = Callable()
 
 	# A hanged teammate: covered with their bluff, or named as their true role (Michael, Nov 18:
 	# a Demon or Scion leans toward blending in on its first reading, a Minion toward covering).
