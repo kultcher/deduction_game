@@ -1867,20 +1867,53 @@ static func spoken_for(listener: Dictionary, by_id: Dictionary, it: Dictionary, 
 ## fraction (L - squash) / (1 - squash), fading by CASE_FADE a day since the case was stored.
 ## Overlapping cases take the largest. No presenter trust. A citation with no graded case (a
 ## meeting accusation, a relay) only refreshes attention. {} when nothing lifts.
-static func lift_shares(core_state: Dictionary) -> Dictionary:
+## `spare`: leaves out the cases that accuse this person (lift_spared).
+static func lift_shares(core_state: Dictionary, spare: String = "") -> Dictionary:
 	if not acting_layer or ACT_SQUASH >= 1.0:
 		return {}
 	var day: int = int(core_state.get("day", -1))
 	var out: Dictionary = {}
 	for cs in core_state.get("cases", []):
 		var l: float = float(LIFT_LEVELS.get(str(cs.get("lift_cat", "")), ACT_SQUASH))
-		if l <= ACT_SQUASH:
+		if l <= ACT_SQUASH or (spare != "" and spare in case_accuses(cs)):
 			continue
 		var f: float = pow(CASE_FADE, maxi(0, day - int(cs.get("day", day))))
 		var e: float = (l - ACT_SQUASH) / (1.0 - ACT_SQUASH) * f
 		for id in cs.get("cards", []):
 			out[str(id)] = maxf(float(out.get(str(id), 0.0)), e)
 	return out
+
+
+## A badge strengthens only what tells against whoever its case accuses (Michael, Jan 1, in place of the Dec 24 ruling that it lifts all of a night's
+## evidence; that still holds for everyone else). Lifting what speaks for them too left people less suspicious of someone after a good case against
+## them (#1751: seed 100441, day 5, Lian from 22% to 7% on Constance). So what speaks for them gets only what other cases give it.
+## {accused: lift_shares without the cases that accuse them}.
+static func lift_spared(core_state: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for cs in core_state.get("cases", []):
+		for p in case_accuses(cs):
+			if not out.has(p):
+				out[p] = lift_shares(core_state, p)
+	return out
+
+
+## How much of each person's lean from a set of cards is lifted: {person: share}, for those any of it is lifted for.
+static func lifted_shares(shares: Dictionary, spared_shares: Dictionary, ids: Array, lean_in: Dictionary) -> Dictionary:
+	var most := func(by: Dictionary) -> float: return ids.reduce(func(m, id): return maxf(m, float(by.get(str(id), 0.0))), 0.0)
+	var all: float = most.call(shares)
+	var out: Dictionary = {}
+	if all <= 0.0:
+		return out
+	for p in lean_in:
+		var share: float = most.call(spared_shares[p]) if float(lean_in[p]) < 0.0 and spared_shares.has(p) else all
+		if share > 0.0:
+			out[p] = share
+	return out
+
+
+## Whom a stored case accuses: what its presentation says (`accuses`), or an NPC nomination's nominee.
+static func case_accuses(cs: Dictionary) -> Array:
+	return cs.accuses if cs.has("accuses") else ([str(cs.target)] if str(cs.get("type", "")) == "evil" and str(cs.get("target", "")) != "" else [])
 
 
 ## The acting squash (Michael, Dec 15: "loosen the perfect solver math"): what the listener
@@ -1984,6 +2017,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	# The lift (Michael, Dec 16): per card, the share a stored case's badge puts outside the
 	# acting squash; `lifted` gathers each person's lifted lean for act_squash.
 	var lift: Dictionary = lift_shares(core_state)
+	var lift_others: Dictionary = {} if lift.is_empty() else lift_spared(core_state)
 	var lifted: Dictionary = {}
 	for it in item_list:
 		var v: Dictionary = value(run, it)
@@ -2021,9 +2055,9 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 			for id in it.ids:
 				lift_share = maxf(lift_share, float(lift.get(str(id), 0.0)))
 			entry["lift"] = lift_share  # the fraction of this item's value outside the squash
-			if lift_share > 0.0:
-				for p in v.lean:
-					lifted[p] = float(lifted.get(p, 0.0)) + lift_share * float(v.lean[p])
+			var shares: Dictionary = lifted_shares(lift, lift_others, it.ids, v.lean)
+			for p in shares:
+				lifted[p] = float(lifted.get(p, 0.0)) + float(shares[p]) * float(v.lean[p])
 		entries.append(entry)
 	Profiler.close(part)
 	# The core: what the listener's own knowledge and the cards tied to it say together,

@@ -8,7 +8,7 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Readings heard only
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Whom a badge lifts a clue for (section 2): 1 January 2027, against `5e64252a`. Readings heard only
 second-hand (section 2): 24 December 2026, against `168bf0e7`. One premise to a tab (section 5):
 24 December 2026, against `main` with #1378 and #1383. Where cards ask their questions (section 3):
 24 December 2026, against `dc47cc2d`. The premise menu and "holds a Burden"
@@ -198,7 +198,9 @@ exact deduction. Three parts, all in `Connections.refresh` (constants in `sim/tu
 - **The squash.** The acting value is the prior plus 0.7 of the judge's move in log-odds. Proved
   and settled people keep the judge's value.
 - **The lift.** A stored case's cards count at their badge's share instead of 0.7: weak 0.8,
-  moderate 0.9, strong or damning 1.0; no badge or contradicts, no lift. A revised case's badge is
+  moderate 0.9, strong or damning 1.0; no badge or contradicts, no lift. For whoever the case accuses,
+  only what tells against them is lifted (Michael, Jan 1): what speaks for them gets only the lift another case
+  gives it (`Connections.lift_spared`). Everyone else gets the whole of a night's evidence lifted. A revised case's badge is
   the one it would have in a town that never heard the version it replaces, while it's being edited and once
   it's filed (`WorkshopCanvas.revising`, `ProfileJudge`); the "old news" figure (`case_news.gd`) still counts that version. The case's own joint
   push counts in full, as before. The lift fades by the case fade (0.5) a day since it was
@@ -1490,3 +1492,5 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   (`LiveActivityKernel.RoleHearing`, `LiveActivity.role_hearing`). Someone who heard the claim goes by how far they believed that, however much is passed on later. On the same game the sighting now moves Isobel from 31% to 35%. `test_medium_claim_kept`.
 - **2027-01-01 (a nomination is graded on what was cited; Michael, Dec 31: "what the player knows should never directly affect NPC-to-NPC interactions"):** How far an NPC's nomination sways the others was graded from the player's board, so anything they'd cited that the player had
   never heard was left out. → Every cited card counts, taken from the nominator's own memory. It's rare: in four bot games, 1 nomination in 13 cited one. `test_nomination_grade`.
+- **2027-01-01 (a badge strengthens only what tells against the accused; Michael, Jan 1, replacing the Dec 24 ruling for the accused):** Citing one clue from a night lifted all of that night's evidence, what speaks for the accused too, so a good case could leave someone trusting its target more.
+  In test town 100441 (#1751), day 5, a case against an evil soul took Lian from 22% to 7%. → What speaks for whoever a case accuses gets only the lift another case gives it (`Connections.lift_spared`). Nothing changes for anyone else. `test_case_freshens`.
