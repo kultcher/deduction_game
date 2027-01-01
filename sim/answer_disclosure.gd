@@ -73,6 +73,8 @@ static func _sighting(w, n, t_id: String) -> Dictionary:
 			# Not one made up to frame someone good who says they were out: it would clear them here (Bailiff on #1465).
 			if b.get("frame", false):
 				continue
+			if str(b.kind) == "stayed_in" and load("res://sim/stayed_in.gd").clears_nobody(w, int(b.get("day", -1))):
+				continue
 			cands.append({"b": b, "fake": bool(b.get("fake", false))})
 	if n.is_evil():
 		for k in w.evil_plan.get("fake_sightings", {}):
