@@ -70,6 +70,7 @@ needed; **[deferred]** = held for bigger design work.
   4. Dead NPCs
 - [Performance (from BACKLOG_POLISH)](#performance-from-backlog_polish)
   1. Decouple 1-trace murder scenes from the joint movement factor
+  2. Weigh a Lamplighter's count across every possible town
 - [Formerly tabled](#formerly-tabled)
   1. NPC-to-NPC credibility
   2. Medium relays: later social consequences
@@ -489,6 +490,17 @@ needed; **[deferred]** = held for bigger design work.
   lightweight factor (respecting Scion succession when on script) and bundle trace items
   uniformly across scripts. Owners: **Lantern** + **Argon** (needs Lantern sign-off on
   `Connections` item grouping). `[open]`
+
+- **Weigh a Lamplighter's count across every possible town** (Michael, Jan 1: "we can drop the trial but let's add a note to the exploration backlog as
+  something we can possibly consider later"). It would score the count inside `ScoreWorld`, and not through `forced_out` and `_list_mix`.
+  - **What it could save:** at most about 13% of the time, or 16% with an estimate for some repeated C# work. Argon measured that on one slow town with a
+    Vindictus and a Lamplighter bluff (seed 200088, main at `fa7caad17`, with #1740 and #1758 in). Its slowest step took 24.9 s.
+  - **Why it was dropped for now:** it would change what people believe. Lantern expects that counts which pin nobody down would start to nudge beliefs, so
+    townsfolk get sharper, and that a count which does pin people down would stop feeding into other clues. That's from reading the code. No trial was built.
+  - **If it comes back:** Lantern would judge the same moments both ways in about 20 ten-person towns, half with a real Lamplighter and half with a
+    bluff. That takes two to three hours.
+
+  Owners **Argon** (speed) and **Lantern** (beliefs). `[open]`
 
 ## Formerly tabled
 
