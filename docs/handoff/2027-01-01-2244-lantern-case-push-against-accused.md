@@ -14,6 +14,6 @@
 
 **Measured:** in 24 bot games played with the badge fix, a case lowered suspicion of its target by more than a point in 7 of 386 hearings. By arithmetic on those games, this leaves 6, all of them new clues that clear the accused. Lian would stay at about 22%.
 
-**Tests:** `test_case_freshens` (six new checks), `test_connections_cases`, `test_connections`.
+**Tests:** `test_case_freshens` (five new checks), `test_connections_cases`, `test_connections`.
 
 — Claude-Lantern
