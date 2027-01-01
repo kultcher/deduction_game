@@ -88,8 +88,9 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 ## Evil's made-up answer about the crowd everyone saw, meant to sound like a real one's (Michael, Dec 31; docs/roles/dowser.md):
 ##   2 or 3 people: "yes" when evil's Minion frame `s` is there, and 1 time in 4 when it isn't; never when that points at
 ##             a real Minion the town already suspects;
-##   4 or more: "yes" when the frame is there, since a crowd that size hides an ally; otherwise "no" 1 time in 4,
-##             whether or not a Minion is there.
+##   4 or more: "no" 1 time in 4, whoever is there, its frame included (Michael, Dec 31, second answer: it named its
+##             frame every time, and said "yes" of 92% of big crowds against a real one's 70%). A crowd that size hides
+##             an ally.
 ## The Demon in the crowd changes nothing: the gift doesn't read it.
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
 	var others: Array = _crowd(w, n)
@@ -99,10 +100,11 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: A
 	var Evil = load("res://sim/evil.gd")
 	var ids: Array = others.map(func(m): return m.id)
 	var minions: Array = others.filter(func(m): return is_minion_now(w, m))
-	var yes: bool = s in ids
+	var small: bool = others.size() <= 3
+	var yes: bool = small and s in ids
 	if not yes:
-		yes = w.decision_roll(n, "dowser_bluff_yes", float(tune.bluff_small_yes if others.size() <= 3 else tune.bluff_pad_prob))
-	if others.size() <= 3 and minions.any(func(m): return Evil.public_heat(w, m) >= float(tune.ally_hot_heat)):
+		yes = w.decision_roll(n, "dowser_bluff_yes", float(tune.bluff_small_yes if small else tune.bluff_pad_prob))
+	if small and minions.any(func(m): return Evil.public_heat(w, m) >= float(tune.ally_hot_heat)):
 		yes = false
 	n.dowsed_day = w.day
 	var blk: String = w.loc_block(n.loc)

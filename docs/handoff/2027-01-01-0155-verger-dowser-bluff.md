@@ -4,7 +4,7 @@
 
 ## What changed
 
-With nobody it's framing in the crowd, a bluffer says "a Minion is here" 1 time in 4 about two or three people (never, until now). About four or more it says "no" 1 time in 4, whether or not a Minion is there. It still names its frame when it can, and never says "yes" of a small crowd that would expose a teammate the town already suspects.
+About two or three people, a bluffer says "a Minion is here" when its frame is there, and 1 time in 4 when it isn't (never, until now). About four or more it says "no" 1 time in 4, its frame there or not. Michael approved that second part on Dec 31, for big crowds only, after seeing that always naming its frame gave 92% "yes". It never says "yes" of a small crowd that would expose a teammate the town already suspects.
 
 New constant: `bluff_small_yes` 0.25, Michael's number.
 
@@ -16,9 +16,7 @@ New constant: `bluff_small_yes` 0.25, Michael's number.
 |---|---:|---:|---:|
 | Two | 55% | 29% | 43% |
 | Three | 51% | 35% | 48% |
-| Four or more | 70% | 95% | 92% |
-
-**Big crowds barely move,** because evil's frame is in 2 of every 3 and it always names its frame. That's a question for Michael.
+| Four or more | 70% | 95% | 75% |
 
 **Not measured:** whether the town believes it, and how often evil's check on its own lies changes the answer.
 

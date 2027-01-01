@@ -80,7 +80,7 @@ It doesn't. The reading is wherever its day takes it, and the player can't ask i
 - **"No Minion" doesn't clear the Demon frame,** so evil is free to say it.
 - **The bluff should sound like a real one** (Michael, Dec 31). It names its frame when it can, and never points at a small crowd that would expose a teammate. Otherwise:
   - about two or three people, with nobody it's framing among them, it says "yes" 1 time in 4 (Michael, Dec 31);
-  - about four or more, it says "no" about 1 time in 4.
+  - about four or more, it says "no" about 1 time in 4, even with its frame there (Michael, Dec 31).
 
 ---
 
@@ -110,7 +110,7 @@ It matches Part 1, apart from when it reveals and what Part 3 asks.
 
 **Poisoning it.** Evil knows its own team, so it can tell when a reading is wrong. It may keep a misled Dowser alive.
 
-**Bluffing it.** It says "yes" when its frame is there. Otherwise it says "yes" 1 time in 4 about two or three people, and 3 times in 4 about four or more. It never says "yes" about two or three when that would expose a teammate the town already suspects.
+**Bluffing it.** About two or three people it says "yes" when its frame is there, and 1 time in 4 when it isn't. About four or more it says "yes" 3 times in 4, its frame there or not (Michael, Dec 31). It never says "yes" about two or three when that would expose a teammate the town already suspects.
 
 **How close that comes to a real one,** in the crowds evil people really stood in:
 
@@ -118,11 +118,11 @@ It matches Part 1, apart from when it reveals and what Part 3 asks.
 |---|---:|---:|---:|
 | Two | 55% | 29% | 43% |
 | Three | 51% | 35% | 48% |
-| Four or more | 70% | 95% | 92% |
+| Four or more | 70% | 95% | 75% |
 
 *The bluff's figures are worked out for 421 crowds that evil people stood in, in about 35 ten-person games with nobody playing (Dec 31). They leave out evil's check on its own lies, which can change an answer.*
 
-**Small crowds now sound close to a real one. Big ones still get "yes" too often,** because evil's frame is in 2 big crowds in 3, and it always names its frame.
+**All three now sound closer to a real one.** Crowds of two still get "yes" a little too seldom.
 
 ## The values
 
@@ -131,7 +131,7 @@ It matches Part 1, apart from when it reveals and what Part 3 asks.
 | Constant | Value | What it does |
 |---|---|---|
 | `DOWSER.bluff_small_yes` | 0.25 | With two or three, how often a bluffer says "yes" without its frame there |
-| `DOWSER.bluff_pad_prob` | 0.75 | With four or more, how often a bluffer says "yes" without its frame there |
+| `DOWSER.bluff_pad_prob` | 0.75 | With four or more, how often a bluffer says "yes", its frame there or not |
 | `DOWSER.ally_hot_heat` | 0.35 | How suspected a teammate must be before a bluffer won't point at a small crowd with them in it |
 | `Storyteller.SEER_BROKEN_WRONG` | 0.75 | How often a broken one is wrong |
 | `Evil.KILL_INFO_CLAIM`, `KILL_IDENTIFIER_BONUS` | 3.0, 1.0 | What its claim is worth to the Demon |
@@ -143,7 +143,5 @@ It matches Part 1, apart from when it reveals and what Part 3 asks.
 # Part 3. Where they differ
 
 *Michael agreed with the draft's suggestions on Dec 31, and all are built: the gift has the first Dowser's name and place, and its bluff sounds more like a real one.*
-
-**Still open:** a bluffer says "yes" about 92% of big crowds, against about 70% for a real one. Bringing it down would mean sometimes saying "no" with its frame there.
 
 *When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*
