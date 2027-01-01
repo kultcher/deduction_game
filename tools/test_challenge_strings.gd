@@ -43,7 +43,7 @@ func _run() -> void:
 	ed.juror_timer.wait_time = 1000.0   # no grading while this runs
 	_routes()
 	_marked_first()
-	_contradiction()
+	await _contradiction()
 	_choices()
 	_from_before()
 	_filed()
@@ -188,6 +188,17 @@ func _contradiction() -> void:
 	_link(r_id, a_id)
 	var was: Array = ed.board.compile(prem).disputes
 	check(was.size() == 1, "the two are contradicting")
+	# The alibi's tag offers to doubt the other card only where it can be: a reading, not something the player saw (Quill on #1765).
+	for kind in ["report", "sighting"]:
+		var other: Dictionary = preload("res://workshop/solver.gd").card_by_id(ed.board.view, ed.board.nodes[r_id].card)
+		var was_kind: String = other.kind
+		other["kind"] = kind   # set by hand: only the words are looked at
+		ed.canvas.queue_redraw()
+		await process_frame
+		await process_frame
+		var tag: Array = ed.canvas.tips.filter(func(t): return str(t.text).begins_with("Contradicted by"))
+		check(tag.size() == 1 and ("doubt the other instead" in str(tag[0].text)) == (kind == "report") and "remove the contradiction" in str(tag[0].text), "contradicted by a %s: %s" % [kind, tag[0].text if not tag.is_empty() else "no tag"])
+		other["kind"] = was_kind
 	_menu(r_id, 201)
 	_menu(_challenge(), 203)
 	check(ed.board.compile(prem).disputes == was and ed.board.contradicted_by(a_id) == r_id, "challenged and unchallenged, they still are")
