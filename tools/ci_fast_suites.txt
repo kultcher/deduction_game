@@ -305,6 +305,7 @@ test_readings_agree
 test_reason_attribution_per_target
 test_refusal_answer
 test_refusal_juror
+test_register_once
 test_registrar_claims
 test_registrar_incriminate
 test_registrar_scion
