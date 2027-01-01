@@ -83,6 +83,10 @@ func _refusals() -> void:
 	s = _setup()
 	s.w.dlog.add("player_ward_context", "player", s.victim.id, {"night": 2, "kind": "scorched_sigil", "listeners": [], "public": true}, "")
 	check(not vet.claim_stopped_attack(s.w, s.n), "nor once the town has heard the ward worked")
+	for own in [true, false]:
+		s = _setup()
+		s.w.dlog.add("player_ward_context", "player", s.n.id if own else s.warden.id, {"night": 2, "kind": "ward", "listeners": [], "public": true}, "")
+		check(vet.claim_stopped_attack(s.w, s.n) != own, "nor when the ward was on its own door" if own else "a ward that wasn't touched, on another door, doesn't stop it")
 	s = _setup("protected_warden", false)
 	check(not vet.claim_stopped_attack(s.w, s.n), "nor when somebody died that night")
 	s = _setup()

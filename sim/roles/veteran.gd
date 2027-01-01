@@ -82,7 +82,7 @@ func claim_stopped_attack(w, n) -> bool:
 	# The town has heard it was out, or it knows it was caught out or has said so itself: nobody came to its door (Beadle on #1772).
 	if load("res://sim/take_back.gd").seen_out(w, n).has(night) or night in load("res://sim/caught_out.gd").nights(w, n):
 		return false
-	if night < 0 or not _warden_stopped(w, night) or _ward_known(w, night):
+	if night < 0 or not _warden_stopped(w, night) or _ward_known(w, n, night):
 		return false
 	var Evil = load("res://sim/evil.gd")
 	for pc in w.standing_claims():
@@ -117,9 +117,12 @@ static func _warden_stopped(w, night: int) -> bool:
 	return w.dlog.entries.any(func(e): return e["type"] == "kill_failed" and e["data"].has("why") and int(e.get("day", -1)) == night and str(e["data"]["why"]) != "protected_player")
 
 
-static func _ward_known(w, night: int) -> bool:
+## Whether evil `n` has heard that a ward of the player's leaves it no attack to claim on `night`: one scorched, or one on its own
+## door, which would have stopped the Demon (Codex on #1772; Warden._ward_rules_out goes by the same record).
+static func _ward_known(w, n, night: int) -> bool:
 	return w.dlog.entries.any(func(e): return e["type"] == "player_ward_context" and int(e["data"].get("night", -1)) == night \
-		and str(e["data"].get("kind", "")) == "scorched_sigil" and e["data"].get("public", false))
+		and (e["data"].get("public", false) or n.id in e["data"].get("listeners", [])) \
+		and (str(e.get("target", "")) == n.id or str(e["data"].get("kind", "")) == "scorched_sigil"))
 
 
 func on_survive_attack(w, v) -> void:

@@ -7,7 +7,7 @@
 When a Warden turns the Demon away, the town only sees that nobody died. At its turn in the next meeting, evil's Veteran may now say the Demon came for it, 2 times in 5. It comes out as the Veteran to do it, and points at the block of evil's frame, never the Demon's or its own.
 
 It says nothing if:
-- the player's ward stopped the Demon;
+- it has heard that the player's ward stopped the Demon, or that one stood on its own door (Codex on #1772);
 - a good person has claimed the Veteran;
 - someone claiming the Warden is less suspected than it is, as the town's talk goes;
 - the town has heard it was out that night, it has been shown such a sighting, or it has said so itself (Beadle on #1772);
@@ -36,4 +36,4 @@ Row 1, a real survivor always coming out at the next meeting, waits for reveal t
 
 ## Tests
 
-New: `test_veteran_stopped_attack` (23 checks, fast list). All 48 suites that mention the Veteran passed on the branch, `test_fake_quiet` included.
+New: `test_veteran_stopped_attack` (25 checks, fast list). All 48 suites that mention the Veteran passed on the branch, `test_fake_quiet` included.
