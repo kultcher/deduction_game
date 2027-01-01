@@ -96,7 +96,7 @@ static func _odds(parts: Dictionary) -> float:
 
 
 ## Somebody the town has been talking against, evil's talk included since it can't tell, whom it also suspects itself: if they hang
-## tomorrow, a Scion could rise or a Revenant curse. "" for nobody. Hangings come most days, so the town's talk alone says little.
+## tomorrow, a Scion could rise or a Revenant curse. "" for nobody. Hangings come most days, so the town's talk alone says little (Michael, Jan 1).
 static func hanging_ahead(w, sx) -> String:
 	var Evil = load("res://sim/evil.gd")
 	var T: Dictionary = Tuning.Roles.SEXTON
@@ -188,7 +188,9 @@ static func _fake_parts(w, n) -> Dictionary:
 		return _toll_parts(w)
 	var living: int = w.living().size()
 	var parts: Dictionary = _waiting_parts(living, w.npcs.size() - living, false, false)
-	parts["covers"] = Tuning.Roles.SEXTON.toll_hanging if _poisoned_reader(w, n) else 0.0
+	# Never for the first night, which a real one that thinks seldom rings (Michael, Jan 1: "Hold back first night"). A walk then that
+	# the town has heard of can still be explained by it (_settle_on).
+	parts["covers"] = Tuning.Roles.SEXTON.toll_hanging if w.day > 1 and _poisoned_reader(w, n) else 0.0
 	return parts
 
 

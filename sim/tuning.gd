@@ -400,7 +400,7 @@ class Roles:
 	const SEXTON = {
 		"toll_few_left": 0.35,
 		"toll_per_dead": 0.1,
-		# One that thinks saves the bell for a night that matters (Michael, Dec 31; the numbers are a draft until he approves them).
+		# One that thinks saves the bell for a night that matters (Michael, Dec 31; the numbers, Jan 1: "Approve both", as a starting point).
 		"toll_waits": 0.6,      # how hard it holds on, on a night with nothing to ring for
 		"toll_hanging": 0.8,    # somebody it suspects may hang tomorrow; for evil's fake, its Poisoner struck a reader
 		"toll_reading": 0.45,   # somebody it trusts reads tonight

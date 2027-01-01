@@ -166,7 +166,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `SIGMOID_SLOPE` | `4.0` |  | `sim/mind.gd`, `sim/roles/sexton.gd`, `workshop/role_constraints.gd` |
+| `SIGMOID_SLOPE` | `4.0` |  | `sim/mind.gd`, `sim/roles/sexton.gd` |
 | `PARANOIA_PER_DEAD` | `0.07` |  | `sim/mind.gd` |
 | `PARANOIA_COMPOSURE_DAMP` | `0.6` |  | `sim/mind.gd` |
 | `CONFIDENCE_SCALE_BASE` | `1.4` |  | `sim/mind.gd` |

@@ -91,6 +91,10 @@ func _fake() -> void:
 	Seeds.inject_claim(rd, rd.role)
 	w.evil_plan["poisoned"] = {rd.id: [2]}
 	check(float(Sexton._fake_parts(w, n).covers) > 0.0, "its Poisoner struck a claimed reader tonight: it means to cover that")
+	w.evil_plan["poisoned"] = {rd.id: [1, 2]}
+	w.day = 1
+	check(Sexton._poisoned_reader(w, n) and Sexton._odds(Sexton._fake_parts(w, n)) < 0.2, "but not on the first night, which a real one that thinks seldom rings (Michael, Jan 1)")
+	w.day = 2
 	# Seen out on the first night. It had meant to claim tonight.
 	w.decision_draw_override = func(_d, _p, _id, topic, _t, _e, draw, _c): return 0.0 if topic == "sexton_toll" else draw
 	check(not def.generate_bluff_reading(w, n, w.evil_plan, "", null, []).is_empty() and int(n.dialogue_memory.fake_toll_night) == 2, "and says it rang tonight")

@@ -147,7 +147,7 @@ It holds back hard while the bell holds, then comes out readily from the second 
 
 **Bluffing it** (built Jan 1, 2027). It never walks for the bell. It only says it did:
 - **once the town has heard that it was out on some night,** its toll is set to that night, and explains the walk. That can move a toll it has settled on but not told of yet, never one it has told;
-- **otherwise it leans towards a night its Poisoner struck somebody who claims a gift that reads every night,** so that the town trusts the reading;
+- **otherwise it leans towards a night its Poisoner struck somebody who claims a gift that reads every night,** so that the town trusts the reading. It never does that for the first night, which a clever real Sexton seldom rings (Michael, Jan 1: "Hold back first night");
 - **with neither,** it waits under the same hurry as a real one. A dull bluffer picks as a dull Sexton does.
 
 **20 matched ten-person games, nobody playing, one evil soul made to bluff the Sexton** (Jan 1, 2027), with and without the change:
