@@ -10,7 +10,6 @@ const LiveActivity = preload("res://workshop/live_activity.gd")
 const Caches = preload("res://workshop/caches.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const Canvas = preload("res://game/workshop_canvas.gd")
-const Game = preload("res://game/game.gd")
 
 var checks := 0
 var fails := 0
@@ -21,24 +20,6 @@ func check(ok: bool, label: String) -> void:
 	print(("PASS " if ok else "FAIL ") + label)
 	if not ok:
 		fails += 1
-
-
-func _play_script(seed_v: int, day: int, script_def):
-	var g = Game.new()
-	g.detailed_logging = false
-	g.new_case(seed_v, 10, script_def)
-	var guard := 0
-	while not g.w.game_over and (g.w.day < day or (g.w.day == day and g.state != "meeting")) and guard < 400:
-		guard += 1
-		match g.state:
-			"day": g.command("wait")
-			"approach": g.command("decline")
-			"talk": g.command("bye")
-			"meeting": g.command("done" if g.town_quiet else "wait")
-			"nomination": g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
-			"night": g.command("sleep")
-			_: g.command("look")
-	return g if not g.w.game_over and g.state == "meeting" else null
 
 
 func _bit_eq(a, b) -> bool:
@@ -72,15 +53,22 @@ func _init() -> void:
 	var total_hits := 0
 	var total_misses := 0
 
+	# Setup only: an ordinary town and a Vindictus one, each at its second meeting with clues from two nights or more, so there's something to keep.
+	var two_nights := func(g) -> Dictionary:
+		var nights: Dictionary = {}
+		for c in Canvas.view(g).get("cards", []):
+			if int(c.get("night", -1)) >= 0 and not c.get("quoted", false) and str(c.get("kind", "")) in ["sighting", "report", "alibi", "coverage"]:
+				nights[int(c.night)] = true
+		return {"nights": nights.size()} if nights.size() >= 2 else {}
+	var vindictus := func():
+		var made = ScriptDef.default_script()
+		made.demons = ["vindictus"]
+		return made
 	var worlds: Array = []
-	var g_std = Seeds.play_to_meeting(Seeds.SEEDS_FROM, 2)
-	if g_std != null:
-		worlds.append(["std_%d" % Seeds.SEEDS_FROM, g_std])
-	var vin_script = ScriptDef.default_script()
-	vin_script.demons = ["vindictus"]
-	var g_vin = _play_script(97629, 2, vin_script)
-	if g_vin != null:
-		worlds.append(["vin_97629", g_vin])
+	for want in [["an ordinary town", Seeds.search(2, two_nights, 7, Seeds.SEEDS_FROM, 10)], ["a Vindictus town", Seeds.search(2, two_nights, 7, Seeds.SEEDS_FROM, 10, vindictus)]]:
+		check(not want[1].is_empty(), "%s with clues from two nights was dealt (seed %s)" % [want[0], str(want[1].get("seed", "none"))])
+		if not want[1].is_empty():
+			worlds.append([want[0], want[1].g])
 
 	for pair in worlds:
 		var tag: String = pair[0]
