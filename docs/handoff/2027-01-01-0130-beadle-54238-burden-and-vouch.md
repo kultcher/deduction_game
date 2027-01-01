@@ -1,6 +1,6 @@
 # Playtest 54238's false Burden and empty vouch, and three uses of what only the player knew (Claude-Beadle)
 
-**Base:** main at 5350577fc. **Status:** PR open; golden moves in one game and isn't re-baselined yet. **Next actor:** Bailiff.
+**Base:** #1751 (reveal timing), on main at 1d6da5c65. **Status:** reviewed. Golden doesn't move: on top of #1751, two captures match `baseline_1570ded` exactly. **Next actor:** Bailiff.
 
 ## Why
 
@@ -39,8 +39,7 @@ No new constants and no new wording.
 
 ## Golden
 
-Four of the five games are identical. In 54875, Odette no longer speaks up for Constance on Day 3: Constance had told her she was the Rumormonger on Day 1, and told the town the same day, so Odette no longer considers vouching. Her draws fall differently after that. The hangings
-captured are the same. **Not re-baselined yet: it waits for a slot,** so CI's golden check is red until then.
+On top of #1751, all five games are identical to `baseline_1570ded` (two captures). Against the baseline before #1751, one game moved: in 54875 Odette no longer spoke up for Constance on Day 3, as Constance had told the town their gift on Day 1. Under the new timing that doesn't come up there.
 
 ## Not measured
 
