@@ -38,6 +38,10 @@ Seneschal suggested that people tell their readings to fewer others, so the town
 - The Demon killing one of the sources also ends it.
 - They say why they doubt it.
 
+**Two settings Lantern and Seneschal chose for the test.** Michael hasn't seen these:
+- A claim counts only if it adds at least 6 points, by itself, to that person's suspicion.
+- It must still count against the person when weighed with the other claims about them.
+
 **Michael's rough idea:** "once someone has been implicated by two direct claims (Seer yes, Dowser ping, Archivist read, night sighting, Surveyor mixed block, etc., exact list can be determined later), half of their suspicion of that person's is redistributed to the sources of those claims."
 
 **In short:** one person's word against Desmond is a clue. Two people's word is a plot.
@@ -90,7 +94,7 @@ Everyone else wants Desmond hanged. Finnegan now suspects Isobel most. If the pl
 | Question | Suggestion |
 |---|---|
 | **Which claims count** | A reading that points at one person, and a night sighting with no good excuse. Not gift claims, alibis or votes |
-| **How much a claim must weigh by itself** | About what it takes for someone to give it as a reason today |
+| **How much a claim must weigh by itself** | About what it takes for someone to give it as a reason today. The test uses 6 points. Michael decides after the results |
 | **One of two evil sources:** if one of the two is found to be evil, what happens to the other? | The shift stays on the evil one and lifts from the other. "So *they* were the liar" |
 | **Claims about two people** (a pair, a mixed block) | **They count in the test** (Dec 31). Vicar had suggested leaving them out at first |
 | **Two claims from one person** | They count once. A plot needs two people |
