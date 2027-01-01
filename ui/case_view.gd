@@ -84,7 +84,7 @@ var _context_card = 0
 var _card_terms := TextTerms.new()
 var _manual_actions: Dictionary = {}
 const MANUAL_ACTION_START = 100
-enum CardAction { HIDE, DELETE, WORKSHOP }
+enum CardAction { HIDE, WORKSHOP }   # a filed case can be hidden, never deleted (Michael, Dec 31)
 
 
 func _init() -> void:
@@ -420,9 +420,6 @@ func show_card_menu(num: int, at: Vector2i) -> void:
 	card_menu.add_item("Unhide" if card.get("hidden", false) else "Hide", CardAction.HIDE)
 	if gate_m != "":
 		card_menu.set_item_disabled(card_menu.item_count - 1, true)
-	if card.get("kind", "") == "deduction":
-		card_menu.add_separator()
-		card_menu.add_item("Delete deduction", CardAction.DELETE)
 	_add_card_manual_actions(card)
 	card_menu.popup(Rect2i(at, Vector2i.ZERO))
 
@@ -463,8 +460,6 @@ func _on_card_action(action: int) -> void:
 				add_to_workshop(num)
 		CardAction.HIDE:
 			_hide_selected(not g.board[num - 1].get("hidden", false), [num])
-		CardAction.DELETE:
-			_delete_selected([num])
 
 func _layout_panels() -> void:
 	if panels.size() < 2 or canvas.size.x <= 0 or canvas.size.y <= 0:
@@ -876,20 +871,6 @@ func _hide_selected(on: bool, nums: Array = []) -> void:
 		g.hide_card(x, on)
 		preload("res://ui/tutorial.gd").note(g, "hide", [x, on])
 	status_label.text = "%s %s.%s" % ["Hid" if on else "Unhid", _nums(sel), " Tick 'Show hidden' to see hidden cards." if on and not g.show_hidden else ""]
-	card_list.deselect_all()
-	refresh()
-	changed.emit()
-
-func _delete_selected(nums: Array = []) -> void:
-	var candidates: Array = card_list.selected_metas() if nums.is_empty() else nums
-	var sel = candidates.filter(func(x): return g.board[x - 1]["kind"] == "deduction")
-	if sel.is_empty():
-		status_label.text = "Select one of your deductions to delete. (Other cards can only be hidden.)"
-		return
-	for x in sel:
-		g.delete_deduction(x)
-		preload("res://ui/tutorial.gd").note(g, "delete", [x])
-	status_label.text = "Deleted deduction %s." % _nums(sel)
 	card_list.deselect_all()
 	refresh()
 	changed.emit()

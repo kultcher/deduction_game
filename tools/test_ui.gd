@@ -422,7 +422,7 @@ func _init() -> void:
 	await process_frame
 	_check(not bv._items.is_empty() and not bv._items.any(func(x): return x["n"] == dn), "a case pinned before is left off the board")
 	cv.show_card_menu(dn, Vector2i(200, 200))
-	_check("Delete deduction" in _menu_labels(cv.card_menu) and not "Unpin from board" in _menu_labels(cv.card_menu), "its menu offers Delete, and nothing about pins")
+	_check("Hide" in _menu_labels(cv.card_menu) and not _menu_labels(cv.card_menu).any(func(l): return "Delete" in l or "Unpin" in l), "its menu offers Hide, and nothing about deleting or pins (Michael, Dec 31)")
 	cv.show_card_menu(dn, Vector2i(200, 200))
 	cv.card_menu.id_pressed.emit(cv.CardAction.HIDE)
 	_listed(cv, dn, false, "a hidden one leaves it")
@@ -432,11 +432,13 @@ func _init() -> void:
 	_check("Unhide" in _menu_labels(cv.card_menu), "hidden deductions offer Unhide")
 	cv.card_menu.id_pressed.emit(cv.CardAction.HIDE)
 	cv.hidden_check.button_pressed = false
-	var untouched: Array = g.board.filter(func(c): return c["kind"] == "deduction" and c["n"] != dn and not c.get("deleted", false)).map(func(c): return c["n"])
-	cv.show_card_menu(dn, Vector2i(200, 200))
-	cv.card_menu.id_pressed.emit(cv.CardAction.DELETE)
-	_check(g.board[dn - 1].get("deleted", false) and untouched.all(func(n): return not g.board[n - 1].get("deleted", false)), "Delete removes only the clicked deduction and refreshes its surfaces")
-	_listed(cv, dn, false, "and it leaves the Card List")
+	var before: int = g.board.filter(func(c): return c.get("deleted", false)).size()
+	g.command("delete %d" % dn)
+	_check(g.board.filter(func(c): return c.get("deleted", false)).size() == before, "and typing 'delete' doesn't delete one")
+	# One deleted before that, in an old save, stays out of the list.
+	g.board[dn - 1]["deleted"] = true
+	cv.refresh()
+	_listed(cv, dn, false, "a case deleted in an old save isn't in the Card List")
 	cv.state.set_view("statements")
 	cv.state.text = "zzzz"
 	cv.state.edited()
