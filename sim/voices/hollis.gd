@@ -219,7 +219,6 @@ const LINES = {
 	"approach_open_gossip": "This item seemed pertinent to your inquiry.",
 	"approach_frame_warn": "I would also advise scrutiny of {subject}. {reason}",
 	"gossip_secret": "Treat this with discretion: {subject} {secret}, accounting for their nocturnal excursions.",
-	"gossip_empty": "...Regrettably, upon closer recollection, the talk concerned merely the price of bread.",
 	"gossip_reading": "{source} informed me their office is {role}, and stated that {report}.",
 	"gossip_sighting": "{source} reports having seen {subject} on {block} {night}.",
 	"gossip_meeting": "{source} reports having seen {a} and {b} in conversation at {place}, {when}.",
