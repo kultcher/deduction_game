@@ -10,7 +10,6 @@ const LiveActivity = preload("res://workshop/live_activity.gd")
 const Caches = preload("res://workshop/caches.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const Canvas = preload("res://game/workshop_canvas.gd")
-const Game = preload("res://game/game.gd")
 
 var checks := 0
 var fails := 0
@@ -21,24 +20,6 @@ func check(ok: bool, label: String) -> void:
 	print(("PASS " if ok else "FAIL ") + label)
 	if not ok:
 		fails += 1
-
-
-func _play_script(seed_v: int, day: int, script_def):
-	var g = Game.new()
-	g.detailed_logging = false
-	g.new_case(seed_v, 10, script_def)
-	var guard := 0
-	while not g.w.game_over and (g.w.day < day or (g.w.day == day and g.state != "meeting")) and guard < 400:
-		guard += 1
-		match g.state:
-			"day": g.command("wait")
-			"approach": g.command("decline")
-			"talk": g.command("bye")
-			"meeting": g.command("done" if g.town_quiet else "wait")
-			"nomination": g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
-			"night": g.command("sleep")
-			_: g.command("look")
-	return g if not g.w.game_over and g.state == "meeting" else null
 
 
 func _exact_eq(a, b) -> bool:
@@ -74,16 +55,22 @@ func _init() -> void:
 	var scene_cases := 0
 	var scene_mismatches: Array = []
 
-	# Real deals: 1 standard town (Day 2) plus 1 Vindictus 10-NPC town (Day 2), plus synthetic Monitor/multi-night below.
+	# Setup only: an ordinary town and a Vindictus one, each at its second meeting with clues from two nights or more, so there's something to keep.
+	var two_nights := func(g) -> Dictionary:
+		var nights: Dictionary = {}
+		for c in Canvas.view(g).get("cards", []):
+			if int(c.get("night", -1)) >= 0 and not c.get("quoted", false) and str(c.get("kind", "")) in ["sighting", "report", "alibi", "coverage"]:
+				nights[int(c.night)] = true
+		return {"nights": nights.size()} if nights.size() >= 2 else {}
+	var vindictus := func():
+		var made = ScriptDef.default_script()
+		made.demons = ["vindictus"]
+		return made
 	var worlds: Array = []
-	var g_std = Seeds.play_to_meeting(Seeds.SEEDS_FROM, 2)
-	if g_std != null:
-		worlds.append(["std_%d" % Seeds.SEEDS_FROM, g_std])
-	var vindictus_script = ScriptDef.default_script()
-	vindictus_script.demons = ["vindictus"]
-	var gn = _play_script(97629, 2, vindictus_script)
-	if gn != null:
-		worlds.append(["vin_97629", gn])
+	for want in [["an ordinary town", Seeds.search(2, two_nights, 7, Seeds.SEEDS_FROM, 10)], ["a Vindictus town", Seeds.search(2, two_nights, 7, Seeds.SEEDS_FROM, 10, vindictus)]]:
+		check(not want[1].is_empty(), "%s with clues from two nights was dealt (seed %s)" % [want[0], str(want[1].get("seed", "none"))])
+		if not want[1].is_empty():
+			worlds.append([want[0], want[1].g])
 
 	for pair in worlds:
 		var tag: String = pair[0]
@@ -189,6 +176,20 @@ func _init() -> void:
 	if not _exact_eq(r1, r1_ref) or syn_m0.is_empty():
 		route_mismatches.append("synthetic_drop_s2")
 
+	# Two scenes with two traces each, a night apart: dropping a card of the second night leaves the first's crossings as they were.
+	var scenes: Dictionary = syn_view.duplicate(true)
+	scenes["trace_assessments"] = [{"digest": "made", "scenes": [1, 2].map(func(nt): return {"scene": "sc%d" % nt, "night": nt, "scene_block": "market", "victim_id": "d", "scene_trace_count": 2, "w1": [0.1, 0.2, 0.3, 0.4]})}]
+	for cset in [syn_cards, syn_drop]:
+		var sp: Dictionary = LiveActivity._pack_activity_cards(syn_ids, syn_env.homes, cset, {}, {}, {}, [], {}, false)
+		var kept_s: Array = LiveActivity._build_scene_tables_cs(scenes, syn_ids, syn_env, cset, sp)
+		var saved_ss: Dictionary = LiveActivity._scene_crossing_cache
+		LiveActivity._scene_crossing_cache = {}
+		var fresh_s: Array = LiveActivity._build_scene_tables_cs(scenes, syn_ids, syn_env, cset, sp)
+		LiveActivity._scene_crossing_cache = saved_ss
+		scene_cases += 1
+		if kept_s.size() != 2 or not _exact_eq(kept_s, fresh_s):
+			scene_mismatches.append("synthetic scenes, %d cards" % cset.size())
+
 	# What spans nights, or belongs to two, has to survive the split (Lantern's review of #1740). Hand-made cards: each is a shape the split got wrong.
 	var out_at := func(id: String, who: String, block: String, night: int) -> Dictionary:
 		return {"id": id, "kind": "sighting", "source": "d", "subject": who, "subjects": [who], "block": block, "night": night}
@@ -218,9 +219,10 @@ func _init() -> void:
 
 	check(route_cases > 0 and route_mismatches.is_empty(), "routes per-night cache exact parity across %d calls%s" % [route_cases, "" if route_mismatches.is_empty() else (": " + str(route_mismatches.slice(0, 5)))])
 	check(mon_cases > 0 and mon_mismatches.is_empty(), "monitor crossings cache exact parity across %d calls%s" % [mon_cases, "" if mon_mismatches.is_empty() else (": " + str(mon_mismatches.slice(0, 5)))])
-	check(scene_mismatches.is_empty(), "scene crossings cache exact parity across %d calls%s" % [scene_cases, "" if scene_mismatches.is_empty() else (": " + str(scene_mismatches.slice(0, 5)))])
+	check(scene_cases > 0 and scene_mismatches.is_empty(), "scene crossings cache exact parity across %d calls%s" % [scene_cases, "" if scene_mismatches.is_empty() else (": " + str(scene_mismatches.slice(0, 5)))])
 	check(int(stats.route_hits) > 0, "per-night route cache hit on untouched nights (hits=%d, misses=%d)" % [int(stats.route_hits), int(stats.route_misses)])
 	check(int(stats.mon_hits) > 0, "per-night monitor crossing cache hit on untouched nights (hits=%d, misses=%d)" % [int(stats.mon_hits), int(stats.mon_misses)])
+	check(int(stats.scene_hits) > 0, "per-night scene crossing cache hit on untouched nights (hits=%d, misses=%d)" % [int(stats.scene_hits), int(stats.scene_misses)])
 	check(LiveActivity._route_night_cache.is_empty() and LiveActivity._monitor_crossing_cache.is_empty() and LiveActivity._scene_crossing_cache.is_empty(), "Caches.clear_all() empties all three per-night caches")
 	print("INFO: scene_hits=%d scene_misses=%d" % [int(stats.scene_hits), int(stats.scene_misses)])
 	print("DONE %d checks, %d failed" % [checks, fails])
