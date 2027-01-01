@@ -397,8 +397,9 @@ static func _repeat_refusal(n, response: Dictionary) -> void:
 
 
 ## `free`: this is the answer to the NPC's own question (a Lookout card shown for "Did you see
-## anyone?"), so it uses no question and isn't one of the player's (Codex on #1068).
-static func _talk_command(g, verb: String, rest: String, free: bool = false) -> void:
+## anyone?"), so it uses no question and isn't one of the player's (Codex on #1068). `seen_reply`: what they
+## say to it (NpcQuestions.seen_reply), in place of the answer to a case.
+static func _talk_command(g, verb: String, rest: String, free: bool = false, seen_reply: Dictionary = {}) -> void:
 	var n = g.talk_with
 	var r = {}
 	if not g.pending_request.is_empty():
@@ -530,6 +531,14 @@ static func _talk_command(g, verb: String, rest: String, free: bool = false) -> 
 			var seen_by: Dictionary = g.cards_shown.get(n.id, {})
 			seen_by[shown] = true
 			g.cards_shown[n.id] = seen_by
+			# The answer to "Did you see anyone?": they say what they make of who was out, not of a case (GameQuestions; Michael, Jan 1).
+			var seen: Dictionary = GameQuestions.NpcQuestions.seen_reply(g.w, n, g.board[shown - 1]) if free and not n.silenced and not pr.get("verb", "") in ["press", "confront"] else {}
+			if not seen.is_empty() and pr.has("flat"):
+				g._lines([seen])
+				return
+			if not seen.is_empty():
+				_talk_command(g, pr["verb"], pr["rest"], free, seen)
+				return
 			if pr.has("flat"):
 				if free:
 					# The answer to a question they asked, so they take it as one, whoever it's about (Michael, Dec 29; playtest 97629:
@@ -660,6 +669,11 @@ static func _talk_command(g, verb: String, rest: String, free: bool = false) -> 
 		r["profile_haunts"] = []   # a trace's haunt tip is something said (Codex, #108)
 		r["repeated"] = false
 		r["narration"] = ["%s reads it in silence. They can't answer until tomorrow evening." % n.name]
+	elif not seen_reply.is_empty():
+		# They take it in as they would any card, but this is what they say.
+		r["lines"] = [seen_reply]
+		r["facts"] = []
+		r["repeated"] = false
 	# Something they've already heard from you: they say so, and it costs no question.
 	_repeat_refusal(n, r)
 	_repeat_opinion(g, n, verb, rest, r)

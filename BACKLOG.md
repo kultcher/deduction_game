@@ -97,8 +97,8 @@ Each item goes to Michael through Seneschal before it's built, since some still 
    **Design note:** [docs/design/voting.md](docs/design/voting.md) (Michael and Vicar, Dec 23). Exploratory: anything that
    changes a vote is tested first. Presentation comes first, then tactical voting, then peer pressure; "wanting a hanging"
    is an option for later. **Step 1 is built (Dec 24; #1390, #1396):** raised
-   hands, waffling and two tallies, with no change to votes. **Step 2, tactical voting, is cleared for a test** (Michael, Dec 24),
-   with Beadle. It isn't cleared to merge. Peer pressure comes after.
+   hands, waffling and two tallies, with no change to votes. **Step 2, tactical voting, is approved for building** (Michael, Jan 1),
+   with Beadle. Peer pressure comes after.
 
    Owners **Beadle** (votes), with **Herald** (the tally's presentation). `[decided: direction]`
 
