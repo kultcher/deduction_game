@@ -34,7 +34,7 @@ the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sectio
 2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
 you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Sightings told before the town (section 2): 27 December 2026, against `ba5594d9`. Which sightings a nominee can answer (section 2, memory): 28 December 2026, against `63966769`.
 Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`. A reading evil said it was
-holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. Burdens told before the town (section 2): 28 December 2026, against `d4dc27da7`. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`. The living Demon (section 4): 29 December 2026, against `5035e3dcb`.
+holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. Burdens told before the town (section 2): 28 December 2026, against `d4dc27da7`. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`. The living Demon (section 4): 29 December 2026, against `5035e3dcb`. A claim kept beside a reading, and how a Medium declares the gift (sections 2 and 4): 1 January 2027, against `c14b78b01`.
 
 ## Keeping this current
 
@@ -275,6 +275,8 @@ Recency is attention-only (`sim/recency.gd`):
 ### Memory that persists
 
 - Held cards persist.
+- **A claimed gift is remembered beside any reading of it** (`MindLedger.hear_claim`; playtest 54238), whichever they heard first and however each was told. Told only the reading, they know
+  the gift by that.
 - **A night sighting told before the town is remembered by everyone there,** whichever way it came to be said: in testimony, called on, as a reason to
   nominate, in a defence, for or against a nominee, as last words, or in a Martyr's declaration (`GameMeeting._town_told`; Michael, Dec 27; playtest
   54667). The same telling heard twice at one meeting counts once (`Social._heard_today`).
@@ -789,6 +791,8 @@ not NPC memory of the answer as a fact.
   1 night in 100, against about 1 in 6 for someone with no claim. A good soul is out only on a
   walking gift, a burden that walks (the Unrequited) or a summons; the judge keeps no "night secret"
   (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions).
+  How far a walking gift explains a night out goes by how far its claim was believed. A Medium declares theirs by claiming it or by passing on the dead's word, and the more believed of the
+  two counts (`LiveActivityKernel.RoleHearing`; playtest 54238).
 - **Someone seen out may blame a stolen face themselves** (Michael, Dec 22), before the town as in private.
   It's a guess: no card, and it moves no belief beyond their "I was home". They remember the answer they gave
   for that night and keep to it, and they don't go on to call the witness a liar for it. They don't say it once they really know the
