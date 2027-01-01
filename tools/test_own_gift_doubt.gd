@@ -15,6 +15,7 @@ const Caches = preload("res://workshop/caches.gd")
 
 var checks: int = 0
 var fails: int = 0
+var leftover: float = -1.0   # the doubt a clash leaves where nothing can break the gift
 
 
 func check(ok: bool, label: String) -> void:
@@ -252,8 +253,11 @@ func _repeat_reading(clash: bool) -> void:
 	for day in [1, 2, 3]:
 		var prior: float = r.prior.get(day, 0.0)
 		if clash and day != 2:
-			# Two days' "no" against one "yes", each wrong three times in four if turned: the two stay about as sure as they were.
+			# Two things pull against each other: the two days agree, and day 2 shows a Poisoner is about, who could have got to another night
+			# too. When a turned gift is wrong three times in four, "the other two were the broken ones" is a fair story, so they come out about
+			# level (Lantern, Jan 1).
 			check(prior > 0.0 and absf(r.judged[day] - prior) < 0.02, "day %d doubt stays by its prior (%.3f, %.3f)" % [day, r.judged[day], prior])
+			check(r.judged[2] > 5.0 * r.judged[day], "far below the day that contradicts them (%.3f)" % r.judged[2])
 			continue
 		check(prior > 0.0 and (r.judged[day] > prior if clash else r.judged[day] < prior),
 			"day %d doubt moves %s its prior" % [day, "above" if clash else "below"])
@@ -294,7 +298,7 @@ func _archivist(poison_possible: bool, clash: bool) -> void:
 	w.day += 1
 	w.phase = C.MORNING
 	teller.loc = n.loc
-	n.npc_trust[teller.id] = 0.6
+	n.npc_trust[teller.id] = 0.8
 	var expected_id: String = Mind.WorkshopLedger.reading(teller.id, e, teller.id).id
 	Social._deliver(w, teller, n, {"kind": "reading", "entry": e, "about": "", "from": teller.id,
 		"key": "reading:%d:%s" % [e.day, e.role], "lie": true})
@@ -310,9 +314,12 @@ func _archivist(poison_possible: bool, clash: bool) -> void:
 	if poison_possible:
 		check(prior > 0.0 and (r.judged[1] > prior if clash else r.judged[1] < prior),
 			"an Archivist's clash raises doubt, a pair elsewhere lowers it (clash=%s: %.4f, prior %.4f)" % [clash, r.judged[1], prior])
+		if clash:
+			check(leftover >= 0.0 and leftover < r.judged[1] / 5.0, "with nothing to break the gift, they mostly blame the teller: under a fifth of the doubt (%.4f against %.4f)" % [leftover, r.judged[1]])
 	else:
-		# OWN_ERR leaves a small residual even with no honest failure route.
-		check(prior == 0.0 and r.judged[1] < 0.02 and r.nights.is_empty(), "no break route leaves near-zero doubt")
+		# Everyone keeps a small chance of having misread their own gift, and a well-trusted teller against them raises it a little (Lantern, Jan 1).
+		leftover = r.judged[1]
+		check(prior == 0.0 and leftover < 0.03 and r.nights.is_empty(), "no break route leaves near-zero doubt (%.4f)" % leftover)
 
 
 # Fixed simulation cohort, independent of the fast verdict checks. Historical
