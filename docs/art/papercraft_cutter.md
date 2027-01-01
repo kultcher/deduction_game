@@ -264,3 +264,10 @@ It needs numpy and opencv, and takes a few seconds. To change a repair, edit the
 Moods bend a moustache. If its outline and shadow are still painted on the face, they show when it bends away (Finnegan's sad mouth, playtest
 90566). `under_moustache.py <puppet folder>` fills in the skin and puts the shadow on the moustache piece. Run it once after `pack.py`, then
 rebuild the scene, or move the moustache node's offset up by the amount it prints. So far only Fenwick (Finnegan) needs it.
+
+## Eyes that glance (Jan 1)
+
+A portrait that looks aside hides the eye's inner corner behind the iris, so an opening traced round the iris ends in a straight wall, and
+a glance toward you uncovers a square block of white (Nisha, playtest 79944). `corners.py <puppet folder> <character>` closes the corner to a
+point, evens out the white, and puts the glint inside the iris. At rest the iris covers the corner. Run it once after `pack.py`; the scene
+doesn't need rebuilding. Nisha, Jory, Agnes, Kiran and Odette have it, with their numbers at the top of the script.
