@@ -200,7 +200,7 @@ static func report_data(role: String, data: Dictionary) -> Dictionary:
 		result["dead"] = data.get("dead", "")
 		var item: Dictionary = data.get("item", {}) if data.get("item") is Dictionary else {}
 		result["item"] = {"type": item.get("type", "")}
-		for field in ["who", "block", "night", "about"]:
+		for field in ["who", "block", "night", "about", "role", "secret", "beloved"]:   # the last three: the dead's gift or Burden (Michael, Dec 30)
 			if item.has(field):
 				result.item[field] = item[field]
 		if item.get("type") == "reading" and item.get("entry") is Dictionary:

@@ -114,6 +114,7 @@ test_experimental_role_cards
 test_face_switch_cache
 test_factor_norm_handles
 test_failed_kill_memory
+test_false_dead_secret
 test_false_minion
 test_field_manual
 test_first_case
@@ -210,8 +211,10 @@ test_mechanics_relays
 test_mechanics_sharing
 test_mechanics_sightings
 test_medium_claim_kept
+test_medium_learned_card
 test_medium_picks
 test_medium_relay_challenge
+test_medium_told
 test_meeting_gossip
 test_meeting_green
 test_meeting_m2a
