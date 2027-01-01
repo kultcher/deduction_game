@@ -1,10 +1,10 @@
 # Changeling
 
-**Status:** draft for Michael (Dec 31, 2026). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Jan 1, 2027). Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. The sections marked *(proposed)* are mine.
 - **Part 2 is how it works today,** read from the code (Dec 31), with figures from 32 test games.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md). Evil roles use the same layout, with the town's side in place of evil's. How the role came about is in [the design note](../design/changeling.md).
 
@@ -34,8 +34,13 @@ In this order:
 2. **its Minion frame;**
 3. **the good person the town suspects most.**
 
-- **Never a teammate's,** and never someone proven innocent while there's anyone else (Dec 10).
+- **It skips a face that wouldn't look odd out at night,** such as a claimed Lamplighter's (Michael, Jan 1). It wears evil's other frame then, or else the most suspected person with no reason to be out. A dull Changeling might not think of it.
+- **Never a teammate's,** apart from the Demon's (below), and never someone proven innocent while there's anyone else (Dec 10).
 - **Not somebody evil has noticed the town already suspects plenty,** while there's anyone else.
+
+**The Demon's face, rarely** (Michael, Jan 1). It isn't "a hard no", but it happens only:
+- **when the Demon claims a gift that walks at night,** so that being seen out has an excuse. About 1 game in 20;
+- **on a Vindictus's dark night,** which is rare in itself. The Demon can't be seen that night, so anyone who was seen can't be the Demon. Wearing its face clears it. *(The reason is mine.)*
 
 ## What sees through it
 
@@ -136,12 +141,16 @@ It matches Part 1, apart from what Part 3 asks.
 
 # Part 3. Where they differ
 
-**Questions for Michael:**
+*Michael answered the draft's three questions on Jan 1.*
 
-1. **Should it skip a face that wouldn't look odd out at night?** It wears the Demon frame's face almost every night, even if that person has claimed a gift that walks. Nobody minds seeing a claimed Lamplighter out, so that night is wasted. *I'd have it wear evil's other frame then, or else the most suspected person who has no reason to be out. A dull
-   Changeling might not think of it.*
+| | Should | Does today | Who |
+|---|---|---|---|
+| 1 | It skips a face that wouldn't look odd out at night, for evil's other frame, or else the most suspected person with no reason to be out. A dull one might not think of it. | It wears the Demon frame's face almost every night, even if they've claimed a gift that walks. | Verger, under Beadle |
+| 2 | It wears the Demon's face in about 1 game in 20, and only when the Demon claims a gift that walks. | Never. | Verger. Lantern checks whether the judge needs to allow for it |
+| 3 | It may wear the Demon's face on a Vindictus's dark night. | Never. | Verger, with Lantern as above |
+| 4 | A broken Night Watch sometimes says it met its own face when no Changeling walked: about 1 in 3 when the Storyteller leans evil, and 1 in 10 when neutral. | Never. The false Changeling of Dec 12 went with the old Night Watch. | Quill |
 
-2. **Do you want the false Changeling back?** On Dec 12 you approved the Storyteller sometimes faking one, by having a broken Night Watch see the same face twice. The new Night Watch names only one person, so that trick went with the old one. *I'd bring it back in the new form: a broken Night Watch sometimes reports meeting its own face, when no Changeling
-   walked. I'd keep your old rates: about 1 in 3 when the Storyteller leans evil, and 1 in 10 when neutral.*
-
-3. **Should it ever wear the Demon's face?** You noted this idea on Dec 6, and it's still tentative. When the Demon is suspected, being "seen" far from the murder would muddy the case. *I'd leave it out. It draws eyes to the Demon, and a real sighting of the Demon near the murder would then have a ready excuse, which makes the whole game harder to read.*
+**How I'd read the details** *(proposed, for whoever builds it)*:
+- **Row 2's 1 in 20** is of the games where it could happen, a starting point for testing. It's for one night, not the whole game.
+- **Row 3 only on a dark night evil knows about,** when its own Minion was hanged. Evil isn't told when a Marked person's hanging brings one. It's most worth doing when the town suspects the Demon.
+- **Row 4 keeps the old limits:** only with a Changeling on the script and none alive, never when watching the murder block, and never when the Storyteller leans good. The rates are of a broken watch's nights that fit.

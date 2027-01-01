@@ -549,7 +549,9 @@ trusts about as much. With fewer than two statements heard there's no reading at
 
 ## The phantom Changeling
 
-**Dec 12 (Michael):** the Storyteller may plant a double sighting that suggests a Changeling when none is walking: on an evil lean with a share of 0.35 (`PHANTOM_CHANGELING_SHARE`, a new constant), and about 0.1 on a neutral lean. It's allowed when the real Changeling is dead. On the murder block, it shows the Demon frame instead. Decided; Quill builds.
+**Dec 12 (Michael):** the Storyteller may plant a double sighting that suggests a Changeling when none is walking: on an evil lean with a share of 0.35 (`PHANTOM_CHANGELING_SHARE`, a new constant), and about 0.1 on a neutral lean. It's allowed when the real Changeling is dead. On the murder block, it shows the Demon frame instead. Built in #958, and lost when the new Night Watch replaced the old one (#1642), since it now names only one person.
+
+**Jan 1 (Michael): it comes back in a new form.** A broken Night Watch sometimes says it met its own face, when no Changeling walked. The rates stay: about 1 in 3 when leaning evil, and 1 in 10 when neutral. Not built; Quill. See [the role](../roles/changeling.md).
 
 ## Burdens
 
