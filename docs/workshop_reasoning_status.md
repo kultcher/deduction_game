@@ -205,8 +205,8 @@ exact deduction. Three parts, all in `Connections.refresh` (constants in `sim/tu
   stored. The badge is the Test juror's category on the case, graded on the acting value, so it says
   how hard the case will land rather than the bare deduction (Michael, Dec 16; about 1 case in 4
   shows one badge weaker than the judge alone would give, none stronger): the one the player saw for a
-  presentation, and for an NPC nomination the juror's grade of the nominator's claim from its
-  cited cards on the case board (`game/case_lift.gd`). A citation with no graded case behind it
+  presentation, and for an NPC nomination the juror's grade of the nominator's claim from every card it
+  cited, whether or not the player holds it (`game/case_lift.gd`; Michael, Dec 31). A citation with no graded case behind it
   (a meeting accusation, a relay) only refreshes attention and gets no lift (Michael, Dec 16).
 - Stated reasons are measured on the judge's scale: the leave-one-out behind them
   (`drop_card_posterior`) compares the judge's value with and without a card (attention applied
@@ -1469,3 +1469,5 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   challenge didn't count as its grounds. → Two joined cards are both in the case if either is, a card joined to a challenge is its grounds, and a walker's claim explains the outing, whichever way the string was drawn. Cases already filed keep
   their grade; an open one drawn backwards gains the card. And the player's Lookout can contradict a sighting of someone it didn't see leave home that night, with the sighting the doubted card. It changes no grade and no answer.
   `test_joined_cards`.
+- **2027-01-01 (a nomination is graded on what was cited; Michael, Dec 31: "what the player knows should never directly affect NPC-to-NPC interactions"):** How far an NPC's nomination sways the others was graded from the player's board, so anything they'd cited that the player had
+  never heard was left out. → Every cited card counts, taken from the nominator's own memory. It's rare: in four bot games, 1 nomination in 13 cited one. `test_nomination_grade`.
