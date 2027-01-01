@@ -64,6 +64,8 @@
 | **Veteran** | As late as possible, or it baits | Surviving an attack: it always comes out at the next meeting (Michael, Dec 31). *Built separately, see below* | |
 | **Warden** | Day 3 at the earliest | | Prefers to stay hidden longer |
 
+**The new Dowser on a quiet first day** (the Diviner, until it takes the name): "nudge only on a positive reading" (Michael, Jan 1). The extra push to speak up reaches it only once it has a "yes". Quill builds it.
+
 **"Relevant"** is Michael's word (Dec 31) for when the fact or reading would contradict or support something. Whichever comes first, that or about day 3, brings it out. Built in `sim/burden_relevance.gd`. Evil bluffing either gift goes by the same. Someone who has already spoken at a meeting speaks up again when it comes up.
 - **The Gainsayer's Burden fact** (settled, Michael, Dec 31): about 2 in 3 Gainsayers keep it back, where 1 in 3 used to. The rest tell all three facts at once. Those who keep it back tell it sooner when it:
   - **contradicts something:** someone claims that Burden, or a Rumormonger names it;

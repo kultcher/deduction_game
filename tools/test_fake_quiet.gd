@@ -131,11 +131,20 @@ static func _poisoner_script():
 	return sc
 
 
+## Whether good people evil isn't framing live on two blocks besides the Poisoner's: whichever one the Demon goes to, someone is left on another.
+static func _spread_out(w, m) -> bool:
+	var blocks := {}
+	for l in w.living_good():
+		if l.home_block != m.home_block and not EvilFrames.is_frame(w, l.id):
+			blocks[l.home_block] = true
+	return blocks.size() >= 2
+
+
 ## A Poisoner bluffing the Warden is out at its target's block, so it can only have guarded a door there:
 ## never the block the Demon walks to (Codex on #1243). The Demon goes to another dead soul's home, or
 ## gives the fake up and kills.
 func _poisoner() -> void:
-	var found: Dictionary = _find("warden", false, func(w, m): return m.role == "poisoner" and w.living_good().size() > 3, _poisoner_script)
+	var found: Dictionary = _find("warden", false, func(w, m): return m.role == "poisoner" and w.living_good().size() > 3 and _spread_out(w, m), _poisoner_script)
 	check(not found.is_empty(), "Poisoner: a deal for it (setup only)")
 	if found.is_empty():
 		return

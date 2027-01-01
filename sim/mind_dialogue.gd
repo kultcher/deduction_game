@@ -712,7 +712,7 @@ static func _observation_lines(n, groups: Array, audience: String, speech_act: S
 		if not kinds.has(groups[i].kind): kinds[groups[i].kind] = []
 		kinds[groups[i].kind].append(rendered[i].text)
 	var lines: Array = []
-	for texts in kinds.values(): lines.append(say(n, " ".join(PackedStringArray(texts))))
+	for texts in kinds.values(): lines.append(say_all(n, texts))
 	return lines
 
 
