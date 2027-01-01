@@ -469,6 +469,7 @@ const LINES = {
 	"question_reply_killed": "{name}. Fat lot of good that does them now. What were they doing out there?",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}. Says they're the {role}, and the {role} goes out. Fine. Seems to match.",
+	"question_seen_fits_all": "They each say they've got night work. Fine. Seems to match. Doesn't mean I like it.",
 	"question_seen_clash": "{subject}? Says they're the {role}. So what's the {role} doing out at night? Doesn't match.",
 	"question_seen_unclaimed": "{subject}. Hm. Don't know what to make of that yet. They might try telling us what they are.",
 	"question_reply_named_me": "Me? Bold of you. Wrong, but bold.",

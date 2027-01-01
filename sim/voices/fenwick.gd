@@ -487,6 +487,7 @@ const LINES = {
 	"question_reply_killed": "Ah. {name}, on their last night. There's a story in that, and I don't like how it ends.",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}, you say? The {role} walks at night, so it seems they're playing the part they claimed!",
+	"question_seen_fits_all": "Quite a company out at night, and each of them playing the part they claimed! It seems to fit.",
 	"question_seen_clash": "{subject}? But they've cast themselves as the {role}, my friend, and the {role} has no scene at night!",
 	"question_seen_unclaimed": "{subject}, out at night! I can't tell what sort of story that is yet, my friend.",
 	"question_reply_named_me": "Me? You wound me! You can't mean it.",
