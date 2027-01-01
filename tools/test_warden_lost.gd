@@ -23,6 +23,7 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_real()
 	_town()
+	_defence()
 	_evil()
 	print("Warden lost: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -101,6 +102,21 @@ func _town() -> void:
 	facts = []
 	MM._go_public(s.w, s.n, lines, facts)
 	check(not facts.any(func(f): return str(f.get("guard_claim", "")) == s.v.id), "once")
+
+## Already out when it's nominated, it says so in its defence, before the vote (Codex on #1801).
+func _defence() -> void:
+	for evil in [false, true]:
+		var s: Dictionary = _deal(evil)
+		s.w.day = 4
+		s.w.meeting = {"nominated": [], "results": [], "pending": {}}
+		s.n.pressure = 0.0
+		if evil:
+			s.w.decision_draw_override = func(_d, _p, _n, topic, _t, _e, draw, _s2): return 0.0 if topic == "warden_lost_door" else draw
+		MM._go_public(s.w, s.n, [], [])
+		var df: Dictionary = Mind.defend_self(s.w, s.n, s.friend.id)
+		var at: int = df.lines.find_custom(func(l): return "I guarded %s" % s.v.name in str(l.get("text", "")))
+		check(s.n.claim_public and at >= 0 and _heard(s.other, s.n, s.v), "%s already out owns up as it defends itself" % ("evil" if evil else "a Warden"))
+		check(not Mind.defend_self(s.w, s.n, s.friend.id).lines.any(func(l): return "I guarded %s" % s.v.name in str(l.get("text", ""))), "and only once")
 
 func _evil() -> void:
 	for yes in [true, false]:

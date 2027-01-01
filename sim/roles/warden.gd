@@ -318,8 +318,8 @@ func maybe_own_up(w, n, l) -> void:
 
 ## Before the town: only once it's nominated, or as pressed as it takes to break a promise to tell the Demonologist first (the 0.7 in
 ## MindMeeting._public_claim_decision: change one and weigh the other).
-func _tell_losses(w, n, lines: Array, facts: Array, mind) -> void:
-	if not (n.id in w.meeting.get("nominated", []) or str(w.meeting.get("block", "")) == n.id or n.pressure >= 0.7):
+func _tell_losses(w, n, lines: Array, facts: Array, mind, nominated: bool = false) -> void:
+	if not (nominated or n.id in w.meeting.get("nominated", []) or str(w.meeting.get("block", "")) == n.id or n.pressure >= 0.7):
 		return
 	var told: Dictionary = n.dialogue_memory.get_or_add("losses_told_town", {})
 	var lost: Dictionary = losses(w, n)
@@ -376,6 +376,10 @@ func on_public_claim(w, n, lines: Array, facts: Array, mind) -> void:
 func on_public_update(w, n, lines: Array, facts: Array, mind) -> void:
 	_tell_saves(w, n, lines, facts, mind)
 	_tell_losses(w, n, lines, facts, mind)
+
+
+func on_nominated(w, n, lines: Array, facts: Array, mind) -> void:
+	_tell_losses(w, n, lines, facts, mind, true)
 
 
 func on_bluff_public(w, n, lines: Array, facts: Array, mind) -> void:
