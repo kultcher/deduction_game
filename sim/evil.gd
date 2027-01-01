@@ -2365,7 +2365,8 @@ static func _save_to_claim_on(w, block: String) -> bool:
 
 ## The dead souls whose homes suit a faked quiet night behind m's bluff. The Demon is really out and may
 ## be seen there, so: a Demon bluffing the Warden goes where a good person still lives whose save it would claim,
-## so as not to give up a kill for a story it won't tell (Michael, Dec 31: never its frame's); behind a teammate's
+## so as not to give up a kill for a story it won't tell (Michael, Dec 31: never its frame's). That makes the faked night he approved on Dec 20 rarer: possible in 5 of 15 test deals that
+## allowed it before (Michael, Dec 31: "Yes, keep it"). Behind a teammate's
 ## bluff it keeps off that teammate's block, so a sighting of it doesn't fit the attack or the guard they'll tell of; a Demon bluffing the Veteran stays on its own block if it
 ## can, since it will say it was home.
 static func _fake_quiet_homes(w, d, m, role: String) -> Array:

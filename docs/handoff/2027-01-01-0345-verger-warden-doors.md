@@ -49,3 +49,7 @@ Ten-person games, nobody playing. Where no good soul had the Warden, a Minion wa
 New: `test_warden_door_choice` (21 checks, fast list). `test_fake_quiet` changed: its Poisoner case now picks people evil isn't framing. It also caught the faked-night gap above. The 109 suites that mention the Warden passed on the branch, `test_fake_quiet` once its setup was widened.
 
 Nobody is dealt the Warden in any of the five golden games, as a gift or a bluff, so golden doesn't exercise these rules. The new suite does.
+
+**Two suites that don't mention the Warden failed in CI,** because games in them now play out differently:
+- `test_podium_reading` settled on a deal where a real Dowser already spoke against the nominee. Its search now passes over such deals. Nothing it checks has changed.
+- `test_agency_s6_quick`, seed 100000: the next-day repeat is the same as before (+0.033), but the first hearing on day 2 it's compared with fell from +0.207 to +0.059, since a Dowser now comes out first in that replay. The yardstick is Lantern's, so Lantern decides how to fix it.
