@@ -68,7 +68,14 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Jan 1, when each gift comes out): `baseline_1570ded`
+### Current baseline (Jan 1, the Sexton saves its bell): `baseline_0574e1b`
+
+`tools/golden/baseline_0574e1b/` is a local Linux capture of `claude/verger-sexton` at `0574e1b` (main at `0bf1b68b7` and #1769 merged in), captured twice and identical. A clever Sexton waits for a night that matters, evil's fake toll explains a walk or covers a poisoned reading, and the town doubts a silent Sexton later (Michael, Dec 31 and Jan 1).
+- **98933 (10 NPCs):** Lian, the Sexton, no longer rings on the first night, and the Demon kills them that night, where it killed Bartholomew. On day 2 Agnes, the Poisoner, hangs with 5 votes, where Isobel, who is good, did. On day 3 Desmond, the Changeling, hangs with 4, where Edda, the Demon, did and good won. Still running at day 4.
+- **692 (10 NPCs):** small changes in what people believe at the start of day 4. Every word, vote and death is the same.
+- **42, 900 (7 NPCs) and 54875 (10 NPCs):** identical to `baseline_1570ded`.
+
+### Previous baseline (Jan 1, when each gift comes out): `baseline_1570ded` (replaced Jan 1)
 
 `tools/golden/baseline_1570ded/` is a local Linux capture of `claude/beadle-reveal-timing` at `1570ded` (main at `1d6da5c6` merged in), captured twice and identical. Each gift now has its usual day for coming out before the town, and people need to tell somebody by then (Michael, Dec 29 to 31). That changes whom people talk to from day 1, so all five games go their own way from there.
 - **42 (7 NPCs):** two claim on day 1, where three did, and four by day 3, where six had. On day 3 Finnegan, who is good, hangs with 4 votes, where Merritt, the Demon, hanged with 3 and good won. Desmond, Kiran and Agnes die in the night, where Agnes and Nisha did. Still running at day 4.
@@ -77,7 +84,7 @@ to Argon".
 - **692 (10 NPCs):** the same people claim on the same days, but for Howell, the Demon, who no longer claims on day 3. Merritt hangs on day 1 with 9 votes and Constance, the Poisoner, on day 3 with 4, as before, though others nominate. The same people die, and it's still running at day 4 in both.
 - **98933 (10 NPCs):** on day 2 Isobel, who is good, hangs with 5 votes, and on day 3 Edda, the Demon, with 5, so good wins. Nobody hanged before, and it was still running at day 4.
 
-### Previous baseline (Jan 1, evil's Psychologist): `baseline_817eaa9` (replaced Jan 1)
+### Earlier baseline (Jan 1, evil's Psychologist): `baseline_817eaa9` (replaced Jan 1)
 
 `tools/golden/baseline_817eaa9/` is a local Linux capture of `claude/verger-psychologist-bluff` at `817eaa9` (main at `375ed72d` merged in), captured twice and identical. Evil's fake Psychologist gives up a teammate already lost, sets its scapegoat's words beside those of whoever the town talks against least, and seldom swears nobody lied (Michael, Dec 30 and 31).
 - **42 (7 NPCs):** on day 1 Isobel, the Poisoner, still casts doubt on Finnegan's Surveyor reading, but beside Kiran's words where it was Finnegan's own. Day 2 then goes another way: Merritt, the Demon, is nominated and gets 3 votes, and nobody hangs, where Finnegan, who is good, hanged with 4. On day 3 Merritt hangs with 3 votes of 5 and good wins. The earlier game was still running at day 4. Agnes and Nisha die in the night in both.
