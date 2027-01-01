@@ -79,7 +79,7 @@ It doesn't. The reading is wherever its day takes it, and the player can't ask i
 - **It aims at evil's Minion frame.**
 - **"No Minion" doesn't clear the Demon frame,** so evil is free to say it.
 - **The bluff should sound like a real one** (Michael, Dec 31). It names its frame when it can, and never points at a small crowd that would expose a teammate. Otherwise:
-  - about two or three good people, it says "yes" a little more often than now, casting doubt on them;
+  - about two or three people, with nobody it's framing among them, it says "yes" 1 time in 4 (Michael, Dec 31);
   - about four or more, it says "no" about 1 time in 4.
 
 ---
@@ -143,8 +143,8 @@ It matches Part 1, apart from when it reveals and what Part 3 asks.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Evil's bluff says "yes" more often about small crowds of good people, and "no" about 1 big crowd in 4. | A small crowd without its frame always gets "no". A big one gets "yes" 99% of the time. | Verger, with the swap |
+| 1 | With nobody it's framing there, evil's bluff says "yes" about 1 small crowd in 4, and "no" about 1 big crowd in 4. | A small crowd without its frame always gets "no". A big one gets "yes" 99% of the time. | Verger, with the swap |
 
-**On row 1:** aim for the real one's figures in Part 2, and measure it the same way. How much more often it says "yes" about a small crowd has no number yet, so please propose one.
+**On row 1:** aim for the real one's figures in Part 2, and measure it the same way.
 
 *When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*
