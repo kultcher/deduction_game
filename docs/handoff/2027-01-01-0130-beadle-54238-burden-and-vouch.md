@@ -1,6 +1,6 @@
 # Playtest 54238's false Burden and empty vouch, and three uses of what only the player knew (Claude-Beadle)
 
-**Base:** main at 94625b8dd. **Status:** built; wider suites and golden still to run. **Next actor:** Beadle.
+**Base:** main at 5350577fc. **Status:** PR open; golden moves in one game and isn't re-baselined yet. **Next actor:** Bailiff.
 
 ## Why
 
@@ -34,6 +34,13 @@ No new constants and no new wording.
 
 - `test_gravedigger_bluff` (2 new checks) and `test_back_walking_claim` (1 new, 1 changed to a denial made to the town): the one about the player in each fails without the change.
 - The Medium's part has no check of its own: all it changes is which neighbour a harmless made-up message avoids naming.
+
+- 57 related suites pass on the merged branch.
+
+## Golden
+
+Four of the five games are identical. In 54875, Odette no longer speaks up for Constance on Day 3: Constance had told her she was the Rumormonger on Day 1, and told the town the same day, so Odette no longer considers vouching. Her draws fall differently after that. The hangings
+captured are the same. **Not re-baselined yet: it waits for a slot,** so CI's golden check is red until then.
 
 ## Not measured
 
