@@ -1460,3 +1460,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-30 (how a sighting fits a claim is counted once; Michael, Dec 30):** Where the nights are weighed as one group, they're read beside the claims of whoever they name. A case citing a sighting and such a claim read the two together again and added
   the result a second time: in seed 300009 Finnegan's own Warden claim excused them being out twice. → A case adds nothing for that fit, whether it helps the person or hurts them. What those cards say beside the case's other cards still counts.
   `test_claim_fit_once`, `test_connections_cases`.
+- **2026-12-31 (joined cards count whichever way they're drawn; Michael, Dec 31; playtest 54238):** A string drawn out of the card tied to the premise left the other card out of the case without a word, and one drawn out of a
+  challenge didn't count as its grounds. → Two joined cards are both in the case if either is, a card joined to a challenge is its grounds, and a walker's claim explains the outing, whichever way the string was drawn. Cases already filed keep
+  their grade; an open one drawn backwards gains the card. And the player's Lookout can contradict a sighting of someone it didn't see leave home that night, with the sighting the doubted card. It changes no grade and no answer.
+  `test_joined_cards`.

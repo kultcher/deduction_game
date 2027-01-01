@@ -266,14 +266,14 @@ func _filed() -> void:
 	check(_files(CanvasTabs._model(Live.view(g), made.canvas).compile(made.root)) == "a lie", "and one rebuilt from the filed case alone")
 
 ## Whether the canvas shows the reading in the case, and whether it shows it challenged there: walking the strings
-## from the premise, the one between a reading and its challenge both ways.
+## from the premise, and any between two cards, or a card and a challenge, both ways (Michael, Dec 31).
 func _shown() -> String:
 	var b = ed.board
 	var seen: Array = [prem]
 	var at: int = 0
 	while at < seen.size():
 		for e in b.links:
-			var pair: bool = e.from in [read, chal] and e.to in [read, chal]
+			var pair: bool = prem not in [e.from, e.to]
 			if e.to == seen[at] and e.from not in seen:
 				seen.append(e.from)
 			elif pair and e.from == seen[at] and e.to not in seen:
