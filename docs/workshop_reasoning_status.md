@@ -791,8 +791,8 @@ not NPC memory of the answer as a fact.
   1 night in 100, against about 1 in 6 for someone with no claim. A good soul is out only on a
   walking gift, a burden that walks (the Unrequited) or a summons; the judge keeps no "night secret"
   (Michael, Dec 21: night secrets abandoned for strictly mechanical solutions).
-  How far a walking gift explains a night out goes by how far its claim was believed. A Medium declares theirs by claiming it or by passing on the dead's word, and the more believed of the
-  two counts (`LiveActivityKernel.RoleHearing`; playtest 54238).
+  How far a walking gift explains a night out goes by how far its claim was believed. A Medium declares theirs by claiming it, and to someone who never heard the claim, by passing on
+  the dead's word (`LiveActivityKernel.RoleHearing`; playtest 54238).
 - **Someone seen out may blame a stolen face themselves** (Michael, Dec 22), before the town as in private.
   It's a guess: no card, and it moves no belief beyond their "I was home". They remember the answer they gave
   for that night and keep to it, and they don't go on to call the witness a liar for it. They don't say it once they really know the
@@ -1472,5 +1472,5 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   their grade; an open one drawn backwards gains the card. And the player's Lookout can contradict a sighting of someone it didn't see leave home that night, with the sighting the doubted card. It changes no grade and no answer.
   `test_joined_cards`.
 - **2027-01-01 (a Medium's claim is kept; playtest 54238, finding 6):** Told a Medium's reading in private, a listener stored it in place of the claim they'd heard. What a Medium passes on is the dead's word, so nothing was left to say how far they were believed, and their gift stopped
-  explaining a night out: Isobel went from 32% to 54% on Nisha for an honest sighting. → A claim is held beside any reading of the same gift, whichever comes first. Passing on the dead's word also declares the Medium, as far as that word was believed
-  (`LiveActivityKernel.RoleHearing`, `LiveActivity.role_hearing`). On the same game the sighting no longer counts against Nisha. `test_medium_claim_kept`.
+  explaining a night out: Isobel went from 32% to 54% on Nisha for an honest sighting. → A claim is held beside any reading of the same gift, whichever comes first. Passing on the dead's word also declares the Medium to someone who never heard the claim, as far as that word was believed
+  (`LiveActivityKernel.RoleHearing`, `LiveActivity.role_hearing`). Someone who heard the claim goes by how far they believed that, however much is passed on later. On the same game the sighting now moves Isobel from 31% to 35%. `test_medium_claim_kept`.

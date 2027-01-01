@@ -649,15 +649,16 @@ internal static class LiveActivityKernel
         int cardCount)
     {
         double strength = 0.0;
+        double passedOn = 0.0;
+        bool claimed = false;
         for (int c = 0; c < cardCount; c++)
         {
             int off = c * CardStride;
             int flags = cardInts[off + 1];
             int kind = cardInts[off];
-            // Passing on the dead's word declares the Medium as much as claiming it does, and is believed as far as it was heard (playtest 54238).
             if (moveRoleCode == MoveRoleMedium && (flags & FlagHasRelaySource) != 0 && (flags & FlagQuoted) == 0 && cardInts[off + 12] == personIdx)
             {
-                strength = Math.Max(strength, cardDoubles[c * 2]);
+                passedOn = Math.Max(passedOn, cardDoubles[c * 2]);
             }
             if ((flags & FlagQuoted) == 0 && (flags & FlagTestimonyOnly) == 0
                 && cardInts[off + 2] == personIdx
@@ -668,6 +669,7 @@ internal static class LiveActivityKernel
                     : (cardInts[off + 8] == roleToken && moveRoleCode != MoveRoleEmpty);
                 if (sameRole)
                 {
+                    claimed = true;
                     double hw = cardDoubles[c * 2];
                     if (hw > strength)
                     {
@@ -676,7 +678,9 @@ internal static class LiveActivityKernel
                 }
             }
         }
-        return strength;
+        // Passing on the dead's word declares the Medium too, as far as it was believed (playtest 54238): but only to someone who hasn't heard them
+        // claim it. Told "I'm the Medium" and half believing it, they don't come to believe it by being told more (seed 100004).
+        return claimed ? strength : passedOn;
     }
 
     // --- 1. LiveActivity.routes(...) ---

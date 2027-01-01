@@ -77,5 +77,11 @@ func _walks() -> void:
 	var bare: float = fits.call([saw])
 	check(fits.call([claim, saw]) > 1.5 * bare, "the judge finds a claimed Medium's night out at the victim's home a good deal likelier than anyone's (%.3f, against %.3f)" % [fits.call([claim, saw]), bare])
 	check(is_equal_approx(fits.call([passed, saw]), fits.call([claim, saw])), "and the same for one who has only passed on the dead's word (%.3f)" % fits.call([passed, saw]))
+	# Told they're the Medium and half believing it, hearing more from them doesn't make it likelier (seed 100004, where it cleared the Demon's bluff).
+	var half: Dictionary = claim.merged({"hearing_weight": 0.5}, true)
+	var surely: Dictionary = passed.duplicate()
+	surely.erase("hearing_weight")
+	check(is_equal_approx(fits.call([half, surely, saw]), fits.call([half, saw])) and is_equal_approx(LiveActivity.good_walk_chance([half, surely, saw], "m"), LiveActivity.good_walk_chance([half, saw], "m")),
+		"someone who only half believes their claim doesn't believe it more for what they pass on")
 	var sig := func(cards: Array) -> Array: return LiveActivity._profile_weights_sig_packed(ids.size(), LiveActivity._pack_activity_cards(ids, env.homes, cards, {}, {}))[0]
 	check(sig.call([passed, saw]) != sig.call([passed.merged({"hearing_weight": 0.4}, true), saw]), "the crossing cache tells apart how far they were believed")

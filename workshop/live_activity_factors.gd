@@ -2760,18 +2760,23 @@ static func _profile_weights_sig_packed(n_people: int, packed_cards: Dictionary)
 					has_hw = true
 					break
 			if has_hw:
+				var passed_on: float = 0.0
+				var claimed: bool = false
 				for c in range(card_count):
 					var off: int = c * _CARD_STRIDE
 					var flags: int = ints[off + 1]
 					var kind: int = ints[off]
 					if role_code == 5 and (flags & 4) != 0 and (flags & 1) == 0 and ints[off + 12] == p:
-						hearing = maxf(hearing, dbls[c * 2])   # LiveActivityKernel.RoleHearing
+						passed_on = maxf(passed_on, dbls[c * 2])   # LiveActivityKernel.RoleHearing
 					if (flags & 1) == 0 and (flags & 2) == 0 and ints[off + 2] == p and (kind == 7 or kind == 8):
 						var same_role: bool = (ints[off + 7] == 5) if role_tok == -5 else (ints[off + 8] == role_tok)
 						if same_role:
+							claimed = true
 							var hw: float = dbls[c * 2]
 							if hw > hearing:
 								hearing = hw
+				if not claimed:
+					hearing = passed_on
 		out[p] = [role_code, gift, has_hw, hearing]
 	return out
 

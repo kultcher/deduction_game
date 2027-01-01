@@ -65,12 +65,16 @@ static func role_of(cards: Array, person: String, knowledge: Dictionary = {}) ->
 
 static func role_hearing(cards: Array, person: String, role: String) -> float:
 	var strength = 0.0
+	var passed_on = 0.0
+	var claimed := false
 	for card in cards:
 		if role == "medium" and card.get("relay_source") == person and not card.get("quoted", false):
-			strength = maxf(strength, float(card.get("hearing_weight", 1.0)))   # passing on the dead's word declares the Medium too (playtest 54238)
+			passed_on = maxf(passed_on, float(card.get("hearing_weight", 1.0)))
 		if not card.get("quoted", false) and not card.get("testimony_only", false) and card.get("source", "") == person and card.get("role", "") == role and card.kind in ["claim", "report"]:
+			claimed = true
 			strength = maxf(strength, float(card.get("hearing_weight", 1.0)))
-	return strength
+	# Passing on the dead's word declares the Medium too, but only to someone who hasn't heard them claim it (LiveActivityKernel.RoleHearing).
+	return strength if claimed else passed_on
 
 # --- Routes & Paths ---
 
