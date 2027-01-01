@@ -154,9 +154,20 @@ first reason that fits:
 
 - **It always says it's only an estimate.**
 - **A card is shown only if it moved the chance by at least 5 points.** For one that pointed away from someone, that's their chance, not the Demon's.
-- **When the others were ruled out** (Michael, Dec 30; playtest 80217), it says "mostly by ruling out the others", then "These cards pointed away from ...", starting with the
+- **When the others were ruled out** (Michael, Dec 30; playtest 80217), it says "mostly by ruling out the others", then "These cards pointed away from ..." ("This card" for one), starting with the
   person the player last guessed. It never says "cleared", since someone who isn't the Demon can still be evil. The case for it: without the cards about the Demon, they'd still
   have stood out. A card about the Demon names them, is a night's watch on their block, or is a trace they left.
+- **Why each card pointed away** (Michael, Dec 31; `game/why_away.gd`) goes under it in small type, at most one reason, the first of these that's true:
+  1. "A Minion was hanged that day, so the Vindictus couldn't be seen that night, and this says they were."
+  2. "The Demon came to their door that night, so it wasn't them."
+  3. "There was a murder that night, and you never saw them leave home." (the player's lookout), or "... and this says they were home."
+  4. "This said they weren't the Demon." (a Seer or Gainsayer), or "This didn't count them among the evil." (a Dowser's none)
+  5. "This said they might be the Revenant, and a Minion isn't the Demon." (whichever Minion it named)
+  6. "Only good people carry a Burden, and this said they did." (or "... one of these two did.")
+  7. "It matches the gift they claimed."
+
+  Many cards have no short true reason, and show none. Murders and attacks count only when they were the work of the Demon there is now: staying home says nothing on a night the
+  Maniac did the killing, or in a game whose Demon is a Hexer, who needn't go out.
 - **A win shows nothing.**
 
 **Over 50 lost bot games,** setting aside whether the player already knew, the board pointed to the Demon in 24, an innocent in 12, someone else evil in 7, and nobody in

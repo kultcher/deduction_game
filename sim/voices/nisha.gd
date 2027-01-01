@@ -268,6 +268,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "The part that carries it, for me, is {cause}.",
 	"reason_two": "Two parts carry it: {cause}, and {second} beside it.",
+	"reason_clash": "Two parts carry it: {cause} and {second}. They pull against each other.",
 	"reason_beside_own": "I already knew something, and your case meets it. That's the link I was missing.",
 	"reason_together": "No single part carries it. It's how each one bears on the rest.",
 	"reason_cards_against": "Look again at {cause}, though. It leads me the other way.",
@@ -409,6 +410,7 @@ const LINES = {
 	"ward_thanks_quiet": "The Demon didn't come for me.",
 	"ward_thanks_other_victim": "I wish it could have helped {name} as well.",
 	"sighting_borrowed_face": "But {name} is proven good. If it wasn't {name} I saw, then someone was wearing their face. Who?",
+	"sighting_hanged_lead": "{subject} is hanged, but I left something out. I saw them out one night:",
 	"own_face_watch": "I watched {block} {when} and saw myself out there. I was on watch, so it wasn't me: a Changeling's wearing my face.",   # Michael, Dec 22
 	"own_face_seen": "I saw someone with my face on {block} {when}. It wasn't me, and only a Changeling could manage that.",   # Michael, Dec 22
 	"own_face_answer": "The one on {block} {when} was a Changeling. I can say so for certain: I saw it that night, and it had my face.",   # Michael, Dec 22

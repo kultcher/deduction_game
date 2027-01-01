@@ -774,6 +774,7 @@ static func _volunteer_night_sightings(w, n, lines: Array, facts: Array, bump: f
 		"threshold_parts": {"base": Tuning.Meeting.VOLUNTEER_SIGHTING_BASE, "paranoia": -panic}, "gate": "Indiscretion + Confidence threshold; eligible untold sightings still require disclosure/cover checks; no random draw"})
 	if score < threshold: return
 	var groups: Array = []
+	var hanged: Dictionary = {}   # someone hanged on an earlier day -> what's said of them, on its own
 	var told: Array = []
 	for b in n.beliefs:
 		if b.get("kind", "") != "saw" or b.get("phase", -1) != C.NIGHT or b.get("day", -1) < 0 or b.day >= w.day or not w.by_id.has(b.get("who", "")): continue
@@ -782,10 +783,25 @@ static func _volunteer_night_sightings(w, n, lines: Array, facts: Array, bump: f
 		n.told_to[_town_sighting_key(n, b)] = true
 		told.append(b)
 		MindWithheld.note_shared(w, n, {"role": "", "day": int(b.day)}, "public")  # a sighting held back from a Call on, now told
-		_add_observation(groups, report.observation)
+		var seen = w.by_id[b.who]
+		var gone: bool = not seen.alive and str(seen.death_cause) == "executed" and int(seen.death_day) < w.day and int(b.day) < int(seen.death_day)   # not their face, seen since
+		_add_observation(hanged.get_or_add(seen.id, []) if gone else groups, report.observation)
 		facts.append(report.fact)
 		w.dlog.add("volunteer_sighting", n.id, b.who, {"night": b.day, "block": b.block, "score": score, "threshold": threshold})
 	lines.append_array(_observation_lines(n, groups, "town", "volunteer", not lines.is_empty()))
+	# Someone already hanged gets a lead of its own, so it's plain why it's said now, and it doesn't sound like a defence of them
+	# (playtest 90566; the words approved by Michael, Dec 31).
+	for id in hanged:
+		var lead: Dictionary = say_voiced(n, "sighting_hanged_lead", "We've hanged %s already, but I saw them out one night:" % w.by_id[id].name, {"subject": w.by_id[id].name})
+		var said: Array = _observation_lines(n, hanged[id], "town", "volunteer", true)
+		for key in ["text", "statement"]:
+			if said[0].has(key):
+				var rest: String = str(said[0][key])
+				var first: String = rest.get_slice(" ", 0)
+				if first != "I" and not w.npcs.any(func(o): return first.begins_with(o.name)):
+					rest = rest[0].to_lower() + rest.substr(1)   # it goes on from the lead's colon
+				said[0][key] = "%s %s" % [lead.get(key, lead.text), rest]
+		lines.append_array(said)
 	lines.append_array(load("res://sim/borrowed_face.gd").after(w, n, told))
 
 ## Who else, as far as n knows, claims `role`: a public claim, or one n heard of (gossip, a

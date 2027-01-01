@@ -271,6 +271,7 @@ const LINES = {
 	# What moved them, after their answer to a case: approved by Michael, Dec 23.
 	"reason_cards": "It was {cause} that struck me, right to the heart!",
 	"reason_two": "It was {cause}, and then {second}! One alone I might have doubted, but the two together!",
+	"reason_clash": "It was {cause}, and then {second}! They cry out against each other!",
 	"reason_beside_own": "I knew something already, and when you spoke, oh, the two rang out together!",
 	"reason_together": "No single word of it, but all at once, like every bell in town!",
 	"reason_cards_against": "Oh, but {cause} drags my thoughts the other way!",
@@ -414,6 +415,7 @@ const LINES = {
 	"ward_thanks_quiet": "And the Demon stayed away, heaven be praised!",
 	"ward_thanks_other_victim": "Oh, but it could do nothing for poor {name}, heaven help them!",
 	"sighting_borrowed_face": "But {name} is proven good! Then what was it I saw, wearing that dear face like a mask?",
+	"sighting_hanged_lead": "{subject} has gone to the rope, but this haunts me still! I saw them abroad one night:",
 	"own_face_watch": "I watched {block} {when}, and beheld myself, walking! A Changeling goes about in my face! Oh, it chills the blood!",   # Michael, Dec 22
 	"own_face_seen": "I saw my own face upon {block} {when}, and no soul of mine behind it! A Changeling walks among us!",   # Michael, Dec 22
 	"own_face_answer": "It was not I on {block} {when}! It was a Changeling, and I saw it with these very eyes, wearing my face!",   # Michael, Dec 22

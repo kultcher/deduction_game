@@ -22,7 +22,7 @@
   most of what holds someone back for its being early falls away, evil included. It doesn't touch the gifts that wait for something or stay hidden.
 - Someone claims at once if another person claims their gift.
 - Everyone is much readier with four or fewer alive.
-- Someone who has promised to tell the player first waits for that.
+- Someone who has promised to tell the player first waits for that. **The exception is a Veteran who has just survived an attack** (Michael, Dec 31): it tells the town regardless.
 - An open person still comes out sooner than a private one. Today that, and how calm someone stays under pressure, are the only traits that count.
 
 **With the player** (Michael, Dec 31):
@@ -61,10 +61,12 @@
 | **Seer** | Day 3 at the earliest | A "yes", and more so several that point at one person | |
 | **Sexton** | Once it has walked | | Doesn't volunteer it before then |
 | **Surveyor** | Day 1 | | |
-| **Veteran** | As late as possible, or it baits | | |
+| **Veteran** | As late as possible, or it baits | Surviving an attack: it always comes out at the next meeting (Michael, Dec 31). *Built separately, see below* | |
 | **Warden** | Day 3 at the earliest | | Prefers to stay hidden longer |
 
-**Not covered:** the Dowser, since Michael expects it will probably go. It keeps today's timing until that's settled.
+**The Veteran's attack is built separately** (Michael, Dec 31). Always coming out after surviving one isn't part of the timing version being measured now. It goes in Beadle's batch with the other Warden, Martyr, Sexton and Veteran changes, after the Psychologist's. See [the role](../roles/veteran.md).
+
+**Not covered:** the old Dowser. The Diviner is replacing it and taking its name (Michael, Dec 31), and keeps the Diviner's row above.
 
 ## The Coroner's special rules
 

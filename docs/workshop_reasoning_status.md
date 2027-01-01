@@ -903,6 +903,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-30 (two clues that clash; Michael, Dec 30; playtest 57096):** A listener moved by two cards contradicting each other said "I might have doubted one, but not the two
+  together". → The reason says when the pair makes one of its tellers look worse (`ReplyReason._clash`, Lantern's test), and each voice has a line for it. Wording only: no
+  judgement is run or changed. Golden doesn't move.
 - **2026-12-30 (a Lamplighter's answer, who couldn't have been out; Michael, Dec 30; playtest 80217):** A role with no work that night was missing from the
   choices without a word, so the Medium looked forgotten. → It's shown greyed, with the rule that keeps it in on hover: "The Medium only goes out once the Demon has
   killed." (`LampAnswer.with_resting`). It can't be chosen, and no judgement changes. The reason is never a fact about a real holder. Golden doesn't move.
@@ -1448,6 +1451,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   Demon goes unseen. Missing someone doesn't clear them of being it, seeing them nearly does, and everyone else reads as on any night. Other scripts are unchanged. `test_vindictus_judge`.
 - **2026-12-30 (one love, one confession; found by Lantern in seed 300009):** An Unrequited who told the town of their love, and gave it again in their defence when nominated, was remembered as confessing twice, because the defence left out whom they
   love. The second counted against them all over again. → The defence names the beloved, and a listener who already holds a confession, of any Burden, doesn't count it again. Verified with `test_burden_heard`.
+- **2026-12-30 (a faint reason isn't given as the real one; Michael, Dec 30; playtest 80217, note 7):** Odette nominated Edda over a reading that had hardly moved them, because it was the only clue naming Edda. What had done it, three of Merritt's Dowser readings, never
+  names Edda, so it couldn't be cited. → Where the best clue a person can name did less than a fifth of their suspicion (`REASON_FAINT_SHARE`), and one group of clues did more than everything they can name, they say it's the reports considered together
+  first, and the clue after it. The same goes when all they could name is how someone carried themselves. A stated reason brings its clues back to the town, so others can weigh different ones. `test_outweighed_reason`.
 - **2026-12-30 (a case freshens only what tells against its target, for the target alone; Michael, Dec 29 and 30):** Citing one old night clue against someone brought back everything weighed with it, their alibis included, so a case could leave its target less suspected. → What
   speaks for the accused stays as faded as it was, for them alone; for everyone else the clues are fresh, as before. A clue the case itself brings still counts, even in the target's favour. It covers the player's cases, and the reasons people give when they
   accuse or nominate. A case can still end a point or two lower where the freshened clues tell against others, or where its own clues say less together than apart. `test_case_freshens`.
