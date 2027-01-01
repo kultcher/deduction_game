@@ -13,6 +13,7 @@ const Dialogue = preload("res://sim/dialogue.gd")
 const Voices = preload("res://sim/dialogue_voices.gd")
 const WP = preload("res://game/workshop_presentation.gd")
 const Mind = preload("res://sim/mind.gd")
+const Bundles = preload("res://game/response_bundles.gd")
 
 var checks := 0
 var fails := 0
@@ -130,6 +131,18 @@ func _lines(w, l, t, conc: Dictionary) -> void:
 	check(str(rc.reply_key) == "present_circumstantial_only" and str(rc.get("vote_reply", "")) == "no_hang", "said after \"only circumstantial\": %s" % rc.text)
 	var ra: Dictionary = Presentations.render_workshop_reply(w, l, conc, [t.id], assessment, {"people": [], "listener": {}}, {"selected": ["c1"]}, "reject", true, false, "canonical", {}, null, "would_hang")
 	check(str(ra.reply_key) == "present_already" and str(ra.get("vote_reply", "")) == "", "someone who believed it already says so instead: %s" % ra.text)
+	# A case that clashes with what they know, or with itself, but still moved them: the full reply says it clashes, and the short one that
+	# they wouldn't hang them, not plain agreement (playtest 54238: Edda's "That's the size of it", then her vote against hanging Jory).
+	for status in ["unresolved", "inconsistent"]:
+		var clash: Dictionary = assessment.duplicate(true)
+		clash.reasoning.status = status
+		clash.reasoning.support_exhausted = true
+		clash.reasoning.support_tested = 0
+		for vote in ["no_hang", ""]:
+			var rk: Dictionary = Presentations.render_workshop_reply(w, l, conc, [t.id], clash, {"people": [], "listener": {}}, {"selected": ["c1"]}, "accept", false, false, "canonical", {}, null, vote)
+			check(str(rk.reply_key) == {"unresolved": "present_clashes_own", "inconsistent": "present_conflict_weighing"}[status] and str(rk.get("vote_reply", "")) == vote, "%s, %s: %s" % [status, vote if vote != "" else "plain", rk.text])
+			var short: String = Bundles.chime({"id": l.id, "stance": "accept", "vote_reply": str(rk.get("vote_reply", ""))}, 0, t.id)
+			check((short == str(Voices.VOICES[l.id]["chime_no_hang"])) == (vote != ""), "and in the strip: %s" % short)
 	# A case that tells against itself, naming someone else or nobody: they say how they'd vote last of all, after their reason, and only when they'd still
 	# hang its subject (Michael, Dec 27; playtest 76676, Nisha on Constance).
 	var against: Dictionary = assessment.duplicate(true)

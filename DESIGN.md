@@ -939,7 +939,7 @@ The meeting's `present` is the same act in public. There, and on a nomination, e
   `-`. Shared between the grid and the Card List.
 - **Overlays** (minimized by default, movable, resizable, from a bottom-left dock): Card
   List, Profile, Notes, Roles. A shared right-click menu on any card offers Add to Case
-  Workshop and Hide/Unhide (Delete and Unpin for filed cases).
+  Workshop and Hide/Unhide. A filed case can't be deleted (Michael, Dec 31).
 - **The Case Workshop** (`ui/workshop_drawer.gd`, `ui/live_case_workshop.gd`) is a sheet
   over the board's right edge: a handle by default, free drag with snaps at half and full
   width. Double-click, drag or right-click adds a card; dragging it back out (or
@@ -1879,7 +1879,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     double claim. The new gift must explain every night it's known to have been out, or it stands firm. The sharper its Insight, the sooner it does it, and never while
     nominated. The old readings fall, whoever they named is relieved, and everyone who heard trusts it less, most of all those who had acted
     on the lie. Good people use the same act to take back a safety lie (below).
-  - **The Martyr's declaration:** an evil soul that declares switches its bluff to Martyr.
+  - **Never to the Martyr,** unless it's in evil's own pool (Michael, Dec 31): only one whose bluff is already the Martyr declares.
 
   **Not going ahead:** switching just because another gift would serve better (closed unbuilt, Michael, Nov 20).
 - **Throw a teammate under the bus** beyond what the override gives: a pressured minion

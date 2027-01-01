@@ -784,7 +784,7 @@ const DELIBERATION_CASE_VERBS = ["present", "press", "done", "nominate", "call",
 const DELIBERATION_LIGHT_VERBS = ["wait", "bye", "leave", "gossip", "vote"]
 ## The commands that only show something or note it down, so they always run at once. Everything else goes to the worker thread, with the
 ## popup if it's slow: a command nobody has listed can't freeze the window (Michael's playtest 97629, Days 4 and 5: `hear` took 32 s).
-const INSTANT_VERBS = ["help", "?", "h", "fallbacks", "look", "l", "map", "m", "town", "board", "b", "hide", "unhide", "delete", "showhidden",
+const INSTANT_VERBS = ["help", "?", "h", "fallbacks", "look", "l", "map", "m", "town", "board", "b", "hide", "unhide", "showhidden",
 	"link", "conclude", "deduce", "note", "guess", "theory", "profile", "p", "roles", "script", "tools", "log", "grimoire"]
 
 func _deliberation_bucket(cmd: String) -> String:

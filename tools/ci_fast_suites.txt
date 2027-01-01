@@ -179,6 +179,7 @@ test_lied_about_other
 test_lied_gossip
 test_lied_nominate
 test_lied_rebuttal
+test_live_activity_per_night_cache
 test_location_art
 test_location_solver
 test_log_jump_headlines
@@ -198,6 +199,7 @@ test_map_return
 test_map_scene_marks
 test_map_shortcuts
 test_marked_role_weight
+test_martyr_bluff
 test_martyr_failed_save
 test_mechanics_claims
 test_mechanics_conclusions
