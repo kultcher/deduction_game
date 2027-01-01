@@ -88,9 +88,8 @@ func _broken(w, dd, targets: Array) -> void:
 				elif it.type == "reading":
 					bad = _wrong(w, dd, it.entry)
 					var d: Dictionary = it.entry.data
-					var evil: int = d.get("group", []).filter(func(id): return w.by_id[id].is_evil()).size()
-					if it.entry.role == "dowser" and int(d.count) == evil:
-						bad = "a true count"
+					if it.entry.role == "dowser" and bool(d.yes) == d.group.any(func(id): return C.role_def("dowser").is_minion_now(w, w.by_id[id])):
+						bad = "a true answer"
 				if bad != "":
 					bad_broken.append("%s, %s: %s" % [how, bad, it])
 	# One who could have seen nobody and distrusted everyone living (injected): no distrust to make up, so nothing is named.

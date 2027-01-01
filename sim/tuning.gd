@@ -2092,8 +2092,8 @@ class Workshop:
 	## a nomination's 0.4, about one disclosure tier). The rise is how far the case's cards,
 	## read by themselves, lift its subject for the average listener; times this, up to the
 	## cap, then the venue's share above. Measured Nov 14 on fresh 10-NPC games: a lone
-	## Dowser "1 of these 2" lifts its subject 6 to 8 points, a lone Seer "yes" on a pair 3,
-	## a Dowser "1 of these 3" about 1.
+	## Seer "yes" on a pair lifts its subject 3 points (the first Dowser's "1 of these 2" 6 to 8,
+	## and its "1 of these 3" about 1; that gift was replaced Dec 31).
 	const SUSPICIOUS_PRESSURE_CONNECTIONS_SCALE = 4.0
 	const SUSPICIOUS_PRESSURE_CONNECTIONS_CAP = 0.5
 

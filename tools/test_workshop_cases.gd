@@ -32,7 +32,10 @@ func _init() -> void:
 	print("no survey: %.3f -> %.3f strength %.4f vs %.4f" % [no_survey.case_eval.prior, no_survey.case_eval.posterior, no_survey.strength, three.strength])
 	# CaseEval: for this listener (every source 30% likely evil by the base rate) the
 	# Surveyor adds little to Rumormonger + Dowser, so only the surviving route is checked.
-	check(no_survey.strength > 0, "doubting Bart's reading preserves the independent Dowser route")
+	var neither = c.duplicate(true)
+	neither.cards.erase("dowse")
+	var rumor_only = Jury.evaluate(view, neither, listener.duplicate(true))
+	check(no_survey.strength > rumor_only.strength, "doubting Bart's reading preserves the independent Dowser route (%.4f with it, %.4f without)" % [no_survey.strength, rumor_only.strength])
 	listener.reading_reliability[Solver.semantic_key(Solver.card_by_id(view, "rumor"))] = 0.0
 	var no_rumor = Jury.evaluate(view, c, listener.duplicate(true))
 	check(no_rumor.case_eval.posterior < 0.999, "doubting the shared Rumormonger reading breaks both proof routes")

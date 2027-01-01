@@ -251,9 +251,12 @@ func _repeat_reading(clash: bool) -> void:
 	check(r.nights == ([2] if clash else []), "only the contradictory reading crosses the trigger (day 2 margin %+.4f)" % margin)
 	for day in [1, 2, 3]:
 		var prior: float = r.prior.get(day, 0.0)
-		var rises: bool = clash and day == 2
-		check(prior > 0.0 and (r.judged[day] > prior if rises else r.judged[day] < prior),
-			"day %d doubt moves %s its prior" % [day, "above" if rises else "below"])
+		if clash and day != 2:
+			# Two days' "no" against one "yes", each wrong three times in four if turned: the two stay about as sure as they were.
+			check(prior > 0.0 and absf(r.judged[day] - prior) < 0.02, "day %d doubt stays by its prior (%.3f, %.3f)" % [day, r.judged[day], prior])
+			continue
+		check(prior > 0.0 and (r.judged[day] > prior if clash else r.judged[day] < prior),
+			"day %d doubt moves %s its prior" % [day, "above" if clash else "below"])
 
 
 # A contradictory sequence of own readings would be impossible without poison. Instead compare a legal bluff against the
@@ -291,7 +294,7 @@ func _archivist(poison_possible: bool, clash: bool) -> void:
 	w.day += 1
 	w.phase = C.MORNING
 	teller.loc = n.loc
-	n.npc_trust[teller.id] = 0.8
+	n.npc_trust[teller.id] = 0.6
 	var expected_id: String = Mind.WorkshopLedger.reading(teller.id, e, teller.id).id
 	Social._deliver(w, teller, n, {"kind": "reading", "entry": e, "about": "", "from": teller.id,
 		"key": "reading:%d:%s" % [e.day, e.role], "lie": true})

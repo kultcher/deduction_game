@@ -56,7 +56,7 @@ func _read(g, source, role: String, day: int, data: Dictionary) -> int:
 func _proof(g) -> int:
 	var p: Array = g.w.npcs
 	var rumor = _read(g, p[1], "rumormonger", 0, {"pair": [p[4].id, p[5].id], "secret": "marked"})
-	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "yes": true, "block": "market"})
+	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[0].id], "yes": true, "block": "market"})
 	return GameBoard.file_deduction(g, {"type": "evil", "a": p[3].id}, [rumor, dowser])
 
 func _insight() -> void:
@@ -103,12 +103,10 @@ func _insight() -> void:
 		Mind.refresh_beliefs(g.w, n, "new date, original alignment unchanged")
 		# The connections model (purge phase 2): a presented case fades by the day, so the
 		# people it named drop a little at the new date and the others take up the slack. A
-		# second award would raise them instead. Measured as the group: the ones the case only
-		# mentions can take up a sliver of the slack from its subject (Nov 20, +0.001 on 692).
-		var named: Array = [g.w.npcs[3].id, g.w.npcs[4].id, g.w.npcs[5].id]
-		var named_sum = func(m: Dictionary) -> float:
-			return named.reduce(func(acc, id): return acc + float(m[id]), 0.0)
-		check(n.workshop_state.theories == theories and named_sum.call(n.suspicion) <= named_sum.call(beliefs) + 0.000001, "day advance does not reset original-alignment theories or award evidence again")
+		# second award would raise them instead. Measured on its subject, whom the Dowser's reading names: the pair one of whom is
+		# Marked are cleared by it, so they rise as it fades.
+		var subject: String = g.w.npcs[3].id
+		check(n.workshop_state.theories == theories and float(n.suspicion[subject]) <= float(beliefs[subject]) + 0.000001, "day advance does not reset original-alignment theories or award evidence again")
 		if insight < 0.2:
 			n.traits.insight = 0.9
 			var revised = GamePresentation._evaluate_deduction(g, n, g.board[number - 1], 1.0, false)
@@ -214,7 +212,9 @@ func _registration() -> void:
 	var g2 = _game()
 	var p2: Array = g2.w.npcs
 	var n2 = p2[0]
-	var first = _proof(g2)
+	# A crowd of the two of them: each is as much what the reading is about as the other.
+	var first = GameBoard.file_deduction(g2, {"type": "evil", "a": p2[3].id}, [_read(g2, p2[1], "rumormonger", 0, {"pair": [p2[4].id, p2[6].id], "secret": "marked"}),
+		_read(g2, p2[2], "dowser", 1, {"group": [p2[3].id, p2[5].id], "yes": true, "block": "market"})])
 	GamePresentation._evaluate_deduction(g2, n2, g2.board[first - 1], 1.0, false)
 	var before2 = n2.suspicion.duplicate(true)
 	# The premise's type doesn't move beliefs: the same cards argued as "demon" about the same

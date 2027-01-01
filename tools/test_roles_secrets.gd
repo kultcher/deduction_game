@@ -410,7 +410,7 @@ func _test_marked_count_weight() -> void:
 	for i in range(10):
 		people.append({"id": C.CAST[i].id, "name": C.CAST[i].name, "home": C.BLOCKS.keys()[i % 4], "alive": true})
 	var D: String = people[0].id
-	var grp: Array = [people[1].id, people[2].id, people[3].id]
+	var grp: Array = [people[1].id, people[2].id]
 	var view: Dictionary = {"people": people, "evil_count": 3, "alignment_epoch": "Original alignment",
 		"world_options": {"modifiers": ["delusional", "marked", "ill_omened", "unrequited"], "roles": true, "identities": true, "bluffs": true}}
 	var claim: Dictionary = {"id": "mcc", "fact_id": "mcc", "kind": "claim", "source": D, "subject": D, "role": "dowser", "observed_at": {"day": 1, "phase": "morning"}, "text": "claims Dowser"}
@@ -440,5 +440,5 @@ func _test_marked_count_weight() -> void:
 	var on1: float = marked_after.call(rep.call(true), true)
 	Solver.marked_count_weighting = true
 	preload("res://workshop/caches.gd").clear_all()
-	print("yes on a group of 3, member Marked: %.3f taken either way in full, %.3f weighed" % [off1, on1])
+	print("yes on two people, member Marked: %.3f taken either way in full, %.3f weighed" % [off1, on1])
 	_check(on1 < off1 * 0.8, "a Dowser's yes is explained by a Marked member less readily once the registration is weighed (%.3f against %.3f)" % [on1, off1])

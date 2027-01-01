@@ -28,7 +28,8 @@ func _init() -> void:
 	n.role = "warden"
 	var source = g.w.npcs.filter(func(p): return p != n)[0]
 	var target = g.w.npcs.filter(func(p): return p != n and p != source)[0]
-	var entry = {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [target.id, source.id], "yes": true, "block": "market"}}
+	var bystander = g.w.npcs.filter(func(p): return p != n and p != source and p != target)[0]
+	var entry = {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [target.id, bystander.id], "yes": true, "block": "market"}}
 	var card = GameBoard.add_card(g, {"kind": "info", "source": source.id, "day": 1, "phase": 0, "role": "dowser", "data": entry.data, "text": "Two evil pings"})
 	var ded = GameBoard.file_deduction(g, {"type": "evil", "a": target.id}, [card])
 	var native_before = n.suspicion.duplicate(true)
@@ -164,12 +165,12 @@ func _advanced() -> void:
 		n.role = "warden"
 		var source = g.w.npcs.filter(func(p): return p != n)[0]
 		var target = g.w.npcs.filter(func(p): return p != n and p != source)[0]
-		var card = GameBoard.add_card(g, {"kind": "info", "source": source.id, "day": 1, "phase": 0, "role": "dowser", "data": {"group": [source.id, target.id], "yes": true, "block": "market"}, "text": "First report"})
+		var card = GameBoard.add_card(g, {"kind": "info", "source": source.id, "day": 1, "phase": 0, "role": "dowser", "data": {"group": [target.id, g.w.npcs.filter(func(p): return p != source and p != target)[0].id], "yes": true, "block": "market"}, "text": "First report"})
 		var ded = GameBoard.file_deduction(g, {"type": "evil", "a": target.id}, [card])
 		GamePresentation._evaluate_deduction(g, n, g.board[ded - 1], 1.0, false)
 		check(n.workshop_state.active, "%d-person town supports a shared presentation" % size)
 		var previous_fact: String = _without_town(g, n.workshop_state.facts)[0]
-		var other = GameBoard.add_card(g, {"kind": "info", "source": source.id, "day": 2, "phase": 0, "role": "dowser", "data": {"group": [source.id, target.id], "yes": false, "block": "market"}, "text": "Later report"})
+		var other = GameBoard.add_card(g, {"kind": "info", "source": source.id, "day": 2, "phase": 0, "role": "dowser", "data": {"group": [target.id, g.w.npcs.filter(func(p): return p != source and p != target)[0].id], "yes": false, "block": "market"}, "text": "Later report"})
 		g.board[ded - 1].supports = [other]
 		GamePresentation._evaluate_deduction(g, n, g.board[ded - 1], 1.0, false)
 		check(n.workshop_state.active and _without_town(g, n.workshop_state.facts).size() == 1 and previous_fact not in n.workshop_state.facts and _without_town(g, n.workshop_state.facts)[0] == Shared.Evidence.normalize_card(g.board[other - 1]).id, "re-presenting a revised case replaces its exclusive old evidence in a %d-person town even when bounded conviction is unresolved" % size)

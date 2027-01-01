@@ -196,13 +196,13 @@
 						"claim_id": "claim_dowser",
 						"data": {
 							"block": "market",
-							"count": 3,
 							"group": [
 								"nisha",
 								"hollis",
 								"merrin",
 								"lian"
-							]
+							],
+							"yes": true
 						},
 						"event_ids": [
 							"report:fenwick:dowse"
@@ -230,7 +230,7 @@
 						},
 						"role": "dowser",
 						"source": "fenwick",
-						"text": "Fenwick Dowser: 3 evil of Nisha / Hollis / Merrin / Lian"
+						"text": "Fenwick Dowser: a Minion among Nisha / Hollis / Merrin / Lian"
 					},
 					{
 						"acquired_day": 2,
@@ -988,13 +988,13 @@
 						"claim_id": "claim_dowser",
 						"data": {
 							"block": "market",
-							"count": 1,
 							"group": [
 								"nisha",
 								"hollis",
 								"merrin",
 								"lian"
-							]
+							],
+							"yes": false
 						},
 						"event_ids": [
 							"report:fenwick:dowse"
@@ -1022,7 +1022,7 @@
 						},
 						"role": "dowser",
 						"source": "fenwick",
-						"text": "Fenwick Dowser: 1 evil of Nisha / Hollis / Merrin / Lian"
+						"text": "Fenwick Dowser: no Minion among Nisha / Hollis / Merrin / Lian"
 					},
 					{
 						"acquired_day": 2,
@@ -1495,13 +1495,13 @@
 						"claim_id": "claim_dowser",
 						"data": {
 							"block": "market",
-							"count": 1,
 							"group": [
 								"nisha",
 								"hollis",
 								"merrin",
 								"lian"
-							]
+							],
+							"yes": false
 						},
 						"event_ids": [
 							"report:fenwick:dowse"
@@ -1529,20 +1529,20 @@
 						},
 						"role": "dowser",
 						"source": "fenwick",
-						"text": "Fenwick Dowser: 1 evil of Nisha / Hollis / Merrin / Lian"
+						"text": "Fenwick Dowser: no Minion among Nisha / Hollis / Merrin / Lian"
 					},
 					{
 						"acquired_day": 3,
 						"claim_id": "claim_dowser",
 						"data": {
 							"block": "market",
-							"count": 3,
 							"group": [
 								"nisha",
 								"hollis",
 								"merrin",
 								"lian"
-							]
+							],
+							"yes": true
 						},
 						"event_ids": [
 							"recovered-dowse"
@@ -1570,7 +1570,7 @@
 						},
 						"role": "dowser",
 						"source": "fenwick",
-						"text": "Fenwick Dowser: 3 evil of Nisha / Hollis / Merrin / Lian"
+						"text": "Fenwick Dowser: a Minion among Nisha / Hollis / Merrin / Lian"
 					},
 					{
 						"acquired_day": 1,
@@ -1913,13 +1913,13 @@
 						"claim_id": "claim_dowser",
 						"data": {
 							"block": "market",
-							"count": 3,
 							"group": [
 								"nisha",
 								"hollis",
 								"merrin",
 								"lian"
-							]
+							],
+							"yes": true
 						},
 						"event_ids": [
 							"report:fenwick:dowse"
@@ -1947,7 +1947,7 @@
 						},
 						"role": "dowser",
 						"source": "fenwick",
-						"text": "Fenwick Dowser: 3 evil of Nisha / Hollis / Merrin / Lian"
+						"text": "Fenwick Dowser: a Minion among Nisha / Hollis / Merrin / Lian"
 					},
 					{
 						"acquired_day": 2,
@@ -3118,13 +3118,13 @@
 						"claim_id": "claim_dowser",
 						"data": {
 							"block": "market",
-							"count": 3,
 							"group": [
 								"nisha",
 								"hollis",
 								"merrin",
 								"lian"
-							]
+							],
+							"yes": true
 						},
 						"event_ids": [
 							"report:fenwick:dowse"
@@ -3152,7 +3152,7 @@
 						},
 						"role": "dowser",
 						"source": "fenwick",
-						"text": "Fenwick Dowser: 3 evil of Nisha / Hollis / Merrin / Lian"
+						"text": "Fenwick Dowser: a Minion among Nisha / Hollis / Merrin / Lian"
 					},
 					{
 						"acquired_day": 2,
@@ -3900,13 +3900,13 @@
 						"claim_id": "claim_dowser",
 						"data": {
 							"block": "market",
-							"count": 3,
 							"group": [
 								"nisha",
 								"hollis",
 								"merrin",
 								"lian"
-							]
+							],
+							"yes": true
 						},
 						"event_ids": [
 							"report:fenwick:dowse"
@@ -3934,7 +3934,7 @@
 						},
 						"role": "dowser",
 						"source": "fenwick",
-						"text": "Fenwick Dowser: 3 evil of Nisha / Hollis / Merrin / Lian"
+						"text": "Fenwick Dowser: a Minion among Nisha / Hollis / Merrin / Lian"
 					},
 					{
 						"acquired_day": 2,

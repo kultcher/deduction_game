@@ -25,7 +25,8 @@ func _run() -> void:
 	check(accusation.cards.size() == 5 and accusation.disputes.size() == 1, "mockup compiles the reading chain and challenged alibi into one case")
 	check(s.validate_case(accusation) == "", "canvas case passes the same input validation as list cases")
 	var analysis = Solver.analyze(board.view, accusation)
-	check(analysis.compatible == 2 and analysis.movement_ok and analysis.errors.is_empty(), "quoting a challenged alibi no longer asserts home and out together")
+	# Eight towns since the Dowser says only that someone was there (two with the first Dowser's count of three: Dec 31).
+	check(analysis.compatible == 8 and analysis.movement_ok and analysis.errors.is_empty(), "quoting a challenged alibi no longer asserts home and out together")
 	var roots = board.compile(hollis)
 	check(roots.cards == ["dowse", "rumor", "survey"], "Merritt's shared links contribute one original report")
 	var flat = Model.new(board.view)

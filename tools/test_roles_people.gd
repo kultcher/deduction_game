@@ -184,7 +184,7 @@ func _test_dowser_public_area_fix() -> void:
 	var dw = goods[0]
 	var g1 = goods[1]
 	var g2 = goods[2]
-	var ev = w.demon()
+	var ev = w.evil_team().filter(func(m): return m.id != w.demon_id)[0]   # a Minion: the gift would name it, were it there
 	chunk2_world_mask_roles__give(w, dw, "dowser")
 	w.day = 1
 	w.phase = C.MORNING
@@ -196,6 +196,7 @@ func _test_dowser_public_area_fix() -> void:
 	_check(C.role_def("dowser").generate_reading(w, dw, {"day_phase": true}, Mind).is_empty(),
 		"Dowser at home produces no reading even when blockmates live on the same block")
 
+	dw.dowsed_day = -1   # whatever its own day gave it in the deal
 	# Dowser at Tavern (Square), 1 good at Well (Square), evil at home on Square -> only 1 other in public (< 2).
 	dw.loc = "tavern"
 	g1.loc = "well"
@@ -204,12 +205,12 @@ func _test_dowser_public_area_fix() -> void:
 	_check(C.role_def("dowser").generate_reading(w, dw, {"day_phase": true}, Mind).is_empty(),
 		"Dowser in public ignores blockmates at home when fewer than 2 others are in public")
 
-	# Add g2 at Tavern (Square) while evil remains at home on Square -> reads [g1, g2] with count 0!
+	# Add g2 at Tavern (Square) while evil remains at home on Square -> reads [g1, g2]: no Minion!
 	g2.loc = "tavern"
 	var r: Dictionary = C.role_def("dowser").generate_reading(w, dw, {"day_phase": true}, Mind)
 	var grp: Array = r.get("data", {}).get("group", [])
-	_check(grp.size() == 2 and g1.id in grp and g2.id in grp and ev.id not in grp and int(r["data"].get("count", -1)) == 0,
-		"Dowser counts only public-area townsfolk on the block and excludes evil at home")
+	_check(grp.size() == 2 and g1.id in grp and g2.id in grp and ev.id not in grp and r["data"].get("yes") == false,
+		"Dowser counts only public-area townsfolk on the block and excludes evil at home (%s)" % str(r))
 
 	# Evil Dowser bluffer also requires public presence and excludes homebodies:
 	ev.dowsed_day = -1

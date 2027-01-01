@@ -68,7 +68,7 @@ static func game_honest_causes(case_script) -> Array:
 ## gift (except an unrelayed Registrar Night 0 register, which is always valid), the
 ## Medium's passing-on included. A Red Herring fools only a gift that registers one, and
 ## a Marked soul only a gift that registers it, on any reading but one that only speaks for
-## people (a Dowser's nought, a Seer's "no"): a soul registering as evil can't make those.
+## people (a Dowser's "no Minion", a Seer's "no"): a soul registering as evil can't make those.
 ## A reading that names no one either way, such as a Surveyor's block parity, can come from
 ## a Marked registration (Codex on #296).
 static func cause_reaches(cause: String, card: Dictionary, transmission: bool = false) -> bool:

@@ -2979,7 +2979,7 @@ static func _keep_frame(w, n, entry: Dictionary, alternatives: Callable, s: Stri
 		return {"entry": e2, "why": str(alt.get("why", ""))}
 	return {}
 
-## No evil plant clears the Demon frame (Michael, Dec 12: a Seer "no", a Dowser's 0, a Clerk's word
+## No evil plant clears the Demon frame (Michael, Dec 12: a Seer "no", a Clerk's word
 ## never speak for them). Returns {} when the reading doesn't clear it; else {"entry"} for another
 ## of the gift's readings that doesn't, or {"entry", "held": true} to keep this one quiet.
 static func _spare_demon_frame(w, n, entry: Dictionary, alternatives: Callable) -> Dictionary:
