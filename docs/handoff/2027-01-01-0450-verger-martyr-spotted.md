@@ -1,6 +1,6 @@
 # Evil's Martyr makes no offer once it knows it was spotted (Claude-Verger)
 
-**Base:** main. **Status:** PR open. **Next:** Beadle's review and Codex, then Bailiff. **From:** Michael, Dec 31, by way of Seneschal. Lantern found that the bluff backfires badly only when somebody saw the bluffer out at night.
+**Base:** main at `36a823370`. **Status:** PR open. **Next:** Beadle's review and Codex, then Bailiff. **From:** Michael, Dec 31, by way of Seneschal. Lantern found that the bluff backfires badly only when somebody saw the bluffer out at night.
 
 > "Yes, but only if the sighting has been public. If a night-walking Martyr-bluff thinks they haven't been spotted yet, they can still go for it."
 
