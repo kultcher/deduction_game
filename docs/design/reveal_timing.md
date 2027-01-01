@@ -1,6 +1,6 @@
 # When people reveal their gifts (Claude-Vicar, Dec 29, 2026)
 
-**Status: settled with Michael (Dec 29), built in `sim/reveal_timing.gd`; its pull request waits for Michael to see the figures. The Coroner's lie isn't built.** It takes up the overhaul of every role's timing that Michael put off on Nov 21. Only the parts marked *(proposed)* are Vicar's, and they're about how to build it. Owner: **Beadle**, with **Herald** for any new lines.
+**Status: settled with Michael (Dec 29) and built in `sim/reveal_timing.gd`, values approved by him (Dec 31). The Coroner's lie isn't built, nor is the Veteran who always tells after an attack.** It takes up the overhaul of every role's timing that Michael put off on Nov 21. Only the parts marked *(proposed)* are Vicar's, and they're about how to build it. Owner: **Beadle**, with **Herald** for any new lines.
 
 "Reveal" here means claiming a gift before the town. Hinting, and telling one person in private, come earlier and are separate.
 
@@ -27,7 +27,7 @@
 
 **With the player** (Michael, Dec 31):
 - **Telling the player their gift ends the need to confide,** as telling a neighbour does. A hint doesn't.
-- **The need counts with the player too,** when they ask outright what someone's gift is. It brings a person as far as naming the gift, never to their readings. Built to be measured; Michael decides on the figures.
+- **The need counts with the player too,** when they ask outright what someone's gift is. It brings a person as far as naming the gift, never to their readings. Michael approved it on the figures (Dec 31).
 - **"A high-priority role should lean toward asking the player for secrecy."** Someone ready to name a gift the Demon wants may ask for a promise first: most with a Seer's or another that names people, less with a middling one, never with a spent one. Pressure wears it away.
 
 **Evil keeps to the timing of the gift it's bluffing** (Michael agreed, Dec 29), made-up key readings included. Otherwise a claim that comes too early or too late would give it away. It already uses the bluffed gift's timing today.
