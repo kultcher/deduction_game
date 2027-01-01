@@ -151,11 +151,19 @@ func _delusional() -> void:
 	check(_why(f) == "", "delusional: a reading from one of the two that nobody disputes isn't it (%s)" % _why(f))
 	w.public_event("clear", [others[0].id], others[1].id)
 	check("disputes" in _why(f), "delusional: one that another's reading goes against is")
-	# One of the two passing on a dead person's reading: it isn't theirs.
-	for ev in w.public_log:
-		if str(ev.by) == pair[0] and str(ev.kind) == "reading":
-			ev.data = {"reading": {"src": others[2].id}, "relayed": true}
+	# One passed on for the dead is theirs, not the teller's. A Seer's, by hand, as MindMeeting._late_relay keeps it (Codex on #1788).
+	var seen: Callable = func(teller: String, src: String, yes: bool) -> void:
+		w.relayed_readings.append({"by": teller, "src": src, "entry": {"role": "seer", "day": 0, "data": {"pair": [others[0].id, others[3].id], "yes": yes}}})
+	w.public_log = w.public_log.filter(func(ev): return not str(ev.kind) in ["reading", "clear"])
+	w.public_event("clear", [others[0].id], others[1].id)
+	seen.call(pair[0], others[2].id, true)
 	check(_why(f) == "", "delusional: a disputed reading one of them only passed on isn't")
+	w.relayed_readings.clear()
+	w.public_log = w.public_log.filter(func(ev): return str(ev.kind) != "clear")
+	w.public_event("reading", [others[0].id], pair[0])
+	seen.call(others[1].id, others[2].id, false)
+	check("disputes" in _why(f), "delusional: a dead person's reading, passed on, that clears whom one of them accused is")
+	w.relayed_readings.clear()
 
 ## A sound Gainsayer with its burden kept back, on day 1.
 func _gainsayer_town(npcs: int = 10) -> Dictionary:

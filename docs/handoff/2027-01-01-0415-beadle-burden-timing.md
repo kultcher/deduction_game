@@ -60,7 +60,7 @@ Hangings and who wins, or games with the player in them.
 
 ## Tests
 
-- `test_burden_relevance` (new, on the fast list): 70 checks.
+- `test_burden_relevance` (new, on the fast list): 71 checks.
 - `test_reveal_timing`, `test_gainsayer_town` and `test_gainsayer_voiced` follow the new timing.
 - `test_relay_contest` compared the cards of two different gifts, and a gift that reads by day carries the phase on its card. It now compares that field for the gift evil named. Not a tell, and not a game fault.
 - `test_fake_quiet`'s Poisoner part landed on a town with nobody suitable on a third block. It now sets where two people live, as it already did for one.
