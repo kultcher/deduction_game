@@ -8,7 +8,8 @@ extends "res://sim/social_base.gd"
 ## Pick an NPC who wants a word with the player at the start of a phase, or null.
 ## `skip_id`: whoever you talked with last phase doesn't come straight back to you (playtest
 ## triage 1.8). Their noise draw still happens so the RNG stream doesn't shift.
-static func approach_candidate(w, skip_id: String = ""):
+## `heard`: called with (someone, a piece of their gossip), whether the player has heard it already (game/heard_gossip.gd). Nobody comes with that alone.
+static func approach_candidate(w, skip_id: String = "", heard: Callable = Callable()):
 	var scripted: Dictionary = load("res://sim/scripted_case.gd").approach(w)
 	if not scripted.is_empty():
 		return scripted
@@ -45,7 +46,7 @@ static func approach_candidate(w, skip_id: String = ""):
 			if hidden_new > 0 and n.trust >= Tuning.Social.APPROACH_NEWS_MIN_TRUST and unshared > 0:
 				s = (1.0 - trait_of(n, "privacy")) + n.trust - Tuning.Social.APPROACH_NEWS_OFFSET
 				a = "news"
-		if gos >= Tuning.Social.APPROACH_GOSSIP_INDISCRETION_MIN and has_gossip(w, n):
+		if gos >= Tuning.Social.APPROACH_GOSSIP_INDISCRETION_MIN and has_gossip(w, n, heard):
 			var gs = gos - Tuning.Social.APPROACH_GOSSIP_INDISCRETION_OFFSET
 			if gs > s:
 				s = gs
@@ -94,7 +95,7 @@ static func approach_teaser(w, n, agenda: String) -> Dictionary:
 	return Mind.say_voiced(n, "approach_word", "Demonologist, a word?")
 
 ## What they open with once the player accepts. Returns {lines, facts}.
-static func approach_open(w, n, agenda: String) -> Dictionary:
+static func approach_open(w, n, agenda: String, heard: Callable = Callable()) -> Dictionary:
 	var lines: Array = []
 	var facts: Array = []
 	match agenda:
@@ -120,8 +121,10 @@ static func approach_open(w, n, agenda: String) -> Dictionary:
 				lines.append(Mind.say_voiced(n, "approach_frame_warn", canonical_warn, {"subject": sg.name, "reason": reason_s}))
 				facts.append({"kind": "opinion", "subject": [sg.id], "source": n.id, "text": "%s warned you about %s." % [n.name, sg.name]})
 		"gossip":
+			var g = gossip_item(w, n, heard)
+			if g.get("none", false):
+				return {"lines": [], "facts": [], "no_gossip": true}   # gone stale since they offered: the game finds something small (game/small_talk.gd)
 			lines.append(Mind.say_voiced(n, "approach_open_gossip", "You'll want to hear this."))
-			var g = gossip_item(w, n)
 			lines += g["lines"]
 			facts += g["facts"]
 	return {"lines": lines, "facts": facts}
@@ -161,10 +164,14 @@ static func _gossip_items(w, n) -> Array:
 			out.append(["hearsay", i])
 	return out
 
+## What n could tell that the player hasn't heard from anyone (`heard`, as in approach_candidate).
+static func _news(w, n, heard: Callable) -> Array:
+	return _gossip_items(w, n).filter(func(it): return not (heard.is_valid() and heard.call(n, it)))
+
 ## Whether n has gossip it can really tell. A hinted gift whose source it hides isn't: tell_hearsay gives nothing
 ## for one, and the player would spend the phase on "I thought I had something" (playtest 84166, finding 1).
-static func has_gossip(w, n) -> bool:
-	return _gossip_items(w, n).any(func(it): return it[0] == "secret" or _can_tell(w, n, int(it[1])))
+static func has_gossip(w, n, heard: Callable = Callable()) -> bool:
+	return _news(w, n, heard).any(func(it): return it[0] == "secret" or _can_tell(w, n, int(it[1])))
 
 static func _can_tell(w, n, i: int) -> bool:
 	var h: Dictionary = n.hearsay[i]
@@ -174,8 +181,8 @@ static func _can_tell(w, n, i: int) -> bool:
 ## never one they've already told you or one the whole town heard at a meeting.
 ## A secret takes a roll, which leaves the way open to other news. With no other, having come to the player with
 ## it, n tells it (playtest 84166, finding 1).
-static func gossip_item(w, n) -> Dictionary:
-	var items: Array = _gossip_items(w, n)
+static func gossip_item(w, n, heard: Callable = Callable()) -> Dictionary:
+	var items: Array = _news(w, n, heard)
 	var other_news: bool = items.any(func(it): return it[0] == "hearsay" and _can_tell(w, n, int(it[1])))
 	var last_secret: String = ""
 	for it in items:
@@ -208,7 +215,7 @@ static func gossip_item(w, n) -> Dictionary:
 		var told: Dictionary = tell_hearsay(w, n, int(it[1]))
 		if not told.is_empty():
 			return told
-	return {"lines": [Mind.say_voiced(n, "gossip_empty", "...Well, I thought I had something. The price of bread, mostly.")], "facts": []}
+	return {"lines": [], "facts": [], "none": true}
 
 
 ## Tells the player hearsay item i of n's ({lines, facts}), marking it told; {} when it isn't one to

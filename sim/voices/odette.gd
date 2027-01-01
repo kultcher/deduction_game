@@ -219,7 +219,6 @@ const LINES = {
 	"approach_open_gossip": "Do try to look grateful; this ought to interest you.",
 	"approach_frame_warn": "And if I were you, I'd keep an eye on {subject}. {reason}",
 	"gossip_secret": "Since nobody here can keep a secret, myself included: {subject} {secret}. That's why they wander at night.",
-	"gossip_empty": "...False alarm. Nothing more scandalous than the price of bread, tragically.",
 	"gossip_reading": "{source} confided they're the {role}, and claimed {report}.",
 	"gossip_sighting": "{source} tells me {subject} was wandering {block} {night}.",
 	"gossip_meeting": "{source} tells me {a} and {b} were in conversation at {place}, {when}.",

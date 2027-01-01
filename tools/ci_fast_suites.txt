@@ -339,6 +339,7 @@ test_sharp_art
 test_sighter_contest
 test_sighting_false_share
 test_sighting_followup
+test_small_talk
 test_social
 test_social_evidence_boundary
 test_social_trust
@@ -396,6 +397,7 @@ test_warden_quiet_route
 test_warden_save_worth
 test_warden_saves
 test_wave_once
+test_why_away
 test_withdraw_ui
 test_withdrawn_claims
 test_withheld_cost

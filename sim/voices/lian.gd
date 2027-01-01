@@ -220,7 +220,6 @@ const LINES = {
 	"approach_open_gossip": "Here's what came across my path.",
 	"approach_frame_warn": "Also, keep {subject} high on your list. {reason}",
 	"gossip_secret": "Keep it quiet so it doesn't muddy the board: {subject} {secret}. That explains their nights.",
-	"gossip_empty": "...Scratch that—nothing useful, just complaints about bread prices.",
 	"gossip_reading": "{source} claimed {role} to me and reported that {report}.",
 	"gossip_sighting": "According to {source}, {subject} was out on {block} {night}.",
 	"gossip_meeting": "According to {source}, {a} and {b} were talking at {place}, {when}.",
