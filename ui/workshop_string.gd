@@ -188,7 +188,9 @@ func render() -> void:
 		var back := pts.duplicate()
 		back.reverse()
 		_string(over, _within(back, h[2]), dye(h[0].kind))
-		_arrow(pts, h[2], dye(h[0].kind))
+		match points(h[0]):
+			"to": _arrow(pts, h[2], dye(h[0].kind))
+			"from": _arrow(back, h[1], dye(h[0].kind))
 		labels.append({"edge": h[0], "at": pts[int(pts.size() * (0.44 if view.zoom > 0.6 else 0.32))], "color": dye(h[0].kind).lightened(0.15)})
 	if view.linking != "" and view.hit.has(view.linking):
 		var from: Vector2 = _hold_from()
@@ -274,6 +276,17 @@ func _string(ci: RID, pts: PackedVector2Array, color: Color) -> void:
 func _shadow(pts: PackedVector2Array, ci: RID = under, lift := 1.0) -> void:
 	_make()
 	_strip(ci, pts, _width() * 0.95, Color(0, 0, 0, 0.42), _tacks["soft"].get_rid(), Vector2(2.0, 5.0) * view.zoom * lift)
+
+## Which end of a link its arrow is by: "to", "from", or "" for none. Two cards joined together count whichever way they were drawn, so they have
+## none (Michael, Jan 1; playtest 54238), and a card joined to a challenge always points into it. One card that contradicts another still points at it.
+func points(edge: Dictionary) -> String:
+	if edge.kind == "contradicts":
+		return "to"
+	var a: String = str(view.model.nodes[edge.from].kind)
+	var b: String = str(view.model.nodes[edge.to].kind)
+	if a == "evidence" and b == "evidence":
+		return ""
+	return "from" if a == "modifier" and b == "evidence" else "to"
 
 ## A small folded-paper arrow threaded on the string, near the card it leads to.
 func _arrow(pts: PackedVector2Array, card: Rect2, color: Color) -> void:
