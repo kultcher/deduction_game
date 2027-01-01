@@ -600,6 +600,16 @@ func on_bluff_public(_w, _n, _lines: Array, _facts: Array, _mind) -> void:
 	pass
 
 
+## Evil has just taken this role as its bluff in place of another: make up what it will say of a night it was seen out (Sexton: its toll).
+func on_taken_as_cover(_w, _n) -> void:
+	pass
+
+
+## Evil bluffing this role has told the town it was home on `night`: a story of being out then that nobody has heard goes (Sexton: its toll).
+func on_home_told(_w, _n, _night: int) -> void:
+	pass
+
+
 ## A public account of night `nd` given under this role's duty alibi (the podium press).
 ## Sexton: telling of the toll before the town means evil now knows the bell rang.
 func on_public_duty_account(_w, _n, _nd: int) -> void:
