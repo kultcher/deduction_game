@@ -77,17 +77,21 @@ static func score(w, n, role: String, parts: Dictionary) -> void:
 		parts["gift_has_fired"] = float(Tuning.Reveal.ONCE_FIRED[role])
 		return
 	var early: float = usual_day(w, n, role) - float(w.day)
-	# Not a gift that can't have read yet (a Confessor, Dowser, Augur or Monitor): "a gift that hasn't fired yet isn't volunteered" (Michael, Dec 29,
-	# rule 6; through Seneschal, Jan 1). By the gift alone, so evil bluffing one keeps to it too.
-	if early > 0.0 and not role in Tuning.Reveal.LATE and can_have_read(w, role) and quiet_first_day(w):
+	# Not a gift that can't have read yet (a Confessor, Augur or Monitor): "a gift that hasn't fired yet isn't volunteered" (Michael, Dec 29, rule 6;
+	# through Seneschal, Jan 1). By the gift alone, so evil bluffing one keeps to it too.
+	if early > 0.0 and not role in Tuning.Reveal.LATE and has_news(w, n, role) and quiet_first_day(w):
 		early *= 1.0 - Tuning.Reveal.QUIET_EASES
 	parts["usual_day"] = Tuning.Reveal.ON_THE_DAY - (Tuning.Reveal.EARLY_SLOPE if early > 0.0 else Tuning.Meeting.PUBLIC_CLAIM_DAY_SLOPE) * early
 	if early > 0.0:
 		parts["patience"] = Tuning.Reveal.PATIENCE * minf(early, 1.0) * ((0.5 - float(n.traits.get("insight", 0.5))) + (0.5 - float(n.traits.get("composure", 0.5))))
 
 
-## Whether `role` has had a night to read by this meeting.
-static func can_have_read(w, role: String) -> bool:
+## Whether a quiet first meeting can bring `n` out with `role`: it has had a night to read by then. A Dowser reads by day, so it may have read already, but
+## only a "yes" counts: "For Dowser: I would say nudge only on a positive reading" (Michael, Jan 1). Evil bluffing one keeps to what its made-up
+## reading says, or a made-up "no" told early would stand out (Seneschal).
+static func has_news(w, n, role: String) -> bool:
+	if role == "dowser":
+		return _readings(n, role).any(func(e): return e.data.get("yes", false))
 	return int(C.role_def(role).min_gift_day) < int(w.day)
 
 
