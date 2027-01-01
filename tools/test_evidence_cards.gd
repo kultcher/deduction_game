@@ -145,8 +145,8 @@ func totem_signpost():
 	var rng = g.w.rng.state
 	g.loc = "well"
 	GameDayNight._search(g)
-	check(g.board.any(func(c): return c.kind == "totem" and "will seek a new hiding place" in c.text), "totem-burned receipt warns of a new hiding place")
-	check(g.events.any(func(e): return e.k == "headline" and e.kind == "totem" and "will seek a new hiding place" in e.subtitle), "totem warning also appears as a headline")
+	check(g.board.any(func(c): return c.kind == "totem" and "The Revenant will hide another." in c.text), "totem-burned receipt warns of another totem")
+	check(g.events.any(func(e): return e.k == "headline" and e.kind == "totem" and "The Revenant will hide another." == e.subtitle), "totem warning also appears as a headline")
 	check(g.w.totem.is_empty() and g.w.rng.state == rng, "totem signpost preserves burn behavior and RNG")
 
 
