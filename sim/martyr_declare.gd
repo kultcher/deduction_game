@@ -17,6 +17,7 @@
 ##     the grab on the spot of Nov 29). It plans it at the vote and votes no so it still can.
 ##   - It chooses its moment (Michael, Dec 31): always for one of its frames, else only a close vote, and
 ##     rarely with a claimed Gravedigger alive. A careless one doesn't stop to think (_plan).
+##   - Nor once it has heard that somebody saw it out at night, since a Martyr has no reason to walk (spotted; Michael, Dec 31).
 ##   - One that means to declare votes no (holds_vote; Michael's lever (b), Nov 29).
 ##   - Nor does it speak against anyone it would die for (spares; Michael, Dec 10).
 ##   - Public: `martyr_declared` {by, condemned, saved} (Lantern's judge), and the meeting's
@@ -111,6 +112,8 @@ static func holds_vote(w, v, nominee_id: String, nominator: String = "", yes_so_
 	var it: Dictionary = intents[key]
 	if not bool(it.yes) or str(it.by) != v.id:
 		return ""
+	if _put_off(w, v, nominee_id, it):
+		return ""
 	return "bluff" if _worth_holding(w, v, nominee_id, str(it.get("when", "")), yes_so_far) else ""
 
 ## Whether `role` is open to evil as a bluff: any but the Martyr, which it only takes from its own pool
@@ -133,6 +136,29 @@ static func _plan(w, v, nominee_id: String) -> Dictionary:
 	if gravedigger_about(w, v, nominee_id) and not w.decision_roll(v, "martyr_bluff_gravedigger", gravedigger_chance(v), {"confidence": v.traits.get("confidence", 0.5)}, nominee_id):
 		return {"by": v.id, "yes": false, "when": when}
 	return {"by": v.id, "yes": true, "when": when}
+
+## Whether `v` has heard that somebody saw it out at night: said before the town, told to it, or shown to it by the Demonologist.
+## Michael, Dec 31: "only if the sighting has been public. If a night-walking Martyr-bluff thinks they haven't been spotted
+## yet, they can still go for it." So it goes by what it has heard, never by a sighting nobody has told it of: being caught
+## out that way is fair.
+static func spotted(w, v) -> bool:
+	if not load("res://sim/take_back.gd").seen_out(w, v).is_empty() or not v.dialogue_memory.get("sightings_shown", {}).is_empty() \
+			or not v.dialogue_memory.get("shown_out", {}).is_empty():
+		return true
+	# Somebody has told it so themselves, or said so where it could hear. A teammate's word gives nothing away.
+	var told: Array = ["%s|sighting:%s:" % [v.id, v.id], "%s|relay:sighting:%s:" % [v.id, v.id]]
+	return w.npcs.any(func(p): return p != v and not load("res://sim/evil.gd").is_teammate(w, v, p.id) \
+		and p.told_to.keys().any(func(k): return told.any(func(pre): return str(k).begins_with(pre))))
+
+## Whether one that thinks gives up its offer for `nominee_id` because it has been spotted. Logged once per nominee and day; a
+## careless one goes ahead regardless. Looked at again at the hanging, since a sighting can come out during the trial.
+static func _put_off(w, v, nominee_id: String, intent: Dictionary) -> bool:
+	if str(intent.get("when", "")) == "" or not spotted(w, v):
+		return false
+	if not intent.get("spotted", false):
+		intent["spotted"] = true
+		w.dlog.think(v.id, "evil_plan", "Won't bluff the Martyr for %s: it has heard it was seen out at night, and a Martyr has no reason to walk." % w.by_id[nominee_id].name, {"gate": "martyr_bluff_spotted"})
+	return true
 
 ## Whether evil `v` knows of someone alive, not of its team, who claims the Gravedigger. The nominee
 ## doesn't count: hanged, they read nobody.
@@ -185,7 +211,8 @@ static func decide(w, condemned, res: Dictionary) -> Dictionary:
 	elif not condemned.is_evil() and not w.evil_plan.get("martyr_bluffed", false):
 		# One given the Martyr as its bluff declares as it planned at the vote (holds_vote).
 		var intent = w.evil_plan.get("martyr_intent", {}).get("%d:%s" % [w.day, condemned.id], {})
-		if not intent.is_empty() and bool(intent.yes) and str(w.evil_plan.get("bluffs", {}).get(str(intent.by), "")) == "martyr" and _can_declare(w, w.by_id.get(str(intent.by)), condemned, res):
+		if not intent.is_empty() and bool(intent.yes) and str(w.evil_plan.get("bluffs", {}).get(str(intent.by), "")) == "martyr" and _can_declare(w, w.by_id.get(str(intent.by)), condemned, res) \
+				and not _put_off(w, w.by_id[str(intent.by)], condemned.id, intent):
 			var count: int = res.get("yes", []).size() + int(bool(res.get("player_yes", false)))
 			if str(intent.get("when", "")) != "close" or close_vote(w, count):
 				by = w.by_id[str(intent.by)]

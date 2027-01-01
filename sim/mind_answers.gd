@@ -34,7 +34,10 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 	var facts: Array = []
 	var evil: bool = n.is_evil()
 	var role: String = w.evil_plan["bluffs"][n.id] if evil else n.role
-	var gate: Dictionary = _dialogue().disclosure_gate(w, n, force_tier, trace_id)
+	# Asked outright, not pressed, confronted, guessed at or come to tell: only then does the need to tell someone count (Michael, Dec 31).
+	var asked: bool = force_tier == 0 and count_question and not volunteered
+	var gate: Dictionary = _dialogue().disclosure_gate(w, n, force_tier, trace_id, asked)
+	_dialogue().note_need(n, gate)
 	var target: int = gate["target"]
 	var tier: int = gate["tier"]
 	var withholding: bool = gate["withholding"]
@@ -96,6 +99,14 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 		return {"lines": lines, "facts": facts}
 	# Tier 3+: names the gift.
 	var first_time = (n.max_tier < 3 and not n.claim_public) or (lie != "" and not n.dialogue_memory.safety_lie.get("told_player", false))
+	if first_time and asked and lie == "":
+		var held_back = {"kind": "refusal", "subject": [n.id], "source": n.id, "private": true, "text": "%s refused to say whether they have a gift." % n.name}
+		var secret: Dictionary = _dialogue().secrecy_request(w, n, role, tier, held_back)
+		if not secret.is_empty():
+			n.max_tier = maxi(n.max_tier, 1)
+			if secret.has("request"):
+				return {"lines": [secret.request["line"]], "facts": [], "request": secret.request}
+			return {"lines": [say_voiced(n, "request_declined", "Then it stays with me.")], "facts": [held_back]}
 	if lie == "":
 		n.claimed_role = role
 	else:

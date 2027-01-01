@@ -66,7 +66,7 @@ It doesn't, and the player can't ask it to.
 
 ## Hiding and revealing *(proposed)*
 
-**When it reveals (Michael, Dec 29):** Day 1 or 2, leaning to day 1. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+**When it reveals (Michael, Dec 29):** Day 1 or 2, leaning to day 1. See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd`.
 
 - **It has little to lose.** Once its reading is out, the Demon has no reason to come for it. So it's likely to reveal on day 1.
 - **It has more reason to speak early than the Clerk.** Its reading accuses someone, and the town can use that from the first meeting.

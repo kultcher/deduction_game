@@ -7,6 +7,7 @@
 ## `sim/mind_meeting_base.gd`. `Mind` keeps forwarding wrappers for the main entry points.
 extends "res://sim/mind_meeting_base.gd"
 
+const RevealTiming = preload("res://sim/reveal_timing.gd")
 const TakeBack = preload("res://sim/take_back.gd")
 const CaughtOut = preload("res://sim/caught_out.gd")
 const PlayerWords = preload("res://sim/player_words.gd")
@@ -63,13 +64,15 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		var facts: Array = []
 		flush_beliefs(w, n)  # a speaker reacts to everything said before their turn
 		Evil.recheck_lies(w, n)  # and a liar looks again at what it meant to say
+		# Evil's Veteran decides here, once the ward's news is out, whether last night's attack was on it (Michael, Dec 31).
+		var attacked: bool = C.role_def("veteran").claim_stopped_attack(w, n)
 		var reacting: bool = st["reactive"].has(n.id)
 		_rebut_lies(w, st, n, lines, facts)  # a lie about it just told: answered first
 		# With "Good townsfolk may lie" on, a claim can be taken back for another, once a game (Michael, Dec 24; sim/take_back.gd).
 		var change: Dictionary = TakeBack.wants(w, n) if w.good_lies else {}
 		if not change.is_empty():
 			TakeBack.take_back(w, n, change.now, change.why, lines, facts, change.how, change.rival)
-		elif not n.claim_public and _public_claim_decision(w, n) != "":
+		elif not n.claim_public and (attacked or _public_claim_decision(w, n) != ""):
 			# Under pressure, someone good may name a modest gift in place of its own ("Good townsfolk may lie"; Michael, Dec 26).
 			var lie: String = load("res://sim/safety_lie.gd").instead(w, n)
 			if lie != "":
@@ -971,17 +974,17 @@ static func _public_claim_decision(w, n, bump: float = 0.0) -> String:
 	var kind: String = C.ROLES[role]["kind"]
 	var parts = {
 		"openness": (0.5 - trait_of(n, "privacy")) * Tuning.Meeting.PUBLIC_CLAIM_OPENNESS_SLOPE,
-		"day": Tuning.Meeting.PUBLIC_CLAIM_DAY_SLOPE * (w.day - 1),
 		"pressure": n.pressure * Tuning.Meeting.PUBLIC_CLAIM_PRESSURE_SLOPE * (1.0 - Tuning.Meeting.PUBLIC_CLAIM_COMPOSURE_DAMP * trait_of(n, "composure")),
-		"base": Tuning.Meeting.PUBLIC_CLAIM_BASE,
 	}
-	# Gifts that pay off night after night are worth protecting early; one-shot first-night
-	# gifts have less to lose by coming out.
+	# Each gift has its own usual day (RevealTiming; Michael, Dec 29). One without comes out on the old timing, readier each day.
+	if not RevealTiming.has(role):
+		parts["day"] = Tuning.Meeting.PUBLIC_CLAIM_DAY_SLOPE * (w.day - 1)
+		parts["base"] = Tuning.Meeting.PUBLIC_CLAIM_BASE
 	C.role_def(role).score_public_claim(w, n, parts)
 	var opening: float = _testimony_openness(w, n)
 	if opening != 0.0:
 		parts["reactive" if opening > 0.0 else "crowd_fade"] = opening
-	var silence: float = _silence_bonus(w, n)
+	var silence: float = _silence_bonus(w, n) * RevealTiming.silence_share(role)
 	if silence > 0.0:
 		parts["silence"] = silence
 	# Called on by the Demonologist ("Call on"): a light push, like a little more pressure.

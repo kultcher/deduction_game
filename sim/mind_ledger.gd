@@ -23,7 +23,10 @@ static func hear_claim(w, l, who: String, role: String, weight: float, how: Stri
 	var rn = C.role_name(role)
 	var nm: String = w.by_id[who].name
 	var eid: String = claim_eid(who, role)
-	var receipt: Dictionary = original if not original.is_empty() else l.ledger.get(eid, {}).get("meta", {}).get("workshop_card", {})
+	# What they said of themselves is kept whatever else they tell (Lantern; playtest 54238, finding 6): a reading heard later, or earlier, used to stand in
+	# its place. Most readings name their gift, but what a Medium passes on is the dead's word, so Isobel forgot Nisha had claimed to be one.
+	var held: Dictionary = l.ledger.get(eid, {}).get("meta", {}).get("workshop_card", {})
+	var receipt: Dictionary = held if str(held.get("kind", "")) == "claim" else original
 	if receipt.is_empty():
 		receipt = WorkshopLedger.Evidence.normalize_card({"kind": "claim", "source": who, "subject": [who], "role": role, "day": w.day, "phase": w.phase, "text": "%s claims the %s." % [nm, rn]})
 	ledger_hear(w, l, eid, [], weight, [who, -1, "role"], {"kind": "role_claim", "how": how, "role": role, "who": who, "workshop_card": receipt})
