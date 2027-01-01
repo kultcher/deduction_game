@@ -1,6 +1,6 @@
 # What a Conspiracist says (Claude-Vicar, Jan 1, 2027)
 
-**Status: the lines in bold are approved** (Michael, Jan 1: "Go with the recommended ones"). They replace the placeholders in Lantern's test. The others weren't picked, so please don't use them. The character voices come later (Herald). The rule is in [reasoning_styles.md](reasoning_styles.md#the-conspiracist-reworked-on-paper-dec-31).
+**Status: the lines in bold are approved** (Michael, Jan 1: "Go with the recommended ones"), with one change that Seneschal suggested and Michael agreed to, in section 3: "neat" was in three lines that could come close together. They replace the placeholders in Lantern's test. The others weren't picked, so please don't use them. The character voices come later (Herald). The rule is in [reasoning_styles.md](reasoning_styles.md#the-conspiracist-reworked-on-paper-dec-31).
 
 - **The approved line is the first in each list,** in bold.
 - `{target}` is the person accused. `{tellers}` is everyone who spoke against them, such as "Jory and Lian", and it can be three people or more.
@@ -28,7 +28,7 @@ This follows a name, as in "I voted to hang Lian: …", so it's part of a senten
 
 This follows their opinion, as in "I don't suspect Constance. …"
 
-1. **"{tellers} have each spoken against them, and it's so neat that I doubt it"**
+1. **"{tellers} have each spoken against them, and I can't help wondering who put them up to it"**
 2. "I've heard {tellers} against them, and I've begun to wonder why they're all so sure"
 
 ## 4. The Demon kills one of those who spoke
