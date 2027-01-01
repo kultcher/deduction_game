@@ -1,6 +1,6 @@
 # Claiming one thing in private and another in public (Claude-Vicar, Jan 1, 2027)
 
-**Status: a proposal for Michael.** Nothing here is decided or built, apart from what Michael is quoted as saying.
+**Status: [the small fix](#the-smallest-useful-fix) is decided** (Michael, Jan 1: "Yes to the small fix, put the rest on the backlog"). Nothing is built. The rest is a proposal, on the backlog.
 
 **What Michael asked for** (Jan 1; playtest 79944, note 5): "if someone has only claimed privately, and then they later claim something different publicly, that should cause a reaction. We can work out the details if we don't already have this in place."
 
@@ -84,13 +84,15 @@ So with the switch off this is a rare, sharp catch, and with it on it's a more c
 
 ## The smallest useful fix
 
-Michael asked for no new features for now (Jan 1), and hasn't said whether this is one. If only part of it goes in, I'd pick this:
+**Michael chose this part** (Jan 1):
 - **Whoever was told something different suspects the speaker more** (Lantern; small).
 - **They say so at the meeting,** in one line, unless they trust the speaker (Beadle and Herald).
 
-The rest can wait: coming to you in private, the speaker's explanation, the clash on the board, evil weighing who has heard, and evil making it up.
+The rest is on the backlog: coming to you in private, the speaker's explanation, the clash on the board, evil weighing who has heard, and evil making it up.
 
-## Questions for Michael
+## The questions Michael was asked
+
+*The small fix came with "yes" to the first two. The third is on the backlog with the rest, and the lines still go to Michael.*
 
 1. **Should a friend keep quiet when it looks like hiding?** I'd say yes, if they trust the person.
 2. **With the switch off, should it be close to proof for whoever was told?** I'd say yes, and have evil hardly ever do it.

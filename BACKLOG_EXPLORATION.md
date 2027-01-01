@@ -33,15 +33,14 @@ needed; **[deferred]** = held for bigger design work.
   8. Ask people to corroborate gossip
   9. The Augur
   10. The Changeling wears the Demon's face on purpose
-  11. The Revenant frame's follow-ups
-  12. NPCs search for totems
-  13. Should a bus earn evil trust?
-  14. Evil clears a good soul to gain credibility
-  15. The Coroner lies about whom it chose
-  16. A bluffing Archivist calls a teammate the Revenant
-  17. A Chronicler's three hide the Demon
-  18. Eavesdropping on conversations
-  19. Peer pressure in votes
+  11. NPCs search for totems
+  12. Should a bus earn evil trust?
+  13. Evil clears a good soul to gain credibility
+  14. The Coroner lies about whom it chose
+  15. A bluffing Archivist calls a teammate the Revenant
+  16. A Chronicler's three hide the Demon
+  17. Eavesdropping on conversations
+  18. Peer pressure in votes
 - [Numbers](#numbers)
   1. Storyteller control over trace types
   2. Window sightings rise as the town grows watchful
@@ -238,14 +237,10 @@ needed; **[deferred]** = held for bigger design work.
 - **The Changeling wears the Demon's face on purpose** (Michael, Dec 6). **Decided (Michael, Jan 1):** rarely, when the Demon has a night-walking
   role, or on a Vindictus's dark night. It's in [the role document](docs/roles/changeling.md), Part 3, with Verger. `[decided]`
 
-- **The Revenant frame's follow-ups,** after a playtest (moved here from Smarter evil, Michael, Dec 21):
-  the Revenant that "stops defending" itself, or "provokes". Not chosen yet (Michael, Dec 18). Owner
-  **Beadle**. `[tentative]`
-
 - **NPCs search for totems** (from "Revenant seeks execution", playtest 55774; moved here from Smarter
   evil, Michael, Dec 21). Not built. Tentative (Michael, Dec 19). The Revenant can hide a new totem
   each day, and the burned-totem notice warns of it; whether the totem search can keep pace is a
-  balance question (54875; folded in from BACKLOG_WATCH, Michael, Dec 20). A Revenant re-hiding its
+  balance question (54875; folded in from BACKLOG_WATCH, Michael, Dec 20). A smaller version, where they only tell you where the Revenant was, is in BACKLOG.md (Michael, Jan 1). A Revenant re-hiding its
   totem where the last one was burned stays as is (Michael, Dec 21; playtest 73956). Owner
   **Beadle**. `[tentative]`
 

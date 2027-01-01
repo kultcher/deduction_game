@@ -33,6 +33,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **A case's own overlapping clues never count against it** (Michael), unless it brings a listener something new that clears the accused. Lantern.
 - **Evil gets harder to catch with a Town Hall record** (Michael; playtest 79944): it changes a bluff that a record shows up, and its made-up readings fit what the record says. It also picks a believable second target when it eases off the first. Beadle.
 - **A fake Warden seldom says it lost the person it guarded:** 1 time in 30, on a night somebody is killed (Michael). Verger.
+- **Someone told one gift in private and another in public suspects the speaker more,** and says so at the meeting unless they trust them (Michael; playtest 79944). Lantern and Beadle.
+- **Burning a Revenant's totem makes that day's hanging safe** (Michael). Today it can hide another the same day. Verger.
 - **The Conspiracist gets a real version** for Michael to review before it merges (Michael): two in a ten-person town, who only see a plot against someone they already suspected, and never give away something told in private. Lantern.
 
 ## Dec 31, 2026

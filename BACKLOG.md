@@ -50,6 +50,9 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     5. People say what they think about who holds the burden
     6. Evil can give up a bluffed love
     7. Words for clues people can't give as a reason
+    8. Claiming one thing in private and another in public: the small fix
+    9. ...and the rest of it
+    10. Townsfolk help you find the totem
   - [Presentation](#presentation)
     1. An icon for the version without the art
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
@@ -225,6 +228,7 @@ No known bug that moves golden is waiting.
     evil can sometimes bluff the same answer once the curse has lifted. It rewards a player who worked it out,
     and stays a clue rather than proof.
   - **Until then,** they answer as now: like any other listener, speaking of themselves by name.
+  - **How you put it to them** (checked Jan 1): only with a case. Once a curse has fallen, the Workshop offers "was turned by the Revenant's curse" for anyone who voted yes.
 
   Owners: **Herald** (the lines), with **Beadle** (evil's bluff). `[open]`
 - **People say what they think about who holds the burden** (Michael, Dec 23). New lines for townsfolk's
@@ -244,6 +248,19 @@ No known bug that moves golden is waiting.
 
   **Already there** (Lantern): people can say "Jory saw them go in that night, and never come out", because the step that picks the words can name what somebody saw. It follows #1654, where people lead with the clue that moved them most. The
   lines need Michael's approval. Owners **Lantern**, with **Herald**. `[open]`
+
+- **Claiming one thing in private and another in public: the small fix** (Michael, Jan 1; playtest 79944, note 5). Whoever was told one gift in private and hears
+  the same person claim another before the town suspects them more, and says so at the meeting in one line, such as "That isn't what you told me". A friend who
+  trusts the speaker keeps quiet when it looks like hiding. With "Good townsfolk may lie" off, it's close to proof for whoever was told. The line goes to Michael.
+  Design: [docs/design/private_and_public_claims.md](docs/design/private_and_public_claims.md). Owners **Lantern** (suspicion) and **Beadle** (saying so), with **Herald** (the line). `[decided]`
+
+- **...and the rest of it** (Michael, Jan 1: "put the rest on the backlog"). From the same design, not for now: someone coming to you about it in private, the
+  speaker explaining, the clash showing on your board, evil weighing who has heard its old claim before it changes its bluff, and evil making it up
+  against someone it's framing. Owners **Beadle** and **Herald**. `[open]`
+
+- **Townsfolk help you find the totem** (Michael, Jan 1). Once a Revenant's curse has fallen, anyone who saw the Revenant about by day says where: "Howell was at the
+  bakery most of yesterday." Burning it stays your job, and the person who turned could point you to the wrong place. Today nobody helps. In 32 ten-person games with nobody playing,
+  evil won 14 of the 17 where the curse fell, and nobody who turned was found out. Owner **Beadle**, with **Herald** (the lines). `[open]`
 
 ### The Storyteller
 

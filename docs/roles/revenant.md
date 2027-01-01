@@ -1,10 +1,10 @@
 # Revenant
 
-**Status:** draft for Michael (Jan 1, 2027). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Jan 1, 2027), with one question left. Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. The sections marked *(proposed)* are mine.
 - **Part 2 is how it works today,** read from the code (Jan 1), with figures from test games.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md). Evil roles use the same layout, with the town's side in place of evil's.
 
@@ -23,7 +23,7 @@ The rules every role shares are in [general_rules.md](general_rules.md). Evil ro
 ## The totem
 
 - **It hides one totem, by day, at a place it visits.** The totem stays there until you find it.
-- **Burn one that was there at dawn, and that day's hanging is safe.** The Revenant can't hide another until the next day.
+- **Burn a totem, and that day's hanging is safe** (Michael, Jan 1). The Revenant can't hide another until the next day.
 - **It can go back to the same spot** (Dec 21).
 - **The totem is caked with something from the Revenant's home street,** so finding it is also a lead.
 
@@ -73,7 +73,7 @@ The rules every role shares are in [general_rules.md](general_rules.md). Evil ro
 
 - **Evil wants it hanged once the totem is hidden** (Dec 18). It pushes its own Revenant in place of its Minion frame, every time.
 - **No lie calls it the Revenant,** since people would be afraid to hang it.
-- **The Revenant still defends itself,** and doesn't push itself. Giving up its defence, or provoking people, was left open (Dec 18).
+- **The Revenant still defends itself,** and doesn't push itself. It never gives up its defence or provokes people (Michael, Jan 1; left open on Dec 18).
 - **Its teammates may vote to hang it.**
 
 ---
@@ -129,15 +129,14 @@ It matches Part 1, apart from what Part 3 asks.
 
 # Part 3. Where they differ
 
-**Questions for Michael:**
+*Michael answered the draft's questions on Jan 1.*
 
-1. **Should the town help you find the totem once the curse has fallen?** Hanging the Revenant is the right thing to do, and today it mostly loses the game unless you burn the totem. Townsfolk do nothing about it. You left the idea of them searching for totems open (Dec 21). *I'd keep the burning as your job, but have people help.
-   Once the curse falls, anyone who saw the Revenant about by day says where: "Howell was at the bakery most of yesterday." It gives you places to search, and the person who turned could point you to the wrong one.*
+| | Should | Does today | Who |
+|---|---|---|---|
+| 1 | Once a totem is burned, the Revenant can't hide another that day. | It can, if the one you burned was hidden that same day. People still take the day as safe. | Verger, under Beadle |
+| 2 | Burning a totem says "The Revenant will hide another." | It says its spirit "will seek a new hiding place", but it can use the same one. Three places say it: the narration, the headline and the card (`game/game_day_night.gd`). | Herald |
 
-2. **Should the Revenant ever stop defending itself, or provoke people?** You left this open on Dec 18, until you'd seen how evil pushing it plays. *I'd drop the idea. It was hanged in 17 of 32 games without any help from itself, and if it gave up its defence, that would soon give it away.*
+**Still open: what someone says when you tell them they were turned.** You can only say it with a case: once a curse has fallen, the Workshop offers "was turned by the Revenant's curse" for the people who voted yes. Someone who is turned denies it, as a good person would. Someone since freed answers as they would any other case, which reads
+oddly. My suggestion is on the [backlog](../../BACKLOG.md).
 
-3. **Can it hide a second totem on the same day?** Today it can, if you burn one that it hid earlier that same day. You'd think the hanging was safe, and so would the town, whose fear of the curse goes for the day. *I'd stop that: burn a totem, and that day is always safe.*
-
-4. **What does someone say if you tell them they were turned?** This has been open since Dec 22. Once freed, they remember nothing. *I'd have them admit to a stretch they can't account for, without confirming it. Evil can sometimes say the same once a curse has lifted, so it's a clue and not proof.*
-
-5. **A small wording fix.** When you burn a totem, it says "The Revenant's spirit will seek a new hiding place", but it can use the same one. *I'd say "The Revenant will hide another."*
+**On the backlog** (Michael, Jan 1): townsfolk helping you find the totem once a curse has fallen.
