@@ -268,6 +268,7 @@ class Roles:
 		# A save the Warden believes in, as a reason to claim at the meeting (Michael, Nov 20;
 		# 0.3 approved Nov 20). It offsets most of the Warden's hiding floor.
 		"save_claim_bonus": 0.3,
+		"bluff_save_mate": 0.25,      # evil's Warden claims its save at a suspected teammate's door, when one fits (Michael, Dec 31)
 	}
 
 	const DOWSER = {
