@@ -1,7 +1,7 @@
 # Reasoning styles: small modules, mixed per person (Claude-Vicar, Dec 29, 2026)
 
-**Status: nothing is being built (Michael, Dec 31).** Lantern tested [the smaller version](#the-smaller-version-michael-dec-31), and it isn't being merged: evil people were still hanged one after another. Michael isn't giving up on styles: "it could be an interesting thing to add some flavor even if it doesn't fix our immediate problems."
-**The Conspiracist is being reworked on paper only** ([the proposal](#the-conspiracist-reworked-on-paper-dec-31)). The rest of this note is the wider design.
+**Status: nothing here is in the real game (Michael, Dec 31).** Lantern tested [the smaller version](#the-smaller-version-michael-dec-31), and it isn't being merged: evil people were still hanged one after another. Michael isn't giving up on styles: "it could be an interesting thing to add some flavor even if it doesn't fix our immediate problems."
+**The reworked Conspiracist is getting a test version,** switched off in the real game (Michael, Dec 31; Lantern). See [the proposal](#the-conspiracist-reworked-on-paper-dec-31). The rest of this note is the wider design.
 
 **Before that:** Michael and Vicar talked it through on Dec 29, after playtest 90566 and a brainstorm Michael had with Astra. Lantern has tested it as an experiment ([results](reasoning_styles_results.md)), and Michael put it on hold, not shelved (Dec 29), until Dec 31.
 It carries on from [human_town.md](human_town.md).
@@ -30,7 +30,13 @@ Seneschal suggested that people tell their readings to fewer others, so the town
 
 ## The Conspiracist, reworked, on paper (Dec 31)
 
-**On paper only. Nothing gets built** until Michael says so.
+**Michael said yes to a test version** (Dec 31), switched off in the real game. Lantern has it. Nothing goes into the real game until Michael says so.
+
+**The settings Michael saw for the test:**
+- Clues that name several people count.
+- The plot is remembered until there's proof or a source is cleared.
+- The Demon killing one of the sources also ends it.
+- They say why they doubt it.
 
 **Michael's rough idea:** "once someone has been implicated by two direct claims (Seer yes, Dowser ping, Archivist read, night sighting, Surveyor mixed block, etc., exact list can be determined later), half of their suspicion of that person's is redistributed to the sources of those claims."
 
@@ -45,7 +51,7 @@ Seneschal suggested that people tell their readings to fewer others, so the town
 - **The second claim lowers suspicion of the target.** Half of it moves to the two sources, and the total stays the same.
 - **A ringleader:** more of it goes to whichever source they already trust less.
 - **These sources don't count:** the Conspiracist's own readings, and anyone the Demon has killed.
-- **It ends** on proof, or when one of the sources is cleared.
+- **It ends** on proof, or when one of the sources is cleared, or when the Demon kills one (the test's settings).
 - **The player is exempt** *(Michael)*. As Seneschal put it, and Michael has seen:
   - what the player saw, or a case the player puts together, never counts as one of the two claims;
   - suspicion never moves onto the player;
@@ -79,18 +85,18 @@ Everyone else wants Desmond hanged. Finnegan now suspects Isobel most. If the pl
 
 ### Still open
 
-*Each with Vicar's suggestion. Michael hasn't answered any of these yet.*
+*Each with Vicar's suggestion. The test's settings answer one of them, and part of another. Michael hasn't answered the rest.*
 
 | Question | Suggestion |
 |---|---|
 | **Which claims count** | A reading that points at one person, and a night sighting with no good excuse. Not gift claims, alibis or votes |
 | **How much a claim must weigh by itself** | About what it takes for someone to give it as a reason today |
 | **One of two evil sources:** if one of the two is found to be evil, what happens to the other? | The shift stays on the evil one and lifts from the other. "So *they* were the liar" |
-| **Claims about two people** (a pair, a mixed block) | They don't count at first. The suspicion isn't all on one person, so there's no neat story to distrust |
+| **Claims about two people** (a pair, a mixed block) | **They count in the test** (Dec 31). Vicar had suggested leaving them out at first |
 | **Two claims from one person** | They count once. A plot needs two people |
 | **Does a third claim shift more?** | No. The third source joins the plot and shares what has already moved |
 | **How it fades as people die** | As the other styles do: full at nine alive, half at seven, gone by five in a ten-person town |
-| **How the player hears it** | They say it when the second claim lands, and give it as their reason. Draft, not approved: "Two of them, with one story between them. I don't like how neat that is." |
+| **How the player hears it** | **They say why they doubt it** (the test's settings). Vicar's suggestion for when: as the second claim lands, and whenever they give their reason. Draft, not approved: "Two of them, with one story between them. I don't like how neat that is." |
 | **How many in a town** | One in ten people. None in a seven-person town at first |
 
 ### Testing it, when it comes
