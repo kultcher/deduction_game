@@ -33,10 +33,13 @@ static func gifts_elsewhere(w, id: String) -> Array:
 			out.append(str(rec.entry.get("role", "")))
 	return out
 
-## The same for a Burden: only its Medium gives those.
-static func _burdens_elsewhere(w, id: String) -> Array:
+## Whether a Burden for the dead `id` would be one more than the case has (usually one), counting what evil has already said: its Medium's word on
+## others of the dead, and a teammate's own claim. Even a different Burden would prove one of them a lie (Beadle and Codex on #1737).
+static func _burdens_spent(w, id: String) -> bool:
 	var said: Dictionary = w.evil_plan.get("dead_burden_said", {})
-	return said.keys().filter(func(who): return str(who) != id).map(func(who): return str(said[who]))
+	var bluffs: Dictionary = w.evil_plan.get("burden_bluffs", {})
+	var spent: int = said.keys().filter(func(who): return str(who) != id).size() + bluffs.keys().filter(func(who): return str(bluffs[who]) != "").size()
+	return spent >= int(w.case_script.secrets_in_play)
 
 ## One message of the kind, {"item", "why", "frames"}, or {}. `frame`: whom it would harm, "" when it's to harm nobody.
 static func option(w, n, dd, frame: String, raw: bool = false) -> Dictionary:
@@ -101,8 +104,8 @@ static func _burden(w, n, dd, frame: String, raw: bool) -> Dictionary:
 	if w.case_script == null or dd.secret_public or dd.told_to.has("medium|burden") or (not raw and str(w.evil_plan.get("dead_burden_said", {}).get(dd.id, "")) != ""):
 		return {}
 	var ours: Array = _team(w).map(func(x): return str(w.evil_plan.get("burden_bluffs", {}).get(x.id, "")))
-	if not raw:
-		ours.append_array(_burdens_elsewhere(w, dd.id))
+	if not raw and _burdens_spent(w, dd.id):
+		return {}
 	var omen: String = str(w.evil_plan.get("omen_holder", ""))   # evil knows who that is
 	var open: Array = TOLD.filter(func(k): return Burdens.on_script(w, k) and not k in ours and not (raw and k == str(dd.secret_mod)) and (raw or k != "ill_omened" or omen in ["", dd.id]))
 	var known: Array = open.filter(func(k): return not raw and dd.id in Burdens.known_claimants(w, n, k))

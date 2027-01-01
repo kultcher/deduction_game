@@ -89,9 +89,12 @@ func _init() -> void:
 	Secret.note(w, other, {"type": "gift", "role": frame.role})
 	Secret.note(w, other, {"type": "burden", "secret": "marked"})
 	var second: Dictionary = gives.call(frame.id)
-	check(not second.has("gift:" + frame.role) and not second.has("burden:marked") and second.keys().any(func(k): return k.begins_with("gift:")), "what it said one of the dead held, it doesn't say of another (%s)" % str(second))
+	check(not second.has("gift:" + frame.role) and not second.keys().any(func(k): return k.begins_with("burden:")) and second.keys().any(func(k): return k.begins_with("gift:")), "what it said one of the dead held, it doesn't say of another, nor any Burden, as the case has one (%s)" % str(second))
 	w.evil_plan.erase("dead_gift_said")
 	w.evil_plan.erase("dead_burden_said")
+	w.evil_plan["burden_bluffs"] = {mate.id: "marked"}
+	check(not gives.call("").keys().any(func(k): return k.begins_with("burden:")), "nor any Burden once a teammate has claimed one")
+	w.evil_plan.erase("burden_bluffs")
 	w.evil_plan["dead_inventions"] = {"%s:%s" % [n.id, other.id]: {"dead": other.id, "on": true, "entry": {"role": frame.role}}}
 	check(not gives.call(frame.id).has("gift:" + frame.role) and Secret.gifts_elsewhere(w, other.id).is_empty(), "nor the gift of a reading it says another of them confided")
 	w.evil_plan.erase("dead_inventions")
