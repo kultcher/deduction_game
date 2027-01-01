@@ -101,7 +101,7 @@ Matched deals, the same ones on main and with this.
 - Three more that run on main and nightly only, found by Bailiff. None was a fault in the game:
   - `test_playtest_84166`: its frozen town still holds the count of day-1 confidences that this PR removed. `FrozenTown.RETIRED` names that field and says why it went; the check is as strict as before for any other. What the town concludes hasn't changed.
   - `test_dead_invention`: in the town it found, the dead person had told a teammate their gift, who passed it on, so evil rightly wouldn't invent another. It now looks for one whose gift evil hasn't heard of by any route.
-  - `test_agency_s1_new_vs_held`: in 100003 the case rests on a Clerk's reading that speaks for its target, so it lowers suspicion. The check now compares how far each listener moves, whichever way.
+  - `test_agency_s1_new_vs_held`: in 100003 the case rests on a Clerk's reading that speaks for its target, so it lowers suspicion. The check now compares how far each listener moves, whichever way, in the same words as Quill's #1771 (Lantern agreed both).
   or on evil happening to find an answer.
 - 83 related suites: 81 passed on the merged branch, and those two pass as changed.
 - `test_coroner_judge` asks its question over 30 fixed deals in place of ten, since fewer listeners had heard enough by day 2 (Lantern told).
