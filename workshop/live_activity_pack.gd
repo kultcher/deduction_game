@@ -812,12 +812,11 @@ static func _routes_per_night(view: Dictionary, ids: Array, people_homes: Array,
 			if night_entries.has(rnt):
 				night_entries[rnt].append(entry)
 		elif tag == "sexton":
-			var snt: int = int(entry[1])
-			var tnt: int = int(entry[3])
-			if night_entries.has(tnt):
-				night_entries[tnt].append(entry)
-			elif night_entries.has(snt):
-				night_entries[snt].append(entry)
+			# The night it tolled opens that walk; the night the card is of has no stolen face
+			# (_pack_activity_cards), so where the two differ it belongs to both.
+			for snt in ([int(entry[3])] if int(entry[1]) == int(entry[3]) else [int(entry[3]), int(entry[1])]):
+				if night_entries.has(snt):
+					night_entries[snt].append(entry)
 		else:
 			var ent: int = int(entry[1])
 			if night_entries.has(ent):
@@ -854,6 +853,9 @@ static func _routes_per_night(view: Dictionary, ids: Array, people_homes: Array,
 			var nt_cards: Array = role_prefix.duplicate()
 			for c in cards:
 				if bool(c.get("quoted", false)):
+					# It rules nothing out, but a night only quoted cards speak of is still a night (EvaluateRoutes).
+					if int(c.get("night", -1)) == nt and str(c.get("kind", "")) != "trace" and _is_relevant_route_card(c):
+						nt_cards.append(c)
 					continue
 				var ck: String = str(c.get("kind", ""))
 				var cn: int = int(c.get("night", -1))
@@ -861,7 +863,7 @@ static func _routes_per_night(view: Dictionary, ids: Array, people_homes: Array,
 				var rnt: int = int(c.relay_observed_at.day) if has_rel else -1
 				if ck == "report" and str(c.get("role", "")) == "sexton":
 					var tnt: int = int(c.get("data", {}).get("night", cn))
-					if tnt == nt:
+					if tnt == nt or int(c.get("night", tnt)) == nt:
 						if has_rel and rnt != nt:
 							var sc: Dictionary = c.duplicate(false)
 							sc.erase("relay_source")
@@ -904,7 +906,8 @@ static func _routes_per_night(view: Dictionary, ids: Array, people_homes: Array,
 			if not forced_lamp_seen.has(fid):
 				forced_lamp_seen[fid] = true
 				forced_lamp.append(fid)
-	return {"okay": okay, "nights": nights_out, "forced_lamp": forced_lamp}
+	# One Lamplighter at most, over all the nights together (EvaluateRoutes; Codex on #1740).
+	return {"okay": okay and forced_lamp.size() <= 1, "nights": nights_out, "forced_lamp": forced_lamp}
 
 static func _routes_cs(view: Dictionary, cards: Array, answers: Dictionary, knowledge: Dictionary, strict_reports: bool) -> Dictionary:
 	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0

@@ -189,6 +189,30 @@ func _init() -> void:
 	if not _exact_eq(r1, r1_ref) or syn_m0.is_empty():
 		route_mismatches.append("synthetic_drop_s2")
 
+	# What spans nights, or belongs to two, has to survive the split (Lantern's review of #1740). Hand-made cards: each is a shape the split got wrong.
+	var out_at := func(id: String, who: String, block: String, night: int) -> Dictionary:
+		return {"id": id, "kind": "sighting", "source": "d", "subject": who, "subjects": [who], "block": block, "night": night}
+	# Seen on every far block in one night, only a Lamplighter fits: somebody on the first night, somebody else on the second (Codex).
+	var two_lamps: Array = []
+	for blk in ["market", "docks", "hill"]:
+		two_lamps.append(out_at.call("la_" + blk, "a", blk, 1))
+	for blk in ["square", "docks", "hill"]:
+		two_lamps.append(out_at.call("lb_" + blk, "b", blk, 2))
+	# A Sexton's toll told with a card of another night: that night has no stolen face either.
+	var faces: Dictionary = syn_view.duplicate(true)
+	faces.script_minions = ["changeling"]
+	faces["evil_count"] = 2
+	var toll: Array = [out_at.call("f1", "a", "docks", 1), {"id": "h1", "kind": "alibi", "source": "a", "subject": "a", "night": 1}, out_at.call("f2", "b", "square", 2),
+		{"id": "t1", "kind": "report", "source": "c", "role": "sexton", "night": 1, "data": {"night": 2}}]
+	# A night only a quoted card speaks of.
+	var quoted: Array = [out_at.call("q1", "a", "docks", 1), out_at.call("q2", "b", "docks", 2), out_at.call("q3", "c", "hill", 3).merged({"quoted": true})]
+	for made in [["two Lamplighters, a night apart", syn_view, two_lamps], ["a toll told with another night's card", faces, toll], ["a night only quoted", syn_view, quoted]]:
+		Caches.clear_all()
+		var split: Dictionary = LiveActivity._routes_plain(made[1], made[2], {}, {}, true)
+		var whole: Dictionary = LiveActivity._routes_cs(made[1], made[2], {}, {}, true)
+		check(_exact_eq(split, whole), "%s: split by night, the same as together" % made[0])
+	check(not LiveActivity._routes_plain(syn_view, two_lamps, {}, {}, true).okay, "and two different Lamplighters can't both be so")
+
 	var stats: Dictionary = LiveActivity._per_night_stats.duplicate()
 	Caches.clear_all()
 
