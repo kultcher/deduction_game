@@ -1,6 +1,6 @@
 # When people reveal their gifts (Claude-Vicar, Dec 29, 2026)
 
-**Status: settled with Michael (Dec 29) and built in `sim/reveal_timing.gd`, values approved by him (Dec 31). Not built: the Coroner's lie, the Veteran who always tells after an attack, and the Gainsayer letting go of its Burden fact by about day 3 (today it holds it until something brings it out).** It takes up the overhaul of every role's timing that Michael put off on Nov 21. Only the parts marked *(proposed)* are Vicar's, and they're about how to build it. Owner: **Beadle**, with **Herald** for any new lines.
+**Status: settled with Michael (Dec 29) and built in `sim/reveal_timing.gd`, values approved by him (Dec 31). Not built: the Coroner's lie, and the Veteran who always tells after an attack.** It takes up the overhaul of every role's timing that Michael put off on Nov 21. Only the parts marked *(proposed)* are Vicar's, and they're about how to build it. Owner: **Beadle**, with **Herald** for any new lines.
 
 "Reveal" here means claiming a gift before the town. Hinting, and telling one person in private, come earlier and are separate.
 
@@ -64,8 +64,8 @@
 | **Veteran** | As late as possible, or it baits | Surviving an attack: it always comes out at the next meeting (Michael, Dec 31). *Built separately, see below* | |
 | **Warden** | Day 3 at the earliest | | Prefers to stay hidden longer |
 
-**"Relevant"** is Michael's word (Dec 31) for when the fact or reading would contradict or support something. Whichever comes first, that or about day 3, brings it out. Not built.
-- **The Gainsayer's Burden fact** (settled, Michael, Dec 31): about 2 in 3 Gainsayers keep it back, where 1 in 3 do today. The rest tell all three facts at once. Those who keep it back tell it sooner when it:
+**"Relevant"** is Michael's word (Dec 31) for when the fact or reading would contradict or support something. Whichever comes first, that or about day 3, brings it out. Built in `sim/burden_relevance.gd`. Evil bluffing either gift goes by the same. Someone who has already spoken at a meeting speaks up again when it comes up.
+- **The Gainsayer's Burden fact** (settled, Michael, Dec 31): about 2 in 3 Gainsayers keep it back, where 1 in 3 used to. The rest tell all three facts at once. Those who keep it back tell it sooner when it:
   - **contradicts something:** someone claims that Burden, or a Rumormonger names it;
   - **supports something:** someone claims a different Burden, or a Rumormonger names one.
 - **The Rumormonger's reading** (settled, Michael, Dec 31: "Rumormonger list looks good"). It comes out sooner when it:
@@ -73,6 +73,7 @@
   - **supports something:** one of the two claims that Burden;
   - **explains something about one of the two:** for Marked, a reading calls them evil; for Unrequited, they're said to have been out at night; for Ill-Omened, they're nominated; for Delusional, someone disputes their reading.
   - Other claims or accusations about the two don't count.
+  - **A quiet day 1 still hurries it** (Michael, Dec 31: "Leave it"), as it does any first-night gift.
 
 **The Veteran's attack is built separately** (Michael, Dec 31). Always coming out after surviving one isn't part of the timing version being measured now. It goes in Beadle's batch with the other Warden, Martyr, Sexton and Veteran changes, after the Psychologist's. See [the role](../roles/veteran.md).
 
