@@ -100,6 +100,8 @@ func _who_was_out(g, found: Dictionary) -> void:
 	if seen.size() < 3:
 		return
 	var tell := func(x, role: String) -> void:
+		# What a claim would explain is the same whether or not it's true, so each says what the case needs.
+		preload("res://tools/fixture_seeds.gd").inject_claim(x, role, role != "", "the reply goes by what's claimed, true or not")
 		g.w.public_claims = g.w.public_claims.filter(func(c): return c.who != x.id)
 		if role != "":
 			g.w.public_claims.append({"day": 1, "who": x.id, "role": role})
