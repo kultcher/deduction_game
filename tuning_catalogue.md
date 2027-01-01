@@ -14,7 +14,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/dialogue_presentations.gd`, `sim/lie_guilt.gd`, `sim/script_def.gd`, `sim/storyteller_deal.gd`, `sim/taking_stock.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `ui/script_select.gd`, `workshop/reason_attribution_scoring.gd` |
+| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/dialogue_presentations.gd`, `sim/lie_guilt.gd`, `sim/script_def.gd`, `sim/storyteller_deal.gd`, `sim/taking_stock.gd`, `tools/_probe_ev.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `ui/script_select.gd`, `workshop/reason_attribution_scoring.gd` |
 | `SHADOW_SELF` | `true` | Rule & mechanic toggles | `sim/content.gd`, `sim/mind_cases.gd`, `sim/mind_dialogue.gd`, `sim/mind_meeting.gd`, `sim/mind_shadow.gd`, `sim/mind_vote.gd`, `sim/presentation_reply.gd`, `sim/world.gd` |
 | `INFO_BEFORE_KILL` | `true` |  | `sim/content.gd`, `sim/evil.gd`, `sim/world_night.gd` |
 | `DEFENCE_MOVES` | `true` |  | `game/game_meeting.gd`, `sim/content.gd` |
@@ -496,14 +496,14 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `DEFENCE_LYING_RELIEF` | `-0.05` |  | `sim/mind_defence.gd` |
 | `DEFENCE_MISLED_RELIEF` | `-0.06` |  | `sim/mind_defence.gd` |
 | `DEFENCE_PLEA_RELIEF` | `-0.02` |  | `sim/mind_defence.gd` |
-| `NOMINATION_BASE` | `0.57` | Nomination threshold, evil counter-nominations & failed-vote cooloff BASE and FLOOR were 0.65 and 0.40: lowered with the acting layer, whose suspicion sits nearer the prior (Beadle's vote side, Dec 15-16; Michael, Dec 16: to main). | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
-| `NOMINATION_DAY_SLOPE` | `0.05` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
-| `NOMINATION_FLOOR` | `0.32` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
+| `NOMINATION_BASE` | `0.57` | Nomination threshold, evil counter-nominations & failed-vote cooloff BASE and FLOOR were 0.65 and 0.40: lowered with the acting layer, whose suspicion sits nearer the prior (Beadle's vote side, Dec 15-16; Michael, Dec 16: to main). | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/_probe_ev.gd`, `tools/autoplay.gd` |
+| `NOMINATION_DAY_SLOPE` | `0.05` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/_probe_ev.gd`, `tools/autoplay.gd` |
+| `NOMINATION_FLOOR` | `0.32` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/_probe_ev.gd`, `tools/autoplay.gd` |
 | `SUSPECT_NAMING_FLOOR` | `0.40` | Suspicion enough to name someone outside a nomination: a day-defence's suspect, or warming to whoever accuses them (Michael, Dec 16: keeps the defend/agree bars at their gated value, the pre-agency floor, when NOMINATION_FLOOR fell; whether to lower them is a separate backlog item). | `sim/mind_defence.gd`, `sim/social.gd` |
 | `NOMINATION_SETTLED_SHARE` | `0.8` | After a near-unanimous vote (Michael, Dec 6): once whoever is on the block had at least NOMINATION_SETTLED_SHARE of the voters (the living and the Demonologist), a rival nomination needs NOMINATION_SETTLED_DAMP more conviction than usual, since it would never pass. Evil rescuing its Demon isn't affected; it lets a Minion go (Michael, Dec 29). Values approved by Michael (Dec 7). | `sim/mind_meeting.gd` |
 | `NOMINATION_SETTLED_DAMP` | `0.3` |  | `sim/mind_meeting.gd` |
-| `NOMINATION_CONFIDENCE_SCALE` | `0.20` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
-| `NOMINATION_PARANOIA_SCALE` | `0.5` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
+| `NOMINATION_CONFIDENCE_SCALE` | `0.20` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/_probe_ev.gd`, `tools/autoplay.gd` |
+| `NOMINATION_PARANOIA_SCALE` | `0.5` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/_probe_ev.gd`, `tools/autoplay.gd` |
 | `NOMINATION_OWN_CLEAR_RELIEF` | `0.2` |  | `sim/mind_meeting.gd` |
 | `NOMINATION_COOLOFF_SELF` | `0.28` |  | `sim/evil.gd`, `sim/mind_meeting.gd` |
 | `NOMINATION_COOLOFF_ROOM` | `0.10` |  | `sim/evil.gd`, `sim/mind_meeting.gd` |
@@ -733,6 +733,12 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `TEAMMATE_VALUE_SCION_ACTIVE` | `1.45` |  | `sim/evil.gd` |
 | `TEAMMATE_VALUE_MINION` | `1.0` |  | `sim/evil.gd` |
 | `TEAMMATE_VALUE_REVENANT_CURSE` | `0.25` | a Revenant with its curse ready: let it hang | `sim/evil.gd` |
+| `ODD_VOTE_COST` | `0.35` | Saving a teammate by voting no, or turning down a case against them, costs evil more the odder it looks, and gains it less the surer they are to hang (Evil.worth_saving; Michael, Jan 1, "Build it as tried"; playtest 79944). The most an odd vote costs, against a Minion's worth of 1.0 and a Demon's of 2.0: | `sim/evil.gd` |
+| `ODD_VOTE_CASE_SHARE` | `0.5` | How much of that comes from the town's case against the teammate; the rest from how many of the votes so far are yes. | `sim/evil.gd` |
+| `DOOMED_MATE_LOSS` | `0.5` | How much of a Minion's worth goes when it will hang anyway, and the share of that loss a Demon takes. | `sim/evil.gd` |
+| `DOOMED_DEMON_SHARE` | `0.5` |  | `sim/evil.gd` |
+| `MATE_CASE_FROM` | `0.1` | The talk against a teammate (0.12 for an accusation, 0.2 for a nomination) where the town's case starts to count, and where it's as strong as it gets. | `sim/evil.gd` |
+| `MATE_CASE_FULL` | `0.7` |  | `sim/evil.gd` |
 | `PUBLIC_HOSTILITY_VOTE_WEIGHT` | `0.5` |  | `sim/evil.gd` |
 | `PUBLIC_HOSTILITY_CAP` | `2.5` |  | `sim/evil.gd` |
 | `INTEL_THREAT_CAP` | `3.0` |  | `sim/evil.gd` |

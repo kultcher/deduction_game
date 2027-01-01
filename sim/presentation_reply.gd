@@ -249,7 +249,7 @@ static func _evil_argument_stakes(w, n, c: Dictionary, target) -> float:
 	var accusing = c["type"] in ACCUSING
 	if target.is_evil():
 		var v = Evil.teammate_value(w, target.id)
-		return v * (0.3 + Evil.public_heat(w, target)) if accusing else 0.4 * v
+		return Evil.worth_saving(w, target.id, v * (0.3 + Evil.public_heat(w, target))) if accusing else 0.4 * v
 	var sg = Evil.EvilFrames.is_frame(w, target.id)
 	if accusing:
 		return 0.25 + (0.35 if sg else 0.0)

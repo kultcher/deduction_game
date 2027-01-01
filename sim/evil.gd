@@ -1533,6 +1533,24 @@ static func teammate_value(w, id: String) -> float:
 		return Tuning.Evil.TEAMMATE_VALUE_MINION
 	return Tuning.Evil.TEAMMATE_VALUE_DEMON if id == w.demon_id else Tuning.Evil.TEAMMATE_VALUE_MINION
 
+## How strong the town's case against `id` is, 0 to 1, by everything said of them before it, evil's own words included: the town can't tell those apart.
+static func town_case(w, id: String) -> float:
+	return clampf((float(exposure(w, w.by_id[id]).public_talk) - Tuning.Evil.MATE_CASE_FROM) / (Tuning.Evil.MATE_CASE_FULL - Tuning.Evil.MATE_CASE_FROM), 0.0, 1.0)
+
+## What's left of `stakes`, what evil would gain by saving its teammate `mate`, once it has asked how odd that will look and whether it will help (playtest
+## 79944: Isobel and Greta each voted to save a Minion the town was hanging anyway; Michael, Jan 1, "Build it as tried"):
+##   - it looks odder the stronger the town's case, and the more of those who've voted said yes;
+##   - a Minion the town is sure of, or that has the votes already (`passed`), will hang anyway. The Demon loses at most a share of that: it's worth more.
+## With no Scion to take over, a vote on the Demon never comes here: evil always tries to save it. `yes` of the `cast` votes so far, which a word said before
+## the vote can't know.
+static func worth_saving(w, mate: String, stakes: float, yes: int = 0, cast: int = 0, passed: bool = false) -> float:
+	var against: float = town_case(w, mate)
+	var alone: float = clampf((float(yes) / cast - 0.5) * 2.0, 0.0, 1.0) if cast >= 2 else 0.0
+	var left: float = stakes - Tuning.Evil.ODD_VOTE_COST * (Tuning.Evil.ODD_VOTE_CASE_SHARE * against + (1.0 - Tuning.Evil.ODD_VOTE_CASE_SHARE) * alone)
+	if mate == w.demon_id:
+		return left * (1.0 - Tuning.Evil.DOOMED_MATE_LOSS * Tuning.Evil.DOOMED_DEMON_SHARE * against)
+	return left * (1.0 - Tuning.Evil.DOOMED_MATE_LOSS * (1.0 if passed else against))
+
 ## How much someone has publicly acted against the evil team.
 static func public_hostility(w, n) -> float:
 	var h = 0.0

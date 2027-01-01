@@ -1410,6 +1410,17 @@ class Evil:
 	const TEAMMATE_VALUE_SCION_ACTIVE = 1.45
 	const TEAMMATE_VALUE_MINION = 1.0
 	const TEAMMATE_VALUE_REVENANT_CURSE = 0.25  # a Revenant with its curse ready: let it hang
+	## Saving a teammate by voting no, or turning down a case against them, costs evil more the odder it looks, and gains it less the surer they are to hang
+	## (Evil.worth_saving; Michael, Jan 1, "Build it as tried"; playtest 79944). The most an odd vote costs, against a Minion's worth of 1.0 and a Demon's of 2.0:
+	const ODD_VOTE_COST = 0.35
+	## How much of that comes from the town's case against the teammate; the rest from how many of the votes so far are yes.
+	const ODD_VOTE_CASE_SHARE = 0.5
+	## How much of a Minion's worth goes when it will hang anyway, and the share of that loss a Demon takes.
+	const DOOMED_MATE_LOSS = 0.5
+	const DOOMED_DEMON_SHARE = 0.5
+	## The talk against a teammate (0.12 for an accusation, 0.2 for a nomination) where the town's case starts to count, and where it's as strong as it gets.
+	const MATE_CASE_FROM = 0.1
+	const MATE_CASE_FULL = 0.7
 	const PUBLIC_HOSTILITY_VOTE_WEIGHT = 0.5
 	const PUBLIC_HOSTILITY_CAP = 2.5
 	const INTEL_THREAT_CAP = 3.0
