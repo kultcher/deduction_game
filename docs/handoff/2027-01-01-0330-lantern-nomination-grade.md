@@ -10,7 +10,7 @@
 `normalize_card` passes such a receipt through, and the canvas's view doesn't take it for somebody's profile.
 
 **Measured:**
-- **How often:** in six ten-person bot games, 1 nomination in 19 cited a card the player lacked (a Dowser's reading, told privately).
+- **How often:** in four ten-person bot games, 1 nomination in 13 cited a card the player lacked (a Dowser's reading, told privately).
 - **Golden:** two captures identical, and identical to `baseline_3b0d6ea` in all five seeds.
 - **Suites:** the new `test_nomination_grade`, `test_influence_cases`, `test_nomination_case`, `test_nomination_card`.
 

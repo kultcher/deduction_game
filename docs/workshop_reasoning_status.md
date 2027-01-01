@@ -1468,4 +1468,4 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   their grade; an open one drawn backwards gains the card. And the player's Lookout can contradict a sighting of someone it didn't see leave home that night, with the sighting the doubted card. It changes no grade and no answer.
   `test_joined_cards`.
 - **2027-01-01 (a nomination is graded on what was cited; Michael, Dec 31: "what the player knows should never directly affect NPC-to-NPC interactions"):** How far an NPC's nomination sways the others was graded from the player's board, so anything they'd cited that the player had
-  never heard was left out. → Every cited card counts, taken from the nominator's own memory. It's rare: in six bot games, 1 nomination in 19 cited one. `test_nomination_grade`.
+  never heard was left out. → Every cited card counts, taken from the nominator's own memory. It's rare: in four bot games, 1 nomination in 13 cited one. `test_nomination_grade`.
