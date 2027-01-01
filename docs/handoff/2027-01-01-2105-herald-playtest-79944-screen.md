@@ -13,3 +13,6 @@
    borders are made by `tools/make_plaque_borders.py`.
 4. **The dead's panel loses all its colour,** your mark's included.
 5. **Ward request buttons** (in a talk and when someone comes to you) no longer say "promise does not spend it".
+
+**Measured:** golden identical at tolerance 0 on all five seeds; 110 suites pass, every one touching these screens. New checks
+are in test_hint_caption, test_meeting_stage and test_playtest_ui_nov22.
