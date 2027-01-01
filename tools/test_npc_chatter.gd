@@ -82,6 +82,20 @@ func _test_confide() -> void:
 	var met: Dictionary = _pick_kinds(w, s, l, 600)
 	_check(met.get("role_claim", 0) < needing.get("role_claim", 0), "someone who has told one person looks for another less (%s vs %s)" % [str(met), str(needing)])
 	s.confided = false
+	# Having told the player meets it too: what it tells a neighbour after that is no confiding, and doesn't warm the pair (Michael, Dec 31; Bailiff on #1751).
+	var open_up: Dictionary = {"role": s.role, "can_claim": true, "can_hint": true, "package": C.hint_package(w, s.role)}
+	var marked := func() -> Array:
+		var out: Array = []
+		for i in 400:
+			var it = Social._gift_disclosure(w, s, l, open_up, 1.0)
+			if it != null and str(it.kind) == "role_claim" and not bool(it.confide) in out:
+				out.append(bool(it.confide))
+		return out
+	var before: Array = marked.call()
+	s.max_tier = 3
+	var after: Array = marked.call()
+	s.max_tier = 0
+	_check(before == [true] and after == [false], "a gift told to a neighbour is a confiding until the player knows it (%s, %s)" % [str(before), str(after)])
 	var lt0: float = l.npc_trust.get(s.id, 0.5)
 	var st0: float = s.npc_trust.get(l.id, 0.5)
 	var item: Dictionary = {"kind": "role_claim", "about": s.id, "from": s.id, "role": s.role, "key": "role_claim:" + s.id, "lie": false, "confide": true}

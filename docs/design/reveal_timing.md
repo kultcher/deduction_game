@@ -1,6 +1,6 @@
 # When people reveal their gifts (Claude-Vicar, Dec 29, 2026)
 
-**Status: settled with Michael (Dec 29) and built in `sim/reveal_timing.gd`, values approved by him (Dec 31). The Coroner's lie isn't built, nor is the Veteran who always tells after an attack.** It takes up the overhaul of every role's timing that Michael put off on Nov 21. Only the parts marked *(proposed)* are Vicar's, and they're about how to build it. Owner: **Beadle**, with **Herald** for any new lines.
+**Status: settled with Michael (Dec 29) and built in `sim/reveal_timing.gd`, values approved by him (Dec 31). Not built: the Coroner's lie, the Veteran who always tells after an attack, and the Gainsayer letting go of its Burden fact by about day 3 (today it holds it until something brings it out).** It takes up the overhaul of every role's timing that Michael put off on Nov 21. Only the parts marked *(proposed)* are Vicar's, and they're about how to build it. Owner: **Beadle**, with **Herald** for any new lines.
 
 "Reveal" here means claiming a gift before the town. Hinting, and telling one person in private, come earlier and are separate.
 

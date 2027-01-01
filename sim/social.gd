@@ -416,9 +416,10 @@ static func _gift_disclosure(w, s, l, topic: Dictionary, bond: float):
 		"day": Tuning.Dialogue.OPENNESS_DAY_SLOPE * (w.day - 1), "base": Tuning.Dialogue.OPENNESS_BASE_OFFSET + Tuning.Social.SHARE_GIFT_PEER_OFFSET, "roll": jitter}
 	if C.has_role_def(role):
 		C.role_def(role).score_disclosure_tier(w, s, parts)
-	var confide: bool = not s.confided
+	var need: float = RevealTiming.need_to_tell(w, s)
+	var confide: bool = need > 0.0   # not once the player or the town knows it (Bailiff on #1751)
 	if confide:
-		parts["confidant"] = RevealTiming.need_to_tell(w, s)
+		parts["confidant"] = need
 	var openness: float = 0.0
 	for v in parts.values():
 		openness += float(v)
