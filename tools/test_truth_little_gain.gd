@@ -53,6 +53,9 @@ func _fits(w, n, goods: Array) -> Dictionary:
 			for f in rest:
 				if push.call(lie, f) >= little:
 					continue
+				# Nor may its own earlier readings have pointed at either of the pair: it wouldn't tell a truth that clears them (checked last, by hand).
+				if pair.any(func(x): return x in n.bluff_frame.get(f, [])):
+					continue
 				for x in goods:
 					var cover: Dictionary = FabricationCheck.assess(w, n, _seer(w, [x, w.demon_id], false), [f]) if x != f else {}
 					if safe.call(cover) and push.call(cover, f) < little and float(truth.after[w.demon_id]) - float(cover.after[w.demon_id]) >= little:
