@@ -219,7 +219,6 @@ const LINES = {
 	"approach_open_gossip": "Sit tight a second—you'll want this for your notes.",
 	"approach_frame_warn": "And mind {subject} while you're at it. {reason}",
 	"gossip_secret": "Keep this under your hat: {subject} {secret}. That's what has them out at night.",
-	"gossip_empty": "...Well now, thought I had proper news, and it's only folks grousing over bread prices.",
 	"gossip_reading": "{source} let on they're the {role}, and said {report}.",
 	"gossip_sighting": "Word from {source} is {subject} was out on {block} {night}.",
 	"gossip_meeting": "Word from {source} is {a} and {b} were talking at {place}, {when}.",

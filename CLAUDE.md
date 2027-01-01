@@ -237,6 +237,8 @@ reveal at the end is part of the payoff.
   true probabilities. A change that makes NPCs more accurate isn't better for that reason
   alone.
 - General mechanics over per-role special cases.
+- **What the player knows never directly affects how NPCs deal with each other** (Michael, Dec 31: "let's just set a general rule that what the player knows should never directly affect NPC-to-NPC interactions").
+  *How Seneschal reads it, not Michael's words:* an NPC may still act on what it did or heard itself, such as having told the player its gift, or having heard the player speak at a meeting.
 - NPCs model a person's uncertainty, not a perfect reasoner; only a listener's own
   readings are strong alone. NPCs mustn't become sheep (no "unanimous but the nominee"
   votes as the norm). The town can win alone but needs the player to lead.

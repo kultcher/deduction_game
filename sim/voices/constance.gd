@@ -219,7 +219,6 @@ const LINES = {
 	"approach_open_gossip": "Attend closely to what has reached me.",
 	"approach_frame_warn": "Furthermore, look closely at {subject}. {reason}",
 	"gossip_secret": "In strict confidence: {subject} {secret}, which accounts for their nocturnal movements.",
-	"gossip_empty": "...Upon reflection, the talk amounted to nothing beyond the price of bread.",
 	"gossip_reading": "{source} disclosed to me that they serve as the {role}, and reported that {report}.",
 	"gossip_sighting": "According to {source}, {subject} was abroad on {block} {night}.",
 	"gossip_meeting": "According to {source}, {a} and {b} were in conversation at {place}, {when}.",

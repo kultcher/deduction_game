@@ -748,7 +748,6 @@ class Social:
 	const SHARE_RELAY_SECRET_COMPOSURE_BASE = 1.3
 	const TAVERN_WHISPER_MIN_CROWD = 4
 	const TAVERN_WHISPER_CHANCE = 0.5
-	const TAVERN_OVERHEAR_MIN_SUSP = 0.4
 	const TAVERN_GOSSIP_MIN_ITEMS = 3
 	const TAVERN_GOSSIP_MAX_ITEMS = 5
 	## Graded gossip (Michael, Nov 19): each tavern evening first draws up to TAVERN_TIER1_TARGET
@@ -1414,7 +1413,6 @@ class Evil:
 	## Asked for a made-up reading it was keeping quiet, with nothing better to tell, the chance a liar
 	## tells it and says its gift may have been turned (Michael, Dec 11: "like a 50/50 chance").
 	const QUIET_LIE_BLAME_GIFT = 0.5
-	const FAKE_GOSSIP_PROB = 0.6
 	# A bluffer's frame memory (BACKLOG, Michael, Nov 17): a fresh made-up reading that would
 	# clear someone its own earlier ones implicated, under the same scapegoat, is swapped for
 	# one of the rule's readings that doesn't, with chance BASE + TRAITS x the mean of the
