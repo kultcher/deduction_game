@@ -131,20 +131,11 @@ static func _poisoner_script():
 	return sc
 
 
-## Whether good people evil isn't framing live on two blocks besides the Poisoner's: whichever one the Demon goes to, someone is left on another.
-static func _spread_out(w, m) -> bool:
-	var blocks := {}
-	for l in w.living_good():
-		if l.home_block != m.home_block and not EvilFrames.is_frame(w, l.id):
-			blocks[l.home_block] = true
-	return blocks.size() >= 2
-
-
 ## A Poisoner bluffing the Warden is out at its target's block, so it can only have guarded a door there:
 ## never the block the Demon walks to (Codex on #1243). The Demon goes to another dead soul's home, or
 ## gives the fake up and kills.
 func _poisoner() -> void:
-	var found: Dictionary = _find("warden", false, func(w, m): return m.role == "poisoner" and w.living_good().size() > 3 and _spread_out(w, m), _poisoner_script)
+	var found: Dictionary = _find("warden", false, func(w, m): return m.role == "poisoner" and w.living_good().size() > 3, _poisoner_script)
 	check(not found.is_empty(), "Poisoner: a deal for it (setup only)")
 	if found.is_empty():
 		return
@@ -172,12 +163,15 @@ func _poisoner() -> void:
 	if first == "":
 		return
 	var block: String = w.by_id[first].home_block
-	# Injected: the Poisoner's target lives on the dead soul's block.
-	# Someone evil isn't framing, so there's a save to claim there (Michael, Dec 31).
-	var target: String = w.living_good().slice(1).filter(func(l): return not EvilFrames.is_frame(w, l.id))[0].id
+	# Injected: of the good people evil isn't framing (so there's a save to claim there; Michael, Dec 31), the last lives on the dead
+	# soul's block, as the Poisoner's target, and the first on a block that's neither that one nor the Poisoner's.
+	var unframed: Array = w.living_good().filter(func(l): return not EvilFrames.is_frame(w, l.id))
+	check(unframed.size() >= 2, "Poisoner: (setup) two good people evil isn't framing")
+	var target: String = unframed[-1].id
 	w.by_id[target].home_block = block
-	var elsewhere: Array = w.living_good().filter(func(l): return not l.home_block in [block, m.home_block] and not EvilFrames.is_frame(w, l.id))
-	check(not elsewhere.is_empty() and goes.call(elsewhere[0].id) != "", "Poisoner: out on another block, it still can")
+	unframed[0].home_block = C.BLOCKS.keys().filter(func(b): return not b in [block, m.home_block])[0]
+	var elsewhere: Array = [unframed[0]]
+	check(goes.call(elsewhere[0].id) != "", "Poisoner: out on another block, it still can")
 	# Injected: a dead soul on another block, so the Demon has somewhere else to go. It may be dead already.
 	var other = elsewhere[0]
 	other.alive = false
