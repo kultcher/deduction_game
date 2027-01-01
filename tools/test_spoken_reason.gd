@@ -107,6 +107,16 @@ func _words() -> void:
 		return Spoken.easing(w, n, "nisha")
 	check(eased.call(_card("secret_claim", "nisha", {"data": {"secret_kind": "unrequited", "beloved": "fenwick"}})) == "their love for %s explains why they were out" % w.by_id["fenwick"].name, "a love that explains a walk")
 	check(eased.call(_card("alibi", "jory", {"subject": "nisha", "subjects": ["nisha"]})) == "Jory watched them go in on the first night, and never come out", "somebody who watched them stay in")
+	# Not of a night no Demon here walks (playtest 79944).
+	var in_then := func(night: int, demons: Array) -> String:
+		var was: Array = w.case_script.demons
+		w.case_script.demons = demons
+		var out: String = eased.call(_card("alibi", "jory", {"subject": "nisha", "subjects": ["nisha"], "night": night}))
+		w.case_script.demons = was
+		return out
+	check(in_then.call(0, ["demon"]) == "" and in_then.call(0, ["vindictus"]) == "", "nobody is trusted for staying in the night before the Demonologist came, when no Demon walked")
+	check(in_then.call(0, ["demon", "breathstealer"]) != "", "unless one on the script silences, and did")
+	check(in_then.call(1, ["daykiller"]) == "" and in_then.call(1, ["demon", "daykiller"]) != "", "nor on any night of a Hexer's, if it can only be a Hexer")
 	check(eased.call(_card("report", "odette", {"role": "seer"})) == "Odette's reading speaks for them" and eased.call(_card("report", "lian", {"role": "seer"})) == "my own reading speaks for them", "a reading that clears them")
 	w.workshop_cause = func(_n, _t, _aud, _tests, _told, _walked): return {}
 	check(Spoken.of(w, n, "nisha", "") == "", "nothing to say, and nothing's said")
