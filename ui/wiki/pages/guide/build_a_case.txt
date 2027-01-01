@@ -52,18 +52,18 @@ The next day, in the same town.
 
 **The cards**
 - Lian, the [Archivist](role:archivist): one of Desmond and Merritt is the Scion. **Answered: Merritt.**
-- Kiran, the [Dowser](role:dowser): 2 Evil among Agnes, Desmond and Merritt.
+- Kiran, the [Dowser](role:dowser): a Minion among Agnes, Desmond and Merritt.
 - A reading from Merritt, claiming to be the [Psychologist](role:psychologist), that cast doubt on Constance. **Called: Lying.**
 
 **The first try:** On the first day, the first two cards were used to argue that Desmond was Evil. They fit Merritt just as well, and three people answered that they suspected Merritt more. Desmond was hanged anyway, and was Good.
 
-**The second try:** By the fourth day, the Demon had killed Agnes. If Agnes was Good, Kiran’s two had to be Desmond and Merritt. And Merritt was still handing out readings that turned people against each other.
+**The second try:** By the fourth day, the Demon had killed Agnes. If Agnes was Good, Kiran’s Minion had to be Desmond or Merritt. And Merritt was still handing out readings that turned people against each other.
 
 **What happened:** Lian, Howell and Constance all grew much surer that Merritt was Evil, and Merritt was hanged.
 
-**The truth:** Merritt was the Scion. But Kiran had been [Poisoned](guide:poisoned), and only one of those three was Evil.
+**The truth:** Merritt was the Scion, and both readings were right.
 
-**The lesson:** Two readings can narrow the town to the names they share. They can’t choose between those names, so find something that does before you accuse anyone. And not every card has to be true for the case to be right.
+**The lesson:** Two readings can narrow the town to the names they share. They can’t choose between those names, so find something that does before you accuse anyone.
 
 # Example 4: Nisha is Suspicious
 
