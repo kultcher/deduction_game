@@ -8,7 +8,7 @@
 - **Evil's bluff** sounds more like a real one (Verger; its own handoff has the figures).
 - **The card, the guide pages and the board's short lines** say "a Minion" or "no Minion" (Herald; wording approved by Michael, Jan 1).
 - **When it comes out:** usually the third day. A quiet first day nudges it only if it felt a Minion (Michael, Jan 1, through Seneschal); evil bluffing it keeps to the same rule.
-- **Old saves and scripts still load.** A script with the Diviner gets the Dowser. In the saved playtest towns the tests use, a count of one or more became "a Minion".
+- **Old scripts and notes still load.** A script with the Diviner gets the Dowser, and a case's notes stay with it. Nothing else a player saves holds a Dowser's count. In the saved playtest towns the tests use, a count of one or more became "a Minion".
 - `Storyteller.mistaken_count` had no user left and is deleted.
 
 ## Limits Lantern judged

@@ -1480,7 +1480,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   `test_claim_fit_once`, `test_connections_cases`.
 - **2026-12-31 (the Diviner is the Dowser; Michael, Dec 31):** Two gifts read the crowd by day, and the first Dowser's count could clear a whole crowd or find the whole team. → The Diviner has the Dowser's
   name and place, and the first Dowser is gone. Everything that took a Dowser's count, or its "none" as clearing someone, now takes "a Minion" or "no Minion", and a "no" leaves everyone there as likely to be the Demon.
-  Cases saved with a count load with "a Minion" for one or more. `test_dowser_judge`, `test_renamed_roles`.
+  Nothing a player has saved holds a reading's count: the archive keeps finished text, and there is no saving mid-case. Only the tests' saved playtest towns did, and there a count of one or more became "a Minion". `test_dowser_judge`, `test_renamed_roles`.
 - **2026-12-31 (a Medium learns what the dead person was; Michael, Dec 29 and 30):** A Medium can learn a dead person's real gift, or a Burden they never told. → The judge reads it as the Medium's own reading (`workshop/medium_told.gd`), not
   something passed on. From a good Medium whose gift worked it's true, and says the dead person was good, so someone living who claims that gift or Burden lied. An evil Medium's says nothing, and a broken gift could have it wrong. It's read
   beside the claims it bears on. Not read: whom an Unrequited person loved, as a reason they were seen out. `test_medium_told`.
