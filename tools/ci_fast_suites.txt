@@ -402,6 +402,7 @@ test_veteran_stopped_attack
 test_vote_callouts
 test_vote_hands
 test_vote_shape
+test_vouch_confided
 test_walker_read
 test_walker_self_conviction
 test_ward_thanks

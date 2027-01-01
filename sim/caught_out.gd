@@ -71,7 +71,7 @@ static func note_home_told(w, n, night: int) -> void:
 	if C.has_role_def(bluff):
 		C.role_def(bluff).on_home_told(w, n, night)
 
-static func _home_told_town(n, night: int) -> bool:
+static func home_told_town(n, night: int) -> bool:
 	return n.dialogue_memory.get("home_told_town", {}).has(str(night))
 
 ## The nights a caught liar's stay-home bluff leaves unexplained, or []. None once it has claimed a beloved to explain them.
@@ -115,7 +115,7 @@ static func before_claim(w, n) -> String:
 	return _weigh(w, n, caught, "caught_out_claim", clampf(float(n.traits.get("insight", 0.5)), 0.0, 1.0), "About to claim before the town, having been caught out")
 
 static func _weigh(w, n, caught: Array, topic: String, p: float, when: String) -> String:
-	if committed(w, n) or caught.any(func(nd): return _home_told_town(n, nd)):
+	if committed(w, n) or caught.any(func(nd): return home_told_town(n, nd)):
 		return ""
 	var spare: Array = spares(w, n, caught)
 	if spare.is_empty() or not w.decision_roll(n, topic, p, {"nights": caught, "spare": spare.size()}):
