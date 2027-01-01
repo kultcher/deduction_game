@@ -56,6 +56,8 @@ static func _with(role: String, burden: String = "") -> Callable:
 			s.secrets = [burden]
 		return s
 
+var _seeds: Dictionary = {}   # the town found for each Burden and size, so a second copy isn't searched for again
+
 ## A sound Rumormonger whose true reading is of `kind`, on day 1 with nothing said yet.
 func _rumour_town(kind: String, npcs: int = 10) -> Dictionary:
 	var f: Dictionary = Seeds.search(1, func(g):
@@ -63,8 +65,9 @@ func _rumour_town(kind: String, npcs: int = 10) -> Dictionary:
 		if n == null or n.gift_broken() or n.claim_public:
 			return {}
 		var e: Array = n.info_log.filter(func(x): return str(x.get("role", "")) == "rumormonger" and str(x.data.secret) == kind and x["true"])
-		return {"n": n, "e": e[0]} if not e.is_empty() else {}, npcs, Seeds.SEEDS_FROM, 120, _with("rumormonger", kind))
+		return {"n": n, "e": e[0]} if not e.is_empty() else {}, npcs, _seeds.get(kind, Seeds.SEEDS_FROM), 120, _with("rumormonger", kind))
 	if not f.is_empty():
+		_seeds[kind] = f.seed
 		f.g.w.phase = C.EVENING
 		f.g.w.meeting = {"nominated": [], "block": "", "accusations": [], "pending": {}}
 	return f
@@ -83,6 +86,14 @@ func _rumour(kind: String) -> void:
 	var outsider = w.living().filter(func(m): return m != f.n and not m.id in pair)[0]
 	var from: int = w.public_log.size()
 	check(_why(f) == "" and Reveal.key_reading(w, f.n, "rumormonger") == 0.0, "%s: nothing said, nothing to answer" % kind)
+	Burdens.claim(w, holder, kind, false, "test")
+	check(_why(f) == "", "%s: told in private, it isn't known to the town" % kind)
+	Burdens.claim(w, holder, kind, true, "test")
+	check("one of the two claimed" in _why(f) and Reveal.key_reading(w, f.n, "rumormonger") >= T.Reveal.CLERK_CONFIRMED, "%s: its holder claiming it is" % kind)
+	w.burden_claims.clear()   # taken back, for the next
+	Burdens.claim(w, w.evil_team().filter(func(m): return not m.id in pair)[0], "marked" if kind != "marked" else "ill_omened", true, "test")
+	check("someone claimed" in _why(f), "%s: and so is somebody else claiming another" % kind)
+	w.burden_claims.clear()
 	# The town's record is written by hand below: who was accused, read or nominated is all that matters here.
 	w.public_event("accusation", [holder.id], outsider.id)
 	check(_why(f) == "", "%s: a bare accusation of one of the two isn't it" % kind)
@@ -96,18 +107,6 @@ func _rumour(kind: String) -> void:
 	for at in [holder.home_block, away]:
 		load("res://sim/social.gd").deliver_public_sighting(w, outsider, {"kind": "sighting", "subject": [holder.id], "source": outsider.id, "block": at, "day": 0, "phase": C.NIGHT})
 		check((_why(f) != "") == (kind == "unrequited" and at == away), "%s: one of the two seen at night %s" % [kind, "away from home" if at == away else "by their own door"])
-	f = _rumour_town(kind)
-	w = f.g.w
-	holder = w.by_id[holder.id]
-	Burdens.claim(w, holder, kind, false, "test")
-	check(_why(f) == "", "%s: told in private, it isn't known to the town" % kind)
-	Burdens.claim(w, holder, kind, true, "test")
-	check("one of the two claimed" in _why(f) and Reveal.key_reading(w, f.n, "rumormonger") >= T.Reveal.CLERK_CONFIRMED, "%s: its holder claiming it is" % kind)
-	f = _rumour_town(kind)
-	w = f.g.w
-	var liar = w.evil_team().filter(func(m): return not m.id in pair)[0]
-	Burdens.claim(w, liar, "marked" if kind != "marked" else "ill_omened", true, "test")
-	check("someone claimed" in _why(f), "%s: and so is somebody else claiming another" % kind)
 
 func _delusional() -> void:
 	var f: Dictionary = _rumour_town("delusional")
@@ -126,8 +125,9 @@ func _delusional() -> void:
 func _gainsayer_town(npcs: int = 10) -> Dictionary:
 	var f: Dictionary = Seeds.search(1, func(g):
 		var n = g.w.living_with_role("gainsayer")
-		return {"n": n} if n != null and not n.gift_broken() and n.secret_mod == "" and Gainsayer.holding(n) else {}, npcs, Seeds.SEEDS_FROM, 60, _with("gainsayer"))
+		return {"n": n} if n != null and not n.gift_broken() and n.secret_mod == "" and Gainsayer.holding(n) else {}, npcs, _seeds.get(npcs, Seeds.SEEDS_FROM), 60, _with("gainsayer"))
 	if not f.is_empty():
+		_seeds[npcs] = f.seed
 		f.g.w.phase = C.EVENING
 		f.g.w.meeting = {"nominated": [], "block": "", "accusations": [], "pending": {}}
 		f["kept"] = str(f.n.dialogue_memory[Gainsayer.HELD].secret)
