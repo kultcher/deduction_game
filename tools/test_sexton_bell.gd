@@ -32,6 +32,7 @@ func _init() -> void:
 	_real()
 	_fake()
 	_told_home()
+	_moved()
 	_taken_as_cover()
 	_turned()
 	_odds()
@@ -175,9 +176,61 @@ func _told_home() -> void:
 	_seen_out(w, m, 2)
 	var def = C.role_def("sexton")
 	var before: bool = def.uses_night_duty_alibi(w, m, 2, true)
-	CaughtOut.note_home_told(m, 2)
+	CaughtOut.note_home_told(w, m, 2)
 	check(before and not def.uses_night_duty_alibi(w, m, 2, true), "the bell can't explain a night it told the town it was home")
 	check(Sexton._walk_to_cover(w, m) == 1, "another night it was seen out, it still can")
+	# A toll it had already chosen for that night: gone if nobody has heard of it, and kept if somebody has (Beadle on #1781).
+	for heard in [false, true]:
+		s = _spare_deal()
+		w = s.g.w
+		m = s.m
+		w.evil_plan["bluffs"][m.id] = "sexton"
+		w.day = 2
+		w.phase = C.NIGHT
+		w.decision_draw_override = func(_d, _p, _id, topic, _t, _e, draw, _c): return 0.0 if topic == "sexton_toll" else draw
+		Evil.make_fake_info(w)
+		var listed: Callable = func(): return w.dlog.entries.filter(func(e): return e["type"] == "fake_info" and e["actor"] == m.id and str(e["data"].get("role", "")) == "sexton").size()
+		var chosen: bool = int(m.dialogue_memory.get("fake_toll_night", -1)) == 2 and listed.call() == 1
+		w.day = 3
+		w.phase = C.EVENING
+		if heard:
+			m.told_to["%s|%s" % [w.living_good()[0].id, Gifts.telling_key(_tolls(m)[0])]] = true
+		CaughtOut.note_home_told(w, m, 2)
+		w.day = 4
+		m.claimed_role = "sexton"
+		var facts: Array = []
+		def.on_bluff_public(w, m, [], facts, Mind)
+		if heard:
+			check(chosen and facts.size() == 1 and int(facts[0].day) == 2, "a toll somebody has heard of stays, though it then told the town it was home")
+		else:
+			check(chosen and facts.is_empty() and _tolls(m).is_empty() and listed.call() == 0, "one nobody has heard of goes, and isn't on the list of lies told")
+			_seen_out(w, m, 3)
+			w.day = 5
+			w.phase = C.NIGHT
+			def.generate_bluff_reading(w, m, w.evil_plan, "", null, [])
+			check(int(m.dialogue_memory.get("fake_toll_night", -1)) == 3 and _tolls(m).size() == 1, "and it can take another night it was seen out")
+
+## A toll moved before anyone heard it: the old night leaves the list of lies told, and its good self goes by the new one (Codex on #1781).
+func _moved() -> void:
+	var s: Dictionary = _spare_deal()
+	if s.is_empty():
+		return
+	var w = s.g.w
+	var m = s.m
+	w.evil_plan["bluffs"][m.id] = "sexton"
+	w.day = 2
+	w.phase = C.NIGHT
+	w.decision_draw_override = func(_d, _p, _id, topic, _t, _e, draw, _c): return 0.0 if topic == "sexton_toll" else draw
+	Evil.make_fake_info(w)
+	w.day = 3
+	Mind._shadow_own_info(w, m)
+	var nights: Callable = func(log: Array): return log.filter(func(e): return str(e.get("role", "")) == "sexton").map(func(e): return int(e.data.night))
+	var before: Array = nights.call(m.shadow.info_log) if m.shadow != null else []
+	_seen_out(w, m, 1)
+	C.role_def("sexton").on_taken_as_cover(w, m)
+	check(before == [2] and nights.call(m.shadow.info_log) == [1], "its good self goes by the night the toll moved to (%s)" % [before])
+	var listed: Array = nights.call(w.dlog.entries.filter(func(e): return e["type"] == "fake_info" and e["actor"] == m.id).map(func(e): return e["data"]))
+	check(listed == [1], "and only that night is on the list of lies told (%s)" % [listed])
 
 func _taken_as_cover() -> void:
 	# Before the town: a claim taken back for the Sexton.

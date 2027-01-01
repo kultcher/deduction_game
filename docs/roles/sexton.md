@@ -85,7 +85,7 @@ If something happened that the bell should have stopped, such as a curse the nex
 
 - **An evil Sexton fakes a toll** (Nov 30), told in the same words and at the same time as a real one.
 - **The fake toll does a job** (Michael, Dec 31): a night when it was seen out, so that the toll explains the walk, or one when its Poisoner struck, so that the town trusts the poisoned reading. It keeps to nights a real Sexton might choose.
-- **The fake toll stays consistent.** It settles once anyone has heard of it, never falls on a night the bluffer told the town it was home, and is prepared at once when evil takes the Sexton in place of another gift. A real Sexton turned evil after ringing keeps its real toll and fakes no second.
+- **The fake toll stays consistent.** It settles once anyone has heard of it, never falls on a night the bluffer told the town it was home (one nobody has heard of is dropped), and is prepared at once when evil takes the Sexton in place of another gift. A real Sexton turned evil after ringing keeps its real toll and fakes no second.
 - **Evil goes by what it's told.** Once it has heard of a toll, it believes its Minions' gifts were stopped.
 - **It's little reason to kill,** and less once the bell has rung.
 

@@ -235,7 +235,31 @@ static func _fake_told(n) -> bool:
 
 ## Where `n`'s fake toll stands among its readings. -1 for none.
 static func _fake_at(n) -> int:
-	return n.info_log.find_custom(func(e): return str(e.get("role", "")) == "sexton" and e.get("fake", false))
+	return n.info_log.find_custom(func(e): return str(e.get("role", "")) == "sexton" and e.get("fake", false) and not e.get("disowned", false))
+
+
+## It has told the town it was home that night, so a toll it chose for it goes, if nobody has heard of it, and it can choose another. One it has
+## told somebody of stays: a liar that contradicts itself can be caught (Beadle on #1781). Kept in place, as readings are known by theirs.
+func on_home_told(w, n, night: int) -> void:
+	if _really_rang(w, n) or int(n.dialogue_memory.get("fake_toll_night", -1)) != night or _fake_told(n):
+		return
+	n.dialogue_memory.erase("fake_toll_night")
+	var at: int = _fake_at(n)
+	if at < 0:
+		return
+	var gone: Dictionary = n.info_log[at]
+	load("res://sim/mind_shadow.gd").shadow_hold_own_info(w, n, gone, false)
+	_unlist(w, n, gone)
+	gone["disowned"] = true
+	gone["withdrawn_day"] = w.day
+	w.dlog.think(n.id, "lie", "Told the town it was home on night %d, so it drops the toll it meant to claim for that night." % night, {"lie": true})
+
+
+## A toll nobody heard of isn't a lie told, so it leaves the end-of-case list, as a dropped bluff's readings do (MindMeeting._change_bluff).
+static func _unlist(w, n, toll: Dictionary) -> void:
+	for le in w.dlog.entries:
+		if le["type"] == "fake_info" and le["actor"] == n.id and str(le["data"].get("role", "")) == "sexton" and int(le["data"].get("day", -1)) == int(toll.get("day", -1)):
+			le["type"] = "fake_info_dropped"
 
 
 ## The night out a fake toll should explain: the latest that evil `n` knows it was seen on. -1 for none, before the bell
@@ -259,6 +283,8 @@ func _settle_on(w, n, nd: int) -> void:
 		"why": "somebody saw it out on night %d, so it said it was tolling the church bell" % nd}, nd)
 	# In the old one's place: what the player has been told goes by a reading's place in the list.
 	if at >= 0:
+		_unlist(w, n, n.info_log[at])
+		load("res://sim/mind_shadow.gd").shadow_replace_own_info(w, n, n.info_log[at], n.info_log[-1])
 		n.info_log[at] = n.info_log.pop_back()
 
 
