@@ -23,7 +23,34 @@
 
 ## New constants
 
-All in `Tuning.Reveal`, approved by Michael on Dec 31 after the figures below.
+**Michael's approval** (Dec 31, in Seneschal's chat, after the figures below): "Approve reveal timing", to a question that listed: the push to tell someone applies to the player too; secrecy at 0.5, as
+tested; Day 1 stays at about 2.3 public claims; and the remaining timing values as built to his role table. The individual numbers behind that last point weren't put to him one by one. They're exactly
+the ones measured.
+
+All new, in `Tuning.Reveal`:
+
+| Constant | Value | What it does |
+|---|---|---|
+| `USUAL_DAY` | Surveyor, Gainsayer 0.5; Archivist 0.75; Clerk 1.25; Rumormonger, Monitor 2; Confessor, Diviner, Gravedigger, Lamplighter, Night Watch, Registrar 3; Chronicler, Coroner, Magistrate, Psychologist, Sexton 3; Seer, Augur, Medium 3.5; Warden 4; Martyr, Veteran 6 | The day someone of middling temper is as likely as not to have claimed |
+| `WAITS` | Coroner, Sexton, Chronicler, Gravedigger, Medium, Magistrate, Psychologist | Not volunteered before they have something to tell |
+| `ONCE_FIRED` | Coroner 0.7; Chronicler, Sexton, Magistrate, Psychologist 0.3 | How ready they are once they have |
+| `LATE` | Warden, Martyr, Veteran | Hidden as long as they can be |
+| `ON_THE_DAY` | -0.2 | How ready someone is on the usual day: 3 in 10 each time they're asked |
+| `EARLY_SLOPE` | 0.8 | How much less ready for each day before it |
+| `WAIT` | 0.9 | How far having nothing to tell holds someone back |
+| `KEY_READING` | 0.8 | What a key reading adds: about a day |
+| `CLERK_CONFIRMED` | 3.0 | A Clerk whose pair is settled always comes out |
+| `PATIENCE` | 0.5 | How much Insight and Composure count before the day |
+| `COST_PER_DAY`, `COST_MAX` | 0.4, 0.4 | What coming out costs when accused, for each day still to go, and at most |
+| `CONFIDE_FIRST_DAY`, `CONFIDE_PER_DAY`, `CONFIDE_MAX` | 0.15, 0.1, 0.3 | The need to tell one person: 0.15, 0.2, then 0.3 (Michael, Dec 31) |
+| `SECRECY` | 0.5 | How often someone asks for a promise first, with a gift the Demon wants most (Michael, Dec 31) |
+| `SILENCE_OTHERS`, `SILENCE_LATE` | 0.5, 0.15 | How much of a quiet meeting's push reaches gifts that keep reading, and those that wait or hide |
+| `QUIET_CLAIMS` | 2 | The Day 1 push applies with up to this many claimed (Michael, Dec 31) |
+| `QUIET_EASES` | 0.8 | How much of the holding back it takes away |
+| `SURE_SHARE` | 0.67 | The share of votes that makes a hanging one the town was sure of |
+
+Removed, as the new timing replaces them: `Roles.CHRONICLER_PRE_FIRE_HIDE` (-1.2), `SEXTON.claim_wait` (2.5) and `claim_after_toll` (1.4), and the old Day 1 push, `Social.SHARE_ROLE_CONFIDE_BONUS` (0.15)
+and `CONFIDE_MAX_PER_GAME` (2). No other value changes.
 
 ## Small calls made on Michael's behalf
 
