@@ -159,6 +159,8 @@ reveal at the end is part of the payoff.
   recall, tunnel vision, and understandable wrong beliefs are the point. Don't optimise
   for good's win rate or for NPC beliefs matching true probabilities.
 - Prefer general mechanics over per-role special cases.
+- **What the player knows never directly affects how NPCs deal with each other** (Michael, Dec 31: "let's just set a general rule that what the player knows should never directly affect NPC-to-NPC interactions").
+  *How Seneschal reads it, not Michael's words:* an NPC may still act on what it did or heard itself, such as having told the player its gift, or having heard the player speak at a meeting.
 - Only a listener's own readings are strong alone. NPCs mustn't become sheep (no
   "unanimous but the nominee" votes as the norm). The town can win alone but needs the
   player to lead.
