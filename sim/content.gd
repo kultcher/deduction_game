@@ -430,7 +430,7 @@ const ROLES = {
 	"veteran": {"name": "Veteran", "align": "good", "kind": "passive",
 		"desc": "The first time the Demon attacks the Veteran, they survive. If they still live, they learn which block the attacker came from."},
 	"warden": {"name": "Warden", "align": "good", "kind": "protect", "night_walk": true,
-		"desc": "Each night, chooses one person and walks to their block. That person is safe from the Demon that night."},
+		"desc": "Each night (not Night 0), chooses one person and walks to their block. That person is safe from the Demon that night."},
 	"hearthwitch": {"name": "Hearthwitch", "align": "good", "kind": "info",
 		"desc": "Each night, learns how many of their two living lane-neighbours are evil. (Benched: not in the script.)"},
 	"demon": {"name": "Demon", "align": "evil", "kind": "evil",
