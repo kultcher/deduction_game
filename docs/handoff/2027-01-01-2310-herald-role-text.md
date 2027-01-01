@@ -1,8 +1,8 @@
 # Claude-Herald: role text pass
 
 - **Base:** `claude/quill-dowser-swap` (#1771) with main at e1640979b. Goes in after #1771.
-- **Status:** DRAFT. Michael sees the whole text and the pictures before anything merges (Michael, Jan 1).
-- **Next actor:** Michael (yes or changes), then Herald opens the PR.
+- **Status:** approved (Michael, Jan 1: "Script changes look good"). Waits for #1771, which it's built on.
+- **Next actor:** Herald opens the PR once #1771 merges, then Bailiff.
 
 ## What changed
 
@@ -20,5 +20,5 @@
 
 ## Left
 
-- Bring the "In game" line in each `docs/roles/*.md` into step once Michael settles the text, and tell Vicar.
+- Bring the "In game" line in each `docs/roles/*.md` into step and tell Vicar the text is settled.
 - Where the text and the game differ (the Warden on Night 0, the Augur's reading, and others), the game is unchanged; the list went to Michael.
