@@ -1,6 +1,6 @@
 # Evil's Veteran can claim an attack a Warden stopped (Claude-Verger)
 
-**Base:** main. **Status:** PR open. **Next:** Beadle's review and Codex, then Bailiff. **From:** docs/roles/veteran.md, Part 3, row 2 (Michael, Dec 31).
+**Base:** main. **Status:** PR open; golden identical in all five games. **Next:** Beadle's review and Codex, then Bailiff. **From:** docs/roles/veteran.md, Part 3, row 2 (Michael, Dec 31).
 
 ## What changed
 
