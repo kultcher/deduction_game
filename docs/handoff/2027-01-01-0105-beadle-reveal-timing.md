@@ -103,6 +103,7 @@ Matched deals, the same ones on main and with this.
   - `test_dead_invention`: in the town it found, the dead person had told a teammate their gift, who passed it on, so evil rightly wouldn't invent another. It now looks for one whose gift evil hasn't heard of by any route.
   - `test_agency_s1_new_vs_held`: in 100003 the case rests on a Clerk's reading that speaks for its target, so it lowers suspicion. The check now compares how far each listener moves, whichever way, in the same words as Quill's #1771 (Lantern agreed both).
   - `test_watch_bluff_split`: nobody had accused the Demon in the town it found, so its teammate had nothing to cover. One accusation is now injected.
+  - `test_cite_what_moved`: it measured a clue from the chances as dealt, where the game measures from where the clues start, after the deaths so far. The game is right (Lantern). The same words as Quill's #1771.
   or on evil happening to find an answer.
 - 83 related suites: 81 passed on the merged branch, and those two pass as changed.
 - `test_coroner_judge` asks its question over 30 fixed deals in place of ten, since fewer listeners had heard enough by day 2 (Lantern told).
