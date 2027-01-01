@@ -15,6 +15,7 @@ const MindVote = preload("res://sim/mind_vote.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const WorkshopPresentation = preload("res://game/workshop_presentation.gd")
 const Reply = preload("res://sim/presentation_reply.gd")
+const Presentations = preload("res://sim/dialogue_presentations.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const GamePresentation = preload("res://game/game_presentation.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
@@ -121,6 +122,7 @@ func _run(g) -> void:
 	_check(not MindVote.vote(w, m, t.id, "player", true, "", 1), "until it says otherwise")
 	Evil.note_said(w, m, w.demon_id, "against", "yes")
 	_check(not MindVote.vote(w, m, w.demon_id, "player", true, "", 1), "never the Demon, with no Scion to take its place")
+	_clashed(w, m, t)
 	_intends(g, m, t)
 	# A real case before the town, on a card for the test. Whatever it answers is what it now stands by.
 	var card: int = GameBoard.add_card(g, {"kind": "sighting", "source": good.id, "subject": [t.id], "block": t.home_block, "day": 1, "phase": C.NIGHT, "text": "Seen out."})
@@ -155,6 +157,30 @@ func _run(g) -> void:
 	Evil.note_told_town(w, m.id, e)
 	_check(Evil.told_town_against(w, m, t.id), "told the town: it has a reason to name")
 	_check(Evil.cite(w, m, Evil.OWN_READING_REASON) == "", "the careless slip still comes (steered)")
+
+## Moved by a case that clashes with what its good self knows, it says it wouldn't hang them, so it's for them from then on: in its next answer, and
+## when it votes (playtest 54238: Howell on Jory; Beadle, Jan 1). Its full reply says only that the case clashes.
+func _clashed(w, m, t) -> void:
+	var case: Dictionary = {"type": "evil", "a": t.id, "at": "Original alignment"}
+	for status in ["unresolved", "inconsistent"]:
+		var clash: Dictionary = {"agreement": 0.4, "stance": "accept", "path_kind": "reading", "assessment": {"status": "ok"},
+			"case_eval": {"consistent": true, "impossible": false, "posterior": 0.5, "movement": [], "rivals": []},
+			"reasoning": {"status": status, "support_exhausted": true, "support_tested": 0, "considered": ["c1"], "ignored": [], "ignored_lines": [],
+				"private_checks": {"fatal": false, "objections": [], "rejected": []}}}
+		for vote in ["no_hang", ""]:
+			var said: Dictionary = Presentations.render_workshop_reply(w, m.shadow, case, [t.id], clash, {"people": [], "listener": {}}, {"selected": ["c1"]}, "accept", false, false, "canonical", {}, null, vote)
+			var spoke: Dictionary = {"stance": "accept", "voiced_text": said.text, "voiced_vote": str(said.get("vote_reply", ""))}
+			var side: String = "for" if vote == "no_hang" else "against"
+			w.meeting["evil_side"] = {}
+			w.meeting["evil_vote"] = {}
+			Evil.note_said(w, m, t.id, Reply._spoken_side(case, spoke))
+			_check(Evil.said_side(w, m, t.id) == side, "%s, %s: it's %s them now" % [status, vote if vote != "" else "nothing of its vote", side])
+			if side == "for":
+				_check(Reply._answer_that_fits(case, side, [{"stance": "accept"}, {"stance": "reject"}]).stance == "reject", "so its next answer doesn't turn on them")
+				m.shadow.suspicion[t.id] = 0.95   # its good self would vote yes
+				_check(not MindVote.vote(w, m, t.id, "player", true, "", 1), "and it votes no, as it said")
+	w.meeting["evil_side"] = {}
+
 
 ## It settles its vote before it speaks, and doesn't announce one it wouldn't cast (Michael, Dec 27; playtest 70821,
 ## case #91: its good self's "voting to hang anyway", on a teammate it then voted to spare).
@@ -199,7 +225,6 @@ func _unsuspected(w, m) -> void:
 ## Agreeing through its good self with a case that has nothing new for it, evil stands by what it said aloud: having said
 ## it wouldn't hang them, it's for them (Michael's rule, #1536; Beadle, Dec 27).
 func _unmoved(g, m, t, vote: String, want: String, side: String) -> void:
-	var Presentations = preload("res://sim/dialogue_presentations.gd")
 	var case := {"type": "evil", "a": t.id, "at": "Original alignment"}
 	var assessment: Dictionary = {"agreement": 0.4, "stance": "accept", "path_kind": "reading", "assessment": {"status": "ok"},
 		"case_eval": {"consistent": true, "impossible": false, "posterior": 0.5, "movement": [], "rivals": []},
