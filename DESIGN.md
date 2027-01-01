@@ -1051,7 +1051,7 @@ Right-clicking a string cuts it, and Undo ties it again (Michael, Dec 26).
 - **Premise → card links** mean "this card's line runs through that premise", and the
   canvas labels them "given <premise>" (#159, triage 5.1). Only cases from before Workshop tabs have
   them (Michael, Dec 23).
-- **File case** turns it into a presentable case, usable as a premise later.
+- **File case** turns it into a presentable case.
 - **Strength while building:** doesn't support / weakly / moderately / strongly, from the
   Test juror, an average listener (Michael, Nov 19, juror fix (a)). The juror hears the
   case as a townsperson with credibility 0.5 in the player and trust 0.5 in everyone would,
