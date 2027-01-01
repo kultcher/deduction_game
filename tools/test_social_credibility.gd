@@ -627,7 +627,13 @@ func _test_3_1_delta_confidence_and_proof_retraction_overrides() -> void:
 		"day": 1, "phase": 0, "data": {"group": [suspect.id, clear_src.id], "yes": true, "block": "market"},
 		"text": "%s dowser yes on %s" % [seer_src.id, suspect.id],
 	})
-	var ded_evil: int = GameBoard.file_deduction(g, {"type": "evil", "a": suspect.id}, [c_evil])
+	# And an Archivist's pair with the suspect in it: one "a Minion among them" says less than the first Dowser's count did.
+	var c_evil2: int = GameBoard.add_card(g, {
+		"kind": "info", "source": other.id, "role": "archivist",
+		"day": 0, "phase": 3, "data": {"pair": [suspect.id, clear_src.id], "role": "poisoner"},
+		"text": "%s archivist pair with %s" % [other.id, suspect.id],
+	})
+	var ded_evil: int = GameBoard.file_deduction(g, {"type": "evil", "a": suspect.id}, [c_evil, c_evil2])
 	GamePresentation._evaluate_deduction(g, high_conf, g.board[ded_evil - 1], 1.0, false)
 	GamePresentation._evaluate_deduction(g, low_conf, g.board[ded_evil - 1], 1.0, false)
 	var d1_req_hi: float = float(high_conf.workshop_state.requested.get(suspect.id, 0.0))
@@ -716,7 +722,7 @@ func _test_3_2_per_card_source_trust_non_dilution_and_non_laundering() -> void:
 		l.traits.insight = 0.8
 	listener_lo.npc_trust[rumor_teller.id] = 0.10
 	listener_hi.npc_trust[rumor_teller.id] = 0.95
-	var single_rumor = {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [suspect.id, extra.id], "yes": true, "block": "market"}, "text": "one dowser"}
+	var single_rumor = {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [suspect.id, partner.id], "yes": true, "block": "market"}, "text": "one dowser"}
 	Mind.apply_info(g.w, listener_lo, rumor_teller, single_rumor, 0.5)
 	Mind.apply_info(g.w, listener_hi, rumor_teller, single_rumor, 0.5)
 	var lo_req: float = float(listener_lo.workshop_state.requested.get(suspect.id, 0.0))

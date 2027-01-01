@@ -39,12 +39,15 @@ func _init() -> void:
 	quit(1 if fails else 0)
 
 ## Play passively to day 2's afternoon. Give a low-Insight good listener a reading it knows
-## is false (a Registrar denying the gift it has), then bury it under plausible readings so its
+## is false (a Martyr naming it evil), then bury it under plausible readings so its
 ## attention drops it, challenge it as a lie, and check the teller takes the floor.
 func _seed(seed_v: int) -> int:
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(seed_v, 10)
+	# No Marked in town: the listener could have been taken for evil.
+	var script = preload("res://sim/script_def.gd").default_script()
+	script.secrets = script.secrets.filter(func(m): return m != "marked")
+	g.new_case(seed_v, 10, script)
 	var guard := 0
 	while g.state != "over" and (g.w.day < 2 or g.w.phase < 1) and guard < 200:
 		guard += 1
@@ -68,10 +71,10 @@ func _seed(seed_v: int) -> int:
 	# A teller the listener distrusts, so a reading that can't be true reads as a lie rather
 	# than an honest mistake (the lying agreement scales with distrust of the teller).
 	n.npc_trust[teller.id] = 0.0
-	var other = living.filter(func(x): return x.id != n.id and x.id != teller.id)[0]
-	# A Registrar's "none of these" with the listener's own gift among them, which it knows is false.
-	var slate: Array = [n.role] + ["seer", "warden", "clerk"].filter(func(r): return r != n.role).slice(0, 2)
-	Mind.apply_info(g.w, n, teller, {"day": 1, "phase": 3, "role": "registrar", "data": {"target": n.id, "roles": slate, "yes": false}, "text": "held-signal test"}, 1.0)
+	# A Martyr's word that the listener was evil, which it knows is false. Injected: the game can't give this of someone still alive (a failed
+	# declaration is about the one hanged). No other gift names one person evil for certain since the first Dowser's count went (Dec 31), and
+	# what's checked is only what a challenge does to a reading known to be false.
+	Mind.apply_info(g.w, n, teller, {"day": 1, "phase": 2, "role": "martyr", "data": {"target": n.id, "evil": true}, "text": "held-signal test"}, 1.0)
 	var fillers: Array = living.filter(func(x): return x.id != n.id and x.id != teller.id)
 	for k in range(12):
 		var src = fillers[k % fillers.size()]
@@ -81,7 +84,7 @@ func _seed(seed_v: int) -> int:
 	var plan: Dictionary = g._workshop_plans.get(n.id + ":good", {})
 	if plan.is_empty():
 		return 0
-	var mine: Array = plan.prepared.view.cards.filter(func(c): return c.get("kind", "") == "report" and str(c.get("source", "")) == teller.id and str(c.get("role", "")) == "registrar")
+	var mine: Array = plan.prepared.view.cards.filter(func(c): return c.get("kind", "") == "report" and str(c.get("source", "")) == teller.id and str(c.get("role", "")) == "martyr")
 	if mine.is_empty():
 		return 0
 	var card: Dictionary = mine[0]

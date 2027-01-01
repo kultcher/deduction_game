@@ -356,9 +356,8 @@ func _test_unready_refresh_keeps_last_good_vector_and_logs() -> void:
 	var listener = goods[0]
 	var src = goods[1]
 	var target_a = goods[2]
-	var target_b = goods[3]
 
-	var dowse = {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [target_a.id, target_b.id], "yes": true, "block": "market"}, "text": "both read as evil"}
+	var dowse = {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [target_a.id, listener.id], "yes": true, "block": "market"}, "text": "a Minion there, and not the listener"}
 	Mind.apply_info(g.w, listener, src, dowse, 0.8)
 	# "Non-trivial": the size varies with the deal (0.13 on the Storyteller's deal for seed 692,
 	# Dec 6; it was above 0.15 on the old dealer's), so the bar is 0.10 (flagged to Lantern).
