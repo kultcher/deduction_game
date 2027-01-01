@@ -67,7 +67,7 @@ Hangings and who wins, or games with the player in them.
 
 ## Golden
 
-Games 54875, 692, 900 and 98933 move; 42 doesn't. Two captures were identical. The baseline isn't committed yet: that happens in the slot Bailiff gives it.
+Games 54875, 692, 900 and 98933 move; 42 doesn't. Two captures were identical: `baseline_e0f9a04`. Good wins three of the five by the end of day 3, where it won none; what happens in each is in `docs/golden_baseline.md`. Five games are too few to say how often good wins now.
 
 ## Proposed for the backlog
 
