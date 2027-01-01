@@ -106,6 +106,27 @@ func _run(sd: int) -> void:
 	_check(Confront.changeling_fits(x.w, x.n, 1, x.blk), "on its Insight")
 	draw_to = 0.0
 
+	# A Rumormonger has named another burden, and there's one in a case (playtest 54238), claimed for a reason or unprompted.
+	x = _fresh(sd)
+	if not "marked" in x.w.case_script.secrets:
+		x.w.case_script.secrets.append("marked")   # injected: the script's list only
+	var two: Array = x.w.living_good().slice(1, 3).map(func(m): return m.id)
+	_tell(x, "rumormonger", {"pair": two, "secret": "delusional"}, 0)
+	_check(Denied.avoids(x.w, x.n, "marked") and not Burdens.evil_burden_bluff(x.w, x.n, "marked", "test"), "told of a Delusional: it doesn't claim the Mark")
+	var silent := func(y: Dictionary) -> bool:   # over every night's draw of its own, since that one isn't steered
+		y.n.known_secrets.clear()   # in this deal a real holder of the Mark has told it in private, which would stop it by itself
+		for d in range(2, 400):
+			y.w.day = d
+			if not Burdens.evil_silence_claim(y.w, y.n).is_empty():
+				return true
+		return false
+	_check(not silent.call(x), "nor unprompted")
+	_check(not Denied.denials(x.w, x.n, "delusional").any(func(d): return d.who == x.by.id) and Confront.changeling_fits(x.w, x.n, 1, x.blk), "it denies neither its own burden nor a Changeling")
+	var plain: Dictionary = _fresh(sd)
+	if not "marked" in plain.w.case_script.secrets:
+		plain.w.case_script.secrets.append("marked")
+	_check(silent.call(plain), "where with nothing said it would, sooner or later")
+
 	# What it keeps to.
 	x = _fresh(sd)
 	Confront._settle(x.n, 1, true)
