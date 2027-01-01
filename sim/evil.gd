@@ -2325,7 +2325,8 @@ static func fake_quiet_target(w, kill_t: String, poison_t: String = "") -> Strin
 			continue
 		if w.standing_claims().any(func(pc): return pc["role"] == role and w.by_id.has(pc["who"]) and not w.by_id[pc["who"]].is_evil()):
 			continue
-		if role == "veteran" and _fake_attack_block(w, m) == "":
+		# Nor for a Veteran that has already told of an attack, since a real one survives only one (Codex on #1772).
+		if role == "veteran" and (_fake_attack_block(w, m) == "" or C.role_def("veteran").has_attack_story(m)):
 			continue
 		var homes: Array = _fake_quiet_homes(w, d, m, role)
 		if m != d and str(m.role) == "poisoner" and role == "warden" and w.by_id.has(poison_t):

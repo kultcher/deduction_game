@@ -121,7 +121,7 @@ After surviving an attack it has no rule of its own about when to say so. Of the
 - **The Demon faked a quiet night for it.**
 - **A Warden really turned the Demon away** (Michael, Dec 31). At its turn in the next meeting it claims the attack 2 times in 5, coming out as the Veteran if it hasn't. Evil can tell it was a Warden, because it only bluffs the Veteran when none is in play.
 
-It doesn't claim a stopped attack if the player's ward stopped the Demon, if a good person has claimed the Veteran, or if someone claiming the Warden is less suspected than it is.
+It doesn't claim a stopped attack if the player's ward stopped the Demon, if a good person has claimed the Veteran, if someone claiming the Warden is less suspected than it is, or if it was out that night and the town has heard so, or it knows it was caught out. Once it has an attack to tell of, the Demon fakes no quiet night for it.
 
 ## The values
 
