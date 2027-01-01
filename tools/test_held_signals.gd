@@ -70,7 +70,7 @@ func _seed(seed_v: int) -> int:
 	n.npc_trust[teller.id] = 0.0
 	var other = living.filter(func(x): return x.id != n.id and x.id != teller.id)[0]
 	# "Both of these read as evil", naming the listener, who knows it is good.
-	Mind.apply_info(g.w, n, teller, {"day": 1, "role": "dowser", "data": {"group": [n.id, other.id], "count": 2}, "text": "held-signal test"}, 1.0)
+	Mind.apply_info(g.w, n, teller, {"day": 1, "role": "dowser", "data": {"group": [n.id, other.id], "yes": true, "block": "market"}, "text": "held-signal test"}, 1.0)
 	var fillers: Array = living.filter(func(x): return x.id != n.id and x.id != teller.id)
 	for k in range(12):
 		var src = fillers[k % fillers.size()]

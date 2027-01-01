@@ -1,9 +1,9 @@
 ## What becomes of a case's card picks when the case changes, and when a Scion has risen (game/card_picks.gd; Astra's review of #1477, Dec 26).
 ##   - A card taken out, or an answer cleared, takes what it earned or cost with it. Put back, it's worth what it was.
 ##   - An answer added or changed on cards already heard is worth nothing.
-##   - A Diviner's Minion is one as the gift means it: a Scion until it rises, and not after.
+##   - A Dowser's Minion is one as the gift means it: a Scion until it rises, and not after.
 ##   godot --headless --path . --script res://tools/test_card_picks_kept.gd
-## On playtest 84166's Day 2 and 3 boards (Dorian is the Demon, Agnes the Scion), and a dealt town with a Diviner and a Scion.
+## On playtest 84166's Day 2 and 3 boards (Dorian is the Demon, Agnes the Scion), and a dealt town with a Dowser and a Scion.
 extends SceneTree
 const Frozen = preload("res://tools/fixtures/frozen_town.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
@@ -399,9 +399,8 @@ func _renamed() -> void:
 func _risen_truth() -> void:
 	var script := func():
 		var s = ScriptDef.default_script()
-		s.town = s.town.map(func(r): return "diviner" if r == "dowser" else r)
 		s.minions = ["scion", "poisoner"]
-		s.forced = ["diviner"]
+		s.forced = ["dowser"]
 		return s
 	# Setup only: a dealt Scion with another Minion beside it.
 	var f: Dictionary = Seeds.search_deal(func(g):
@@ -417,8 +416,8 @@ func _risen_truth() -> void:
 	var right := func(role: String, day: int, phase: String, data: Dictionary, who: String, marked: Array = []):
 		var got: Dictionary = Picks._answer(w, {"kind": "report", "role": role, "source": good[0], "data": data, "observed_at": {"day": day, "phase": phase}}, {"positive": [who], "marked": marked})
 		return null if got.is_empty() else got.right
-	var div := func(day: int, who: String, marked: Array = []): return right.call("diviner", day, "afternoon", {"group": [f.scion, f.other, good[1]], "yes": true}, who, marked)
-	check(div.call(2, f.scion) and div.call(2, f.other) and not div.call(2, good[1]) and not div.call(2, demon), "a Diviner's Minion before the hanging: the Scion or the other one")
+	var div := func(day: int, who: String, marked: Array = []): return right.call("dowser", day, "afternoon", {"group": [f.scion, f.other, good[1]], "yes": true}, who, marked)
+	check(div.call(2, f.scion) and div.call(2, f.other) and not div.call(2, good[1]) and not div.call(2, demon), "a Dowser's Minion before the hanging: the Scion or the other one")
 	w.day = 2
 	w.execute(demon, {})
 	check(w.scion_rose == f.scion and w.scion_rose_day == 2, "the Demon is hanged, and the Scion rises")
@@ -434,7 +433,7 @@ func _risen_truth() -> void:
 	w.by_id[good[2]].turned_day = 2
 	check(not div.call(3, good[2]), "someone the curse turned isn't a Minion")
 	w.by_id[good[1]].secret_mod = "marked"
-	check(div.call(2, good[1], [good[1]]) and not div.call(2, good[3], [good[3]]), "a Diviner's answer that says Marked is right about a Marked soul")
+	check(div.call(2, good[1], [good[1]]) and not div.call(2, good[3], [good[3]]), "a Dowser's answer that says Marked is right about a Marked soul")
 
 ## The possible worlds agree: one where the Demon now is evil beside someone evil hanged since has two ways to have been then.
 func _risen_worlds() -> void:
@@ -446,8 +445,8 @@ func _risen_worlds() -> void:
 	var share := func(role: String, day: int, phase: String, data: Dictionary, who: String) -> float:
 		return Picks._answer(g.w, {"kind": "report", "role": role, "source": "jory", "data": data, "observed_at": {"day": day, "phase": phase}}, {"positive": [who]}).share.call(view, world, 0)
 	var crowd: Dictionary = {"group": ["agnes", "dorian", "lian"], "yes": true}
-	check(share.call("diviner", 1, "afternoon", crowd, "agnes") == 0.5 and share.call("diviner", 1, "afternoon", crowd, "dorian") == 0.5 and share.call("diviner", 1, "afternoon", crowd, "lian") == 0.0, "before the hanging, either may have been the Minion")
-	check(share.call("diviner", 1, "afternoon", {"group": ["agnes", "lian"], "yes": true}, "agnes") == 1.0, "a crowd with only one of them, that held a Minion, settles which")
-	check(share.call("diviner", 3, "afternoon", crowd, "agnes") == 0.0 and share.call("diviner", 3, "afternoon", crowd, "dorian") == 1.0, "after it, the Demon now isn't one")
+	check(share.call("dowser", 1, "afternoon", crowd, "agnes") == 0.5 and share.call("dowser", 1, "afternoon", crowd, "dorian") == 0.5 and share.call("dowser", 1, "afternoon", crowd, "lian") == 0.0, "before the hanging, either may have been the Minion")
+	check(share.call("dowser", 1, "afternoon", {"group": ["agnes", "lian"], "yes": true}, "agnes") == 1.0, "a crowd with only one of them, that held a Minion, settles which")
+	check(share.call("dowser", 3, "afternoon", crowd, "agnes") == 0.0 and share.call("dowser", 3, "afternoon", crowd, "dorian") == 1.0, "after it, the Demon now isn't one")
 	check(share.call("chronicler", 2, "night", {"trio": ["agnes", "dorian", "jory"]}, "agnes") == 0.5 and share.call("archivist", 0, "night", {"pair": ["agnes", "lian"], "role": "scion"}, "agnes") == 1.0, "a Chronicler's and an Archivist's go by how the case began, though the Scion is the Demon now")
 	check(share.call("seer", 1, "night", {"pair": ["dorian", "lian"], "yes": true}, "dorian") == 0.5 and share.call("augur", 2, "night", {"level": "hot"}, "dorian") == 0.5, "a Seer's and an Augur's Demon may be the one hanged since")

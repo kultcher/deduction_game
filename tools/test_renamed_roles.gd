@@ -1,5 +1,5 @@
 ## A role renamed since a case, script or log was saved (ScriptDef.RENAMED_IDS; the Brute became the Maniac,
-## and the Executor the Coroner: Michael, Dec 24 and 25):
+## and the Executor the Coroner: Michael, Dec 24 and 25; the Diviner the Dowser, Dec 31):
 ## all of them still load under the new name, and a case keeps its notes. And the pair that can never share a script
 ## (ScriptDef.JINXES): dynamic scripts keep to it whatever the playtest marks say, and the editor refuses it.
 ##   godot --headless --path . --script res://tools/test_renamed_roles.gd
@@ -46,6 +46,11 @@ func _saved() -> void:
 	var s = ScriptDef.from_dict(old_script())
 	check(s.minions == ["maniac", "changeling", "poisoner", "revenant"] and s.forced == ["maniac"] and s.check(10).errors.is_empty(), "a script saved with the Brute loads with the Maniac in its place, and can be dealt (%s)" % [s.minions])
 	check(s.town[0] == "coroner" and not s.has("executor"), "and with the Coroner in the Executor's (%s)" % [s.town])
+	# The Diviner took over the Dowser's name (Michael, Dec 31): one gift, whichever of the two a script had.
+	var div: Dictionary = old_script()
+	div.town[div.town.find("dowser")] = "diviner"
+	var ds = ScriptDef.from_dict(div)
+	check(ds.town.count("dowser") == 1 and not ds.has("diviner") and ds.check(10).errors.is_empty(), "a script with the Diviner loads with the Dowser in its place (%s)" % [ds.town])
 	check(Notes.key_of(7, 10, s.to_dict()) == "case_7_10_%08x" % (JSON.stringify(old_script()).hash() & 0xffffffff), "a case on it keeps the key it had, so its notes are found")
 	# An archived case, as a build before the rename wrote it (by hand: this build can't write one).
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))

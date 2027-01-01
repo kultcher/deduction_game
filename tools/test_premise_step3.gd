@@ -55,7 +55,7 @@ func _game():
 
 func _read(g, source, role: String, day: int, data: Dictionary) -> int:
 	return GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": role, "day": day,
-		"phase": 3 if role == "seer" else 0, "data": data, "text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
+		"phase": 3 if role in ["seer", "confessor"] else 0, "data": data, "text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
 
 func _node(model, view, number: int) -> String:
 	var card_id: String = ""
@@ -125,15 +125,15 @@ func _neutral_and_strong() -> void:
 	var g2 = _game()
 	var q: Array = g2.w.npcs
 	var seer2 = _remember(g2, _read(g2, q[2], "seer", 1, {"pair": [q[3].id, q[4].id], "yes": true}))
-	var d1 = _remember(g2, _read(g2, q[5], "dowser", 1, {"group": [q[3].id], "count": 0}))
-	var d2 = _remember(g2, _read(g2, q[6], "dowser", 1, {"group": [q[4].id], "count": 0}))
+	var d1 = _remember(g2, _read(g2, q[5], "confessor", 1, {"target": q[3].id}))
+	var d2 = _remember(g2, _read(g2, q[6], "confessor", 1, {"target": q[4].id}))
 	var base: Dictionary = _present(g2, "evil", q[2].id, [seer2, d1, d2])
 	var before_susp: float = base.n.suspicion[q[2].id]
 	var g3 = _game()
 	var t: Array = g3.w.npcs
 	var seer3 = _remember(g3, _read(g3, t[2], "seer", 1, {"pair": [t[3].id, t[4].id], "yes": true}))
-	var d3 = _remember(g3, _read(g3, t[5], "dowser", 1, {"group": [t[3].id], "count": 0}))
-	var d4 = _remember(g3, _read(g3, t[6], "dowser", 1, {"group": [t[4].id], "count": 0}))
+	var d3 = _remember(g3, _read(g3, t[5], "confessor", 1, {"target": t[3].id}))
+	var d4 = _remember(g3, _read(g3, t[6], "confessor", 1, {"target": t[4].id}))
 	var strong: Dictionary = _present(g3, "evil", t[2].id, [seer3, d3, d4], seer3, "lying", [d3, d4])
 	var sr: Dictionary = _result_for(strong.results, "lying")
 	var gr: Dictionary = sr.get("graded", {})
@@ -148,13 +148,13 @@ func _backfire() -> void:
 	var g = _game()
 	var p: Array = g.w.npcs
 	var seer = _remember(g, _read(g, p[2], "seer", 1, {"pair": [p[3].id, p[4].id], "yes": true}))
-	var dowse = _remember(g, _read(g, p[5], "dowser", 1, {"group": [p[3].id, p[4].id], "count": 2}))
+	var dowse = _remember(g, _read(g, p[5], "dowser", 1, {"group": [p[3].id, p[4].id], "yes": true, "block": "market"}))
 	var res: Dictionary = _present(g, "evil", p[3].id, [seer, dowse], seer, "lying", [dowse])
 	var br: Dictionary = _result_for(res.results, "lying")
 	var g0 = _game()
 	var p0: Array = g0.w.npcs
 	var seer0 = _remember(g0, _read(g0, p0[2], "seer", 1, {"pair": [p0[3].id, p0[4].id], "yes": true}))
-	var dowse0 = _remember(g0, _read(g0, p0[5], "dowser", 1, {"group": [p0[3].id, p0[4].id], "count": 2}))
+	var dowse0 = _remember(g0, _read(g0, p0[5], "dowser", 1, {"group": [p0[3].id, p0[4].id], "yes": true, "block": "market"}))
 	var plain: Dictionary = _present(g0, "evil", p0[3].id, [seer0, dowse0])
 	print("backfire: ", br.get("graded", {}), " trust %+.3f (without the challenge %+.3f)" % [res.trust, plain.trust])
 	check(br.get("backfire", false), "a challenge the rest of the evidence contradicts backfires")
@@ -164,8 +164,8 @@ func _impaired() -> void:
 	var g = _game()
 	var p: Array = g.w.npcs
 	var seer = _remember(g, _read(g, p[2], "seer", 1, {"pair": [p[3].id, p[4].id], "yes": true}))
-	var d1 = _remember(g, _read(g, p[5], "dowser", 1, {"group": [p[3].id], "count": 0}))
-	var d2 = _remember(g, _read(g, p[6], "dowser", 1, {"group": [p[4].id], "count": 0}))
+	var d1 = _remember(g, _read(g, p[5], "confessor", 1, {"target": p[3].id}))
+	var d2 = _remember(g, _read(g, p[6], "confessor", 1, {"target": p[4].id}))
 	# Seen on the reader's block: their destination (a Poisoner candidate must have gone there;
 	# Michael, Nov 20).
 	var seen = _remember(g, GameBoard.add_card(g, {"kind": "sighting", "subject": [p[1].id], "day": 1, "phase": 3, "source": p[6].id, "block": p[2].home_block,
@@ -204,8 +204,8 @@ func _script_without_poisoner() -> void:
 	check(not ("poisoner" in Bridge.capture(g, []).rules.get("minions", [])), "the snapshot carries the script's minions")
 	check("poisoner" in Bridge.capture(g, []).rules.roles, "while the solver's roles still list every ready role")
 	var seer = _remember(g, _read(g, p[2], "seer", 1, {"pair": [p[3].id, p[4].id], "yes": true}))
-	var d1 = _remember(g, _read(g, p[5], "dowser", 1, {"group": [p[3].id], "count": 0}))
-	var d2 = _remember(g, _read(g, p[6], "dowser", 1, {"group": [p[4].id], "count": 0}))
+	var d1 = _remember(g, _read(g, p[5], "confessor", 1, {"target": p[3].id}))
+	var d2 = _remember(g, _read(g, p[6], "confessor", 1, {"target": p[4].id}))
 	var res: Dictionary = _present(g, "evil", p[2].id, [seer, d1, d2], seer, "impaired", [d1, d2])
 	var ir: Dictionary = _result_for(res.results, "impaired")
 	# The one honest-mistake label (Nov 18): with no Poisoner the call is still an honest
@@ -219,8 +219,8 @@ func _script_without_poisoner() -> void:
 func _content_only() -> void:
 	var g = _game()
 	var p: Array = g.w.npcs
-	_read(g, p[5], "dowser", 1, {"group": [p[3].id], "count": 0})
-	_read(g, p[5], "dowser", 2, {"group": [p[4].id], "count": 0})
+	_read(g, p[5], "confessor", 1, {"target": p[3].id})
+	_read(g, p[5], "confessor", 2, {"target": p[4].id})
 	var view: Dictionary = Live.view(g)
 	var reps: Array = view.cards.filter(func(c): return c.get("kind", "") == "report" and c.get("source", "") == p[5].id and c.get("role", "") == "dowser")
 	check(reps.size() == 2, "both readings are on the board")

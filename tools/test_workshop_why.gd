@@ -58,7 +58,7 @@ func _game(insight: float = 0.5):
 
 func _read(g, source, role: String, day: int, data: Dictionary) -> int:
 	return GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": role, "day": day,
-		"phase": 3 if day == 0 else 0, "data": data,
+		"phase": 3 if day == 0 or role == "confessor" else 0, "data": data,
 		"text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
 
 ## A canvas case "target is <type>" over these board cards.
@@ -98,7 +98,7 @@ func _state(g) -> Dictionary:
 func _evidence() -> void:
 	var g = _game()
 	var p: Array = g.w.npcs
-	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "count": 2})
+	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "yes": true, "block": "market"})
 	var value: Dictionary = _value(g, "evil", p[3], [dowser])
 	var prepared: Dictionary = _prepared(g, value)
 	check(prepared.ready, "the test juror can judge the case")
@@ -166,7 +166,7 @@ func _evidence() -> void:
 func _card_statuses() -> void:
 	var g = _game()
 	var p: Array = g.w.npcs
-	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "count": 2})
+	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "yes": true, "block": "market"})
 	# A Lamplighter's bare count of walkers names nobody: it fits nearly every world.
 	var vague = _read(g, p[1], "lamplighter", 0, {"count": 1})
 	var prepared: Dictionary = _prepared(g, _value(g, "evil", p[3], [dowser, vague]))
@@ -185,8 +185,8 @@ func _card_statuses() -> void:
 	# A second Dowser who clears the same three argues against "p3 is evil".
 	var g2 = _game()
 	var p2: Array = g2.w.npcs
-	var two = _read(g2, p2[2], "dowser", 1, {"group": [p2[3].id, p2[4].id, p2[5].id], "count": 2})
-	var clear = _read(g2, p2[6], "dowser", 2, {"group": [p2[3].id, p2[4].id, p2[5].id], "count": 0})
+	var two = _read(g2, p2[2], "dowser", 1, {"group": [p2[3].id, p2[4].id, p2[5].id], "yes": true, "block": "market"})
+	var clear = _read(g2, p2[6], "dowser", 2, {"group": [p2[3].id, p2[4].id, p2[5].id], "yes": false, "block": "market"})
 	var prepared2: Dictionary = _prepared(g2, _value(g2, "evil", p2[3], [two, clear]))
 	check(prepared2.ready, "the conflicting case can be judged (%s)" % str(prepared2.get("issues", [])))
 	if not prepared2.ready:
@@ -207,7 +207,7 @@ func _vote_bar() -> void:
 	var p: Array = g.w.npcs
 	var n = p[0]
 	Mind.refresh_beliefs(g.w, n, " (baseline)")
-	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "count": 2})
+	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "yes": true, "block": "market"})
 	var number: int = Live.file(g, _value(g, "evil", p[3], [dowser]), 0)
 	var was: Dictionary = WorkshopWhy.before(n)
 	GamePresentation._evaluate_deduction(g, n, g.board[number - 1], 1.0, false, "meeting")
@@ -231,7 +231,7 @@ func _neutral_when_on() -> void:
 		g.workshop_why = on
 		for q in p:
 			Mind.refresh_beliefs(g.w, q, " (baseline)")
-		var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "count": 2})
+		var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "yes": true, "block": "market"})
 		var seer = _read(g, p[1], "seer", 1, {"pair": [p[3].id, p[6].id], "yes": true})
 		var first: int = Live.file(g, _value(g, "evil", p[3], [dowser]), 0)
 		var second: int = Live.file(g, _value(g, "demon", p[3], [dowser, seer]), 0)

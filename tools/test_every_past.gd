@@ -17,7 +17,7 @@
 ## Someone evil who tells a reading made it up, and a Delusional's gift is a fancy: theirs say nothing (a Registrar's register still holds).
 ## A Town Hall record has exactly one of its two gifts in play. A Revenant hanged with no curse falling counts at the judge's own small odds.
 ## Half the towns are as a town of ten can be, three evil and nobody bluffing; in the rest four are evil, or one of the three bluffs a gift, and up to
-## three have been hanged. Left out: the Diviner and Coroner, Mediums and what's heard second-hand, and poisoned nights.
+## three have been hanged. Left out: the Dowser and Coroner, Mediums and what's heard second-hand, and poisoned nights.
 ## The view is a real listener's in a real town of ten. The hangings, the readings and the towns asked about are set on top, from a fixed seed.
 ##   godot --headless --path . --script res://tools/test_every_past.gd [-- --seed 5 --cases 6000]
 extends SceneTree

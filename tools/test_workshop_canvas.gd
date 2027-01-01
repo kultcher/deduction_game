@@ -145,7 +145,7 @@ func _ui() -> void:
 		"data": {"pair": [goods[2].id, goods[3].id], "role": "poisoner"}, "text": "%s's Archivist reading: one of %s and %s is the Poisoner" % [goods[0].name, goods[2].name, goods[3].name]})
 	var group: Array = goods.slice(1, 5).map(func(n): return n.id)
 	var dowse: int = GameBoard.add_card(g, {"kind": "info", "source": goods[5].id, "role": "dowser", "day": 1, "phase": 1,
-		"data": {"group": group, "count": 2, "block": "market"}, "text": "%s's Dowser reading: two evil among four on the Market" % goods[5].name})
+		"data": {"group": group, "yes": true, "block": "market"}, "text": "%s's Dowser reading: two evil among four on the Market" % goods[5].name})
 	var scene = Editor.new()
 	scene.g = g
 	root.size = Vector2i(1400, 950)

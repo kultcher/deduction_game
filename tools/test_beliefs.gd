@@ -267,7 +267,7 @@ func _test_double_claim_shifts() -> void:
 	var dy1 = Mind.susp(L, Y) - sy0
 	# A third Seer reading would make D another rival claimant to the double-claimed gift,
 	# so implicate Y with a different gift: one evil between Y and the (good) listener.
-	Mind.apply_info(w, L, t["D"], {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [Y, L.id], "count": 1}, "text": "dowser test"}, 0.8)
+	Mind.apply_info(w, L, t["D"], {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [Y, L.id], "yes": true, "block": "market"}, "text": "dowser test"}, 0.8)
 	_check(dx1 > 0.0 and dy1 > 0.0 and Mind.susp(L, Y) > Mind.susp(L, X), "a double claim raises suspicion on both claimants and shifts toward the one implicated by readings")
 
 func _test_own_gift() -> void:

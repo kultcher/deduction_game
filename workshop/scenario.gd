@@ -90,7 +90,7 @@ static func generate(seed_value: int = 692, fixture: String = "core") -> Diction
 	for attempt in range(200):
 		dowser.dowsed_day = -1
 		w._day_gifts()
-		if dowser.info_log[-1].data.count == 3:
+		if dowser.info_log[-1].data.yes == true:
 			break
 	_add_report(cards, dowser, "dowse", 2)
 	# Two scripted, legal nights. The Veteran survives the first attack, dies on the next.

@@ -105,7 +105,7 @@ func _init() -> void:
 	var s6: Dictionary = _setup(54875, false)
 	var four: Array = s6.w.living().filter(func(m): return m != s6.o and m != s6.b).slice(0, 3).map(func(m): return m.id)
 	four.append(s6.b.id)
-	var weak: Dictionary = {"kind": "reading", "relay": true, "from": s6.x.id, "entry": {"role": "dowser", "day": 1, "data": {"group": four, "count": 1}}}
+	var weak: Dictionary = {"kind": "reading", "relay": true, "from": s6.x.id, "entry": {"role": "dowser", "day": 1, "data": {"group": four, "yes": true, "block": "market"}}}
 	var strong: Dictionary = {"kind": "reading", "relay": true, "from": s6.x.id, "entry": {"role": "seer", "day": 1, "data": {"pair": [s6.b.id, s6.x.id], "yes": true}}}
 	_check(not Burdens.gossip_against_beloved(s6.w, s6.o, weak) and Burdens.gossip_against_beloved(s6.w, s6.o, strong), "a relayed reading naming the beloved among four still circulates; one naming them in a pair is held")
 

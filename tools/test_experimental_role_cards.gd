@@ -1,4 +1,4 @@
-## How the experimental roles look to the player (Michael, Dec 24): the Diviner's card, and the Night Watch's (the Wakeman's until Dec 28) on the Workshop
+## How the experimental roles look to the player (Michael, Dec 24): the Dowser's card, and the Night Watch's (the Wakeman's until Dec 28) on the Workshop
 ## and the board, the Night Watch's murder tag, and the end-of-game line about a night the Vindictus hid everyone.
 ##   godot --headless --path . --script res://tools/test_experimental_role_cards.gd
 extends SceneTree
@@ -31,18 +31,17 @@ func _init() -> void:
 static func dealt_from():
 	var s = ScriptDef.default_script()
 	s.name = "Experimental cards test"
-	s.town = s.town.map(func(r): return {"dowser": "diviner"}.get(r, r))
-	s.forced = ["diviner", "nightwatch"]
+	s.forced = ["dowser", "nightwatch"]
 	return s
 
 func _run() -> void:
-	for r in ["diviner", "vindictus"]:
+	for r in ["dowser", "vindictus"]:
 		check(ResourceLoader.exists("res://assets/ui/roles/%s.png" % r), "%s has an icon of its own" % r)
 	var found: Dictionary = Seeds.search_deal(func(g):
-		var dv = g.w.living_with_role("diviner")
+		var dv = g.w.living_with_role("dowser")
 		var wm = g.w.living_with_role("nightwatch")
 		return {"dv": dv, "wm": wm} if [dv, wm].all(func(n): return n != null and n.alive and n.secret_mod == "" and not n.gift_broken()) else {}, 10, Seeds.SEEDS_FROM, 60, dealt_from)
-	check(not found.is_empty(), "a 10-person town with a sound Diviner and a sound Night Watch")
+	check(not found.is_empty(), "a 10-person town with a sound Dowser and a sound Night Watch")
 	if found.is_empty():
 		_done()
 		return
@@ -52,7 +51,7 @@ func _run() -> void:
 	w.day = 2
 	w.dlog.day = 2
 	var dv = found.dv
-	Seeds.inject_claim(dv, "diviner")
+	Seeds.inject_claim(dv, "dowser")
 	var good: Array = w.living_good().filter(func(n): return n != dv and n.secret_mod != "marked")
 	var minion = w.by_id[w.minion_ids[0]]
 	for yes in [true, false]:
@@ -63,11 +62,11 @@ func _run() -> void:
 		for n in [dv] + crowd:
 			n.loc = "bakery"
 		dv.dowsed_day = -1
-		var e: Dictionary = C.role_def("diviner").generate_reading(w, dv, {"day_phase": true}, Mind)
+		var e: Dictionary = C.role_def("dowser").generate_reading(w, dv, {"day_phase": true}, Mind)
 		check(e.get("data", {}).get("yes") == yes, "the reading says %s" % ("yes" if yes else "no"))
 		var card: Dictionary = _add(g, dv, e)
 		var marks: Array = CardModel.place_markers(card)
-		check(marks.size() == 1 and marks[0].who == dv.id and marks[0].mark == "dowser" and marks[0].block == e.data.block, "the board has one mark for it, on the Diviner")
+		check(marks.size() == 1 and marks[0].who == dv.id and marks[0].mark == "dowser" and marks[0].block == e.data.block, "the board has one mark for it, on the Dowser")
 		check(e.data.group.all(func(id): return id in CardModel.about(card)), "and the card is about everyone it read")
 		var lay: Dictionary = await _layout(g, card)
 		check(("A Minion among them" if yes else "No Minion among them") in lay.labels, "the Workshop card says so: %s" % [lay.labels])
@@ -77,7 +76,7 @@ func _run() -> void:
 		read.sort()
 		check(shown == read and lay.faces.all(func(el): return el.field == ("pick:" + str(el.p) if yes else "")), "and shows who it read, %s" % ("to pick the Minion from" if yes else "with nothing to pick"))
 		var why: Array = Whys._report_why_pair(Live.view(g), lay.card, good[0].id, dv.id)
-		check(("sensed a Minion" if yes else "sensed no Minion") in why[0] and why[0].begins_with("my own") and why[1].begins_with("the Diviner"), "and as a reason it reads: %s" % why[0])
+		check(("sensed a Minion" if yes else "sensed no Minion") in why[0] and why[0].begins_with("my own") and why[1].begins_with("the Dowser"), "and as a reason it reads: %s" % why[0])
 	await _night_watch(g, found.wm, good)
 	_pressed(g, found.wm, dv)
 	_dark_line()

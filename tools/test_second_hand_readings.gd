@@ -446,8 +446,8 @@ func _says_nothing(a: Array) -> void:
 	# A night the Demon killed nobody, so a Veteran could tell of one block and not another.
 	var quiet: int = range(1, 4).filter(func(d): return not view.timeline.events.any(func(e): return str(e.kind) in ["demon_death", "demon_attack"] and int(e.at.day) == d)).front()
 	var kinds: Dictionary = {
-		"surveyor": [{"block": "square", "same": true}, night], "dowser": [{"group": [x, y], "count": 1, "block": "square"}, {"day": 2, "phase": "afternoon"}],
-		"diviner": [{"group": [x, y], "yes": true, "block": "square"}, {"day": 2, "phase": "afternoon"}],
+		"surveyor": [{"block": "square", "same": true}, night],
+		"dowser": [{"group": [x, y], "yes": true, "block": "square"}, {"day": 2, "phase": "afternoon"}],
 		"rumormonger": [{"pair": [x, y], "secret": str(view.world_options.modifiers[0])}, {"day": 0, "phase": "night"}],
 		"gainsayer": [{"minion": str(view.script_minions[0]), "secret": str(view.world_options.modifiers[0]), "person": x}, {"day": 0, "phase": "night"}],
 		"seer": [{"pair": [x, y], "yes": true}, night], "archivist": [{"pair": [x, y], "role": str(view.script_minions[0])}, {"day": 0, "phase": "night"}],
@@ -464,7 +464,7 @@ func _says_nothing(a: Array) -> void:
 	# A Medium's account of what the hanged soul read. In the reader's own case, the Medium is the evil one.
 	kinds["medium"] = [{"pair": [x, y], "role": str(view.script_minions[0])}, {"day": 0, "phase": "night"}]
 	# Two people's words, one of them false: weighed by who may be lying, so it tells towns apart unless it's made up.
-	kinds["psychologist"] = [{"mode": "pair", "day_heard": 2, "statements": [x, y].map(func(p): return {"fact_id": "said_" + p, "kind": "info", "source": p, "role": "dowser", "day": 1, "phase": "afternoon", "data": {"group": [src, living[4]], "count": 0}})}, night]
+	kinds["psychologist"] = [{"mode": "pair", "day_heard": 2, "statements": [x, y].map(func(p): return {"fact_id": "said_" + p, "kind": "info", "source": p, "role": "dowser", "day": 1, "phase": "afternoon", "data": {"group": [src, living[4]], "yes": false, "block": "market"}})}, night]
 	var missing: Array = C.GOOD_ROLES.filter(func(r): return C.has_readings(r) and not kinds.has(r))
 	check(missing.is_empty(), "every kind of reading is tried %s" % str(missing))
 	var walks: Array = ["nightwatch", "lamplighter", "warden", "monitor", "confessor"]

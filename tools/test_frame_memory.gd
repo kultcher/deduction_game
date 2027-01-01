@@ -44,9 +44,9 @@ func _swaps(trait_value: float, switch_scapegoat: bool = false, drifting: bool =
 		var c: String = goods[2].id
 		var s: String = goods[3].id
 		n.bluff_frame = {}
-		Evil._remember_frame(n, {"role": "dowser", "day": 1, "data": {"group": [a, b], "count": 1}, "text": "x"}, s)
-		var fresh: Dictionary = {"role": "dowser", "day": 2, "data": {"group": [a, c], "count": 0 if drifting else 1}, "text": "y"}
-		var alt: Dictionary = {"role": "dowser", "day": 2, "data": {"group": [a, c], "count": 1}, "text": "z"}
+		Evil._remember_frame(n, {"role": "dowser", "day": 1, "data": {"group": [a, b], "yes": true, "block": "market"}, "text": "x"}, s)
+		var fresh: Dictionary = {"role": "dowser", "day": 2, "data": {"group": [a, c], "yes": not drifting, "block": "market"}, "text": "y"}
+		var alt: Dictionary = {"role": "dowser", "day": 2, "data": {"group": [a, c], "yes": true, "block": "market"}, "text": "z"}
 		var alternatives := func() -> Array: return [{"entry": alt.duplicate(true), "why": "kept the story"}]
 		var kept: Dictionary = Evil._keep_frame(w, n, fresh, alternatives, (goods[4].id if switch_scapegoat else s))
 		if not kept.is_empty():
@@ -75,10 +75,10 @@ func _memory_from_told() -> void:
 	g.new_case(9503, 10)
 	var n = g.w.evil_team()[0]
 	n.bluff_frame = {}
-	Evil._remember_frame(n, {"role": "dowser", "data": {"group": ["x1", "x2"], "count": 1}}, "sg1")
-	Evil._remember_frame(n, {"role": "dowser", "data": {"group": ["x3"], "count": 0}}, "sg1")
+	Evil._remember_frame(n, {"role": "dowser", "data": {"group": ["x1", "x2"], "yes": true, "block": "market"}}, "sg1")
+	Evil._remember_frame(n, {"role": "confessor", "data": {"target": "x3"}}, "sg1")
 	_check(n.bluff_frame.get("sg1", []) == ["x1", "x2"], "it remembers whom its readings implicated, not whom they cleared (%s)" % str(n.bluff_frame))
-	Evil._remember_frame(n, {"role": "dowser", "data": {"group": ["x4", "x5"], "count": 1}}, "sg2")
+	Evil._remember_frame(n, {"role": "dowser", "data": {"group": ["x4", "x5"], "yes": true, "block": "market"}}, "sg2")
 	_check(n.bluff_frame.get("sg2", []) == ["x4", "x5"] and n.bluff_frame.get("sg1", []) == ["x1", "x2"], "another frame has its own memory, and the first keeps its own (two frames) (%s)" % str(n.bluff_frame))
 	Evil._forget_frames(g.w, "sg1")
 	_check(not n.bluff_frame.has("sg1") and n.bluff_frame.get("sg2", []) == ["x4", "x5"], "changing one frame drops only its memory (%s)" % str(n.bluff_frame))
@@ -91,7 +91,7 @@ func _switch_and_back() -> void:
 	g.new_case(9503, 10)
 	var w = g.w
 	var n = w.evil_team()[0]
-	Evil._remember_frame(n, {"role": "dowser", "data": {"group": ["x1", "x2"], "count": 1}}, "sgA")
+	Evil._remember_frame(n, {"role": "dowser", "data": {"group": ["x1", "x2"], "yes": true, "block": "market"}}, "sgA")
 	Evil._forget_frames(w)
 	check_empty(n)
 

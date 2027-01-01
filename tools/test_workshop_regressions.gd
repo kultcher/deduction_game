@@ -149,8 +149,8 @@ func count_reason_names():
 	var source = near[0] if not near.is_empty() else g.w.living_good()[0]
 	var rng = g.w.rng.state
 	# Purge phase 4 retired the hand-set defence strengths: no role keeps legacy hooks.
-	for role in ["hearthwitch", "dowser"]:
-		var zero = {"day": 1, "phase": 0, "role": role, "data": {"group": [listener.id], "count": 0}, "shared": true}
+	for role in ["hearthwitch", "confessor"]:
+		var zero = {"day": 1, "phase": 3, "role": role, "data": {"target": listener.id}, "shared": true}
 		check(not C.role_def(role).has_method("info_effects") and not C.role_def(role).has_method("defend_strength"), "no legacy info_effects or strength hooks remain: " + role)
 		if role == "hearthwitch":
 			continue # benched (not in the script) and not read by the shared model
@@ -362,7 +362,7 @@ func _test_case_against_skips_non_incriminating_sightings() -> void:
 	# Off-murder-block night sighting ("hill" while walker lives on "square" and victim died on "docks")
 	# has LR < 1.0 in LiveActivity even when another card raises walker's suspicion.
 	var other = plain[2]
-	var dowse_entry: Dictionary = {"day": 1, "phase": C.MORNING, "role": "dowser", "data": {"group": [walker.id, other.id], "count": 1}, "shared": true, "text": "1 evil in pair"}
+	var dowse_entry: Dictionary = {"day": 1, "phase": C.MORNING, "role": "dowser", "data": {"group": [walker.id, other.id], "yes": true, "block": "market"}, "shared": true, "text": "1 evil in pair"}
 	Mind.apply_info(w, listener, other, dowse_entry, 1.0)
 	var wcard_off = preload("res://workshop/live_evidence.gd").normalize_card({
 		"kind": "sighting", "source": other.id, "subject": [walker.id],

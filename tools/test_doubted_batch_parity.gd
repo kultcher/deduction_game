@@ -92,7 +92,7 @@ func _init() -> void:
 
 	# 1. Marked-count (Dowser + Surveyor) + Seer doubted reports all batched together.
 	var c1: Array = [
-		_report("dow1", "c", "dowser", 1, {"group": ["a", "b"], "count": 1}),
+		_report("dow1", "c", "dowser", 1, {"group": ["a", "b"], "yes": true, "block": "market"}),
 		_report("sur1", "d", "surveyor", 1, {"block": "market", "same": false}),
 		_report("see1", "e", "seer", 1, {"pair": ["b", "f"], "yes": true}),
 	]
@@ -105,7 +105,7 @@ func _init() -> void:
 
 	# 2. Listener holds its own counting card (both live and testimony_only variants) + other doubted cards.
 	var c2: Array = [
-		_report("dow_self", "a", "dowser", 1, {"group": ["b", "c"], "count": 1}),
+		_report("dow_self", "a", "dowser", 1, {"group": ["b", "c"], "yes": true, "block": "market"}),
 		_report("sur_other", "d", "surveyor", 1, {"count": 2}),
 		_report("see_other", "e", "seer", 1, {"pair": ["b", "g"], "yes": true}),
 	]
@@ -117,8 +117,8 @@ func _init() -> void:
 	)
 
 	var c2t: Array = [
-		_report("dow_self_t", "a", "dowser", 1, {"group": ["b", "c"], "count": 1}, {"testimony_only": true}),
-		_report("dow_other", "d", "dowser", 1, {"group": ["e", "f"], "count": 0}),
+		_report("dow_self_t", "a", "dowser", 1, {"group": ["b", "c"], "yes": true, "block": "market"}, {"testimony_only": true}),
+		_report("dow_other", "d", "dowser", 1, {"group": ["e", "f"], "yes": false, "block": "market"}),
 		_report("see_other", "e", "seer", 1, {"pair": ["b", "g"], "yes": true}),
 	]
 	var v_del: Dictionary = _base_view({"world_options": {"roles": true, "identities": true, "modifiers": ["marked", "delusional"]}})
@@ -133,7 +133,7 @@ func _init() -> void:
 	var c3: Array = [
 		_report("lamp1", "c", "lamplighter", 1, {"count": 1}),
 		_report("lamp2", "d", "lamplighter", 2, {"count": 2}),
-		_report("dow1", "e", "dowser", 1, {"group": ["a", "b"], "count": 1}),
+		_report("dow1", "e", "dowser", 1, {"group": ["a", "b"], "yes": true, "block": "market"}),
 		_report("see1", "f", "seer", 1, {"pair": ["b", "g"], "yes": false}),
 	]
 	_run_case(

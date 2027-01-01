@@ -89,7 +89,7 @@ func _init() -> void:
 	check(FabricationCheck.believed_true(w, _seer(w, pair, false)) == 1 and FabricationCheck.believed_true(w, _seer(w, pair, true)) == 0,
 		"a Seer 'neither is the Demon' on two good souls is true to evil, 'one of them is' false")
 	check(FabricationCheck.believed_true(w, _seer(w, [n.id, w.demon_id], true)) == 1, "'one of them is' with the Demon in the pair is true")
-	var dows: Dictionary = Evil._stamp_fake(w, {"data": {"group": [n.id, gs[0], gs[1]], "count": 1, "block": "square"}, "text": ""}, "dowser", false)
+	var dows: Dictionary = Evil._stamp_fake(w, {"data": {"group": [n.id, gs[0], gs[1]], "yes": true, "block": "square"}, "text": ""}, "dowser", false)
 	check(FabricationCheck.believed_true(w, dows) == 1, "a Dowser count of the evil in a crowd is true when it matches the team")
 	check(FabricationCheck.believed_true(w, Evil._stamp_fake(w, {"data": {}, "text": ""}, "lamplighter", false)) == -1, "a gift evil can't check from who is evil: it can't say")
 

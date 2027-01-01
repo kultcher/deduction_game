@@ -36,9 +36,9 @@ func _init() -> void:
 	check(not FakeTruth.judge(w, "seer", without, "", 0).truth, "a Seer yes on two good souls is false")
 	# Dowser: the count of evil in the crowd.
 	var crowd: Array = [demon.id, good[0].id, good[1].id]
-	check(FakeTruth.judge(w, "dowser", {"group": crowd, "count": 1}, "", 1).truth
-		and not FakeTruth.judge(w, "dowser", {"group": crowd, "count": 2}, "", 1).truth, "a Dowser count matches the evil in its crowd")
-	check(is_equal_approx(float(FakeTruth.judge(w, "dowser", {"group": crowd, "count": 0}, "", 1).chance), 0.25), "a random count of a crowd of three: one in four")
+	check(FakeTruth.judge(w, "dowser", {"group": crowd, "yes": true, "block": "market"}, "", 1).truth
+		and not FakeTruth.judge(w, "dowser", {"group": crowd, "yes": true, "block": "market"}, "", 1).truth, "a Dowser count matches the evil in its crowd")
+	check(is_equal_approx(float(FakeTruth.judge(w, "dowser", {"group": crowd, "yes": false, "block": "market"}, "", 1).chance), 0.25), "a random count of a crowd of three: one in four")
 	# Clerk / Archivist: one of the pair holds the named gift.
 	check(FakeTruth.judge(w, "clerk", {"pair": [good[0].id, evil[0].id], "role": good[0].role}, "", 0).truth, "a Clerk pair holding the named gift is true")
 	# Night Watch and Lamplighter speak of a night's walkers: judged only while that night's are held.

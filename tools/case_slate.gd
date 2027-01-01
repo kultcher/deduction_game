@@ -343,7 +343,7 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 				cited.append(_add(g, {"kind": "info", "source": seer.id, "role": "seer", "day": 2, "phase": C.NIGHT, "data": {"pair": [dem.id, pool[1].id], "yes": true},
 					"text": "%s's Seer (night 2): %s or %s is the Demon" % [seer.name, dem.name, pool[1].name]}))
 			else:
-				cited.append(_add(g, {"kind": "info", "source": dowser.id, "role": "dowser", "day": 3, "phase": C.MORNING, "data": {"group": [dem.id, pool[1].id, pool[2].id], "count": 1},
+				cited.append(_add(g, {"kind": "info", "source": dowser.id, "role": "dowser", "day": 3, "phase": C.MORNING, "data": {"group": [dem.id, pool[1].id, pool[2].id], "yes": true, "block": "market"},
 					"text": "%s's Dowser (day 3): 1 evil among %s, %s and %s" % [dowser.name, dem.name, pool[1].name, pool[2].name]}))
 				cited.append(_add(g, {"kind": "claim", "subject": [dowser.id], "role": "dowser", "source": dowser.id, "text": "%s claims the Dowser" % dowser.name}))
 				sources.append(dowser)
@@ -521,7 +521,7 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 			var cleared = pool[-1]
 			var group: Array = [dem.id if bluff_zero else cleared.id, pool[0].id, pool[1].id]
 			var names: String = ", ".join(PackedStringArray(group.map(func(id): return w.by_id[id].name)))
-			cited.append(_add(g, {"kind": "info", "source": dowser.id, "role": "dowser", "day": 2, "phase": C.AFTERNOON, "data": {"group": group, "count": 0, "block": dowser.home_block},
+			cited.append(_add(g, {"kind": "info", "source": dowser.id, "role": "dowser", "day": 2, "phase": C.AFTERNOON, "data": {"group": group, "yes": false, "block": dowser.home_block},
 				"text": "%s's Dowser (day 2): 0 evil among %s" % [dowser.name, names]}))
 			cited.append(_add(g, {"kind": "claim", "subject": [dowser.id], "role": "dowser", "source": dowser.id, "text": "%s claims the Dowser" % dowser.name}))
 			sources.append(dowser)
@@ -543,7 +543,7 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 			if innocent:
 				others = [dem, min_ev]
 			cited.append(_add(g, {"kind": "info", "source": seer.id, "role": "seer", "day": 1, "phase": C.NIGHT, "data": {"pair": [s.id, others[0].id], "yes": true}, "text": "%s's Seer: %s or %s is the Demon" % [seer.name, s.name, others[0].name]}))
-			cited.append(_add(g, {"kind": "info", "source": dowser.id, "role": "dowser", "day": 2, "phase": C.AFTERNOON, "data": {"group": [s.id, others[1].id], "count": 1}, "text": "%s's Dowser (day 2): 1 evil among %s and %s" % [dowser.name, s.name, others[1].name]}))
+			cited.append(_add(g, {"kind": "info", "source": dowser.id, "role": "dowser", "day": 2, "phase": C.AFTERNOON, "data": {"group": [s.id, others[1].id], "yes": true, "block": "market"}, "text": "%s's Dowser (day 2): 1 evil among %s and %s" % [dowser.name, s.name, others[1].name]}))
 			sources += [seer, dowser]
 		"impossible":
 			if innocent:

@@ -99,7 +99,7 @@ func _run() -> void:
 
 	# A Dowser's count, made here for Isobel: two evil among three. A Marked soul can stand in for one of them on an honest gift, but it's
 	# still not two.
-	var count: Dictionary = reading.duplicate(true).merged({"id": "count", "role": "dowser", "data": {"group": ["greta", "agnes", "odette"], "count": 2}}, true)
+	var count: Dictionary = reading.duplicate(true).merged({"id": "count", "role": "dowser", "data": {"group": ["greta", "agnes", "odette"], "yes": true, "block": "market"}}, true)
 	count["lied_at"] = reading.observed_at
 	var counted: PackedByteArray = Solver.lie_table(view, {"lies": [count], "liar": "isolde"})
 	var bits: Array = count.data.group.map(func(p): return 1 << Solver.person_index(view, p))

@@ -102,11 +102,11 @@ func _recall() -> void:
 		# leaves two slots beside the day-5 cards, and the day-4 pair is fresher than the
 		# day-1 Seer reading.
 		g.w.day = 4
-		var mid: Array = [_read(g, p[5], "dowser", 4, {"group": [p[1].id, p[2].id], "count": 1}, 4), _read(g, p[6], "dowser", 4, {"group": [p[1].id, p[5].id], "count": 0}, 4)]
+		var mid: Array = [_read(g, p[5], "dowser", 4, {"group": [p[1].id, p[2].id], "yes": true, "block": "market"}, 4), _read(g, p[6], "dowser", 4, {"group": [p[1].id, p[5].id], "yes": false, "block": "market"}, 4)]
 		var second = GameBoard.file_deduction(g, {"type": "evil", "a": p[1].id}, mid)
 		GamePresentation._evaluate_deduction(g, n, g.board[second - 1], 1.0, false)
 		g.w.day = 5
-		var late: Array = [_read(g, p[5], "dowser", 5, {"group": [p[2].id, p[6].id], "count": 1}, 5), _read(g, p[6], "dowser", 5, {"group": [p[2].id, p[4].id], "count": 1}, 5)]
+		var late: Array = [_read(g, p[5], "dowser", 5, {"group": [p[2].id, p[6].id], "yes": true, "block": "market"}, 5), _read(g, p[6], "dowser", 5, {"group": [p[2].id, p[4].id], "yes": true, "block": "market"}, 5)]
 		var third = GameBoard.file_deduction(g, {"type": "evil", "a": p[2].id}, late)
 		GamePresentation._evaluate_deduction(g, n, g.board[third - 1], 1.0, false)
 		Mind.refresh_beliefs(g.w, n, " (day 5)")
@@ -206,7 +206,7 @@ func _setup():
 
 func _read(g, source, role: String, day: int, data: Dictionary, _learned: int) -> int:
 	return GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": role, "day": day,
-		"phase": 3 if role == "seer" else 0, "data": data,
+		"phase": 3 if role in ["seer", "confessor"] else 0, "data": data,
 		"text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
 
 func check(ok: bool, label: String) -> void:

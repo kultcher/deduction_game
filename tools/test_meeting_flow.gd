@@ -669,7 +669,7 @@ func _test_listener_mean_centering_and_tie_symmetry() -> void:
 	dowser.role = "dowser"
 	dowser.ledger.clear()
 	dowser.workshop_state = {"reasoning_mode": "full", "confidence_mode": "scale"}
-	dowser.info_log = [{"day": 1, "phase": C.MORNING, "role": "dowser", "data": {"group": [p1.id, p2.id, p3.id, bystander.id], "count": 2}, "true": true, "shared": false, "text": "dowser 2 of 4"}]
+	dowser.info_log = [{"day": 1, "phase": C.MORNING, "role": "dowser", "data": {"group": [p1.id, p2.id, p3.id, bystander.id], "yes": true, "block": "market"}, "true": true, "shared": false, "text": "dowser 2 of 4"}]
 	dowser.applied_info = 0
 	Mind.update_from_own_info(g.w)
 	var grp_eps: Array = [p1.id, p2.id, p3.id, bystander.id].map(func(id): return Mind.execution_priority(dowser, id))

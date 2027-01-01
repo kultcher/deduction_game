@@ -76,7 +76,7 @@ func _live(seed_value: int, size: int) -> void:
 
 func _receipts() -> void:
 	var report = {"kind": "info", "source": "bart", "role": "dowser", "day": 2, "phase": 1,
-		"data": {"group": ["merrin", "hollis"], "count": 1}, "via": "merrin",
+		"data": {"group": ["merrin", "hollis"], "yes": true, "block": "market"}, "via": "merrin",
 		"learned": [{"day": 4, "phase": 0, "via": "merrin", "public": false}]}
 	var normalized = Evidence.normalize_card(report)
 	check(normalized.reported_at == null and normalized.learned_at.day == 4, "relay learning does not invent the original report time")

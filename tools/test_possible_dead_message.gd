@@ -48,7 +48,7 @@ func _wrong(w, dd, e: Dictionary) -> String:
 		return "a list about someone who hadn't died the day before"
 	if d.has("nominee") and not w.public_log.any(func(p): return str(p.get("kind", "")) == "nomination" and int(p.day) == day and str(p.by) == d.nominator and d.nominee in p.subjects):
 		return "a nomination nobody made that day"
-	if role in ["dowser", "diviner"]:
+	if role == "dowser":
 		if _place(w, dd, day, ph) == "" or w.loc_block(_place(w, dd, day, ph)) != d.block:
 			return "a street they weren't on"
 		for id in d.group:
@@ -70,7 +70,7 @@ func _broken(w, dd, targets: Array) -> void:
 		w.dark_nights = {0: {"marked": false}, 1: {"marked": false}, 2: {"marked": false}, 3: {"marked": false}} if how == "in the dark" else was[1]
 		for k in DRAWS:
 			w.evil_plan["medium_frames"] = 0
-			dd.claimed_role = ["dowser", "diviner", "seer", "surveyor", "archivist", "gravedigger"][k % 6]
+			dd.claimed_role = ["dowser", "seer", "surveyor", "archivist", "gravedigger"][k % 5]
 			for it in [MD._broken_item(w, med, dd, w.storyteller), MD.medium_item(w, med, dd, true, load("res://sim/mind.gd"))]:
 				if it.is_empty():
 					continue
@@ -160,7 +160,7 @@ func _initialize() -> void:
 	_check(later_hanging > 0, "some of the dead were killed before a hanging they couldn't have read (%d)" % later_hanging)
 	for role in gifts:
 		_check(not wrong.has(role), "the late %s: every made-up reading could have been learned (%d)%s" % [C.role_name(role), int(made.get(role, 0)), "; " + str(wrong[role]) if wrong.has(role) else ""])
-	for role in ["seer", "archivist", "monitor", "psychologist", "confessor", "registrar", "coroner", "gravedigger", "dowser", "diviner", "augur", "nightwatch"]:
+	for role in ["seer", "archivist", "monitor", "psychologist", "confessor", "registrar", "coroner", "gravedigger", "dowser", "augur", "nightwatch"]:
 		_check(int(made.get(role, 0)) > 0, "the late %s still has made-up readings" % C.role_name(role))
 	_check(sights > 0 and bad_sights.is_empty(), "every made-up sighting is on the street the town would put the dead on, before they died (%d)%s" % [sights, "" if bad_sights.is_empty() else "; " + str(bad_sights[0])])
 	_check(int(broken.get("sighting", 0)) > 0 and int(broken.get("reading", 0)) > 0 and int(broken.get("suspicion", 0)) > 0 and bad_broken.is_empty(),

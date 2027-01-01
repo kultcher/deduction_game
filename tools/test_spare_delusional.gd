@@ -128,7 +128,7 @@ func _run() -> void:
 	w.case_script.secrets_in_play = 2
 	check(Evil.inferred_delusional(w, n), "two burdens in play: a claimed Mark doesn't explain a false 'no'")
 	var crowd_m: Array = [marked_soul.id] + w.living_good().filter(func(x): return x != n and x != marked_soul).slice(0, 2).map(func(x): return x.id)
-	check(Evil._false_toward_evil(w, {"role": "dowser", "day": 1, "data": {"group": crowd_m, "count": 1}}), "a Dowser count too high leans toward evil: the Mark could explain it")
+	check(Evil._false_toward_evil(w, {"role": "dowser", "day": 1, "data": {"group": crowd_m, "yes": true, "block": "market"}}), "a Dowser count too high leans toward evil: the Mark could explain it")
 	check(not Evil._false_toward_evil(w, e), "a Seer's false 'no' doesn't")
 	w.case_script.secrets_in_play = 1
 
@@ -137,7 +137,7 @@ func _run() -> void:
 	# alone; the turning is set by hand, as turn_evil would leave it.
 	var FabricationCheck = load("res://sim/fabrication_check.gd")
 	var crowd: Array = w.living_good().filter(func(x): return x != n).slice(0, 3)
-	var dz := {"role": "dowser", "day": 1, "data": {"group": crowd.map(func(x): return x.id), "count": 0}}
+	var dz := {"role": "dowser", "day": 1, "data": {"group": crowd.map(func(x): return x.id), "yes": false, "block": "market"}}
 	var tv = crowd[0]
 	tv.alignment = "evil"
 	tv.turned = true
@@ -148,7 +148,7 @@ func _run() -> void:
 	tv.turned_day = -1
 	# Turned at the day-1 hanging, so evil for that night's reading, then freed at the day-2 meeting
 	# (Codex on #1180): a Dowser count of one in that crowd was true as taken.
-	var dz1 := {"role": "dowser", "day": 1, "data": {"group": crowd.map(func(x): return x.id), "count": 1}}
+	var dz1 := {"role": "dowser", "day": 1, "data": {"group": crowd.map(func(x): return x.id), "yes": true, "block": "market"}}
 	tv.turned_day = 1
 	tv.freed_day = 2
 	check(FabricationCheck.believed_true(w, dz1, true) == 1, "a soul cursed then freed: evil while the curse held, so the count of one was true as taken")
@@ -178,7 +178,7 @@ func _run() -> void:
 
 	# Evil's team as it stood when the reading was taken, noted with it (Codex on #1180: a curse
 	# lifted by day, a Scion become the Demon): judged by that, not by today's team.
-	var snap := {"role": "dowser", "day": 1, "data": {"group": crowd.map(func(x): return x.id), "count": 0}}
+	var snap := {"role": "dowser", "day": 1, "data": {"group": crowd.map(func(x): return x.id), "yes": false, "block": "market"}}
 	w._note_team_then(n, snap)
 	var noted: Dictionary = FabricationCheck.team_then(w, n.id, snap)
 	check(not noted.is_empty() and noted["evil"].is_empty() and not snap.has("team_then"), "evil notes its team among a reading's subjects as it stood, in its plan, not on the reading: %s" % str(noted))

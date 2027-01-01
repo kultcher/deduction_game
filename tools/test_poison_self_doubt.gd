@@ -215,7 +215,7 @@ func _init() -> void:
 			later = c.duplicate(true)
 	later["id"] = "probe-later-reading"
 	later["role"] = "dowser"
-	later["data"] = {"group": ["hollis", "merrin"], "count": 0}
+	later["data"] = {"group": ["hollis", "merrin"], "yes": false, "block": "market"}
 	later["night"] = 3
 	later["observed_at"] = {"day": 3, "phase": "night"}
 	p10.prepared.view.cards.append(later)

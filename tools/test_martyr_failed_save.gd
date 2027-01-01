@@ -50,7 +50,7 @@ func _judge(with_claim: bool, y_good: bool) -> Dictionary:
 	var texts: Array = []
 	if y_good:
 		var q: int = GameBoard.add_card(g, {"kind": "info", "role": "dowser", "source": goods[2].id, "day": 2, "phase": C.MORNING,
-			"data": {"group": [y.id, goods[4].id, goods[5].id], "count": 0}, "text": "%s's Dowser reading: nobody evil among %s, %s and %s." % [goods[2].name, y.name, goods[4].name, goods[5].name]})
+			"data": {"group": [y.id, goods[4].id, goods[5].id], "yes": false, "block": "market"}, "text": "%s's Dowser reading: nobody evil among %s, %s and %s." % [goods[2].name, y.name, goods[4].name, goods[5].name]})
 		texts.append(g.board[q - 1].text)
 	# Y is hanged on day 2, and X still stands.
 	y.alive = false

@@ -29,7 +29,7 @@ func _run() -> void:
 	var alibi = {"kind": "alibi", "subject": ["p"], "block": "hill", "day": 1, "phase": C.NIGHT, "source": "p", "text": "a"}
 	var am: Array = CardModel.place_markers(alibi)
 	_check(am.size() == 1 and am[0].mark == "home" and am[0].who == "p", "a home alibi is a 'home' (square) marker on the person")
-	var dows = {"kind": "info", "role": "dowser", "source": "agnes", "day": 1, "data": {"block": "market", "group": ["odette", "lian"], "count": 1}, "text": "d"}
+	var dows = {"kind": "info", "role": "dowser", "source": "agnes", "day": 1, "data": {"group": ["odette", "lian"], "yes": true, "block": "market"}, "text": "d"}
 	var dm: Array = CardModel.place_markers(dows)
 	_check(dm.size() == 1 and dm[0].mark == "dowser" and dm[0].who == "agnes", "a Dowser reading is one node on the Dowser, not a dot per person")
 	var rum = {"kind": "info", "role": "nightwatch", "source": "rumour", "tavern_gossip": true, "day": 3, "data": {"block": "market", "who": "hollis", "out": true}, "text": "r"}

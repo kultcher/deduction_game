@@ -137,7 +137,7 @@ func _lie(sd: int) -> void:
 	var goods: Array = g.w.living_good()
 	g.w.day = 2
 	var arch: String = _card(g, goods[0], "archivist", 0, {"pair": [goods[2].id, goods[3].id], "role": "poisoner"})
-	var dowse: String = _card(g, goods[4], "dowser", 1, {"group": [goods[2].id, goods[3].id], "count": 0})
+	var dowse: String = _card(g, goods[4], "dowser", 1, {"group": [goods[2].id, goods[3].id], "yes": false, "block": "market"})
 	var listener = goods[1]
 	listener.trust = 0.9
 	listener.credibility = 0.9
@@ -204,8 +204,8 @@ func _init() -> void:
 	check(RC.script_honest_causes(["scion"], ["lovers"], ["dowser"]).is_empty(), "a script with no Poisoner, Delusional, Marked or Seer allows none")
 	var seer_yes: Dictionary = {"kind": "report", "role": "seer", "data": {"pair": ["a", "b"], "yes": true}}
 	var seer_no: Dictionary = {"kind": "report", "role": "seer", "data": {"pair": ["a", "b"], "yes": false}}
-	var dowse_some: Dictionary = {"kind": "report", "role": "dowser", "data": {"group": ["a", "b"], "count": 1}}
-	var dowse_none: Dictionary = {"kind": "report", "role": "dowser", "data": {"group": ["a", "b"], "count": 0}}
+	var dowse_some: Dictionary = {"kind": "report", "role": "dowser", "data": {"group": ["a", "b"], "yes": true, "block": "market"}}
+	var dowse_none: Dictionary = {"kind": "report", "role": "dowser", "data": {"group": ["a", "b"], "yes": false, "block": "market"}}
 	check(RC.cause_reaches("red_herring", seer_yes) and not RC.cause_reaches("red_herring", seer_no) and not RC.cause_reaches("red_herring", dowse_some), "a Red Herring reaches a Seer's \"yes\", not a \"no\" (it reads falsely as the Demon, never falsely clear), and no other gift")
 	check(RC.cause_reaches("marked", seer_yes) and RC.cause_reaches("marked", dowse_some) and not RC.cause_reaches("marked", dowse_none) and not RC.cause_reaches("marked", seer_no), "Marked doesn't reach a reading that only speaks for people")
 	var parity: Dictionary = {"kind": "report", "role": "surveyor", "data": {"block": "square", "same": false}}

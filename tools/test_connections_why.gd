@@ -108,7 +108,7 @@ func _game():
 
 func _read(g, source, role: String, day: int, data: Dictionary) -> int:
 	var number: int = GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": role, "day": day,
-		"phase": 3 if role == "seer" else 0, "data": data, "text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
+		"phase": 3 if role in ["seer", "confessor"] else 0, "data": data, "text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
 	_texts[number] = g.board[number - 1].text
 	return number
 
@@ -144,7 +144,7 @@ func _filed(type: String) -> Dictionary:
 	var n = g.w.npcs[0]
 	var p: Array = g.w.npcs
 	var seer: int = _read(g, p[2], "seer", 1, {"pair": [p[3].id, p[4].id], "yes": true})
-	var dowser: int = _read(g, p[5], "dowser", 1, {"group": [p[4].id], "count": 0})
+	var dowser: int = _read(g, p[5], "confessor", 1, {"target": p[4].id})
 	var first: int = _file(g, "good", p[4].id, [dowser])
 	GamePresentation._evaluate_deduction(g, n, g.board[first - 1], 1.0, false, "meeting")
 	var filed: int = _file(g, type, p[3].id, [seer, dowser])

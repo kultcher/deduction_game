@@ -42,7 +42,7 @@ func _probabilities() -> void:
 	check(Eval.evaluate(view, value, listener).posterior > after.posterior, "prior counterevidence can outweigh some of the innocence signal")
 	for night in [1, 2, 3]:
 		var report = {"id": "report:%d" % night, "kind": "report", "source": "b", "role": "dowser", "night": night,
-			"observed_at": {"day": night, "phase": "morning"}, "data": {"group": ["a"], "count": 1}}
+			"observed_at": {"day": night, "phase": "morning"}, "data": {"group": ["a", "c"], "yes": true, "block": "market"}}
 		view.cards.append(report)
 		value.cards.append(report.id)
 	var challenged = Eval.evaluate(view, value)

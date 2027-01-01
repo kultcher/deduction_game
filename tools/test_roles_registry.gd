@@ -361,8 +361,8 @@ func _test_role_at_site_hooks() -> void:
 	var dw_r: Dictionary = C.role_def("dowser").generate_reading(w, dowser, {"day_phase": true}, Mind)
 	_check(dw_r.get("data", {}).get("group", []).size() >= 2 and dw_r.get("data", {}).get("block", "") == w.loc_block("tavern"), "Dowser generate_reading reads public crowd on block during day phase")
 	_check(C.role_def("dowser").generate_reading(w, dowser, {}, Mind).is_empty(), "Dowser generate_reading is a no-op during night _receive_info")
-	var dw_zero = {"role": "dowser", "day": 1, "data": {"group": [victim.id, other.id], "count": 0, "block": dowser.home_block}}
-	var dw_one = {"role": "dowser", "day": 1, "data": {"group": [victim.id, other.id], "count": 1, "block": dowser.home_block}}
+	var dw_zero = {"role": "dowser", "day": 1, "data": {"group": [victim.id, other.id], "yes": false, "block": dowser.home_block}}
+	var dw_one = {"role": "dowser", "day": 1, "data": {"group": [victim.id, other.id], "yes": true, "block": dowser.home_block}}
 	_check(Gifts.implicated(dw_zero).is_empty() and Gifts.clears(dw_zero) == [victim.id, other.id], "Dowser count 0 clears group via ROLE_AT_SITE shape")
 	_check(Gifts.implicated(dw_one) == [victim.id, other.id] and Gifts.clears(dw_one).is_empty(), "Dowser count > 0 implicates group via ROLE_AT_SITE shape")
 
@@ -546,7 +546,7 @@ func _test_final_roles_hooks() -> void:
 	_check(g.filter_cards("") == g.GameBoard.filter_cards(g, ""), "Game.filter_cards forwards identically to GameBoard.filter_cards")
 
 	# 8. Codex review regressions: raw-data implicated/clears & single Martyr registration roll
-	_check(vet.id in C.role_def("dowser").implicated({"group": [vet.id, sexton.id], "count": 1, "block": vet.home_block}), "Dowser implicated() accepts a raw data dict and names the group member")
+	_check(vet.id in C.role_def("dowser").implicated({"group": [vet.id, sexton.id], "yes": true, "block": vet.home_block}), "Dowser implicated() accepts a raw data dict and names the group member")
 	_check(vet.id in C.role_def("martyr").implicated({"target": vet.id, "evil": true}), "Martyr evil outcome implicates its target from a raw data dict")
 	_check(vet.id in C.role_def("gravedigger").clears({"executed": vet.id, "role": "warden"}), "Gravedigger good-role reading clears the executed from a raw data dict")
 	_check(vet.id in C.role_def("rumormonger").clears({"pair": [vet.id, sexton.id], "secret": "marked"}), "Rumormonger reading clears from a raw data dict")
