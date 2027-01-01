@@ -332,19 +332,26 @@ drafting. Draft name: **"Good townsfolk may lie"**, off or on.
 
 **Jan 1: "Build, skip Monitor",** on Beadle's two plans. None of this is built yet.
 
+*The details are from Beadle's plans. Michael may have been shown a shorter version.*
+
 *The Psychologist, as a gift to hide behind:*
-- They never give a pair of statements. Pressed, they say "nothing I heard was false", and only of a day when they trust everyone they heard from.
+- **They never give a pair of statements,** since that accuses somebody.
+- **Mostly they say nothing has come of it yet,** as a real one does before catching a contradiction.
+- **Pressed, they say "nothing I heard was false",** and only of a day when they trust everyone they heard from. Otherwise they keep it back.
 - **The Monitor is left out.**
 
 *Baiting:*
-- **How often:** in about 1 in 3 games with a confident Veteran.
-- **When:** at the first or second day's meeting, with six or more alive.
-- **What they claim:** a Seer, Dowser or Augur that nobody has claimed. Never one that they've heard ruled out, by a Town Hall record and a claim together.
+- **Who:** a confident Veteran, in about 1 in 3 games that have one.
+- **When:** at the first or second day's meeting, with six or more alive, before anyone presses them.
+- **What they claim:** a Seer, Dowser or Augur that nobody has claimed. Never one that a Town Hall record and a claim they've heard rule out, since everyone else would know it was false too.
 - **Their made-up readings** only say that people they trust look good.
-- **A real holder** who hears their gift claimed may tell you in private, and not speak up. This softens section 5.2, where they spoke up at once.
-- **The Demon judges the claim once,** by its Insight.
-- **Evil's version:** rarely, a Minion caught in a false claim says it was bait.
+- **A real holder** may keep quiet before the town and tell you in private. Calmer, more discreet people do that, and others speak up at once. It happens only with the switch on. They can't know whether the other claimant is baiting or evil, and neither can you.
+- **They back down** as soon as somebody speaks up for the gift, once they've been attacked, or after two nights with a kill and no attack.
+- **The Demon judges the claim once.** It knows at once if the gift is one of evil's spare bluffs. Otherwise it guesses by its Insight, and the reveal says what it thought.
+- **Evil's version:** rarely, and once a game at most, a Minion caught in a false claim says it was bait, if nobody has claimed the Veteran.
+
+*Still to go to Michael:* every new line (Herald drafts them), and any new number besides the 1 in 3, such as how the judge weighs bait.
 
 **Jan 1: the judge** takes a false claim as 4 times likelier to come from someone evil ("Yes to both").
 
-**Not confirmed yet:** showing players the switch before baiting is in. It was recommended to Michael.
+**Not confirmed yet:** showing players the switch before baiting is in. It was recommended to Michael. It would come once the first gifts, a fresh count and the wording are done, and Michael has played with it on. Seneschal will ask again before it's shown.
