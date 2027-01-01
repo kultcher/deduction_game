@@ -52,6 +52,9 @@ static func clear_all() -> void:
 	Jury._eval_memo.clear()
 	LiveActivity.cache.clear()
 	LiveActivity.route_cache.clear()
+	LiveActivity._route_night_cache.clear()
+	LiveActivity._monitor_crossing_cache.clear()
+	LiveActivity._scene_crossing_cache.clear()
 	LiveActivity.demon_route_cache.clear()
 	LiveActivity._factor_handles.clear()
 	LiveActivity._mru_factor = null

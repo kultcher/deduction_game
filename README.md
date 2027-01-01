@@ -160,7 +160,7 @@ You get one action per phase. `help` lists every command in the current build.
 | Town meeting | `present <case#>` (once: everyone hears it), `nominate <name> [#case / raw]` (once; rests on your latest filed case against them unless you pick another or go `raw`), `declare walker` / `declare hexer` (scripts with both kinds of Demon: tells the town which it faces, once a day; changing it costs credibility), `wait` (let the town nominate), `done` (close the meeting, once a `wait` finds no more nominations) |
 | On a nomination | `press role`, `press night [N]`, `press card <#>` or `press skip` (one public question, before the town speaks), `hear` (let the town speak), then `accuse [card#]` or `defend [card#]` (one statement), `clemency` (once per case), `vote yes` / `vote no` (the town speaks first if it hasn't) |
 | Night | `vigil <block>`, `ward <name>` (once per case), `sleep` |
-| Case work (any time) | cases are built in the Case Workshop (mouse only); `hide <#>`, `unhide <#>`, `showhidden`, `delete <#>` (filed cases only), `note <name> <text>`, `guess <name> <role / evil / good> [1-4]` |
+| Case work (any time) | cases are built in the Case Workshop (mouse only); `hide <#>`, `unhide <#>`, `showhidden`, `note <name> <text>`, `guess <name> <role / evil / good> [1-4]` |
 | After the case | `grimoire`, `grimoire lies` |
 
 Names and places accept prefixes (`talk bart`, `go tav`). Crime scenes appear as
@@ -509,7 +509,7 @@ Main entry types:
 | `npc_share` | what one NPC told another, the original source, whether it was relayed, and whether it was a lie |
 | `evil_intel`, `evil_share` | what an evil member learned and how (own sighting, told by someone, the player's case); when members pool knowledge (first-night conference, meeting, tavern whisper) |
 | `approach`, `approach_declined` | an NPC seeking out the player, with their agenda (news / frame / gossip) |
-| `deduction`, `deduction_refused`, `deduction_deleted`, `workshop_canvas_filed` | a case the player filed (conclusion, supports, class), one refused and why, one deleted. `workshop_canvas_filed` has `revises`: the case it replaces (0 for a new case) |
+| `deduction`, `deduction_refused`, `deduction_deleted` (only in logs from before cases could no longer be deleted, Dec 31), `workshop_canvas_filed` | a case the player filed (conclusion, supports, class), one refused and why, one deleted. `workshop_canvas_filed` has `revises`: the case it replaces (0 for a new case) |
 | `argument`, `argument_stance` | an NPC hearing a presented case, and the stance they took |
 | `workshop_presentation`, `workshop_delivery`, `workshop_ownership` | (in the `.trace.jsonl` sidecar) the shared model at work: per listener, the reasoning, the reply and the suspicion vector it applied |
 | `workshop_why` | (only with "Record why each listener moved" on, or `g.workshop_why`) why a listener moved as far as they did on a presented case: per listener, each part of the chance before and after (the case's own part and weight, the case's cards alone, the core), suspicion before and after, and the premise chain (`docs/DECISION_INSPECTOR.md`) |

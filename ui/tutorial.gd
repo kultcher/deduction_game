@@ -271,8 +271,6 @@ func reset_to_checkpoint() -> bool:
 				g.workshop_retract(a[0], a[1])
 			"hide":
 				g.hide_card(a[0], a[1])
-			"delete":
-				g.delete_deduction(a[0])
 			"guess":
 				g.set_guess(a[0], a[1], a[2], a[3])
 			"secret_guess":

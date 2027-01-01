@@ -10,7 +10,7 @@
 ## argument: call them directly (`GameBoard.add_card(g, fact)`), not through a forward here.
 ## The one-line forwards that remain are kept on purpose, as the game's interface for the UI
 ## and the command line (Michael, Nov 19; Seneschal, Nov 20): already_public, can_see,
-## can_see_ui, debug_card_text, debug_npc_text, delete_deduction, filter_cards, hide_card,
+## can_see_ui, debug_card_text, debug_npc_text, filter_cards, hide_card,
 ## meeting_streaming, offer_text, on_deck_case, profile_data, protection_label,
 ## set_debug_overlay, set_guess, set_secret_guess, testimony_step, theory_status,
 ## unseen_at_ui, vote_requirement_text, workshop_ghost_preview, workshop_preview and
@@ -607,9 +607,6 @@ func _dispatch(text: String) -> void:
 		"hide", "unhide":
 			_narr(hide_card(rest.strip_edges().trim_prefix("#").to_int(), verb == "hide"))
 			return
-		"delete":
-			_narr(delete_deduction(rest.strip_edges().trim_prefix("#").to_int()))
-			return
 		"withdraw", "takeback":
 			var wnum: int = rest.strip_edges().trim_prefix("#").to_int()
 			# Taking a case back is a public act, so only at the town meeting, as the button
@@ -776,12 +773,9 @@ func already_public(card: Dictionary) -> bool:
 	return GameMeeting.already_public(self, card)
 
 
-## Hide a card from views (any card), or delete one of your own deductions.
+## Hide a card from views, or show it again.
 func hide_card(num: int, on: bool) -> String:
 	return GameBoard.hide_card(self, num, on)
-
-func delete_deduction(num: int) -> String:
-	return GameBoard.delete_deduction(self, num)
 
 
 func protection_label(card: Dictionary) -> String:
