@@ -137,7 +137,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `ONGOING_INFO_CLAIM_D2` | `-0.2` |  | `sim/role_def.gd`, `sim/roles/coroner.gd` |
 | `ONE_SHOT_GIFT_CLAIM` | `0.3` |  | `sim/role_def.gd`, `sim/roles/chronicler.gd` |
 | `CONFESSOR` | `{ "early_vouch_cost": 0.6, }` | Per-role tuning blocks (`sim/roles/*.gd`) A hidden Confessor coming forward to vouch for one it called (sim/confessor_excuse.gd): early_vouch_cost counts against it on the second day (and before), half on the third, nothing from the fourth (Michael, Nov 29: more withholding early; value approved by him). | `sim/confessor_excuse.gd` |
-| `SEER` | `{ "red_herring_defence_eff": -0.12, "focus_base": 0.3, "focus_insight_scale":...` |  | `sim/roles/magistrate.gd`, `sim/roles/registrar.gd`, `sim/roles/seer.gd` |
+| `SEER` | `{ "red_herring_defence_eff": -0.12, "focus_base": 0.3, "focus_insight_scale":...` |  | `sim/roles/magistrate.gd`, `sim/roles/registrar.gd`, `sim/roles/seer.gd`, `sim/roles/sexton.gd` |
 | `WARDEN` | `{ "quiet_night_effect": -0.15, "quiet_night_claim_weight": 0.06, "pick_noise"...` |  | `sim/roles/warden.gd` |
 | `DOWSER` | `{ # A bluffing Dowser's count (sim/roles/dowser.gd generate_bluff_reading; tr...` |  | `sim/roles/diviner.gd`, `sim/roles/dowser.gd`, `sim/roles/warden.gd` |
 | `HEARTHWITCH` | `{ }` |  | **Removal candidate:** no tracked call site in the audit |
@@ -150,7 +150,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `MEDIUM` | `{ "relay_reading_scale": 0.6, "dead_suspicion_min": 0.35, }` |  | `sim/roles/medium.gd` |
 | `VETERAN` | `{ "quiet_night_effect": -0.06, "quiet_night_claim_weight": 0.025, "bluff_stop...` |  | `sim/roles/veteran.gd` |
 | `MARTYR` | `{ "trust_min": 0.45, "sure_start": 0.60, "sure_end": 0.40, "spent_gift": 0.1,...` | The Martyr's public declaration (docs/design/martyr_rework.md; Michael, Nov 22 and 28; thresholds approved by Michael Nov 29, via Seneschal; retuned Dec 1). At the meeting's end, once a hanging is decided, a good Martyr declares for the condemned when it trusts them at least trust_min and believes them good at least the bar: sure_start with the whole town, falling in a line to sure_end as the living fall to four. The bar rises by spent_gift for a condemned whose claimed gift was first-night-only, falls by it for an ongoing reader, and falls by a player-credibility bump when the player votes no (player_no_base at starting credibility 0.5, scaling linearly to player_no_max at 0.9, clamped at 0 below). Never for one of its top_suspects most suspected, once it thinks them suspect_from or more likely evil (Michael, Dec 10): early on, with suspicion spread thin, it stays open to anyone it trusts; late, a near tie rules out both. An evil NPC given the Martyr as its bluff settles once per nominee and day whether to declare for a good one, and votes no so it still can (Michael, Dec 31). One that stops to think (as evil checks its other lies) always means to for a frame, and otherwise only if the vote is close: just enough hands, or up to close_over more. With a claimed Gravedigger alive it goes ahead only bluff_gravedigger of the time at average_confidence (the cast's mean), rising by bluff_gravedigger_confidence per point of Confidence. A careless one means to bluff_chance of the time. | `sim/martyr_declare.gd` |
-| `SEXTON` | `{ "toll_few_left": 0.35, "toll_per_dead": 0.1, # Telling of the toll. The bel...` |  | `sim/roles/sexton.gd` |
+| `SEXTON` | `{ "toll_few_left": 0.35, "toll_per_dead": 0.1, # One that thinks saves the be...` |  | `sim/roles/sexton.gd` |
 | `REGISTRAR` | `{ "public_threat_bonus": 0.75, # the Demon's extra interest in a claimed Regi...` |  | `sim/roles/registrar.gd` |
 | `PSYCHOLOGIST` | `{ "conversation_nudge": 0.5, ## Evil's bluff (docs/roles/psychologist.md, Par...` |  | `sim/roles/psychologist.gd` |
 | `SURVEYOR_SAME_WITH_DEMON` | `0.65` | A Surveyor bluffer speaking of the block its frame shares with the Demon says "same" this often, "mixed" the rest (Michael, Dec 22), against 35% beside any other teammate. On a block of just the two it never says "mixed" (surveyor.gd mixed_points_at_demon). | `sim/roles/surveyor.gd` |
@@ -165,7 +165,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `SIGMOID_SLOPE` | `4.0` |  | `sim/mind.gd`, `workshop/role_constraints.gd` |
+| `SIGMOID_SLOPE` | `4.0` |  | `sim/mind.gd`, `sim/roles/sexton.gd` |
 | `PARANOIA_PER_DEAD` | `0.07` |  | `sim/mind.gd` |
 | `PARANOIA_COMPOSURE_DAMP` | `0.6` |  | `sim/mind.gd` |
 | `CONFIDENCE_SCALE_BASE` | `1.4` |  | `sim/mind.gd` |
