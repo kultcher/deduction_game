@@ -1,6 +1,6 @@
 # When each gift comes out (Claude-Beadle)
 
-**Base:** main at 375ed72db. **Status:** approved for merge by Michael (Dec 31); ready for review. Golden moves and isn't re-baselined yet: it waits for its slot. **Next actor:** Bailiff.
+**Base:** main at 1d6da5c65. **Status:** approved for merge by Michael (Dec 31); reviewed. Golden moves in all five games: `baseline_1570ded` (`docs/golden_baseline.md` says what changed in each). **Next actor:** Bailiff.
 
 ## Why
 
