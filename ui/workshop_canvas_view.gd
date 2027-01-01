@@ -1012,7 +1012,7 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 		var tag = Rect2(rect.position + Vector2(0, -24) * zoom, Vector2(WIDTH, 22) * zoom)
 		draw_style_box(CanvasSkin.flat(Color("c0392b"), Color("7d2a20"), 1, 6, 0), tag)
 		draw_string(font, tag.position + Vector2(8, 16) * zoom, tag_text, HORIZONTAL_ALIGNMENT_LEFT, tag.size.x - 16 * zoom, _fs(13), Color("fbf6ea"))
-		tips.append({"rect": tag, "text": tag_text + ". If that card is accurate, this one is false. Right-click this card to doubt the other instead, or to remove the contradiction."})
+		tips.append({"rect": tag, "text": tag_text + ". If that card is accurate, this one is false. Right-click this card to %sremove the contradiction." % ("doubt the other instead, or to " if model.report_doubtable(id) else "")})   # only a gift's report can be doubted, not a Lookout (Quill on #1765)
 	# A challenge with no strings changes nothing, which is easy to miss (Michael, Dec 27; playtest 54667).
 	if node.kind == "modifier" and not model.links.any(func(e): return id in [e.from, e.to]):
 		var out = Rect2(rect.position + Vector2(0, -24) * zoom, Vector2(WIDTH, 22) * zoom)
