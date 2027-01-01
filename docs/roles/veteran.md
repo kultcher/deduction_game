@@ -103,7 +103,7 @@ A claimed Veteran killed by the Demon had either been attacked before, or lost i
 
 It hides like other gifts that aren't information: a good deal on day 1, less on day 2, and hardly at all from day 3. **That's far from "as late as possible",** and it costs it: a known Veteran is just whom a Poisoner and Demon want to deal with together.
 
-After surviving an attack it has no rule of its own about when to say so. Of the eight attacked before they'd claimed, six came out the next day and two a day later.
+**After surviving an attack it always tells the town** at the next meeting (Michael, Dec 31; `must_come_out`), already out as the Veteran or not, even if it promised to tell the player first. Someone silenced can't, and tells it once they can speak. Evil's made-up attack comes out at the same meeting, unless it knows it was caught out. In 16 ten-person games played without the player, all 12 who survived an attack told the town the next day.
 
 ## Evil and the Veteran
 
@@ -135,18 +135,18 @@ It doesn't claim a stopped attack if the player's ward stopped the Demon, if a g
 | `Evil.FAKE_QUIET_CHANCE` | 0.4 | How likely the Demon is to fake a quiet night, on each night it could |
 | `Roles.VETERAN.bluff_stopped_attack` | 0.4 | How often a bluffer claims an attack a Warden turned away |
 
-**Tests:** `test_veteran_home_block`, `test_veteran_not_poisoned`, `test_veteran_stopped_attack`, `test_fake_quiet`.
+**Tests:** `test_veteran_tells_attack`, `test_veteran_home_block`, `test_veteran_not_poisoned`, `test_veteran_stopped_attack`, `test_fake_quiet`.
 
 ---
 
 # Part 3. Where they differ
 
-*Michael answered the draft's two questions on Dec 31. Evil claiming an attack a Warden turned away is built. Row 1 isn't.*
+*Michael answered the draft's two questions on Dec 31. Both are built.*
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Having survived an attack, it always tells the town at the next meeting, even if it promised to tell the player first. Someone silenced can't. | No rule of its own. Six of eight came out the next day, and two a day later. | Beadle |
+| 1 | Having survived an attack, it always tells the town at the next meeting, even if it promised to tell the player first. Someone silenced can't. | **Built** (Jan 1). | Beadle |
 
-**Verger builds it,** under Beadle. It waits for reveal timing. The 2 in 5 for a stopped attack is a starting point for testing (Michael, Dec 31).
+The 2 in 5 for a stopped attack is a starting point for testing (Michael, Dec 31).
 
 *When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*

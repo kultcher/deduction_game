@@ -125,6 +125,17 @@ static func _ward_known(w, n, night: int) -> bool:
 		and (str(e.get("target", "")) == n.id or str(e["data"].get("kind", "")) == "scorched_sigil"))
 
 
+## Having survived an attack, it always tells the town at the next meeting: "100%, should always come out the night after surviving an attack"
+## (Michael, Dec 31). Promising the Demonologist to tell them first doesn't hold it back; silenced, it tells at the first meeting it can. Evil's
+## made-up attack comes out as promptly. One already out tells it with its turn, as any new reading.
+func must_come_out(w, n) -> String:
+	# Caught out on a night this gift can't explain, evil weighs another gift first (CaughtOut.before_claim).
+	if n.is_evil() and not load("res://sim/caught_out.gd").unexplained(w, n).is_empty():
+		return ""
+	return "the Demon came for it and it lived" if n.info_log.any(func(e): return e.get("role", "") == id and not e.get("shared", false) \
+		and not e.get("disowned", false) and not e.get("quiet", false)) else ""
+
+
 func on_survive_attack(w, v) -> void:
 	v.vet_used = true
 	# Where the attacker came from: its home block, where it set out (Michael, Dec 8). The same for
