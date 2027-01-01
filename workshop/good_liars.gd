@@ -4,6 +4,7 @@
 extends RefCounted
 const Tuning = preload("res://sim/tuning.gd")
 const SafetyLie = preload("res://sim/safety_lie.gd")
+const History = preload("res://workshop/live_history.gd")
 ## Tests and tools only: another value to try.
 static var odds: float = Tuning.Workshop.GOOD_LIAR_ODDS
 static var made_up: float = Tuning.Workshop.GOOD_LIAR_READING_DOUBT
@@ -32,24 +33,31 @@ static func suspects(view: Dictionary, cards: Array, me: String) -> Array:
 		return out
 	for c in cards:
 		var pair: Array = [str(c.get("source", "")), str(c.get("role", ""))]
-		if modest(c) and pair[0] != me and not pair in out and not _stood_by(view, pair[0], pair[1]):
+		if modest(c) and pair[0] != me and not pair in out and not _stood_by(view, cards, me, pair[0], pair[1]):
 			out.append(pair)
 	out.sort()
 	return out
 
 ## They've let a whole meeting go by since both claims were made, one they could speak at. A rival may claim after they've had their say, or on an
-## evening they're silenced, and then they can only answer at the next (Beadle, Dec 26).
-static func _stood_by(view: Dictionary, who: String, role: String) -> bool:
+## evening they're silenced, and then they can only answer at the next (Beadle, Dec 26). The dead can't answer at all (Codex on #1800).
+static func _stood_by(view: Dictionary, cards: Array, me: String, who: String, role: String) -> bool:
 	var events: Array = view.get("timeline", {}).get("events", [])
+	var claims: Array = events
+	if not events.any(func(e): return str(e.get("kind", "")) == "public_claim"):
+		# A townsperson's own judgement, with no case before it, holds the public claims apart (PublicEvidence.presented). It goes by those it has
+		# heard, and its own (Codex on #1800).
+		claims = view.get("public_claim_events", []).filter(func(e): return str(e.by) == me or cards.any(func(c): return str(c.get("kind", "")) == "claim" \
+			and str(c.get("source", "")) == str(e.by) and str(c.get("role", "")) == str(e.data.role) and not c.get("quoted", false)))
 	var first := func(theirs: bool) -> int:
-		var days: Array = events.filter(func(e): return str(e.get("kind", "")) == "public_claim" and str(e.get("data", {}).get("role", "")) == role \
+		var days: Array = claims.filter(func(e): return str(e.get("kind", "")) == "public_claim" and str(e.get("data", {}).get("role", "")) == role \
 			and (who in e.get("subjects", [])) == theirs).map(func(e): return int(e.get("at", {}).get("day", -1)))
 		return days.min() if not days.is_empty() else -1
 	var said: int = first.call(true)
 	var rival: int = first.call(false)
 	if said < 0 or rival < 0:
 		return false
-	return range(maxi(said, rival) + 1, int(view.get("day", 0))).any(func(d): return not events.any(func(e): return str(e.get("kind", "")) == "silenced" \
+	return range(maxi(said, rival) + 1, int(view.get("day", 0))).any(func(d): return History.observer_alive(view, who, {"day": d, "phase": "evening"}) \
+		and not events.any(func(e): return str(e.get("kind", "")) == "silenced" \
 		and who in e.get("subjects", []) and int(e.get("at", {}).get("day", -1)) == d))
 
 ## `cards` without what this person said as the holder of this gift. What a Medium says they were stays.

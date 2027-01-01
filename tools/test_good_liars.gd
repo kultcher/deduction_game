@@ -1,6 +1,7 @@
 ## "Good townsfolk may lie", in the judge (workshop/good_liars.gd; docs/design/good_lies.md, section 11):
 ##   - someone whose modest claim can't be true may still be good, only evil does it more often (Tuning.Workshop.GOOD_LIAR_ODDS);
 ##   - someone who has stood by it through a whole meeting they could speak at, since another claimed the same gift, isn't given that;
+##     They must have lived to it, and a listener goes by the claims they've heard as well as by a case's;
 ##   - a claim nothing contradicts, and a claim of any other gift, are weighed as ever; and so is everything with the switch off;
 ##   - a modest claim is no word on where its claimant spends their nights;
 ##   - a Registrar's answer that clashes with one may have caught someone good lying, too;
@@ -101,6 +102,21 @@ func _run() -> void:
 	check(same_day < 0.9 and next_day < 0.9 and stood > 0.9, "but not once they've stood by it through the next meeting (%.3f, %.3f, then %.3f)" % [same_day, next_day, stood])
 	var mute: Array = both + [_event("silenced", x, 3, "")]
 	check(_judge(true, mute, [], 4)[x] < 0.9 and _judge(true, mute, [], 5)[x] > 0.9, "one at which they were silenced doesn't count")
+	# Heard by townsfolk, with no case before them: their own judgement holds the public claims apart from the record.
+	var heard := func(day: int) -> float:
+		view["public_claim_events"] = both
+		var p: float = _judge(true, [], [_claim(x, "martyr")], day)[x]
+		view.erase("public_claim_events")
+		return p
+	var fresh: float = heard.call(3)
+	var kept: float = heard.call(4)
+	check(fresh < 0.9 and kept > 0.9, "and so it is for someone judging by what they've heard (%.3f, then %.3f)" % [fresh, kept])
+	# Dead before they could answer.
+	var ticks: Dictionary = view.timeline.death_ticks
+	view.timeline["death_ticks"] = ticks.merged({x: 2 * 4 + 3}, true)
+	var dead: float = _judge(true, both, [], 5)[x]
+	view.timeline["death_ticks"] = ticks
+	check(dead < 0.9, "one who died before the next meeting never had the chance to take it back (%.3f)" % dead)
 	# Another gift, or nothing against it.
 	var seer: Array = [_event("public_claim", x, 2, "seer")]
 	check(is_equal_approx(_judge(true, seer)[x], _judge(false, seer)[x]), "a claim of the Seer is weighed as ever")
