@@ -90,6 +90,7 @@ const Recency = preload("res://sim/recency.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const Solver = preload("res://workshop/solver.gd")
+const MediumTold = preload("res://workshop/medium_told.gd")
 const LiveActivity = preload("res://workshop/live_activity.gd")
 const DayPresence = preload("res://workshop/day_presence.gd")
 const Profiler = preload("res://workshop/profiler.gd")
@@ -1188,12 +1189,14 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 	# - A Gainsayer's Minion: someone's word that they met it wearing their face, or another reading that finds that Minion.
 	# - Its burden: a claim to it, or a Rumormonger who places it.
 	# - A Registrar's answer on someone: the gift that person claims, which it may bear out or deny.
+	# - What a Medium learned a dead person was (medium_told.gd): what they claimed themselves, and anyone else's claim to that gift or Burden.
 	var denied := func(ids: Array) -> Array:
 		var got: Array = []
 		for id in ids:
 			var g: Dictionary = by_id[id]
 			var gift: String = str(g.get("role", ""))
-			if not gift in ["gainsayer", "registrar"] or g.kind != "report" or g.get("quoted", false):
+			var was: String = str(g.data.dead) if MediumTold.told(g) else ""
+			if (not gift in ["gainsayer", "registrar"] and was == "") or g.kind != "report" or g.get("quoted", false):
 				continue
 			var d: Dictionary = g.get("data", {})
 			var minion: String = str(d.get("minion", "")) if gift == "gainsayer" else ""
@@ -1211,6 +1214,9 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 					"claim": clash = about != "" and str(o.get("source", "")) == about
 					"report": clash = (minion != "" and (str(od.get("role", "")) == minion or (CoronerList.told(o) and minion in od.get("roles", [])))) \
 						or (burden != "" and str(o.get("role", "")) == "rumormonger" and str(od.get("secret", "")) == burden)
+				if was != "" and o.kind in ["claim", "secret_claim"]:
+					var same: bool = str(o.get("role", "")) == MediumTold.gift(g) if o.kind == "claim" and MediumTold.gift(g) != "" else o.kind == "secret_claim" and str(od.get("secret_kind", "")) == MediumTold.burden(g)
+					clash = str(o.get("source", "")) == was or same
 				if clash:
 					got.append(x)
 		return got

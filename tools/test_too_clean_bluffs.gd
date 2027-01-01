@@ -131,4 +131,5 @@ func _psychologist_ally_lie() -> void:
 	print("  Psychologist: %d cases; swore nobody lied %d times after a fellow evil lied, %d times when none had" % [ran, none_with_lie, none_without])
 	_check(ran >= 30, "enough cases (%d)" % ran)
 	_check(none_with_lie == 0, "after a fellow evil's lie, with two good people's words to hand, it never swears nobody lied")
-	_check(none_without >= 6, "with no ally's lie heard it still sometimes does (%d of 40)" % none_without)
+	# 1 night in 4 on Day 1 and 1 in 10 after, down from 2 in 5 (Michael, Dec 31); the rates themselves are test_psychologist_bluff's.
+	_check(none_without >= 1, "with no ally's lie heard it still sometimes does (%d of 40)" % none_without)

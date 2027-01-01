@@ -519,7 +519,7 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 static func supported(receipt: Dictionary) -> bool:
 	if receipt.get("kind") == "info" and receipt.get("content", {}).get("role") == "medium":
 		var item: Dictionary = receipt.content.get("data", {}).get("item", {})
-		return item.get("type") in ["reading", "sighting", "home", "guard"]
+		return item.get("type") in ["reading", "sighting", "home", "guard", "gift", "burden"]
 	return (receipt.get("kind") == "info" and receipt.get("content", {}).get("role") in Assess.ROLES) or (receipt.get("kind") == "claim" and receipt.content.get("role") in Assess.C.GOOD_ROLES) or (receipt.get("kind") == "sighting" and receipt.observed_at.phase in ["morning", "afternoon", "evening", "night"]) or (receipt.get("kind") in ["alibi", "own_face"] and receipt.observed_at.phase == "night") or receipt.kind in ["conversation", "home", "work", "haunt", "trait", "bond", "totem", "trace", "vigil", "quiet", "death", "execution", "martyr", "knell", "secret", "silenced", "refusal", "hint", "nomination", "ward", "scorched_sigil", "watch_log", "claim_withdrawn"]
 
 static func endorsed_facts(snapshot: Dictionary, number: int, path: Array = []) -> Array:

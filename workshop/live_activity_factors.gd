@@ -10,6 +10,8 @@ static var _home_variant_cache: Dictionary = {}
 const HOME_VARIANT_CACHE_CAP: int = 2048
 static var _log_good_cache: Dictionary = {}
 static var _core_cache: Dictionary = {}
+static var _monitor_crossing_cache: Dictionary = {}
+static var _scene_crossing_cache: Dictionary = {}
 static var _mru_factor = null
 static var _mru_handle: int = -1
 static var _mru_epoch: int = -1
@@ -2723,32 +2725,152 @@ static func _collect_scene_specs(view: Dictionary, ids: Array, cards: Array) -> 
 		})
 	return out
 
+## Canonical per-person inputs read by LiveActivityKernel.BuildProfileWeights, independent of
+## local roleTok numbering (Pass 1 per-night crossing cache, Dec 31).
+static func _profile_weights_sig_packed(n_people: int, packed_cards: Dictionary) -> Array:
+	var ints: PackedInt32Array = packed_cards.ints
+	var dbls: PackedFloat64Array = packed_cards.doubles
+	var card_count: int = ints.size() / _CARD_STRIDE
+	var out: Array = []
+	out.resize(n_people)
+	for p in range(n_people):
+		var role_code: int = 0
+		var role_tok: int = 0
+		var gift: bool = false
+		for c in range(card_count):
+			var off: int = c * _CARD_STRIDE
+			var flags: int = ints[off + 1]
+			if (flags & 4) != 0 and (flags & 1) == 0 and ints[off + 12] == p:
+				role_code = 5
+				role_tok = -5
+				gift = true
+				break
+			var kind: int = ints[off]
+			if (flags & 1) == 0 and (flags & 2) == 0 and ints[off + 2] == p and (kind == 7 or kind == 8):
+				role_code = ints[off + 7]
+				role_tok = ints[off + 8]
+				gift = (flags & 512) != 0
+				break
+		var has_hw: bool = false
+		var hearing: float = 0.0
+		if role_code != 0:
+			for c in range(card_count):
+				var off: int = c * _CARD_STRIDE
+				if (ints[off + 1] & 8) != 0 and (ints[off + 2] == p or ((ints[off + 1] & 4) != 0 and (ints[off + 1] & 1) == 0 and ints[off + 12] == p)):
+					has_hw = true
+					break
+			if has_hw:
+				var passed_on: float = 0.0
+				var claimed: bool = false
+				for c in range(card_count):
+					var off: int = c * _CARD_STRIDE
+					var flags: int = ints[off + 1]
+					var kind: int = ints[off]
+					if role_code == 5 and (flags & 4) != 0 and (flags & 1) == 0 and ints[off + 12] == p:
+						passed_on = maxf(passed_on, dbls[c * 2])   # LiveActivityKernel.RoleHearing
+					if (flags & 1) == 0 and (flags & 2) == 0 and ints[off + 2] == p and (kind == 7 or kind == 8):
+						var same_role: bool = (ints[off + 7] == 5) if role_tok == -5 else (ints[off + 8] == role_tok)
+						if same_role:
+							claimed = true
+							var hw: float = dbls[c * 2]
+							if hw > hearing:
+								hearing = hw
+				if not claimed:
+					hearing = passed_on
+		out[p] = [role_code, gift, has_hw, hearing]
+	return out
+
+## Canonical signature of every packed card that ComputeMonitorCrossings or ComputeSceneCrossings
+## can read for `night`. Replaces global incTok with a per-night first-seen index and zeroes local
+## roleTok so unrelated nights' card shifts never bust the cache.
+static func _night_crossing_cards_sig(packed_cards: Dictionary, night: int) -> Array:
+	var ints: PackedInt32Array = packed_cards.ints
+	var dbls: PackedFloat64Array = packed_cards.doubles
+	var card_count: int = ints.size() / _CARD_STRIDE
+	var inc_norm: Dictionary = {}
+	var next_inc: int = 0
+	var out: Array = []
+	for c in range(card_count):
+		var off: int = c * _CARD_STRIDE
+		var kind: int = ints[off]
+		var flags: int = ints[off + 1]
+		var rc: int = ints[off + 7]
+		var c_night: int = ints[off + 9]
+		var relevant_night: bool = (kind == 1 or kind == 4 or kind == 5 or kind == 11 or (kind == 7 and ((rc >= 1 and rc <= 5) or rc == 7 or rc == 9))) \
+			and c_night == night and ((flags & 1) == 0 or kind == 5)
+		var is_claim_walk: bool = (kind == 9 and (flags & 1) == 0 and (flags & 32768) != 0 and night >= ints[off + 18] and night <= ints[off + 19])
+		var is_sexton_toll: bool = (kind == 7 and (flags & 1) == 0 and rc == 8 and ints[off + 17] == night)
+		var is_summon: bool = (kind == 10)
+		var is_own_face: bool = (kind == 12 and (flags & 1) == 0 and c_night == night)
+		if not (relevant_night or is_claim_walk or is_sexton_toll or is_summon or is_own_face):
+			continue
+		var norm_inc: int = -1
+		if relevant_night:
+			var raw_inc: int = ints[off + 15]
+			if not inc_norm.has(raw_inc):
+				inc_norm[raw_inc] = next_inc
+				next_inc += 1
+			norm_inc = int(inc_norm[raw_inc])
+		out.append([
+			kind, flags, ints[off + 2], ints[off + 3], ints[off + 4], ints[off + 5], ints[off + 6],
+			rc, c_night, ints[off + 10], ints[off + 11], ints[off + 12], ints[off + 13], ints[off + 14],
+			norm_inc, ints[off + 16], ints[off + 17], ints[off + 18], ints[off + 19],
+			dbls[c * 2], dbls[c * 2 + 1],
+		])
+	return out
+
 static func _build_scene_tables_cs(view: Dictionary, ids: Array, env: Dictionary, cards: Array, packed_cards: Dictionary) -> Array:
 	var out: Array = []
 	var has_curse: bool = env.has_curse
 	var n: int = ids.size()
 	var c_stride: int = 3 if has_curse else 2
 	var bridge = SolverBackend._bridge()
+	var pw_sig: Array = []
+	var pw_sig_ready: bool = false
+	var night_sigs: Dictionary = {}
 	for sp in _collect_scene_specs(view, ids, cards):
 		var c_good: Array = []
 		var c_minion: Array = []
 		var c_conv: Array = []
 		if sp.need_crossings:
-			SolverBackend.record_boundary_call("LiveActivity.scene_crossings", 0)
-			var raw_c: PackedFloat64Array = bridge.LiveSceneCrossings(
-				sp.night, sp.block_code, has_curse, env.homes, env.deaths, env.demon_events,
-				has_curse, env.curse_from, env.curse_until, packed_cards.ints, packed_cards.doubles
-			)
-			c_good.resize(n)
-			c_minion.resize(n)
-			if has_curse:
-				c_conv.resize(n)
-			for i in range(n):
-				var b: int = i * c_stride
-				c_good[i] = raw_c[b]
-				c_minion[i] = raw_c[b + 1]
+			if not pw_sig_ready:
+				pw_sig_ready = true
+				pw_sig = _profile_weights_sig_packed(n, packed_cards)
+			var sn: int = int(sp.night)
+			if not night_sigs.has(sn):
+				night_sigs[sn] = _night_crossing_cards_sig(packed_cards, sn)
+			var skey: String = SolverBackend.cache_key([
+				sn, int(sp.block_code), has_curse, env.homes, env.deaths, env.demon_events,
+				int(env.curse_from) if has_curse else 0, int(env.curse_until) if has_curse else 0,
+				pw_sig, night_sigs[sn],
+			])
+			if _scene_crossing_cache.has(skey):
+				_per_night_stats["scene_hits"] = int(_per_night_stats["scene_hits"]) + 1
+				var s_hit: Dictionary = _scene_crossing_cache[skey]
+				SolverBackend.lru_touch(_scene_crossing_cache, skey, s_hit)
+				c_good = s_hit.good
+				c_minion = s_hit.minion
+				c_conv = s_hit.converted
+			else:
+				_per_night_stats["scene_misses"] = int(_per_night_stats["scene_misses"]) + 1
+				SolverBackend.record_boundary_call("LiveActivity.scene_crossings", 0)
+				var raw_c: PackedFloat64Array = bridge.LiveSceneCrossings(
+					sp.night, sp.block_code, has_curse, env.homes, env.deaths, env.demon_events,
+					has_curse, env.curse_from, env.curse_until, packed_cards.ints, packed_cards.doubles
+				)
+				c_good.resize(n)
+				c_minion.resize(n)
 				if has_curse:
-					c_conv[i] = raw_c[b + 2]
+					c_conv.resize(n)
+				for i in range(n):
+					var b: int = i * c_stride
+					c_good[i] = raw_c[b]
+					c_minion[i] = raw_c[b + 1]
+					if has_curse:
+						c_conv[i] = raw_c[b + 2]
+				if _scene_crossing_cache.size() >= 8192:
+					SolverBackend.evict_half(_scene_crossing_cache)
+				_scene_crossing_cache[skey] = {"good": c_good, "minion": c_minion, "converted": c_conv}
 		out.append({
 			"scene": sp.scene,
 			"night": sp.night,
@@ -2828,6 +2950,8 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 	var c_stride: int = 4 if has_curse else 3
 	var bridge = SolverBackend._bridge()
 	var crossing_cache: Dictionary = {}
+	var pw_sig: Array = _profile_weights_sig_packed(n, packed_cards)
+	var night_sigs: Dictionary = {}
 	var rc_script = preload("res://workshop/role_constraints.gd")
 	var out: Array = []
 	for c in mon_cards:
@@ -2842,28 +2966,47 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 		var excl: int = -1 if bool(data.get("walked", false)) else src_idx
 		var ckey: String = "%d:%s:%d" % [night, blk, excl]
 		if not crossing_cache.has(ckey):
-			SolverBackend.record_boundary_call("LiveActivity.monitor_crossings", 0)
-			var raw_m: PackedFloat64Array = bridge.LiveMonitorCrossings(
-				night, _block_code(blk), has_curse, env.homes, env.deaths, env.demon_events,
-				has_curse, env.curse_from, env.curse_until, packed_cards.ints, packed_cards.doubles, excl
-			)
-			var cg_arr: Array = []
-			var cm_arr: Array = []
-			var cd_arr: Array = []
-			var cc_arr: Array = []
-			cg_arr.resize(n)
-			cm_arr.resize(n)
-			cd_arr.resize(n)
-			if has_curse:
-				cc_arr.resize(n)
-			for i in range(n):
-				var b: int = i * c_stride
-				cg_arr[i] = raw_m[b]
-				cm_arr[i] = raw_m[b + 1]
-				cd_arr[i] = raw_m[b + 2]
+			if not night_sigs.has(night):
+				night_sigs[night] = _night_crossing_cards_sig(packed_cards, night)
+			var blk_code: int = _block_code(blk)
+			var mkey: String = SolverBackend.cache_key([
+				night, blk_code, excl, has_curse, env.homes, env.deaths, env.demon_events,
+				int(env.curse_from) if has_curse else 0, int(env.curse_until) if has_curse else 0,
+				pw_sig, night_sigs[night],
+			])
+			if _monitor_crossing_cache.has(mkey):
+				_per_night_stats["mon_hits"] = int(_per_night_stats["mon_hits"]) + 1
+				var m_hit: Dictionary = _monitor_crossing_cache[mkey]
+				SolverBackend.lru_touch(_monitor_crossing_cache, mkey, m_hit)
+				crossing_cache[ckey] = m_hit
+			else:
+				_per_night_stats["mon_misses"] = int(_per_night_stats["mon_misses"]) + 1
+				SolverBackend.record_boundary_call("LiveActivity.monitor_crossings", 0)
+				var raw_m: PackedFloat64Array = bridge.LiveMonitorCrossings(
+					night, blk_code, has_curse, env.homes, env.deaths, env.demon_events,
+					has_curse, env.curse_from, env.curse_until, packed_cards.ints, packed_cards.doubles, excl
+				)
+				var cg_arr: Array = []
+				var cm_arr: Array = []
+				var cd_arr: Array = []
+				var cc_arr: Array = []
+				cg_arr.resize(n)
+				cm_arr.resize(n)
+				cd_arr.resize(n)
 				if has_curse:
-					cc_arr[i] = raw_m[b + 3]
-			crossing_cache[ckey] = {"good": cg_arr, "minion": cm_arr, "demon": cd_arr, "converted": cc_arr}
+					cc_arr.resize(n)
+				for i in range(n):
+					var b: int = i * c_stride
+					cg_arr[i] = raw_m[b]
+					cm_arr[i] = raw_m[b + 1]
+					cd_arr[i] = raw_m[b + 2]
+					if has_curse:
+						cc_arr[i] = raw_m[b + 3]
+				var m_val: Dictionary = {"good": cg_arr, "minion": cm_arr, "demon": cd_arr, "converted": cc_arr}
+				if _monitor_crossing_cache.size() >= 8192:
+					SolverBackend.evict_half(_monitor_crossing_cache)
+				_monitor_crossing_cache[mkey] = m_val
+				crossing_cache[ckey] = m_val
 		var cross: Dictionary = crossing_cache[ckey]
 
 		var role_kind: int = -1
