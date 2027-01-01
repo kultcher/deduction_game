@@ -273,7 +273,7 @@ static func _walk_to_cover(w, n) -> int:
 	if not n.is_evil() or _really_rang(w, n) or _fake_told(n):
 		return -1
 	var caught = load("res://sim/caught_out.gd")
-	var out: Array = caught.nights(w, n).filter(func(nd): return nd >= 1 and not caught._home_told_town(n, nd))
+	var out: Array = caught.nights(w, n).filter(func(nd): return nd >= 1 and not caught.home_told_town(n, nd))
 	return out.max() if not out.is_empty() else -1
 
 
