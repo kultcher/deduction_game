@@ -10,8 +10,9 @@ re-baselines down.
 | Isobel | **Approved** (Michael, Dec 28), on the branch |
 | Odette | **Approved** (Michael, Dec 29), on the branch |
 | Agnes, Edda, Greta, Lian, Nisha | **Talk through a more distinctive voice with Michael first,** before drafting anything (Michael, Dec 28) |
-| Kiran | With Michael |
-| Bartholomew, Constance, Finnegan, Howell, Jory, Merritt | To come |
+| Kiran | **Approved** (Michael, Dec 29), on the branch `claude/voice-pass-2` |
+| Finnegan | **Approved** (Michael, Dec 31), on the branch `claude/voice-pass-2` |
+| Bartholomew, Constance, Howell, Jory, Merritt | To come |
 
 **How far to go, from what he kept and changed in Desmond:** a chatty line with character stays, and a new one can join it as another wording. A modern
 manner of speaking is fine; modern thinking isn't (`docs/DIALOGUE_DESIGN.md`, section 2, principle 9).
@@ -157,55 +158,75 @@ Settled by Michael on Dec 29. He kept both "Color me mildly moved" lines and the
 | You're joking, right? | Quaint theory, but wrong. |
 | Since humans can't keep their own secrets: {subject} {secret}. That's why they wander at night. | Since nobody here can keep a secret, myself included: {subject} {secret}. That's why they wander at night. |
 
-## Kiran (with Michael)
+## Kiran (approved)
 
-**Does he read as AI? In part, and it's one habit.** About 130 of his 507 lines (one in four) reach for cards, bets, odds or coins, whatever the
-subject, including the dead. His entry in the voice bible asks for a deflector who turns questions round and needn't trivialize murders. His best
-lines do that with no card in them ("Buy a man a drink first"). These changes take the table out where it was only habit and drop some modern
-phrases ("audit", "receipts", "parlay", "clocked", "heavy lifting"). Plenty of cards stay: it's still his idiom.
+Settled by Michael on Dec 29. He kept three as they were: the pocket-lint line, "There's still a live read" when it names an accomplice, and "heavy
+lifting". His favorites are the two about being clever or only busy, and counting the spoons.
 
-| # | Before | After |
-|---|---|---|
-| K1 | Afternoon's young, or getting old. What's your angle today? | There you are. I was beginning to think I wasn't a suspect. |
-| K2 | If you're fishing for freebies after how we've gone on, keep expectations low. | After how we've gone on, you'll forgive me if I'm a little less charming than usual. |
-| K3 | {victim} was one of the good ones in my book... funny how fast the table empties. Ask what you need to nail the killer. | {victim} could always tell when I was joking. There aren't many who can. Ask me whatever you need. |
-| K4 | Losing {victim} overnight raises the stakes considerably. Tell me you're holding better cards this morning. | Poor {victim}. I had a quip ready for you this morning. It can wait. What do you need? |
-| K5 | {executed}'s off the board after last night's vote. Question is whether the house still holds the Demon. | Well, we've hanged {executed}. Now we find out whether we're clever or only busy. |
-| K6 | Seems your warding beat the house odds last night. I owe you one, Demonologist; ask away. | I'm told I'm alive because of you. I owe you one, Demonologist, and I'm terribly good at forgetting debts, so do ask now. |
-| K7 | Call me cynical—I can't put my finger on it, but something's off about {subject}. | Call me cynical, but I'd count the spoons after {subject} came to dinner. |
-| K8 | I'm not placing a wager yet, but I have my doubts about {subject}. | I'm not sure of {subject}. Lovely manners, I'll grant you. But so have I, and look how far you trust me. |
-| K9 | Tempting as gossip is, I'll keep my commentary to myself this round. | My opinion of the neighbors? We haven't known each other nearly long enough for that. |
-| K10 | {subject} and I aren't on each other's holiday lists, but I wouldn't bet on them as a killer. | {subject} and I don't dine together, but I wouldn't bet on them as a killer. |
-| K11 | {subject} and I aren't on each other's holiday lists, so do price that in. | {subject} and I can't abide each other, so do price that in. |
-| K12 | {other} and I aren't on each other's holiday lists. | {other} and I? We're civil. It takes effort on both sides. |
-| K13 | Come now, you're grasping at straws—it's beneath your talents, and trying my patience. | Is this how you court everyone, or am I special? You'll get the same answer, which is none. |
-| K14 | Why do you keep reading the role sheet at me? It's terribly unsubtle. | Do go on. I'm curious whether you'll run out of gifts before I run out of patience. |
-| K15 | You know, I laughed off {argument} earlier, but the math is starting to amuse me less. | You know, I laughed at {argument} earlier. I've stopped laughing. |
-| K16 | I've shown you my role card; what it's actually turned up stays up my sleeve for now. | You know what I am. What I've learned is another matter, and I'm keeping it up my sleeve for now. |
-| K17 | I've shown you my role card; what it's actually turned up stays up my sleeve for now. | You know what I am. What I've learned is another matter, and I'm keeping it up my sleeve for now. |
-| K18 | Half the parish trades through {places} in a week. Turning up {item} is slender collateral for a murder charge. | Half the parish passes through {places} in a week. If {item} is all it takes to hang a man, you'll need more rope. |
-| K19 | If your audit runs through {loc}, look to {target}; they spend plenty of spare coin and hours there. | If {loc} interests you, so should {target}. They spend a good many of their free hours there. |
-| K20 | {target} keeps shop hours at {loc}, which squares neatly with your trace. | {target} works at {loc}. I mention it only in passing, of course. |
-| K21 | You're bundling loose pocket-lint from half the market to price me for a rope; anyone out after dark could have tracked it in or left it to frame me. | You've swept up half the market's dust and decided it's mine. Anyone out after dark could have tracked it in, or left it there to frame me. |
-| K22 | Counted alongside your harder receipts, the awkward company around {target} gets expensive to ignore. | On its own, I'd have called it poor taste in company. Beside the rest of your proof, {target} is getting hard to defend. |
-| K23 | Thin guilt-by-association is counterfeit coin; bring firmer receipts. | If keeping the wrong company were a crime, I'd have hanged years ago. Bring me something firmer. |
-| K24 | No hard receipts yet, friends, though if I were reading tells? {target} has one. | I've no proof, friends, only a feeling, and I don't get many of those. It's about {target}. |
-| K25 | A quick refresher on the public ledger: {recap}. | Let me remind everyone, since I'm told I've an agreeable voice: {recap}. |
-| K26 | {subject}'s out of the game now, rest them. | {subject}, rest them. I keep starting jokes and not finishing them. |
-| K27 | Might be a dead card, but {subject} used to spend off hours at {places}. | They can't mind my saying so now. {subject} used to spend off hours at {places}. |
-| K28 | Every card on the felt backs your call; I'd put my whole stack on it. | **Alt:** I was rather looking forward to disagreeing with you. I can't. You're right. |
-| K29 | Clever parlay, only it depends on extra side-bets you haven't proved yet. | Clever. It does lean on something you haven't proved, and I think you hoped I wouldn't notice. |
-| K30 | I didn't try pricing every side-card in that spread at once. | You gave me rather a lot at once. I'll confess I didn't follow all of it. |
-| K31 | Worth noting {subject} was clocked elsewhere {when}, which cuts against them making that hit. | {subject} was seen elsewhere {when}, which is awkward for anyone who'd like them to be the killer. |
-| K32 | {subject}'s footwork matches a {role}'s rounds neatly enough, though it's corroboration, not proof. | Where {subject} went would suit a {role} nicely. It would suit a careful liar nicely, too. |
-| K33 | The street coverage leans the odds your way: strong persuasion, not a cold lock. | Who was out, and where, does favor your side of it. I'm leaning your way. I haven't fallen over. |
-| K34 | There's still a live read where {demon} is the Demon and {accomplice} is dirty too; even so, the smart money shifts my view on {target}. | I can still picture {demon} as the Demon, with {accomplice} in it too. Even so, you've changed how I see {target}. |
-| K35 | There's still a live read where {demon} is the Demon; even so, the smart money shifts my view on {target}. | I can still picture {demon} as the Demon. Even so, you've changed how I see {target}. |
-| K36 | Flattered by the defense, though that card's a bit thin to clear the table. | I'm touched. I'd be more touched if it were a better argument. |
-| K37 | Your witnesses are doing a great deal of heavy lifting there. | You're asking a great deal of your witnesses. |
+| Before | Now |
+|---|---|
+| Afternoon's young, or getting old. What's your angle today? | There you are. I was beginning to think I wasn't a suspect. |
+| If you're fishing for freebies after how we've gone on, keep expectations low. | After how we've gone on, you'll forgive me if I'm a little less charming than usual. |
+| {victim} was one of the good ones in my book... funny how fast the table empties. Ask what you need to nail the killer. | The original, **and as another wording:** {victim} could always tell when I was joking. There aren't many who can. Ask me whatever you need. |
+| Losing {victim} overnight raises the stakes considerably. Tell me you're holding better cards this morning. | Poor {victim}. I had a quip ready for you this morning. It can wait. What do you need? |
+| {executed}'s off the board after last night's vote. Question is whether the house still holds the Demon. | Well, we've hanged {executed}. Now we find out whether we're clever or only busy. |
+| Seems your warding beat the house odds last night. I owe you one, Demonologist; ask away. | Seems I'm alive because of you. I owe you one, but I have a terrible habit of forgetting debts, so do ask now. |
+| Call me cynical—I can't put my finger on it, but something's off about {subject}. | Call me cynical, but I'd count the spoons after {subject} came to dinner. |
+| I'm not placing a wager yet, but I have my doubts about {subject}. | I'm not sure of {subject}. Lovely manners, I'll grant you. But so have I, and look how far you trust me. |
+| Tempting as gossip is, I'll keep my commentary to myself this round. | Well, if there's one thing I have a wealth of, it's opinions. But I'm feeling a bit miserly today, so you'll have to go without. |
+| {subject} and I aren't on each other's holiday lists, but I wouldn't bet on them as a killer. | I'd sooner eat off the floor than share a table with {subject}, but I wouldn't take them for a killer. |
+| {subject} and I aren't on each other's holiday lists, so do price that in. | {subject} and I can't abide each other, so do price that in. |
+| {other} and I aren't on each other's holiday lists. | {other} and I? We're civil. It takes effort on both sides. |
+| Come now, you're grasping at straws—it's beneath your talents, and trying my patience. | Is this how you court everyone, or am I special? Either way, my lips are staying sealed. |
+| Why do you keep reading the role sheet at me? It's terribly unsubtle. | Do go on. I'm curious whether you'll run out of gifts before I run out of patience. |
+| You know, I laughed off {argument} earlier, but the math is starting to amuse me less. | You know, I laughed at {argument} earlier. I'm finding it less humorous by the minute. |
+| I've shown you my role card; what it's actually turned up stays up my sleeve for now. | You know what I am. What I've learned is another matter, and I'm keeping it up my sleeve for now. |
+| I've shown you my role card; what it's actually turned up stays up my sleeve for now. | You know what I am. What I've learned is another matter, and I'm keeping it up my sleeve for now. |
+| Half the parish trades through {places} in a week. Turning up {item} is slender collateral for a murder charge. | Half the parish passes through {places} in a week. If {item} is all it takes to hang a man, you'll need more rope. |
+| If your audit runs through {loc}, look to {target}; they spend plenty of spare coin and hours there. | If {loc} interests you, so should {target}. They spend a good many of their free hours there. |
+| {target} keeps shop hours at {loc}, which squares neatly with your trace. | {target} works at {loc}. I mention it only in passing, of course. |
+| Counted alongside your harder receipts, the awkward company around {target} gets expensive to ignore. | On its own, I'd have called it poor taste in company. Beside the rest of your proof, {target} is getting hard to defend. |
+| Thin guilt-by-association is counterfeit coin; bring firmer receipts. | If keeping the wrong company were a crime, I'd have hanged years ago. Bring me something firmer. |
+| No hard receipts yet, friends, though if I were reading tells? {target} has one. | I'm not big on feelings, but I've got one about {target} and it's not a good one. Call it a hunch. |
+| A quick refresher on the public ledger: {recap}. | Let me remind everyone, since I'm told I've an agreeable voice: {recap}. |
+| {subject}'s out of the game now, rest them. | {subject}'s out of the game now, rest them. That one hit me harder than I'd like to admit. |
+| Might be a dead card, but {subject} used to spend off hours at {places}. | They can't mind my saying so now. {subject} used to spend off hours at {places}. |
+| Every card on the felt backs your call; I'd put my whole stack on it. | The original, **and as another wording:** I was rather looking forward to disagreeing with you. I can't. You're right. |
+| Clever parlay, only it depends on extra side-bets you haven't proved yet. | Everything you've explained adds up nicely. But the parts that you haven't explained throw off the math. |
+| I didn't try pricing every side-card in that spread at once. | You gave me rather a lot at once. I'll confess I didn't follow all of it. |
+| Worth noting {subject} was clocked elsewhere {when}, which cuts against them making that hit. | {subject} was seen elsewhere {when}, which is awkward for anyone who'd like them to be the killer. |
+| {subject}'s footwork matches a {role}'s rounds neatly enough, though it's corroboration, not proof. | Where {subject} went would suit a {role} nicely. It would suit a careful liar nicely, too. |
+| The street coverage leans the odds your way: strong persuasion, not a cold lock. | Who was out, and where, does favor your side of it. I'm leaning your way, but I'm still shy of falling over. |
+| There's still a live read where {demon} is the Demon; even so, the smart money shifts my view on {target}. | I can still picture {demon} as the Demon. Even so, you've changed how I see {target}. |
+| Flattered by the defense, though that card's a bit thin to clear the table. | I appreciate the defense, but I'm not sure that argument is doing me any favors. |
+
+## Finnegan (approved)
+
+Settled by Michael on Dec 31. **The theatre stays.** The first draft moved him from the stage to the tavern in 35 lines, most of the ones heard most often, and Michael worried that
+he'd end up a mishmash of two voices. Going back to one well is a fair way to draw a character, he said, as long as it isn't forced. So only lines with some other fault changed: his grief
+(he drops the act when someone's dead), three lines nearly the same in every voice, and a few that were hard to follow. He says "villain of the piece" in about seven lines, as a catchphrase.
+
+His line about the price of bread waits for the gossip change below.
+
+| Before | Now |
+|---|---|
+| Some chapters are not yet ready for publication, my friend. | That scene isn't ready for an audience, my friend. |
+| A gentleman's nocturnal itinerary is hardly public property. | A gentleman's nocturnal itinerary ought not be a public affair. |
+| Call it a storyteller's instinct—I can't put my finger on it, but something's off about {subject}. | Every story has someone in it you oughtn't to trust, and I keep glancing at {subject}. Don't ask me why. |
+| Between us, my friend, I have my doubts about {subject}. | Between us, my friend, I'd believe about half of what {subject} tells me. And I'm generous. |
+| My friend, you're grasping at straws—it quite spoils the suspense, and my patience! | I knew a fellow who guessed at the end of every story. Nobody told him a second one. Leave it be, my friend. |
+| Why do you keep shouting titles from the script at me? | You can't shout out every part in the play and wait for me to bow! |
+| Mark my words, {name} has a part in this play we've yet to see. Watch their house on {block} tonight, and see if they make an exit in the dark. Do that, and the curtain rises on my gift! | Mark my words, {name} has a part in this we've yet to see. Watch their house on {block} tonight, and see if they go out. Do that, and the curtain rises on my gift! |
+| Half our cast parades through {places} every week! Producing {item} is a prop, my friend, not a confession! | Half our cast parades through {places} every week! Finding {item} doesn't give me the leading role in a murder. |
+| Paired with your main act, those shadowy dealings around {target} are devilishly hard to wave aside! | On its own it fades into the background, but with the rest of your case behind it, I can't wave {target}'s dealings away! |
+| {subject} has taken their final bow, alas. | {subject}'s gone. I keep telling stories about them. It helps, a little. |
+| No curtain call for poor {victim}... a dear friend gone in the dark. Help me see this fiend unmasked. | I had a story saved up for {victim}. I'd been looking forward to telling it. Ask me what you came to ask. |
+| A grim dawn after losing {victim}. Even my spirits are hard-pressed to find a light note this morning. | {victim}'s dead. I've a story for most mornings, but not for this one. |
+| Watching {executed} take that final drop... a heavy chapter for this town. Where does our inquiry turn? | We hanged {executed}. I've told a great many stories with a hanging in them. It's another thing when you knew them. |
 
 ## About everyone
 
 - **Night Watch and Wakeman lines are left out of this pass.** The two roles are becoming one, so those lines are done with Quill's change. Odette's "thrilling as damp cobblestones are" waits for it.
 - **Three lines are nearly the same in all fifteen voices:** "something's off about {subject}", "I have my doubts about {subject}" and "grasping at straws". The last was forced: a test required the phrase from every voice. It no longer does. Each voice gets its own as it comes up.
 - **At least 35 spoken lines have only the shared wording,** the same from everyone, such as the answers to "This case" and passing on what someone said before they died. They need new lines for all fifteen, as a batch at the end.
+- **"The price of bread" is going** (Michael, Dec 31): a useless piece of gossip becomes a daytime sighting, a trait of someone else's, or somewhere they go off work. With Beadle.
