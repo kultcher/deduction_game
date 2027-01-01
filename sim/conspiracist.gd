@@ -62,7 +62,7 @@ static func easing(w, n, t_id: String) -> String:
 	if plot.is_empty():
 		return ""
 	var heard: Array = _heard(w, n, plot, "player")
-	return "%s have each spoken against them, and it's so neat that I doubt it" % _names(w, heard) if heard.size() >= 2 else ""
+	return "%s have each spoken against them, and I can't help wondering who put them up to it" % _names(w, heard) if heard.size() >= 2 else ""
 
 
 ## Their turn at the meeting: each plot is told once, when the town has heard both sides of it, and once more when something ends it.
