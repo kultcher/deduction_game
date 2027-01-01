@@ -12,7 +12,7 @@ The rules every role shares are in [general_rules.md](general_rules.md). The Bur
 | | |
 |---|---|
 | **Side and kind** | Good; information, once, on night 2 |
-| **In game** | "On night 2, learns three other people (living or dead): at case start, one was an ordinary townsfolk, one carried a secret, and one was a minion." |
+| **In game** | "On Night 2, learns three people. At the start of the case, one of those people was an ordinary townsfolk, one carried a burden, and the other was a minion." |
 | **Walks at night** | No |
 | **Code** | `sim/roles/chronicler.gd` (the gift and evil's bluff); the judge's side in `ContentChronicler` (`workshop/cs/SolverKernel.cs`) |
 | **On a script** | Not on the default one or Lesser Evils, so it only turns up on Dynamic and custom scripts |

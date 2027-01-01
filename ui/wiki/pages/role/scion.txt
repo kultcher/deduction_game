@@ -1,1 +1,3 @@
 Executing the Demon isn’t always the end of the case.
+
+The Scion becomes the same type of Demon as the one that died. A [Hexer](role:daykiller)’s Scion lays hexes, for example.

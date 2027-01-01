@@ -11,7 +11,7 @@ The rules every role shares are in [general_rules.md](general_rules.md). The ori
 | | |
 |---|---|
 | **Side and kind** | Good; protection, once per case |
-| **In game** | "Once per case, at a meeting's end, may publicly declare to die in place of the condemned. If the condemned is good, the Martyr is executed instead. Can't declare for a nomination they voted for." |
+| **In game** | "Once per case, at a meeting's end, may publicly declare and offer to die in place of the condemned. If the condemned is good, the Martyr is executed instead. Can't declare for a nomination they voted for." |
 | **Walks at night** | No |
 | **Code** | `sim/martyr_declare.gd` (the declaration, and evil's bluff); `sim/roles/martyr.gd` (the save) |
 | **On a script** | On the default one, not on Lesser Evils |

@@ -15,7 +15,7 @@ The rules every role shares are in [general_rules.md](general_rules.md). The rew
 | | |
 |---|---|
 | **Side and kind** | Good; information, about each day |
-| **In game** | "Each night, learns how close they came to evil that day. Hot: the Demon was at the same building as them. The Demon also learns this. Warm: the Demon was on their block, or a Minion was at the same building. Cold: Neither." |
+| **In game** | "Each night (not Night 0), learns how close they came to evil that day. Hot: the Demon was at the same building as them. The Demon also learns this. Warm: the Demon was on their block, or a Minion was at the same building. Cold: Neither." |
 | **Walks at night** | No |
 | **Code** | `sim/roles/augur.gd`; the judge's side in `Solver.augur_*` (`workshop/solver.gd`) |
 | **On a script** | Experimental (Michael, Dec 26): on custom scripts, and on Dynamic ones with experimental Townsfolk allowed ([new_case_flow.md](../design/new_case_flow.md)). At most one of the Seer and the Augur. |

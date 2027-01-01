@@ -428,7 +428,7 @@ const ROLES = {
 	"surveyor": {"name": "Surveyor", "align": "good", "kind": "info", "first_night": true,
 		"desc": "Starts knowing whether or not all the residents on a random block (not their own) share the same alignment."},
 	"veteran": {"name": "Veteran", "align": "good", "kind": "passive",
-		"desc": "The first time the Demon attacks the Veteran, they survive. If they still live, they learn which block the attacker came from."},
+		"desc": "The first time the Veteran would be killed by an attacker, they survive. If they still live, they learn which block the attacker came from."},
 	"warden": {"name": "Warden", "align": "good", "kind": "protect", "night_walk": true,
 		"desc": "Each night (not Night 0), chooses one person and walks to their block. That person is safe from the Demon that night."},
 	"hearthwitch": {"name": "Hearthwitch", "align": "good", "kind": "info",

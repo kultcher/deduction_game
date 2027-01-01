@@ -11,7 +11,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | | |
 |---|---|
 | **Side and kind** | Good; protection, every night from the first kill night |
-| **In game** | "Each night, guards one other person's door against the Demon." |
+| **In game** | "Each night (not Night 0), chooses one person and walks to their block. That person is safe from the Demon that night." |
 | **Walks at night** | Yes, to the block of whoever it guards |
 | **Code** | `sim/roles/warden.gd` (the pick, saves, and evil's bluff); `World._warden_credit` in `sim/world_night.gd`; `Evil.fake_quiet_target` in `sim/evil.gd` |
 | **On a script** | On the default one and on Lesser Evils |

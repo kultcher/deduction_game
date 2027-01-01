@@ -12,7 +12,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | | |
 |---|---|
 | **Side and kind** | Good; information, on the night after each hanging |
-| **In game** | "Each night after an execution, learns the true role of the executed." |
+| **In game** | "Each night after an execution, learns the role of the executed." |
 | **Walks at night** | No |
 | **Code** | `sim/roles/gravedigger.gd` (the gift, the broken reading and evil's bluff); the judge's side in the role check (`workshop/role_constraints.gd`, `workshop/cs/RoleConstraints.cs`) |
 | **On a script** | On the default one, on Lesser Evils and in the tutorial |

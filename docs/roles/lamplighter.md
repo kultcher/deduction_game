@@ -12,7 +12,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | | |
 |---|---|
 | **Side and kind** | Good; information, every night from the first |
-| **In game** | "Each night, walks the lamp route and learns how many other people were out." |
+| **In game** | "Each night, walks every block in town and learns how many other people were out that night." |
 | **Walks at night** | Yes, through every block, and home again |
 | **Code** | `sim/roles/lamplighter.gd` (the gift, the broken count and evil's bluff); the judge's side in `LiveActivity._list_mix` (`workshop/`) |
 | **On a script** | On the default one and on Lesser Evils |

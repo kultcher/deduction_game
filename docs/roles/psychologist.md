@@ -12,7 +12,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | | |
 |---|---|
 | **Side and kind** | Good; information, every night from the second, if it heard anything |
-| **In game** | "Each night (not the night before you arrived), learns either two statements they heard directly that day (at least one of which was a lie or misreading), or that none of the eligible statements they heard that day were." |
+| **In game** | "Each night (except Night 0), learns two statements they heard that day. At least one of those statements is false. If no heard statements were false, the Psychologist learns that instead." |
 | **Walks at night** | No |
 | **Code** | `sim/roles/psychologist.gd` (the gift, the broken answer and evil's bluff); the judge's side in `CaseEval._psych_factors` (`workshop/`) |
 | **On a script** | On the default one, not on Lesser Evils |

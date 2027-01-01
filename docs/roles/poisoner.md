@@ -14,7 +14,7 @@ town's side in place of evil's.
 | | |
 |---|---|
 | **Side and kind** | Evil; a Minion |
-| **In game** | "Each night, poisons one person; their gift fails or lies until the next night." |
+| **In game** | "Each night, chooses a person and walks to their block. That person is Poisoned until the start of the next night." |
 | **Walks at night** | Yes, every night |
 | **Code** | `Evil.choose_poison_target` in `sim/evil.gd`; the night's order in `sim/world_night.gd`; values in `Tuning.Evil` |
 
