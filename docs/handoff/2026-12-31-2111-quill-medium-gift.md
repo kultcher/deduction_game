@@ -15,7 +15,7 @@ anyone living who claims the same gift or Burden lied. From an evil Medium it sa
 
 **Evil's bluff (Beadle, `sim/false_dead_secret.gd`)** offers either as one message among its others. It says what the dead told evil in private, if anything; otherwise the gift or Burden its frame has
 claimed, so the frame looks like a liar; otherwise a guess that crosses nobody evil knows of. Never one a teammate claims or means to claim, never one the town knows of, never Delusional. Said
-once, evil keeps to it, invented readings for the dead included. A broken Medium leaning evil can say one too, always false.
+once, evil keeps to it, invented readings for the dead included, and never gives another of the dead the same one (Codex on #1737). A broken Medium leaning evil can say one too, always false.
 
 ## Small calls made on Michael's behalf
 
@@ -30,5 +30,5 @@ once, evil keeps to it, invented readings for the dead included. A broken Medium
 
 - `test_medium_picks`, `test_evil_play` (its victims' gifts are now already known, so it checks what it did before), `test_roles_dead`, `test_possible_dead_message`.
 - `test_medium_told` (Lantern, 21 checks) and 11 related suites.
-- `test_false_dead_secret` (Beadle, 11 checks), on the fast list.
+- `test_false_dead_secret` (Beadle, 13 checks), on the fast list; and `test_dead_invention`.
 - **Golden** moves in two games of five, re-baselined as `baseline_eb369b7`. In 54875 Howell's Medium learns on night 2 that Desmond was Unrequited, and Agnes, the Revenant, is hanged on day 3, where nobody was. In 98933 the Demon's made-up message is the same, but choosing it took one more random draw, so people are elsewhere on day 4's morning.
