@@ -12,7 +12,8 @@
   Sexton, Chronicler, Gravedigger, Medium, Magistrate, Psychologist) aren't volunteered before they have something to tell. The Warden, Martyr and Veteran stay hidden as long as they can. Pressure
   and a nomination wear all of that away.
 - **A key reading hurries a gift out:** a Seer's "yes", two on one person more so, an Augur's Hot, and so on. A Clerk whose pair has settled itself always comes out.
-- **A quiet Day 1 pushes harder** (Michael, Dec 30 and 31): when the first meeting goes quiet with fewer than three gifts claimed, most of what holds people back for its being early falls away.
+- **A quiet Day 1 pushes harder** (Michael, Dec 30 and 31): when the first meeting goes quiet with fewer than three gifts claimed, most of what holds people back for its being early falls away. Not for a gift that can't have read yet (a Confessor, Diviner, Augur or Monitor),
+  nor for evil bluffing one: a gift that hasn't fired isn't volunteered (Michael's rule 6; added Jan 1, through Seneschal).
 - **The need to tell one person** grows each day a gift stays hidden: 0.15, 0.2, then 0.3. It replaces a push on Day 1 alone.
 - **The player counts as that person** (Michael, Dec 31). Naming their gift to the player ends the need; a hint doesn't. Asked outright for their gift, the need can bring someone as far as naming it,
   never as far as their readings. Pressing, confronting and guessing get no readier. The need passing isn't taken for lost trust.
@@ -87,13 +88,14 @@ Matched deals, the same ones on main and with this.
 
 ## Not measured
 
+- Added after the games, which weren't rerun: a quiet Day 1 no longer hurries a gift that can't have read yet. In the games with nobody playing, no Confessor, Diviner, Augur or Monitor came out on Day 1, good or bluffed.
 - After the games, confiding stopped warming a pair when the player already knew the gift (Bailiff's review). In the bot games that had been 7 of 58 confidings at ten people and 3 of 29 at seven, each worth
   a little trust between two people, so the figures shouldn't move noticeably. The games weren't rerun. With nobody playing it couldn't come up.
 - What happens when a player refuses or breaks a promise: the bot always promises.
 
 ## Tests
 
-- `test_reveal_timing` (81 checks), on the fast list.
+- `test_reveal_timing` (86 checks), on the fast list.
 - `test_coroner_judge` asks its question over 30 fixed deals in place of ten, since fewer listeners had heard enough by day 2 (Lantern told).
 - Suites that checked the old timing now check the new one: `test_conversation_gifts`, `test_coroner`, `test_npc_chatter`, `test_podium_reading`, `test_roles_dead`, `test_roles_official`,
   `test_roles_registry`.

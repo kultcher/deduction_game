@@ -1109,7 +1109,7 @@ class Reveal:
 	const SILENCE_OTHERS = 0.5
 	const SILENCE_LATE = 0.15
 	## When the first day's meeting goes quiet with at most this many gifts claimed, everyone holds back this much less for its being early (Michael,
-	## Dec 30: "On Day 1 only, when hardly anyone has claimed"; up to a third claim, Dec 31). Not the gifts that wait for something, nor those that stay hidden.
+	## Dec 30: "On Day 1 only, when hardly anyone has claimed"; up to a third claim, Dec 31). Not the gifts that wait for something, nor those that stay hidden or can't have read yet.
 	const QUIET_CLAIMS = 2
 	const QUIET_EASES = 0.8
 	## A hanging the town was sure of: this share of the votes.

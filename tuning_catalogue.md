@@ -558,7 +558,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SECRECY` | `0.5` | How often someone willing to tell the Demonologist asks for secrecy first, with a gift the Demon wants most (a Seer's); two-thirds of it for a Gravedigger's, a third for a Lamplighter's, never for a gift that's spent or worth little to it. Pressure wears it away. | `sim/mind_dialogue.gd` |
 | `SILENCE_OTHERS` | `0.5` | How much of a quiet meeting's push reaches the gifts that keep reading, and those that wait or stay hidden. First-night gifts feel all of it. | `sim/reveal_timing.gd` |
 | `SILENCE_LATE` | `0.15` |  | `sim/reveal_timing.gd` |
-| `QUIET_CLAIMS` | `2` | When the first day's meeting goes quiet with at most this many gifts claimed, everyone holds back this much less for its being early (Michael, Dec 30: "On Day 1 only, when hardly anyone has claimed"; up to a third claim, Dec 31). Not the gifts that wait for something, nor those that stay hidden. | `sim/reveal_timing.gd` |
+| `QUIET_CLAIMS` | `2` | When the first day's meeting goes quiet with at most this many gifts claimed, everyone holds back this much less for its being early (Michael, Dec 30: "On Day 1 only, when hardly anyone has claimed"; up to a third claim, Dec 31). Not the gifts that wait for something, nor those that stay hidden or can't have read yet. | `sim/reveal_timing.gd` |
 | `QUIET_EASES` | `0.8` |  | `sim/reveal_timing.gd` |
 | `SURE_SHARE` | `0.67` | A hanging the town was sure of: this share of the votes. | `sim/reveal_timing.gd` |
 

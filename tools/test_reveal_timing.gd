@@ -239,27 +239,33 @@ func _quiet() -> void:
 	var on := func(role: String, st: Dictionary) -> float:
 		w.meeting = {"nominated": [], "testimony": st}
 		return _p(_lean(w, _holder(w, role), role))
-	check(on.call("confessor", talking) < 0.01 and on.call("confessor", quiet) > 0.08, "a day 3 gift hardly ever comes out on day 1, unless the meeting goes quiet (%.3f, %.3f)" % [on.call("confessor", talking), on.call("confessor", quiet)])
+	check(on.call("lamplighter", talking) < 0.01 and on.call("lamplighter", quiet) > 0.08, "a day 3 gift hardly ever comes out on day 1, unless the meeting goes quiet (%.3f, %.3f)" % [on.call("lamplighter", talking), on.call("lamplighter", quiet)])
 	check(is_equal_approx(on.call("warden", quiet), on.call("warden", talking)) and is_equal_approx(on.call("gravedigger", quiet), on.call("gravedigger", talking)), "not a gift that hides, nor one with nothing to tell yet")
+	for role in ["confessor", "diviner", "augur", "monitor"]:
+		check(is_equal_approx(on.call(role, quiet), on.call(role, talking)), "nor a %s's, whose first reading is a night away (Michael's rule 6; Jan 1)" % role)
 	var e = w.evil_team()[0]
-	w.evil_plan["bluffs"] = {e.id: "confessor"}
+	w.evil_plan["bluffs"] = {e.id: "lamplighter"}
 	e.info_log = []
 	w.meeting = {"nominated": [], "testimony": quiet}
-	var evil_quiet: float = _lean(w, e, "confessor")
+	var evil_quiet: float = _lean(w, e, "lamplighter")
 	w.meeting = {"nominated": [], "testimony": talking}
-	check(evil_quiet > _lean(w, e, "confessor"), "evil feels it too")
+	check(evil_quiet > _lean(w, e, "lamplighter"), "evil feels it too")
+	w.evil_plan["bluffs"] = {e.id: "confessor"}
+	var evil_waits: float = _lean(w, e, "confessor")
+	w.meeting = {"nominated": [], "testimony": quiet}
+	check(is_equal_approx(_lean(w, e, "confessor"), evil_waits), "but not bluffing a gift that can't have read yet")
 	w.npcs[3].claim_public = true
-	check(on.call("confessor", quiet) > 0.08, "with one gift claimed, still")
+	check(on.call("lamplighter", quiet) > 0.08, "with one gift claimed, still")
 	w.npcs[4].claim_public = true
-	check(on.call("confessor", quiet) > 0.08, "with two, still (Michael, Dec 31)")
+	check(on.call("lamplighter", quiet) > 0.08, "with two, still (Michael, Dec 31)")
 	w.npcs[5].claim_public = true
-	check(on.call("confessor", quiet) < 0.01, "with three, no longer")
+	check(on.call("lamplighter", quiet) < 0.01, "with three, no longer")
 	w.npcs[5].claim_public = false
 	w.npcs[3].claim_public = false
 	w.npcs[4].claim_public = false
 	w.day = 2
-	var later: float = on.call("confessor", quiet)
-	check(is_equal_approx(later, on.call("confessor", talking)), "nor on any later day")
+	var later: float = on.call("lamplighter", quiet)
+	check(is_equal_approx(later, on.call("lamplighter", talking)), "nor on any later day")
 
 ## "A high-priority role should lean toward asking the player for secrecy" (Michael, Dec 31). Trust and calm are placed, and the decision draw is set.
 func _secrecy() -> void:
