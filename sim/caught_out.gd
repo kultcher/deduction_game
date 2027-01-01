@@ -63,9 +63,13 @@ static func committed(w, n) -> bool:
 
 ## `n` tells the town it was home on `night`. Kept apart from its account of the night, which owning up in private replaces: the
 ## town still heard it (Bailiff on #1540).
-static func note_home_told(n, night: int) -> void:
-	if n.is_evil():
-		n.dialogue_memory.get_or_add("home_told_town", {})[str(night)] = true
+static func note_home_told(w, n, night: int) -> void:
+	if not n.is_evil():
+		return
+	n.dialogue_memory.get_or_add("home_told_town", {})[str(night)] = true
+	var bluff: String = str(w.evil_plan.get("bluffs", {}).get(n.id, ""))
+	if C.has_role_def(bluff):
+		C.role_def(bluff).on_home_told(w, n, night)
 
 static func home_told_town(n, night: int) -> bool:
 	return n.dialogue_memory.get("home_told_town", {}).has(str(night))
