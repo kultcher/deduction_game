@@ -7,6 +7,7 @@ var id = ""
 var name = ""
 var pron = "they"
 var style = "plain"
+var plotter = false         # a Conspiracist (workshop/plots.gd): an experiment, nobody in the real game
 var blurb = ""
 var traits = {}          # rolled case values, 0..1 (privacy, gossip, confidence, insight, composure)
 var trait_base = {}      # cast baseline, for the dev log

@@ -185,6 +185,9 @@ static func _refresh(g, n, phase: String) -> void:
 				state["connections"] = {}
 			state.connections["core"] = proposal.connections.get("core_memory", {}).duplicate(true)
 			committed_inputs[0].listener.connections.core = state.connections.core.duplicate(true)
+			if proposal.connections.has("plots"):
+				state.connections["plots"] = proposal.connections.plots.duplicate(true)
+				committed_inputs[0].listener.connections["plots"] = state.connections.plots.duplicate(true)
 		# "Was my gift turned?" (Michael, Nov 19): the judge's chance each night's own reading was
 		# wrong, from its clash with every card this refresh held. Only its inputs are kept here
 		# (OwnGiftDoubt.stage); the judge is asked when something first reads it

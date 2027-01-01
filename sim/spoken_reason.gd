@@ -26,6 +26,8 @@ const UNTOLD := "but I've cause to doubt it"
 static func of(w, n, t_id: String, why: String, audience: String = "town") -> String:
 	if not enabled:
 		return why
+	if n.plotter and why != "" and why == str(load("res://sim/conspiracist.gd").reason(w, n, t_id).get("why", "")):
+		return why
 	# A sighting they're about to tell for the first time is said as it is: the town takes it down as evidence.
 	if not w.workshop_cause.is_valid() or why.begins_with("I saw"):
 		return why
@@ -54,6 +56,10 @@ static func careless(w, n, t_id: String) -> bool:
 
 ## Why they don't suspect `t_id`, said to the Demonologist: "" when nothing they've both heard stands out.
 static func easing(w, n, t_id: String) -> String:
+	if n.plotter:
+		var plot: String = load("res://sim/conspiracist.gd").easing(w, n, t_id)
+		if plot != "":
+			return plot
 	if not enabled or not w.workshop_easing.is_valid():
 		return ""
 	var mind = n.shadow if n.is_evil() and n.shadow != null else n

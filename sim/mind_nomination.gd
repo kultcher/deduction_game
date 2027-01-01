@@ -378,6 +378,10 @@ static func case_against(w, n, t_id: String, limit: int = 3) -> Array:
 		mind = n.shadow if n.shadow != null else n
 	var ws_active: bool = mind.workshop_state.get("active", false)
 	var items: Array = []
+	if n.plotter and ws_active:
+		var plot: Dictionary = load("res://sim/conspiracist.gd").reason(w, n, t_id)
+		if not plot.is_empty():
+			items.append(plot)
 	if ws_active:
 		if mind.workshop_state.get("reasons_pending", false) and w.workshop_reasons.is_valid():
 			w.workshop_reasons.call(mind, t_id)

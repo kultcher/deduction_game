@@ -122,6 +122,7 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 		npcs.append(n)
 		by_id[n.id] = n
 
+	load("res://workshop/plots.gd").deal(self)
 	ScriptedCase.apply_homes(self)
 	ScriptedCase.apply_haunts(self)
 	# The Storyteller deals the roles, bluffs, seating, bonds and burden (sim/storyteller_deal.gd).

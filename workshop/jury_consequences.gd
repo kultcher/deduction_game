@@ -56,6 +56,8 @@ static func _consequences_eval(view: Dictionary, value: Dictionary, baseline: Di
 		if baseline.has("player_credibility"):
 			weigher["player_credibility"] = baseline.player_credibility
 		connections = Connections.refresh(view, value, weigher, held.map(func(c): return c.id), baseline.get("connections", {}))
+		if baseline.get("connections", {}).has("plots"):
+			connections = load("res://workshop/plots.gd").apply(view, value, weigher, held.map(func(c): return c.id), baseline.connections, connections)
 		ev = Connections.overlay({"impossible": false, "people": {}}, connections)
 		# Kept for reason attribution: a "taken together" reason is weighed by what leaving its
 		# card out changes in this same model (ReasonAttribution._connections_drop).

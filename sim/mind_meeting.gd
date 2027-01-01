@@ -101,6 +101,8 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		if not sb.is_empty():
 			lines.append(sb["line"])
 			facts.append(sb["fact"])
+		if n.plotter:
+			load("res://sim/conspiracist.gd").speak(w, n, lines)
 		var acc = _public_accusation(w, n, lines, facts)
 		var reasoned_acc: int = 0
 		if acc != null:
