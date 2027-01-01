@@ -32,7 +32,7 @@ const LINES = {
 	"flow_contrast": ["Mind you, there's the other side of it:", "Then again, keep your feet on the ground:"],
 	"flow_transition": ["Now, as for the other business:", "Putting that aside:"],
 	"flow_correction": ["Hold on, let me mend that stitch:", "No, let me set that straight:"],
-	"whereabouts": ["Where I take my boots takes no help from you, dear.", "My night business is my own, thank you kindly."],
+	"whereabouts": ["Where my boots take me is no business of yours, dear.", "My night business is my own, thank you kindly."],
 	"gift_refusal": ["I'll be keeping my gift to myself for now, if you don't mind. Plenty of other things we can talk over.", "My gift can stay tucked away for today, dear. We can still talk."],
 	"alibi": ["Home all last night, snug as a bug and quiet as you please.", "Right at home all last night, dear, with the latch down and the hearth banked."],
 	"reconsideration": ["I've been turning {argument} over while I worked. There's more sense in it than I gave you credit for.", "You weren't wrong to bring up {argument}, dear. I'm taking it seriously now."],

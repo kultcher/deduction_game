@@ -936,7 +936,7 @@ The meeting's `present` is the same act in public. There, and on a nomination, e
   `-`. Shared between the grid and the Card List.
 - **Overlays** (minimized by default, movable, resizable, from a bottom-left dock): Card
   List, Profile, Notes, Roles. A shared right-click menu on any card offers Add to Case
-  Workshop and Hide/Unhide (Delete and Unpin for filed cases).
+  Workshop and Hide/Unhide. A filed case can't be deleted (Michael, Dec 31).
 - **The Case Workshop** (`ui/workshop_drawer.gd`, `ui/live_case_workshop.gd`) is a sheet
   over the board's right edge: a handle by default, free drag with snaps at half and full
   width. Double-click, drag or right-click adds a card; dragging it back out (or

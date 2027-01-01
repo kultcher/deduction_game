@@ -109,6 +109,9 @@ needed; **[deferred]** = held for bigger design work.
   - **Herald** owns how it's shown and worded.
   - **Not yet decided:** where it shows (the badge's words, a hover, the Why readout), how
     many items it names, and whether it names only gifts on the script.
+  - **It also says what's holding a case back** (Michael, Dec 31). In playtest 54238 the Howell case was Weak for two reasons: Howell could honestly have seen the Changeling
+    wearing Jory's face, and the town doesn't fully trust the player's own Lookout. With neither doubt it would have been Strong. Draft wording, not approved: "Howell may
+    have seen the Changeling wearing Jory's face."
   - **Not started, and stays on the backlog** (Michael, Nov 28).
 
   [decided: direction]
