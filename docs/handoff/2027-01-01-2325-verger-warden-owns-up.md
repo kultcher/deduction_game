@@ -20,8 +20,9 @@ owns up in private to someone it trusts, or before the town if it's under pressu
 **Measured**
 - **How often a real one has something to own up to:** on none of 73 nights with a killing, over 40 unled games (16 with ten people,
   24 with seven). So this should be seldom seen.
-- **Golden:** identical in all five towns against `baseline_1570ded`.
-- **Suites:** SUITES
+- **Golden:** identical in all five towns against `baseline_0574e1b`, with main (0aca9adf4) merged in.
+- **Suites:** the 122 that name the Warden or run a conversation passed before the new line and main went in. After those, the voices
+  suite, three gift suites and golden passed. `test_warden_lost` is new: 22 checks.
 
 **Small calls made on Michael's behalf:** it owns up to one person in all; "pressed hard" is the pressure that already breaks a
 promise to tell the Demonologist first; the trust is the one for telling somebody it saved them.
