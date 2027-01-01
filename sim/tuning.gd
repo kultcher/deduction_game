@@ -360,6 +360,7 @@ class Roles:
 	const VETERAN = {
 		"quiet_night_effect": -0.06,
 		"quiet_night_claim_weight": 0.025,
+		"bluff_stopped_attack": 0.4,  # evil's Veteran claims the attack a Warden turned away (Michael, Dec 31: 2 times in 5)
 	}
 
 	## The Martyr's public declaration (docs/design/martyr_rework.md; Michael, Nov 22 and 28;
