@@ -9,6 +9,7 @@ const GP = preload("res://game/game_presentation.gd")
 const Pickers = preload("res://ui/main_pickers.gd")
 const UITheme = preload("res://ui/theme.gd")
 const C = preload("res://sim/content.gd")
+const Questions = preload("res://sim/npc_questions.gd")
 
 var checks := 0
 var fails := 0
@@ -29,6 +30,7 @@ func _init() -> void:
 		var g = _game(found)
 		_offered(g, found)
 		_answered(g, found)
+		_who_was_out(g, found)
 	_frames()
 	print("Present a card: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -86,6 +88,84 @@ func _answered(g, found: Dictionary) -> void:
 	check(voice.question_reply_neutral in nobody, "one that saw nobody gets the short answer: %s" % nobody)
 	var again: String = str(g.command("present %d" % num))
 	check("trying to prove" in again, "typed with nothing asked, it still says it proves nothing")
+
+## A Lookout that saw people go out, shown to answer "Did you see anyone?": they say what they make of one of them, by what that person has told the
+## town, and never "your pieces" or "you make your case" (Michael, Jan 1; playtest 54238). Who was seen is put on the card by hand.
+func _who_was_out(g, found: Dictionary) -> void:
+	var n = g.w.by_id[found.n]
+	var voice: Dictionary = preload("res://sim/dialogue_voices.gd").VOICES[n.id]
+	g.w.public_claims.clear()
+	var seen: Array = g.w.living().filter(func(x): return x != n and x.secret_mod != "unrequited").slice(0, 3)
+	check(seen.size() == 3, "three others living to be seen")
+	if seen.size() < 3:
+		return
+	var tell := func(x, role: String) -> void:
+		# What a claim would explain is the same whether or not it's true, so each says what the case needs.
+		preload("res://tools/fixture_seeds.gd").inject_claim(x, role, role != "", "the reply goes by what's claimed, true or not")
+		g.w.public_claims = g.w.public_claims.filter(func(c): return c.who != x.id)
+		if role != "":
+			g.w.public_claims.append({"day": 1, "who": x.id, "role": role})
+	var day: int = 0
+	var show := func(who: Array) -> String:
+		day += 1
+		var num: int = GB.add_card(g, {"kind": "sighting", "vigil": true, "source": "player", "subject": who.map(func(x): return x.id), "day": 1, "phase": C.NIGHT, "block": "docks", "text": "Lookout %d: you saw %s leave home." % [g.board.size(), str(who.map(func(x): return x.name))]})
+		g.state = "talk"
+		g.talk_with = n
+		g.questions_left = 3
+		g.pending_request = {"kind": "question", "q": "seen", "answers": "card", "target": "", "cards": [{"n": num, "text": ""}]}
+		return str(g.command("answer #%d" % num))
+	var line := func(kind: String, x, role: String = "") -> String: return str(voice["question_seen_" + kind]).format({"subject": x.name, "role": C.role_name(role) if role != "" else ""})
+	var a = seen[0]
+	var b = seen[1]
+	var c = seen[2]
+	tell.call(a, "lamplighter")
+	var said: String = show.call([a])
+	check(line.call("fits", a, "lamplighter") in said and not "your case" in said and g.questions_left == 3, "a gift that takes them out fits: %s" % said)
+	tell.call(a, "clerk")
+	said = show.call([a])
+	check(line.call("clash", a, "clerk") in said, "one that doesn't, clashes: %s" % said)
+	tell.call(a, "")
+	said = show.call([a])
+	check(line.call("unclaimed", a) in said, "no claim, not sure yet: %s" % said)
+	tell.call(a, "lamplighter")
+	tell.call(b, "")
+	tell.call(c, "clerk")
+	check(line.call("clash", c, "clerk") in show.call([a, b, c]), "of several, the clash comes first")
+	check(line.call("unclaimed", b) in show.call([a, b]), "then whoever hasn't claimed a gift")
+	tell.call(b, "clerk")
+	for most in [b, c]:
+		var mind = n.shadow if n.is_evil() and n.shadow != null else n
+		mind.suspicion[b.id] = 0.1
+		mind.suspicion[c.id] = 0.1
+		mind.suspicion[most.id] = 0.9
+		check(Questions.seen_reply(g.w, n, {"source": "player", "kind": "sighting", "vigil": true, "day": 1, "subject": [b.id, c.id]}).text.contains(line.call("clash", most, "clerk")), "of two alike, the one they suspect more: %s" % most.name)
+	tell.call(a, "medium")
+	var early: Dictionary = {"source": "player", "kind": "sighting", "vigil": true, "day": 0, "subject": [a.id]}
+	check(line.call("clash", a, "medium") in Questions.seen_reply(g.w, n, early).text, "a Medium has nowhere to go before the Demon has killed")
+	# The nights a gift keeps in by the town's rules (Claude-Bailiff on #1778).
+	var on := func(night: int) -> String: return Questions.seen_reply(g.w, n, {"source": "player", "kind": "sighting", "vigil": true, "day": night, "subject": [a.id]}).text
+	tell.call(a, "confessor")
+	check(line.call("clash", a, "confessor") in on.call(0), "a Confessor stays in on the first night: %s" % on.call(0))
+	check(line.call("fits", a, "confessor") in on.call(1), "and goes out from the next")
+	tell.call(a, "warden")
+	var guards: int = C.role_def("warden").first_guard_night(g.w)
+	check(line.call("fits", a, "warden") in on.call(guards), "a Warden's out from its first guard (night %d)" % guards)
+	if guards > 0:
+		check(line.call("clash", a, "warden") in on.call(guards - 1), "and not before it")
+	check(guards > 0, "this town's Warden starts after the first night, so that was tried")
+	# An Unrequited claimed to the town explains it, until the spell breaks before the town. The claim is put in by hand: this town may hold no such love.
+	tell.call(a, "clerk")
+	g.w.burden_claims["unrequited:public"] = g.w.burden_claims.get("unrequited:public", []) + [a.id]
+	check(voice.question_seen_fits.format({"subject": a.name, "role": C.secret_name("unrequited")}) in on.call(2), "an Unrequited goes out every night")
+	a.dialogue_memory["unrequited_spell_broken"] = true
+	a.dialogue_memory["unrequited_spell_broken_day"] = 2
+	check(line.call("clash", a, "clerk") in on.call(2), "until the spell breaks")
+	a.dialogue_memory.erase("unrequited_spell_broken")
+	a.dialogue_memory.erase("unrequited_spell_broken_day")
+	g.w.burden_claims["unrequited:public"] = g.w.burden_claims["unrequited:public"].filter(func(x): return x != a.id)
+	check(Questions.seen_reply(g.w, n, {"source": "player", "kind": "sighting", "vigil": true, "day": 1, "subject": [n.id]}).is_empty(), "nothing to say of themselves this way: it's put to them, as before")
+	check(Questions.seen_reply(g.w, n, {"source": a.id, "kind": "sighting", "day": 1, "subject": [b.id]}).is_empty(), "nor of anyone else's sighting")
+
 
 func _frames() -> void:
 	var th: Theme = UITheme.make(null)

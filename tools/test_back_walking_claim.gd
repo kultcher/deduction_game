@@ -55,7 +55,8 @@ func _pick(g) -> Dictionary:
 		if Evil.bluff_forbids_window(str(m.claimed_role), nd) or m.beliefs.any(func(b): return str(b.get("who", "")) == d.id and int(b.get("day", -1)) == nd and int(b.get("phase", -1)) == C.NIGHT):
 			continue
 		# Nor has the neighbour said where it was: one that has told people it was home can't say what it saw out (the test has it out).
-		var near: Array = w.living_good().filter(func(x): return x.home_block == m.home_block and x.dialogue_memory.get("night_accounts", {}).is_empty())
+		# Nor has it heard in private that the Demon is the Lamplighter: it would allow that they walked past both places (seed 100017, #1751).
+		var near: Array = w.living_good().filter(func(x): return x.home_block == m.home_block and x.dialogue_memory.get("night_accounts", {}).is_empty() and str(x.known_claims.get(d.id, {}).get("role", "")) != "lamplighter")
 		if not near.is_empty():
 			return {"m": m.id, "near": near[0].id, "kill": kill}
 	return {}
@@ -69,7 +70,8 @@ func _dealt(g) -> bool:
 
 
 func _run() -> void:
-	var found: Dictionary = Seeds.search(2, _pick, 7, Seeds.SEEDS_FROM, 200, null, _dealt)
+	# From 60 on: with each gift on its own day (#1751), no town before it fits, and playing them took most of four minutes.
+	var found: Dictionary = Seeds.search(2, _pick, 7, Seeds.SEEDS_FROM + 60, 200, null, _dealt)
 	check(not found.is_empty(), "a deal for it (setup only)")
 	if found.is_empty():
 		return

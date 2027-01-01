@@ -17,7 +17,6 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 	day = 0
 	phase = C.NIGHT
 	daily_npc_shares = []
-	confides_made = 0
 	_evening_chats_done_day = -1
 	initial_good_roles = []
 	town_hall_uses_left = Tuning.Setup.TOWN_HALL_USES_PER_CASE

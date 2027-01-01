@@ -149,7 +149,7 @@ role, not only the Seer.
 - **Later, perhaps:** evil seeding made-up information through a townsperson who trusts it
   (tentative, Michael, Nov 28).
 
-## 8. When to reveal a gift (Michael, Dec 29; not built)
+## 8. When to reveal a gift (Michael, Dec 29; built in `sim/reveal_timing.gd`)
 
 Each role has its own usual day, in [reveal_timing.md](../design/reveal_timing.md). These hold for everyone:
 - **About day 3 is the rough average** for gifts that keep reading. First-night gifts such as the Archivist and Surveyor come out on day 1 or 2. Seven-person towns run a day earlier.

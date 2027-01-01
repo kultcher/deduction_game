@@ -137,6 +137,9 @@ static func assess(w, n, entry: Dictionary, extra: Array = []) -> Dictionary:
 	var rv: String = load("res://sim/evil_frames.gd").revenant_frame(w)
 	if rv != "" and rv != n.id:
 		team.erase(rv)
+	# Nor a teammate its Psychologist bluff gives up on purpose (Michael, Dec 30: bus one "already bound for the gallows"; Psychologist.given_up).
+	if str(entry.get("bused", "")) != n.id:
+		team.erase(str(entry.get("bused", "")))
 	if not (n.id in team):
 		team.append(n.id)
 	var ids: Array = team.duplicate()
