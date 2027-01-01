@@ -1,6 +1,6 @@
 # Evil's votes no longer give it away for a doomed Minion (Claude-Beadle)
 
-**Base:** main. **Status:** built and tested; BASELINE_NOTE **Next actor:** Bailiff (Codex's findings are Beadle's).
+**Base:** main. **Status:** built and tested; moves two golden games, so the baseline goes in once this has a slot. **Next actor:** Bailiff (Codex's findings are Beadle's).
 
 ## Why
 
@@ -52,11 +52,16 @@ Seven-person games, games with nobody playing, and this together with tactical v
 
 ## Tests
 
-`test_worth_saving` (new): 10 checks. It takes too long for the fast list, so it runs on main and the nightly run.
+The 36 suites that touch votes, cases and evil's play pass. `test_worth_saving` (new): 10 checks. It takes too long for the fast list, so it runs on main and the nightly run.
 
 ## Golden
 
-GOLDEN_RESULT
+Five games. 42, 900 and 98933 don't move.
+
+- **54875:** on Day 2 the town hangs Isobel, a Minion, with everyone else voting yes. Jory, the Demon, used to cast the only other no. Now they vote yes too, 8 to 1 instead of 7 to 2. Day 3 plays out differently: it used to end in a tie with nobody hanged, and now the town hangs Agnes, a good person.
+- **692:** on Day 3 the town hangs Constance, a Minion. Finnegan, the Scion, used to vote no and now votes yes: 5 yes votes, not 4. The hangings and deaths are the same.
+
+The baseline goes in with the slot, from two captures.
 
 ## Proposed for the backlog
 
