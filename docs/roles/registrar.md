@@ -75,7 +75,7 @@ The same goes for the register. Anyone holding a listed role knows that much of 
 
 ## Hiding and revealing *(proposed)*
 
-**When it reveals (Michael, Dec 29):** About day 3, sooner for a "yes" it expected or a "no" it didn't. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+**When it reveals (Michael, Dec 29):** About day 3, sooner for a "yes" it expected or a "no" it didn't. See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd`.
 
 - **It holds back early,** like the Seer. A claimed Registrar is worth killing, and each night adds a check.
 - **Sharing the register has a cost.** It warns evil which claims can be tested.

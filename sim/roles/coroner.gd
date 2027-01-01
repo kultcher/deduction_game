@@ -46,19 +46,6 @@ static func _list_told(n) -> bool:
 	return n.info_log.any(func(e): return str(e.get("role", "")) == "coroner" and e.get("shared", false) and not e.get("data", {}).get("assigned", false))
 
 
-## Until its list is in, it hides as a gift still to come does. With the list, the gift is spent, so it tells the town.
-func score_public_claim(w, n, parts: Dictionary) -> void:
-	if n.coroner_resolved:
-		parts["one_shot_gift"] = Tuning.Roles.ONE_SHOT_GIFT_CLAIM
-	else:
-		parts["gift_keeps_giving"] = _still_to_come(w)
-
-
-func score_reveal_cost(w, n, parts: Dictionary) -> void:
-	if not n.coroner_resolved:
-		parts["gift_keeps_giving"] = -_still_to_come(w)
-
-
 func score_disclosure_tier(w, n, gift_terms: Dictionary) -> void:
 	if not n.coroner_resolved:
 		gift_terms["gift_keeps_giving"] = _still_to_come(w)

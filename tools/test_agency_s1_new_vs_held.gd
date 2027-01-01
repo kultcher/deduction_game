@@ -16,7 +16,7 @@
 ## Before that, a confidence passed from the gift holder straight to A weighed the cards by A's
 ## trust in the holder, not the player.)
 ## A has no readings of their own, so their gift can't interfere.
-##   today and under the lift: |held after - new after| <= 0.02; held moves no more than new
+##   today and under the lift: |held after - new after| <= 0.02; held moves no further than new, up or down
 extends SceneTree
 
 const S = preload("res://tools/agency_scenarios.gd")
@@ -79,7 +79,8 @@ func _deal(seed_v: int) -> bool:
 	print("  seed %d: target %s, badge %s; A %s held %.3f (private) %.3f -> %.3f, new %.3f -> %.3f" % [seed_v, held.target, held.badge,
 		held.a, held.a0, held.r.susp_before, held.r.susp_after, fresh.r.susp_before, fresh.r.susp_after])
 	check(absf(held.r.susp_after - fresh.r.susp_after) <= 0.02, "seed %d: held and new end within 0.02 (%.3f vs %.3f)" % [seed_v, held.r.susp_after, fresh.r.susp_after])
-	check(held.r.shift <= fresh.r.shift + 0.005, "seed %d: held moves no more than new at the meeting (%+.3f vs %+.3f)" % [seed_v, held.r.shift, fresh.r.shift])
+	# By size: a case can also lower suspicion, as in seed 100005, where its one new clue speaks slightly for its target (Lantern, on #1771).
+	check(absf(held.r.shift) <= absf(fresh.r.shift) + 0.005, "seed %d: held moves no further than new at the meeting (%+.3f vs %+.3f)" % [seed_v, held.r.shift, fresh.r.shift])
 	return true
 
 

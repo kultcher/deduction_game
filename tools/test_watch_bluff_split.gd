@@ -15,7 +15,7 @@ const EvilFrames = preload("res://sim/evil_frames.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 
-const FOUND = 100065
+const FOUND = 100003
 
 var checks := 0
 var fails := 0
@@ -133,6 +133,10 @@ func _run() -> void:
 	w.scripted = {}
 	# At the murder, saying it didn't see its Demon: a cover it chose, which the planter leaves as it is. One that saw somebody else there, it still turns
 	# on the Demon frame. Injected: the Demon's pressure draw, and the second report.
+	# Injected too: somebody good had accused the Demon by that night, or there's nothing to cover (seed 100003, where nobody had; #1751).
+	w.day = nd
+	w.public_event("accusation", [w.demon_id], w.living_good()[0].id)
+	w.day = nd + 1
 	roll = 0.0
 	cover = 0.0
 	for covers in [true, false]:
