@@ -8,7 +8,7 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Readings heard only
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A silent Sexton (section 4): 1 January 2027, against `55f82854`. Readings heard only
 second-hand (section 2): 24 December 2026, against `168bf0e7`. One premise to a tab (section 5):
 24 December 2026, against `main` with #1378 and #1383. Where cards ask their questions (section 3):
 24 December 2026, against `dc47cc2d`. The premise menu and "holds a Burden"
@@ -703,6 +703,9 @@ not NPC memory of the answer as a fact.
   calling someone, a sighting of them that night from the same Confessor is that summons, never a lie about
   them (`SourceDoubt.innocent_share_of_claim`, and `LieGuilt.told_summons` for trust, which needs the claim
   public and the reading shared; playtest 84166).
+- **A claimed Sexton who never tells of a toll is doubted,** from day 4, by the chance a real one would have rung and told by now
+  (`RoleConstraints.sexton_silence_factors`, from `Sexton.rung_by`). That goes by the living, the dead, the hangings and the script: with a Scion,
+  Revenant or Poisoner possible, a Sexton that thinks may be waiting for a night that matters. It's never surer than 9 in 10.
 - **A good person out who says "I was home"** (or refuses to say) is a 1-in-5 lie for a claimed
   walker, who hides a gift, and for someone with no claim. With a claimed gift that stays home it's
   1 in 50, since nothing in the game takes them out and has them hide it (Michael, Dec 21). The older
@@ -1471,3 +1474,5 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   `test_joined_cards`.
 - **2027-01-01 (a nomination is graded on what was cited; Michael, Dec 31: "what the player knows should never directly affect NPC-to-NPC interactions"):** How far an NPC's nomination sways the others was graded from the player's board, so anything they'd cited that the player had
   never heard was left out. → Every cited card counts, taken from the nominator's own memory. It's rare: in four bot games, 1 nomination in 13 cited one. `test_nomination_grade`.
+- **2027-01-01 (a silent Sexton; Michael, Dec 31):** People expected a real Sexton to ring by the night's hangings and deaths alone, so one that saved the bell was soon taken for a liar. → The doubt uses the same odds as the Sexton's own new weighing
+  (`Sexton.rung_by`), and never counts a toll as more than 9 in 10 likely by now. In a typical ten-person town, someone at 20% who claims the Sexton and never tells of a toll goes to 57% on day 5 (it was 75%) and stays at 71% from day 6 (it was 98%). `test_sexton_silence`.
