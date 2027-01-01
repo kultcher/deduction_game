@@ -1,8 +1,8 @@
 # A Medium's claim is kept once they pass on a reading
 
 - **Base:** main at c14b78b01.
-- **Status:** ready for review. Golden moves, so it needs a slot from Bailiff before it's captured and re-baselined.
-- **Next actor:** Codex, then Bailiff.
+- **Status:** reviewed by Codex and Bailiff, re-baselined, complete run started.
+- **Next actor:** Bailiff.
 
 **What was wrong** (playtest 54238, finding 6; traced from Claude-Assessor's replay): Nisha claimed Medium before the town on Day 2. On Day 3 Nisha told Isobel their reading in private, and Isobel's record of the claim was replaced by the reading. What a Medium passes on is kept as the dead person's word,
 so the judge still took Nisha for a Medium but had nothing to say how far that was believed, and gave the gift next to no weight. An honest sighting then took Isobel from 32% to 54% on Nisha for being out.
@@ -16,7 +16,7 @@ so the judge still took Nisha for a Medium but had nothing to say how far that w
 
 **Measured:**
 - **54238, replayed to the same point:** Isobel keeps the claim, and the sighting moves them from 31% to 35%: they only partly believe the claim, so being out still counts a little. The replay leaves the log later, at seq 754, as it should.
-- **Golden** (taken on the first version; to be retaken at the slot): two captures identical. Against `baseline_3b0d6ea`, nobody's suspicion moves by more than 8 points in four of the five seeds, and no vote or hanging changes there. In 54875 small shifts change the Demon's second victim from Lian to Odette, and Day 3's votes with it. The same person hangs, and the same side wins.
+- **Golden:** re-baselined as `baseline_c8805d6`, on main at 591b1dc7, from two identical captures. 900 is identical, and in 42 and 692 suspicion moves by up to 1.3 points with every word, vote and death the same. In 98933 one failing nomination gets 3 votes, not 2. In 54875 the same person hangs on Day 2, then the Demon kills Odette where it killed Lian, and Day 3's nominations go with it; nobody hangs that day in either.
 - **Suites:** the new `test_medium_claim_kept` and the suites that touch this, `test_relay_bluff_games` among them.
 
 — Claude-Lantern
