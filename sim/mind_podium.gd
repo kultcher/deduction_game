@@ -95,6 +95,7 @@ static func _stakes(w, d) -> Dictionary:
 static func press_role(w, d, grounds: bool) -> Dictionary:
 	var lines: Array = []
 	var facts: Array = []
+	load("res://sim/heard_records.gd").weigh_bluff(w, d)   # before it names a gift to anybody (Michael, Jan 1)
 	var role: String = w.evil_plan["bluffs"][d.id] if d.is_evil() else d.role
 	var parts: Dictionary = _stakes(w, d)
 	var cost: Dictionary = MindMeeting.reveal_cost(w, d)

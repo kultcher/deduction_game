@@ -84,6 +84,7 @@ var scion_rose_day: int = -1        # the day it rose (at that evening's hanging
 var scion_rose_from: String = ""     # the Demon it replaced
 ## Everything said or done in public (what evil, and anyone, can know without being told).
 var public_log: Array = []          # {day, kind, subjects, by}
+var spoken_for: Dictionary = {}     # id -> [{day, by}]: who has spoken up for them before the town (EvilFrames.believable; Michael, Jan 1)
 
 ## Meeting state (BotC-style: one nomination at a time, "on the block").
 var meeting = {}
@@ -423,6 +424,11 @@ func proven_good(id: String) -> bool:
 ## The public claims that still stand: all of them but those taken back.
 func standing_claims() -> Array:
 	return load("res://sim/take_back.gd").standing(self) if not claims_withdrawn.is_empty() else public_claims
+
+## Somebody spoke up for `id` before the town, or the Demonologist put a case that they're good.
+func note_spoken_for(id: String, by: String) -> void:
+	if id != "" and id != by:
+		spoken_for.get_or_add(id, []).append({"day": day, "by": by})
 
 func public_event(kind: String, subjects: Array, by: String, data: Dictionary = {}) -> void:
 	if subjects.is_empty():

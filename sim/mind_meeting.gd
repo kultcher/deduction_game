@@ -839,7 +839,8 @@ static func switch_taken_bluff(w, n) -> bool:
 		return false
 	var used: Array = w.evil_plan["bluffs"].values()
 	var told_window: bool = Evil.has_shared_window_sighting(w, n)
-	var spares: Array = w.bluffs.filter(func(r): return r not in used and rival_claimants(w, n, r).is_empty() and not (r == "monitor" and told_window))
+	var spares: Array = w.bluffs.filter(func(r): return r not in used and rival_claimants(w, n, r).is_empty() and not (r == "monitor" and told_window) \
+		and load("res://sim/heard_records.gd").ruled_out(w, n, str(r), [n.id]) == "")
 	if spares.is_empty():
 		return false
 	var spare: String = str(spares[0])
@@ -950,6 +951,7 @@ static func choose_double_claim(w, l, rival, role: String) -> bool:
 static func _public_claim_decision(w, n, bump: float = 0.0) -> String:
 	if n.is_evil():
 		switch_taken_bluff(w, n)
+		load("res://sim/heard_records.gd").weigh_bluff(w, n)
 	var role: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
 	# A scripted case (the tutorial) says who claims when.
 	var sc_claim = load("res://sim/scripted_case.gd").claims_today(w, n)

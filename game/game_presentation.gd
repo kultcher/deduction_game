@@ -203,6 +203,7 @@ static func _evaluate_deduction(g, n, ded: Dictionary, scale: float, speak: bool
 	var said: Dictionary = ded.get("conclusion", {})
 	preload("res://game/credibility.gd").record(n, str(said.get("type", "")), str(said.get("a", "")), g.w.day, Tuning.Trust.CRED_WEIGHT_FORMAL, int(ded.get("n", 0)), true, {}, "presented case")
 	preload("res://game/credibility.gd").record_case_secrets(n, ded, g.w.day)
+	preload("res://sim/heard_records.gd").note_case(n, ded, g.board)   # before it answers (Michael, Jan 1)
 	var result: Dictionary = _evaluate_deduction_inner(g, n, ded, scale, speak, venue)
 	WorkshopProfiler.close(span)
 	return result
@@ -595,6 +596,8 @@ static func _present_deduction(g, rest: String, progress: Callable = Callable())
 	if revised != "":
 		g._narr(revised)
 	g._narr("You take the floor: %s" % ded["text"])
+	if str(ded["conclusion"].get("type", "")) == "good":
+		g.w.note_spoken_for(str(ded["conclusion"].get("a", "")), "player")
 	if g.public_presentations.has(num) and WorkshopPresentation.faded(g, ded):
 		g._ev({"k": "note", "text": "The town has heard this case before. Putting it to them again brings it back to mind."})
 	elif g.public_presentations.has(num):
