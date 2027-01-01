@@ -11,7 +11,7 @@ The rules every role shares are in [general_rules.md](general_rules.md). Evil ro
 | | |
 |---|---|
 | **Side and kind** | Evil; a Minion |
-| **In game** | "Hides a totem somewhere each day it has none in play. If hanged while a totem is hidden, a good soul who voted for it turns evil until the totem is found (not while the Sexton's bell suppresses minions)." |
+| **In game** | "Each day, hides a totem at a place they visit, unless one is already hidden. If executed while a totem is hidden, one good person who voted for that execution turns evil until the totem is found." |
 | **Walks at night** | No |
 | **Code** | `sim/roles/revenant.gd` (the totem, the curse and whom it takes); `turn_evil` and `free_turned` in `sim/world_meeting.gd`; `find_totem` in `sim/world_night.gd`; `revenant_fear_cost` in `sim/mind_vote.gd`; `revenant_frame` in `sim/evil_frames.gd` |
 | **On a script** | On the default one, and on Lesser Evils |
