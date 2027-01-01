@@ -157,6 +157,7 @@ test_influence_evidence
 test_influence_record
 test_influence_reveal
 test_invented_sightings
+test_joined_cards
 test_judge_for_profile
 test_judgement_boost
 test_juror_claims
