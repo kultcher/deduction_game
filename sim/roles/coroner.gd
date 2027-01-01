@@ -22,7 +22,7 @@ func _init() -> void:
 	kind = "info"
 	status = "experimental"   # dealt only from custom scripts, or where the player lets experimental roles in (Michael, Dec 26)
 	tags = ["evil_id", "role_id"]
-	desc = "Once per case, before a meeting, secretly chooses someone. The morning after they die, learns their alignment, and every role whose ability chose them."
+	desc = "Once per case, before a meeting, secretly chooses someone. The morning after the chosen person dies, the Coroner learns their alignment and each role whose ability chose them."
 	shape = "CORONER"
 	marked_registers = true
 

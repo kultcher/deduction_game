@@ -18,7 +18,7 @@ func _init() -> void:
 	kind = "info"
 	tags = ["ongoing_info", "night_walker"]
 	night_walk = true
-	desc = "Each night, watches one block and learns either one person who was out there, or one who wasn't. Is out on that block."
+	desc = "Each night, walks to a chosen block and learns either one person who was seen out on that block, or one person who was not."
 	shape = "NIGHT_SPOT"
 	request_agree_line = "I'll keep my watch over %s tonight, then."
 	request_agree_voice_key = "gift_req_agree_watch"

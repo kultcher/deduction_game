@@ -31,6 +31,23 @@ const STARTER_SECRETS = ["marked", "ill_omened"]
 const STARTER_SIZES = [7]
 ## Burdens whose holder doesn't know they carry it. At most one per script.
 const HIDDEN_SECRETS = ["delusional"]
+
+## Night Walker marks whoever goes out at night by gift, burden or evil work: those with `night_walk`, and these that walk without it
+## (Michael, Dec 22). The Confessor's summoned aren't marked: anyone can be called out. Never the Hexer, which stays in.
+const NIGHT_WALKERS = ["demon", "breathstealer", "vindictus", "unrequited"]
+
+## The keyword a role's or burden's text leads with, or "".
+static func keyword(r: String) -> String:
+	if r in HIDDEN_SECRETS:
+		return "Hidden."   # (Michael, Nov 21 and Jan 1)
+	if r == "sexton":
+		return "Night Walker (one-time)."   # out only on the night its bell tolls
+	return "Night Walker." if r in NIGHT_WALKERS or bool(C.ROLES.get(r, {}).get("night_walk", false)) else ""
+
+## Its rules text with the keyword, for the places that show it plain: tooltips, the Diabologue, the typed script.
+static func rules_text(r: String) -> String:
+	var lead: String = keyword(r)
+	return (lead + " " if lead != "" else "") + str(C.ROLES[r]["desc"] if C.ROLES.has(r) else C.SECRET_MODS[r]["desc"])
 const USER_DIR = "user://scripts"
 
 ## Soft coverage the editor suggests: at least this many town roles with the tag.

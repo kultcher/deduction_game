@@ -5,6 +5,8 @@
 ## custom script whole.
 extends Control
 
+## A linked word in the previewed script: open its page of the Diabologue.
+signal manual_requested(page_id: String)
 signal start_requested(count: int, script_def, case_seed: int)
 signal cancelled
 
@@ -722,27 +724,18 @@ func _fill_preview() -> void:
 		preview_box.remove_child(ch)
 		ch.queue_free()
 	var minions: int = int(C.SETUPS.get(town(), {"minions": 1}).minions)
-	Roles.build_sheet(preview_box, chosen, town(), minions, null, false, chosen_good_lies())
+	Roles.build_sheet(preview_box, chosen, town(), minions, null, false, chosen_good_lies(), case_seed, func(page_id): manual_requested.emit(page_id))
 	var title = preview_box.find_child("ScriptName", true, false)
 	if title != null:
-		title.text = preview_title(str(chosen.name), case_seed, town())
 		# Which experimental roles were allowed: with the case number, what it takes to deal this script again (Quill, Dec 26).
 		var allowed: Array = EXPERIMENTAL_KINDS.filter(func(k): return experimental[k[0]]).map(func(k): return k[1])
 		if dynamic_mode and not allowed.is_empty():
 			var line: Label = _label("Experimental roles allowed: " + ", ".join(PackedStringArray(allowed)), 15, UITheme.color("ink"))
 			line.name = "ExperimentalAllowed"
 			line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			title.add_sibling(line)
+			preview_box.find_child("SetupSummary", true, false).add_sibling(line)
 	reroll_btn.visible = dynamic_mode
 	preview_play.disabled = start_btn.disabled
-
-
-## The preview's heading: the script, the case number and the town size, as in "The Usual
-## Sinners #13809 (10 townsfolk)" (Michael, Dec 19). A dynamic script's name already
-## carries its number.
-static func preview_title(script_name: String, case_seed: int, town: int) -> String:
-	var numbered: String = script_name if "#" in script_name else "%s #%d" % [script_name, case_seed]
-	return "%s (%d townsfolk)" % [numbered, town]
 
 
 func _play_preview() -> void:

@@ -14,7 +14,7 @@ func _init() -> void:
 	align = "good"
 	kind = "protect"
 	tags = ["protection", "execution"]
-	desc = "Once per case, at a meeting's end, may publicly declare to die in place of the condemned. If the condemned is good, the Martyr is executed instead. Can't declare for a nomination they voted for."
+	desc = "Once per case, at a meeting's end, may publicly declare and offer to die in place of the condemned. If the condemned is good, the Martyr is executed instead. Can't declare for a nomination they voted for."
 	shape = "NIGHT_EVENT"
 	produces_readings = true
 	marked_registers = true

@@ -12,7 +12,7 @@ func _init() -> void:
 	align = "good"
 	kind = "info"
 	tags = ["ongoing_info", "evil_id"]
-	desc = "On night 2, learns three other people (living or dead): at case start, one was an ordinary townsfolk, one carried a secret, and one was a minion."
+	desc = "On Night 2, learns three people. At the start of the case, one of those people was an ordinary townsfolk, one carried a burden, and the other was a minion."
 	shape = "CHRONICLER_TRIO"
 	min_gift_day = 2
 	cannot_hold_solo_secret = true

@@ -1,0 +1,1 @@
+While Undetectable, a character cannot be seen by normal night sight or by abilities such as the [Night Watch](role:nightwatch)’s gift or the Demonologist’s [Lookout](mechanic:vigil). The [Lamplighter](role:lamplighter) still counts them among those out, and the [Monitor](role:monitor) can still learn their role. Sources: [Vindictus](role:vindictus)

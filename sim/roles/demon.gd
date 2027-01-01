@@ -7,5 +7,5 @@ func _init() -> void:
 	display_name = "Demon"
 	align = "evil"
 	kind = "evil"
-	desc = "Kills one person each night (not the night before you arrived), walking to their block to do it. Can attack someone who is already dead to fake a quiet night."
+	desc = "Each night (not Night 0), chooses a person and walks to their block. That person dies."
 	shape = "NONE"

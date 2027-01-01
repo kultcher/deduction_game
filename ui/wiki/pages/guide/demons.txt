@@ -6,7 +6,7 @@ Kills can fail, too: a [Ward](mechanic:ward) on the victim’s door or another p
 
 # Quiet nights
 
-When no one dies in the night, something stopped the kill, or none was made. Your [Ward](mechanic:ward) may have held, a [Warden](role:warden) may have guarded the right door, or a [Veteran](role:veteran) may have survived the attack. Or the [Demon](role:demon) may have visited someone already dead, to make it look that way.
+When no one dies in the night, something stopped the kill, or none was made. Your [Ward](mechanic:ward) may have held, a [Warden](role:warden) may have guarded the right door, or a [Veteran](role:veteran) may have survived the attack. Or the killer may have faked it: a [Demon](role:demon) or a [Vindictus](role:vindictus) can visit someone already dead, so that no one is killed and the town credits someone else.
 
 Some Demons have quiet nights of their own. A [Breathstealer](role:breathstealer)’s victims die a night late, so if its visit is turned away, the quiet night comes one night later. A [Hexer](role:daykiller) kills no one if it laid no hex that day, or if no good soul is left who works or idles at the place it hexed.
 

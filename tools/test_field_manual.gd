@@ -44,7 +44,7 @@ func _run() -> void:
 		var entry := pages.page("role:" + role_id)
 		var role = C.role_def(role_id)
 		var team := "Townsfolk" if role.align == "good" else ("Minion" if role.minion else "Demon")
-		if entry.get("title") != role.display_name or entry.get("description") != role.desc or entry.get("team") != team:
+		if entry.get("title") != role.display_name or entry.get("description") != preload("res://sim/script_def.gd").rules_text(role_id) or entry.get("team") != team:
 			drift.append(role_id)
 	_check(missing.is_empty(), "Every public rules term has a page: %s" % [missing])
 	_check(drift.is_empty(), "Every role page uses its definition's title, team and description: %s" % [drift])

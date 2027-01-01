@@ -48,7 +48,24 @@ const MECHANICS = [
 	# Only the marker's own phrase: an "omen" in someone's speech is just a word (Michael,
 	# Nov 29: Merrin's "I cannot carry this omen alone" linked to the burden).
 	{"id": "omen", "label": "Ill-Omened", "aliases": [{"text": "omen claimed by", "case_sensitive": true}],
-		"tooltip": "Ill-Omened: If hanged after claiming this burden, every good person is poisoned that night until the start of the next night. The evil team knows who the Ill-Omened is."},
+		"tooltip": "Ill-Omened: The holder must claim this burden when nominated. If they are executed after claiming, every good person is poisoned that night. The evil team knows who the Ill-Omened is."},
+]
+
+## The words with an exact meaning in the roles' rules text, for the script sheet alone (Michael, Jan 1: "add keyword linking/tooltips where
+## appropriate"): what matches (a pattern), the tooltip, and its page in the Diabologue. Anywhere else these are ordinary words.
+## Entranced and Undetectable are Michael's words (Jan 1); the rest follow the Diabologue's glossary.
+const SCRIPT_TERMS = [
+	{"words": "Night Walker", "page": "guide:night_walking", "tip": "Night Walker: leaves home at night to use an ability, so others may see them out."},
+	{"words": "[Nn]ight 0", "page": "guide:game_flow", "tip": "Night 0: the night before you arrive."},
+	{"words": "[Pp]oisoned", "page": "guide:poisoned", "tip": "Poisoned: a character whose ability doesn't work correctly, without them knowing."},
+	{"words": "Silenced", "page": "guide:silenced", "tip": "Silenced: unable to speak, share information, nominate or defend oneself, but still able to vote."},
+	{"words": "Entranced", "page": "guide:entranced", "tip": "Entranced: while Entranced, a character does not learn, see or remember anything. It lasts only while they answer the summons."},
+	{"words": "Undetectable", "page": "guide:undetectable", "tip": "Undetectable: while Undetectable, a character cannot be seen by normal night sight or by abilities such as the Night Watch's gift or the Demonologist's Lookout."},
+	{"words": "haunts", "page": "guide:workplaces_haunts", "tip": "Haunt: a favorite place a character frequents when not working."},
+	{"words": "traces", "page": "mechanic:trace", "tip": "Trace: something the killer left at the scene. A token names two places and a scent names three; it points at whoever frequents them."},
+	{"words": "totem", "page": "guide:searching", "tip": "Totem: you can find it by searching the place where it's hidden."},
+	{"words": "register", "page": "guide:glossary", "tip": "Register: how a character appears to a gift that reads alignment, role or Demonhood."},
+	{"words": "alignment", "page": "guide:alignments", "tip": "Alignment: whether a character is Good or Evil."},
 ]
 
 ## Mistaken (Michael, Nov 19): the honest-failure label for a reading. Its tooltip names

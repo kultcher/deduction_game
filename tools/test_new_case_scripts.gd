@@ -210,7 +210,7 @@ func _run() -> void:
 	await _frames(4)
 	preload("res://ui/main_roles.gd").open(scene)
 	await _frames()
-	check(_header(scene.roles_box) == scene.g.w.case_script.name, "the in-game script sheet opens with the script's name (%s)" % _header(scene.roles_box))
+	check(_header(scene.roles_box).begins_with(scene.g.w.case_script.name), "the in-game script sheet opens with the script's name (%s)" % _header(scene.roles_box))
 	# Start a case with Friendly chosen: the game carries it.
 	scene.new_case_screen.storyteller = "friendly"
 	scene._new_case()
