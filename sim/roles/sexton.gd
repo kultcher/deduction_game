@@ -203,10 +203,16 @@ static func _poisoned_reader(w, n) -> bool:
 		return E.poisoned_tonight(w, x.id) and C.has_role_def(role) and C.role_def(role).is_ongoing_info())
 
 
-## Whether evil `n` has told anyone of its fake toll, so the night is settled for good.
+## Whether evil `n` has told anyone of its fake toll, the player or one neighbour in private included (Codex on #1781), so the night is settled for good.
 static func _fake_told(n) -> bool:
+	var i: int = _fake_at(n)
 	return n.dialogue_memory.get("toll_told_public", false) or n.dialogue_memory.has("toll_story_told") \
-		or n.info_log.any(func(e): return str(e.get("role", "")) == "sexton" and e.get("fake", false) and e.get("shared", false))
+		or (i >= 0 and (n.info_log[i].get("shared", false) or load("res://sim/evil.gd")._lie_committed(n, i)))
+
+
+## Where `n`'s fake toll stands among its readings. -1 for none.
+static func _fake_at(n) -> int:
+	return n.info_log.find_custom(func(e): return str(e.get("role", "")) == "sexton" and e.get("fake", false))
 
 
 ## The night out a fake toll should explain: the latest that evil `n` knows it was seen on. -1 for none, before the bell
@@ -222,10 +228,13 @@ static func _walk_to_cover(w, n) -> int:
 func _settle_on(w, n, nd: int) -> void:
 	if int(n.dialogue_memory.get("fake_toll_night", -1)) == nd:
 		return
-	n.info_log = n.info_log.filter(func(e): return not (str(e.get("role", "")) == id and e.get("fake", false)))
+	var at: int = _fake_at(n)
 	n.dialogue_memory["fake_toll_night"] = nd
 	load("res://sim/evil.gd").add_late_story(w, n, id, {"entry": {"data": {"night": nd}, "text": "I tolled the church bell"},
 		"why": "somebody saw it out on night %d, so it said it was tolling the church bell" % nd}, nd)
+	# In the old one's place: what the player has been told goes by a reading's place in the list.
+	if at >= 0:
+		n.info_log[at] = n.info_log.pop_back()
 
 
 func _fake_tolled_on(n, nd: int) -> bool:

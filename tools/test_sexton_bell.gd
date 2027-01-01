@@ -11,6 +11,7 @@ const Sexton = preload("res://sim/roles/sexton.gd")
 const Evil = preload("res://sim/evil.gd")
 const Mind = preload("res://sim/mind.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const Gifts = preload("res://sim/gifts.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
 
 var checks: int = 0
@@ -104,12 +105,28 @@ func _fake() -> void:
 	g1.beliefs.append({"kind": "saw", "who": n.id, "loc": "", "block": block, "day": 1, "phase": C.NIGHT, "how": "window", "detail": "street"})
 	w.day = 3
 	n.claimed_role = "sexton"
+	# Heard of in private, it's settled too: by one neighbour, or by the player (Codex on #1781).
+	g1.told_to["town|sighting:%s:%s:1:%d:%s" % [g1.id, n.id, C.NIGHT, block]] = true
+	var free: int = Sexton._walk_to_cover(w, n)
+	var toll: Dictionary = {"day": 2, "role": "sexton", "fake": true, "data": {"night": 2}, "text": "I tolled the church bell"}
+	n.info_log.append(toll)
+	var at: int = Sexton._fake_at(n)
+	n.told_to["%s|%s" % [g1.id, Gifts.telling_key(toll)]] = true
+	var to_neighbour: int = Sexton._walk_to_cover(w, n)
+	n.told_to.erase("%s|%s" % [g1.id, Gifts.telling_key(toll)])
+	n.dialogue_memory["told_player_readings"] = {str(at): true}
+	var to_player: int = Sexton._walk_to_cover(w, n)
+	n.dialogue_memory.erase("told_player_readings")
+	check(free == 1 and to_neighbour == -1 and to_player == -1, "told to one neighbour or the player, the toll can't move (%d, %d, %d)" % [free, to_neighbour, to_player])
+	n.info_log.append({"day": 2, "role": "clerk", "data": {}, "text": "another reading"})
+	g1.told_to.erase("town|sighting:%s:%s:1:%d:%s" % [g1.id, n.id, C.NIGHT, block])
 	check(not def.uses_night_duty_alibi(w, n, 1, true), "a sighting nobody has told it of changes nothing")
 	g1.told_to["town|sighting:%s:%s:1:%d:%s" % [g1.id, n.id, C.NIGHT, block]] = true
 	check(def.uses_night_duty_alibi(w, n, 1, true), "once the town has heard, the bell explains that night")
 	def.night_duty_alibi(w, n, 1, true, block, Mind, C.block_name)
 	var fakes: Array = n.info_log.filter(func(e): return str(e.get("role", "")) == "sexton" and e.get("fake", false))
 	check(int(n.dialogue_memory.fake_toll_night) == 1 and fakes.size() == 1 and int(fakes[0].day) == 1 and int(fakes[0].data.night) == 1, "its one toll moves to that night")
+	check(Sexton._fake_at(n) == at and str(n.info_log[-1].role) == "clerk", "and keeps its place among its readings")
 	check(not def.uses_night_duty_alibi(w, n, 2, true), "and no longer explains the other")
 	n.history[w.time_key(2, C.NIGHT)] = "night:" + block
 	g1.told_to["town|sighting:%s:%s:2:%d:%s" % [g1.id, n.id, C.NIGHT, block]] = true
