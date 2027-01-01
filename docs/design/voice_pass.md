@@ -10,9 +10,10 @@ re-baselines down.
 | Isobel | **Approved** (Michael, Dec 28), on the branch |
 | Odette | **Approved** (Michael, Dec 29), on the branch |
 | Agnes, Edda, Greta, Lian, Nisha | **Talk through a more distinctive voice with Michael first,** before drafting anything (Michael, Dec 28) |
-| Kiran | **Approved** (Michael, Dec 29), on the branch `claude/voice-pass-2` |
-| Finnegan | **Approved** (Michael, Dec 31), on the branch `claude/voice-pass-2` |
-| Bartholomew, Constance, Howell, Jory, Merritt | To come |
+| Kiran | **Approved** (Michael, Dec 29), in the game |
+| Finnegan | **Approved** (Michael, Dec 31), in the game |
+| Bartholomew | **Approved** (Michael, Jan 1), on the branch `claude/voice-pass-3` |
+| Constance, Howell, Jory, Merritt | To come |
 
 **How far to go, from what he kept and changed in Desmond:** a chatty line with character stays, and a new one can join it as another wording. A modern
 manner of speaking is fine; modern thinking isn't (`docs/DIALOGUE_DESIGN.md`, section 2, principle 9).
@@ -223,6 +224,27 @@ His line about the price of bread waits for the gossip change below.
 | No curtain call for poor {victim}... a dear friend gone in the dark. Help me see this fiend unmasked. | I had a story saved up for {victim}. I'd been looking forward to telling it. Ask me what you came to ask. |
 | A grim dawn after losing {victim}. Even my spirits are hard-pressed to find a light note this morning. | {victim}'s dead. I've a story for most mornings, but not for this one. |
 | Watching {executed} take that final drop... a heavy chapter for this town. Where does our inquiry turn? | We hanged {executed}. I've told a great many stories with a hanging in them. It's another thing when you knew them. |
+
+## Bartholomew (approved)
+
+Settled by Michael on Jan 1. He was in good shape: only lines nearly the same in every voice, and replies to cases too long, stiff or modern for him, changed.
+
+| Before | Now |
+|---|---|
+| Can't put my finger on it, but something's off about {subject}. | Something's wrong with {subject}. Couldn't tell you what. |
+| I have my doubts about {subject}. | {subject}. Not sure of them. I'd like to be. |
+| You're grasping at straws, and I'm running out of patience. | That's a guess. I don't answer guesses. |
+| Doesn't change my read on {target}. | Doesn't change my mind about {target}. |
+| Points away from that read on {target}. Points more at {rival}, if you ask me. | Doesn't bear you out on {target}. Points more at {rival}. |
+| Facts supplied cut against that read on {target}. | What you've brought cuts the other way on {target}. |
+| Only works if I buy your extra assumptions first. | Only works if I take the rest on faith. I don't. |
+| {subject} seen elsewhere {when} cuts against them being that killer. | {subject} was seen elsewhere {when}. Makes it hard for them to be that killer. |
+| Gives cause to watch closely, aye, even caught out of bed. Still circumstantial, not proof of evil. | Worth watching them. But caught out of bed isn't proof of evil. |
+| With the hard facts behind it, the ugly business around {target} is tough to shrug off. | On its own, I'd shrug it off. With the rest, I can't. Looks bad for {target}. |
+| Moves me a bit on {target}, mind, though my gut still says {demon} is the Demon and {accomplice} is evil too. | Moves me a bit on {target}. My gut still says {demon}'s the Demon, and {accomplice} is evil too. |
+| Moves me a bit on {target}, mind, though my gut still says {demon} is the Demon. | Moves me a bit on {target}. My gut still says {demon}'s the Demon. |
+| Still most suspicious {demon} is the Demon, with {accomplice} likely evil too. | I'd still say {demon}'s the Demon. {accomplice}'s likely evil too. |
+| Still most suspicious {demon} is the Demon. | I'd still say {demon}'s the Demon. |
 
 ## About everyone
 
