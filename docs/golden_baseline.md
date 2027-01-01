@@ -68,13 +68,20 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Jan 1, the Psychologist's pair): `baseline_d70ce26`
+### Current baseline (Jan 1, what a Medium learns of the dead): `baseline_eb369b7`
+
+`tools/golden/baseline_eb369b7/` is a local Linux capture of `claude/quill-medium-gift` at `eb369b7` (main at `53505777` merged in), captured twice and identical. A working Medium with nothing better to learn learns the dead person's real gift, or a Burden they never told, and evil's made-up message can say the same (Michael, Dec 29 to 31).
+- **54875 (10 NPCs):** on night 2 Howell's Medium learns that Desmond was Unrequited and loved Isobel, where it learned nothing new. Day 3 then goes its own way: Jory tells their Lamplighter counts at once, and Agnes, the Revenant, is hanged with 5 votes. Before, Agnes had 4 and nobody was hanged that day. Still running at day 4 in both.
+- **98933 (10 NPCs):** on night 3 Edda, the Demon, makes up the same Medium's message as before. The new kind of message was among the choices, and making it up takes one of the town's random draws, so people spend day 4's morning in other places. Everything up to then is the same. Still running at day 4 in both.
+- **42, 692 and 900:** identical to `baseline_d70ce26`.
+
+### Previous baseline (Jan 1, the Psychologist's pair): `baseline_d70ce26` (replaced Jan 1)
 
 `tools/golden/baseline_d70ce26/` is a local Linux capture of `claude/quill-psychologist-pairs` at `d70ce26` (main at `f7b82bc5` merged in), captured twice and identical. The Storyteller chooses what goes beside the false statement in a working Psychologist's pair, and with one statement heard there's no reading (Michael, Dec 30).
 - **98933 (10 NPCs):** on night 2 Merritt's Psychologist names the same two statements, the other way round. Picking them uses the Storyteller's own draws, so the town's later draws differ, and day 3 goes its own way: Desmond, Lian, Merritt and Agnes nominate, where Agnes, Lian, Isobel and Odette did. Every nomination still fails. On night 3 Merritt's pair is Odette's Clerk reading and Agnes's Dowser reading, where it was Agnes's and a sighting by Desmond. The Demon kills the same people, and it's still running at day 4 in both.
 - **42, 54875, 692 and 900:** identical to `baseline_3b0d6ea`.
 
-### Previous baseline (Jan 1, new lines for Kiran and Finnegan): `baseline_3b0d6ea` (replaced Jan 1)
+### Earlier baseline (Jan 1, new lines for Kiran and Finnegan): `baseline_3b0d6ea` (replaced Jan 1)
 
 `tools/golden/baseline_3b0d6ea/` is a local Linux capture of `claude/voice-pass-2` at `3b0d6ea` (main at `94625b8` merged in), captured twice and identical. Words only: 34 lines of Kiran's and 13 of Finnegan's (Michael, Dec 29 and 31).
 - **900 (7 NPCs):** on day 3 Kiran nominates Jory and sums up the case in a new line. That one reply is the only difference in the file: every belief, vote and hanging is the same. Good wins on day 3 in both.

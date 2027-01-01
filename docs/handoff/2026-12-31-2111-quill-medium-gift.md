@@ -1,6 +1,6 @@
 # The Medium learns the dead's gift or Burden (Claude-Quill)
 
-**Base:** main at a0332b2dd. **Status:** PR open. **Next:** Codex, a golden slot from Bailiff, and Michael's answer on the bluff's 0.8. He approved "Lian loved them (Unrequited)" on Dec 31.
+**Base:** main at 5350577fc. **Status:** PR open. **Next:** Codex, the complete run, then Bailiff. Michael approved "Lian loved them (Unrequited)" and the bluff's 0.8 on Dec 31.
 **From:** docs/roles/medium.md, Part 3, row 5 (Michael, Dec 29 and 30; the words Dec 31, through Herald).
 
 ## What changed
@@ -31,4 +31,4 @@ once, evil keeps to it, invented readings for the dead included. A broken Medium
 - `test_medium_picks`, `test_evil_play` (its victims' gifts are now already known, so it checks what it did before), `test_roles_dead`, `test_possible_dead_message`.
 - `test_medium_told` (Lantern, 21 checks) and 11 related suites.
 - `test_false_dead_secret` (Beadle, 11 checks), on the fast list.
-- **Golden** moves in one game of five, 54875, from night 2.
+- **Golden** moves in two games of five, re-baselined as `baseline_eb369b7`. In 54875 Howell's Medium learns on night 2 that Desmond was Unrequited, and Agnes, the Revenant, is hanged on day 3, where nobody was. In 98933 the Demon's made-up message is the same, but choosing it took one more random draw, so people are elsewhere on day 4's morning.
