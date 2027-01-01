@@ -222,7 +222,12 @@ static func _cause_phrase(w, listener_id: String, card: Dictionary) -> String:
 			if str(card.get("relay_source", "")) != "":
 				return "what %s passed on" % ("I" if str(card.relay_source) == listener_id else str(name_of.call(str(card.relay_source))))
 			return "%s %s reading" % [whose.call(teller), C.role_name(str(card.role))]
-		"sighting":
+		"town_hall":
+			return "the Town Hall's record"
+		"sighting", "coverage":
+			# A Lookout by its place, not by whom it saw: who stayed in can be what counted (Michael, Jan 1; playtest 54238).
+			if teller == "player" and (card.kind == "coverage" or card.get("complete", false)) and str(card.get("block", "")) != "":
+				return ("your lookout on %s %s" % [C.block_name(str(card.block)), when]).strip_edges()
 			var seen: Array = card.get("subjects", [card.get("subject", "")]).map(func(p): return name_of.call(str(p)))
 			return ("%s sighting of %s %s" % [whose.call(teller), " and ".join(PackedStringArray(seen)), when]).strip_edges()
 		"alibi":
