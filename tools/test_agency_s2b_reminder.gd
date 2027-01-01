@@ -19,13 +19,10 @@
 ## Measured for each good listener holding every cited card at the reminder: suspicion of the
 ## target and the projected vote margin before and after; listeners starting 0.05-0.15 below the
 ## line are reported in full.
-##   today: a pure reminder moves about nothing (each holder's shift within 0.03; a case whose
-##   badge decayed can nudge someone back a little: -0.023 on seed 100010), unless the case's own
-##   cards lean away from its target for that holder, as under the lift below: presenting it again
-##   restores what that push has lost to its fade, and lowers them by no more than that (in log-odds:
-##   the push after the reminder less the first telling's push just before it, within 0.05). A
-##   reminder counted afresh on top of the first telling fails. Seed 100014 day 2, lian: push -0.64, shift -0.039, once #1209 changed
-##   that deal's day-2 meeting (Dec 22)
+##   today: a pure reminder moves about nothing (each holder's shift within 0.03; a case whose badge decayed can nudge someone back a little: -0.023 on
+##   seed 100010), or else it restores what the case's own push on them has lost to its fade, up or down: it goes the same way, and no further (in
+##   log-odds: the push after the reminder less the first telling's push just before it, within 0.05). A reminder counted afresh on top of the first
+##   telling fails. Seed 100014 day 2, lian: push -0.64, shift -0.039, once #1209 changed that deal's day-2 meeting (Dec 22). Falls only until Jan 1.
 ##   under the lift: no holder moves backward (shift >= -0.005) unless the case's own cards, as
 ##   that holder weighs them, lean away from its target (its stored push on the target is below
 ##   zero; Lantern, Dec 19). Presenting it again restores that push from its fade, so such a
@@ -141,6 +138,9 @@ func _copy(seed_v: int, day: int) -> bool:
 	for l in holders:
 		faded[l] = _case_push(g, l, first.num, c.target)
 		dimmed[l] = _cited_lean(g, l, ids, c.target)
+	var was: Dictionary = {}  # each holder's chance that the target is evil, as the judge has it
+	for l in holders:
+		was[l] = _chance(g, l, c.target)
 	var r: Dictionary = S.present(g, again.num, c.target, holders)
 	print("  seed %d, reminder on day %d: target %s, badge %s on day 1, %s now; %d listeners hold every card" % [seed_v, day, c.target, badge1, badge, holders.size()])
 	var t: Array = near.get(day, [0, 0])
@@ -160,19 +160,18 @@ func _copy(seed_v: int, day: int) -> bool:
 			elif _cited_lean(g, l, ids, c.target) < float(dimmed[l]) and row.shift < -0.005:
 				# A cited card is weighed with others that clear the target, and hearing it again brings all of that back to mind.
 				var fresh: float = _cited_lean(g, l, ids, c.target) - float(dimmed[l]) + push - float(faded[l])
-				var went: float = _log_odds(row.susp_after) - _log_odds(row.susp_before)
+				var went: float = _log_odds(_chance(g, l, c.target)) - _log_odds(was[l])
 				print("    %s: the cited cards, back in mind, weigh %+.3f more on %s with the case's push; shift %+.4f, %+.3f in log-odds" % [l, fresh, c.target, row.shift, went])
 				check(went >= fresh - 0.05, "seed %d day %d: a reminder moves %s back no more than what it brings back to mind (%+.3f vs %+.3f)" % [seed_v, day, l, went, fresh])
 			else:
 				check(row.shift >= -0.005, "seed %d day %d: %s doesn't move backward (%+.4f; case push %+.3f)" % [seed_v, day, l, row.shift, push])
-		elif push < 0.0 and row.shift < -0.03:
-			# The cards lean away from the target for this holder (Lantern's Dec 19 rule, in today's arm).
-			var moved: float = _log_odds(row.susp_after) - _log_odds(row.susp_before)
+		elif absf(row.shift) > 0.03:
+			# Presenting it again restores what the case's push on them has lost to its fade, either way, and no more (Lantern's Dec 19 rule, in
+			# today's arm; for a rise too since Jan 1, on #1771: seed 100034 day 3, odette, +0.26 of +0.32).
+			var moved: float = _log_odds(_chance(g, l, c.target)) - _log_odds(was[l])
 			var restored: float = push - float(faded[l])
 			print("    %s: the case's own push on %s is %+.3f for them, %+.3f before the reminder; shift %+.4f, %+.3f in log-odds" % [l, c.target, push, faded[l], row.shift, moved])
-			check(moved >= restored - 0.05, "seed %d day %d: a reminder moves %s back no more than the push it restores (%+.3f vs %+.3f)" % [seed_v, day, l, moved, restored])
-		else:
-			check(absf(row.shift) <= 0.03, "seed %d day %d: a pure reminder moves %s about nothing (%+.4f)" % [seed_v, day, l, row.shift])
+			check(moved * restored > 0.0 and absf(moved) <= absf(restored) + 0.05, "seed %d day %d: a reminder moves %s no more than the push it restores, and the same way (%+.3f vs %+.3f)" % [seed_v, day, l, moved, restored])
 	near[day] = t
 	return true
 
@@ -181,6 +180,11 @@ func _copy(seed_v: int, day: int) -> bool:
 func _cited_lean(g, lid: String, ids: Array, target: String) -> float:
 	var cx: Dictionary = g._workshop_evaluations.get(lid + ":good", {}).get("proposal", {}).get("connections", {})
 	return cx.get("items", []).filter(func(it): return it.cards.any(func(id): return id in ids)).reduce(func(sum, it): return sum + float(it.lean.get(target, 0.0)), 0.0)
+
+
+## How likely `lid` holds it that `target` is evil, by the judge. Suspicion itself is a score counted up from where they started, not a chance (Lantern, on #1771).
+func _chance(g, lid: String, target: String) -> float:
+	return float(g._workshop_evaluations.get(lid + ":good", {}).get("proposal", {}).get("connections", {}).get("posterior", {}).get(target, 0.0))
 
 
 static func _log_odds(p: float) -> float:
