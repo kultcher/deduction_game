@@ -74,7 +74,7 @@ func _read(role: String, data: Dictionary, day: int = 1) -> Dictionary:
 
 func _usual_days() -> void:
 	var w = _town()
-	for c in [["surveyor", 1, 0.6, 0.85], ["archivist", 1, 0.45, 0.75], ["clerk", 1, 0.15, 0.45], ["clerk", 2, 0.65, 0.95], ["rumormonger", 2, 0.35, 0.65], ["confessor", 2, 0.0, 0.2], ["confessor", 3, 0.35, 0.65], ["registrar", 3, 0.35, 0.65],
+	for c in [["surveyor", 1, 0.6, 0.85], ["archivist", 1, 0.45, 0.75], ["clerk", 1, 0.15, 0.45], ["clerk", 2, 0.65, 0.95], ["rumormonger", 2, 0.0, 0.2], ["rumormonger", 3, 0.35, 0.65], ["confessor", 2, 0.0, 0.2], ["confessor", 3, 0.35, 0.65], ["registrar", 3, 0.35, 0.65],
 			["seer", 3, 0.05, 0.3], ["seer", 4, 0.6, 0.9], ["warden", 3, 0.0, 0.2], ["veteran", 4, 0.0, 0.1]]:
 		var n = _holder(w, c[0])
 		var by: float = _by(w, n, c[0], c[1])

@@ -48,11 +48,13 @@ The Gainsayer starts knowing three facts, learned together on the first night:
 
 ## Holding back
 
-**It sometimes keeps the burden fact back, and tells it later** (Michael). When it does, it says it's keeping
+**About 2 in 3 keep the burden fact back, and tell it later** (Michael, Dec 31; it was 1 in 3). When it does, it says it's keeping
 something, or the late fact would look made up on the spot (Beadle's suggestion, adopted).
 
-**It tells the kept fact when** (Beadle's triggers, adopted):
+**It tells the kept fact when** (Beadle's triggers, adopted; Michael, Dec 31):
 - someone claims that burden, or a Rumormonger's shared pair names it;
+- someone claims a different burden, or a Rumormonger names one: there's only one in a case, so the fact bears them out;
+- it's about day 3, a day sooner in a seven-person town;
 - it's nominated, or asked for it outright;
 - four or fewer are alive;
 - in its last words.
@@ -108,7 +110,7 @@ It doesn't, and the player can't ask it to.
 
 ## Hiding and revealing
 
-**When it reveals (Michael, Dec 29):** About day 1 for its Demon and Minion facts. It holds its Burden fact as a counterclaim until about day 3. See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd`.
+**When it reveals (Michael, Dec 29):** About day 1 for its Demon and Minion facts. About 2 in 3 hold the Burden fact until about day 3, or until it's relevant (Michael, Dec 31). See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd`.
 
 It comes out early, usually at the first meeting or two. Someone private or calm under pressure takes longer
 (Beadle).
@@ -204,7 +206,7 @@ Read from the code on `claude/excisor`, Dec 24.
 3. **Broken, leaning evil:** the burden and Minion facts are drawn first, each going the lean's way at `LEAN_SHARE`
    (65%); then the person: a good soul (not the frame) 25% of the time when a truth is allowed; otherwise the Demon
    when a lie is needed, a Minion when a truth is, and either when both are allowed.
-4. **Holding back:** with the burden and another fact to tell, it keeps the burden back 35% of the time
+4. **Holding back:** with the burden and another fact to tell, it keeps the burden back 67% of the time
    (`hold_back_chance`). The kept fact waits in `dialogue_memory["gainsayer_held"]`, in no reading at all, so no way
    of sharing a reading can let it out early. Its reading says "There's a third thing. I'm keeping it for now".
 
@@ -218,10 +220,13 @@ soul named 24%; Friendly, a good soul cleared 84% of the time against an even 71
   `on_bluff_public` for a bluffer).
 - **Asked outright** (the podium, a Call on, or the player asking again in private), **defending itself, and in its last words,** it's told there and
   then (`tell_kept`), if the town, or the player, has heard there's a third thing.
+- **What the town has said that bears on it** is `sim/burden_relevance.gd`. If it comes up after the Gainsayer has spoken at a meeting, it speaks up again.
 - **If nobody has heard the first two yet,** it joins them and all three are told at once.
 - **Otherwise it becomes a reading of its own** from the first night (`release_held`): "There was a third thing. I learned that nobody is Marked". It can
   be told in private to someone who heard the first two (`Gifts.telling_key`).
 - **A bluffer who takes another gift** drops it (`drop_kept`).
+
+*Measured with nobody playing, a Gainsayer in every town, 40 games at each size (Jan 1):* at ten people 28 kept it back: 5 told it on day 1, 7 on day 2, 10 on day 3, and 6 died with it. At seven, 24 did: 9, then 8 on day 2, and 7 died with it.
 
 ## Against someone who claims that burden
 
@@ -267,7 +272,8 @@ soul named 24%; Friendly, a good soul cleared 84% of the time against an even 71
 | Constant | Value | What it does |
 |---|---|---|
 | `Roles.GAINSAYER.friendly_weight` | 2.0 | Friendly's favoured options, against 1.0 for the rest (Michael, Dec 25, to start) |
-| `Roles.GAINSAYER.hold_back_chance` | 0.35 | How often it keeps the burden back (Michael, Dec 25, to start) |
+| `Roles.GAINSAYER.hold_back_chance` | 0.67 | How often it keeps the burden back ("Make it ~2 in 3", Michael, Dec 31) |
+| `Roles.GAINSAYER.kept_until_day` | 3 | The day it tells a burden fact it kept, if nothing has brought it out sooner |
 | `Roles.GAINSAYER.bluff_demon_share`, `bluff_mate_share` | 0.2, 0.1 | The bluff's person (Michael, Dec 25, to start) |
 | `Roles.GAINSAYER.bluff_omen_share` | 0.5 | A bluffer saying "nobody is Ill-Omened" when it's on the script but not in play (Michael, Dec 25) |
 | `Roles.GAINSAYER.bluff_delusional_share` | 0.5 | A guessing bluffer naming Delusional (Beadle, adopted) |

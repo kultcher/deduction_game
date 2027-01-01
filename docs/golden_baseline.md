@@ -68,14 +68,23 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Jan 1, the Sexton saves its bell): `baseline_0574e1b`
+### Current baseline (Jan 1, a kept Burden fact or rumour): `baseline_e0f9a04`
+
+`tools/golden/baseline_e0f9a04/` is a local Linux capture of `claude/beadle-burden-timing` at `e0f9a04` (#1781's head `5aeed2980` merged in), captured twice and identical. A Gainsayer's Burden fact and a Rumormonger's reading come out at about Day 3, or as soon as they'd contradict or support something the town has heard (Michael, Dec 31 and Jan 1). Good wins three of the five by the end of day 3, where it won none; five games are too few to say more.
+- **900 (7 NPCs):** nominations start on day 1. Kiran, the Changeling, hangs on day 2 with 4 votes, where it was day 3 with 3, and Constance, the Demon, on day 3 with 3, so good wins.
+- **54875 (10 NPCs):** Isobel, the Changeling, hangs on day 2 with 7 votes, as before. On day 3 Constance, the Rumormonger, nominates Jory, the Demon, who hangs with 4, so good wins. It was still running at day 4.
+- **98933 (10 NPCs):** nobody hangs on day 2, where Agnes, the Poisoner, did. On day 3 Edda, the Demon, hangs with 5 votes, where Desmond, the Changeling, did, so good wins. Nisha dies on the first night and Lian on the second, where it was Lian and then Bartholomew.
+- **692 (10 NPCs):** Merritt hangs on day 1 with 9 votes, as before. Nobody hangs on day 3, where Constance, the Poisoner, did. Still running at day 4 in both.
+- **42 (7 NPCs):** identical to `baseline_0574e1b`.
+
+### Previous baseline (Jan 1, the Sexton saves its bell): `baseline_0574e1b` (replaced Jan 1)
 
 `tools/golden/baseline_0574e1b/` is a local Linux capture of `claude/verger-sexton` at `0574e1b` (main at `0bf1b68b7` and #1769 merged in), captured twice and identical. A clever Sexton waits for a night that matters, evil's fake toll explains a walk or covers a poisoned reading, and the town doubts a silent Sexton later (Michael, Dec 31 and Jan 1).
 - **98933 (10 NPCs):** Lian, the Sexton, no longer rings on the first night, and the Demon kills them that night, where it killed Bartholomew. On day 2 Agnes, the Poisoner, hangs with 5 votes, where Isobel, who is good, did. On day 3 Desmond, the Changeling, hangs with 4, where Edda, the Demon, did and good won. Still running at day 4.
 - **692 (10 NPCs):** small changes in what people believe at the start of day 4. Every word, vote and death is the same.
 - **42, 900 (7 NPCs) and 54875 (10 NPCs):** identical to `baseline_1570ded`.
 
-### Previous baseline (Jan 1, when each gift comes out): `baseline_1570ded` (replaced Jan 1)
+### Earlier baseline (Jan 1, when each gift comes out): `baseline_1570ded` (replaced Jan 1)
 
 `tools/golden/baseline_1570ded/` is a local Linux capture of `claude/beadle-reveal-timing` at `1570ded` (main at `1d6da5c6` merged in), captured twice and identical. Each gift now has its usual day for coming out before the town, and people need to tell somebody by then (Michael, Dec 29 to 31). That changes whom people talk to from day 1, so all five games go their own way from there.
 - **42 (7 NPCs):** two claim on day 1, where three did, and four by day 3, where six had. On day 3 Finnegan, who is good, hangs with 4 votes, where Merritt, the Demon, hanged with 3 and good won. Desmond, Kiran and Agnes die in the night, where Agnes and Nisha did. Still running at day 4.

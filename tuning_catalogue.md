@@ -539,7 +539,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `USUAL_DAY` | `{ "archivist": 0.75, "surveyor": 0.5, "gainsayer": 0.5, "clerk": 1.25, "rumor...` | The day by which someone of middling traits, under no pressure, is about as likely as not to have claimed. "At the earliest" is half a day on. Below 1 is a gift that comes out at the first chance it gets. Everyone is asked two or three times a meeting: in turn, when something said stirs them, and once more if it's been quiet. | `sim/reveal_timing.gd` |
+| `USUAL_DAY` | `{ "archivist": 0.75, "surveyor": 0.5, "gainsayer": 0.5, "clerk": 1.25, "monit...` | The day by which someone of middling traits, under no pressure, is about as likely as not to have claimed. "At the earliest" is half a day on. Below 1 is a gift that comes out at the first chance it gets. Everyone is asked two or three times a meeting: in turn, when something said stirs them, and once more if it's been quiet. | `sim/reveal_timing.gd` |
 | `WAITS` | `["coroner", "sexton", "chronicler", "gravedigger", "medium", "magistrate", "p...` | Gifts that aren't volunteered before they've fired. | `sim/reveal_timing.gd` |
 | `ONCE_FIRED` | `{"chronicler": 0.3, "sexton": 0.3, "magistrate": 0.3, "psychologist": 0.3, "c...` | Of those, the ones that come out once they have, whatever the day, and how ready they then are; the Coroner at once. | `sim/reveal_timing.gd` |
 | `LATE` | `["warden", "martyr", "veteran"]` | Gifts that stay hidden as long as they can. | `sim/reveal_timing.gd` |
@@ -547,7 +547,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `EARLY_SLOPE` | `0.8` |  | `sim/reveal_timing.gd` |
 | `WAIT` | `0.9` | How far a gift that hasn't fired holds its owner back, with no pressure: about 1 in 50 at a meeting. Full pressure or a nomination takes it all away. | `sim/reveal_timing.gd` |
 | `KEY_READING` | `0.8` | A key reading: worth about a day. | `sim/reveal_timing.gd` |
-| `CLERK_CONFIRMED` | `3.0` | A Clerk whose pair has settled itself always comes out. | `sim/reveal_timing.gd` |
+| `CLERK_CONFIRMED` | `3.0` | A Clerk whose pair has settled itself always comes out, as does a Rumormonger once something said bears on its reading (Michael, Dec 31). | `sim/reveal_timing.gd` |
 | `PATIENCE` | `0.5` | Before the usual day, how much Insight and Composure count: one both dull and easily rattled (0.2 each) is about three-quarters of a day sooner, and one both sharp and calm (0.8 each) as much later. | `sim/reveal_timing.gd` |
 | `COST_PER_DAY` | `0.4` | What coming out costs at an accusation, a nomination or the podium, for each day still to go: at most what a gift that keeps giving cost on the first day before. Half a day keeps a Seer in a seven-person town quiet about a "no" on a spent Clerk (docs/meeting_flow_plan.md, M2c). | `sim/reveal_timing.gd` |
 | `COST_MAX` | `0.4` |  | `sim/reveal_timing.gd` |
@@ -735,7 +735,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `TEAMMATE_VALUE_REVENANT_CURSE` | `0.25` | a Revenant with its curse ready: let it hang | `sim/evil.gd` |
 | `PUBLIC_HOSTILITY_VOTE_WEIGHT` | `0.5` |  | `sim/evil.gd` |
 | `PUBLIC_HOSTILITY_CAP` | `2.5` |  | `sim/evil.gd` |
-| `INTEL_THREAT_CAP` | `3.0` |  | `sim/evil.gd` |
+| `INTEL_THREAT_CAP` | `3.0` |  | `sim/evil.gd`, `tools/_probe_fq.gd` |
 | `SCAPEGOAT_WALKER_BONUS` | `1.0` |  | `sim/evil.gd` |
 | `SCAPEGOAT_DISTRUST_CUTOFF` | `0.4` |  | `sim/evil.gd` |
 | `SCAPEGOAT_DISTRUST_BONUS` | `0.5` |  | `sim/evil.gd` |
@@ -835,7 +835,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `DEAD_INVENTION_KNOWN_MINION` | `2.0` |  | `sim/evil.gd` |
 | `WATCH_BLUFF_AT_KILL` | `0.5` | Where an evil soul bluffing the Night Watch says it watched, on a night with a kill (Michael, Dec 22; Evil.watches_the_kill): the chance it's the murder block, with the Demon frame seen there, rather than the frame's home block. "More or less alternate": the murder is the stronger lie, but too obvious every time. | `sim/evil.gd` |
 | `FAKE_QUIET_CHANCE` | `0.4` | A faked quiet night (Michael, Dec 22; smarter evil 3.4; Evil.fake_quiet_target): the chance the Demon gives up its kill, on a night when an evil soul's Warden or Veteran bluff could use it. Raised from 0.2 (Michael, Dec 21): few nights qualify, and 0.4 shows it in about 1 game in 13. | `sim/evil.gd` |
-| `FAKE_QUIET_MIN_ALIVE` | `5` | Alive at nightfall, at least, for the Demon to give up its kill (approved with the design). | `sim/evil.gd` |
+| `FAKE_QUIET_MIN_ALIVE` | `5` | Alive at nightfall, at least, for the Demon to give up its kill (approved with the design). | `sim/evil.gd`, `tools/_probe_fq.gd` |
 | `FULL_PUSH_ALIVE` | `5` | The Demon frame gets the full push at this many alive or fewer (Michael, Dec 11), where a made-up Seer already frames every night (roles/seer.gd). | `sim/evil_frames.gd` |
 | `CORONER_BLUFF_TELLS_CHANCE` | `0.65` | An evil Coroner bluff the morning after a death: how often it says the dead were whom it chose when the list has no use to evil (always when it has), and how often it calls a good person who was hanged evil (Michael, Dec 26). | `sim/roles/coroner.gd` |
 | `CORONER_BLUFF_CALLS_EVIL_CHANCE` | `0.5` |  | `sim/roles/coroner.gd` |
