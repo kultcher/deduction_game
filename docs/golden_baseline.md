@@ -68,13 +68,20 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Jan 1, what a Medium learns of the dead): `baseline_d35c3af`
+### Current baseline (Jan 1, evil's Psychologist): `baseline_817eaa9`
+
+`tools/golden/baseline_817eaa9/` is a local Linux capture of `claude/verger-psychologist-bluff` at `817eaa9` (main at `375ed72d` merged in), captured twice and identical. Evil's fake Psychologist gives up a teammate already lost, sets its scapegoat's words beside those of whoever the town talks against least, and seldom swears nobody lied (Michael, Dec 30 and 31).
+- **42 (7 NPCs):** on day 1 Isobel, the Poisoner, still casts doubt on Finnegan's Surveyor reading, but beside Kiran's words where it was Finnegan's own. Day 2 then goes another way: Merritt, the Demon, is nominated and gets 3 votes, and nobody hangs, where Finnegan, who is good, hanged with 4. On day 3 Merritt hangs with 3 votes of 5 and good wins. The earlier game was still running at day 4. Agnes and Nisha die in the night in both.
+- **54875 (10 NPCs):** evil's Psychologist says the same as before, but picks it with different random draws, so people meet elsewhere on day 2. Isobel hangs with the same 7 votes, nominated by Odette where it was Constance, and Agnes with the same 5, nominated by Greta where it was Howell. On night 3 the Demon kills Greta, where it killed Edda. Still running at day 4 in both.
+- **692, 900 and 98933:** identical to `baseline_d35c3af`.
+
+### Previous baseline (Jan 1, what a Medium learns of the dead): `baseline_d35c3af` (replaced Jan 1)
 
 `tools/golden/baseline_d35c3af/` is a local Linux capture of `claude/quill-medium-gift` at `d35c3af` (main at `ad6423706` merged in), captured twice and identical. A working Medium with nothing better to learn learns the dead person's real gift, or a Burden they never told, and evil's made-up message can say the same (Michael, Dec 29 to 31).
 - **54875 (10 NPCs):** on night 2 Howell's Medium learns that Desmond was Unrequited and loved Isobel, where it learned nothing new, and tells the town on day 3. Howell then nominates Agnes, the Revenant, where it was Greta, and Agnes hangs with 5 votes, where nobody hanged that day. Their curse turns one of those who voted for it, and the Demon kills Edda that night, where it killed Lian. Still running at day 4 in both.
 - **42, 692, 900 and 98933:** identical to `baseline_c8805d6`.
 
-### Previous baseline (Jan 1, a Medium's claim is kept): `baseline_c8805d6` (replaced Jan 1)
+### Earlier baseline (Jan 1, a Medium's claim is kept): `baseline_c8805d6` (replaced Jan 1)
 
 `tools/golden/baseline_c8805d6/` is a local Linux capture of `claude/medium-claim-kept` at `c8805d6` (main at `591b1dc7` and #1776 merged in), captured twice and identical. Someone told a reading keeps the gift claim they'd heard beside it, where the reading used to take its place (playtest 54238). That starts before day 1, since friends may already know both, so 54875 and 98933 differ from the first record.
 - **54875 (10 NPCs):** suspicion moves by under 2 points up to day 2, when Howell now speaks up for Edda's reading against Isobel, who hangs with the same 7 votes. The Demon then kills Odette where it killed Lian, and Day 3's nominations differ with it: nobody hangs in either. Lian dies on night 3, where Howell did. Still running at day 4.
