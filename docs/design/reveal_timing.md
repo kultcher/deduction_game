@@ -40,7 +40,7 @@
 | **Confessor** | ~Day 3 | | |
 | **Coroner** | Once its person dies, at once | | Doesn't volunteer it while they're alive |
 | **Diviner** | ~Day 3 | Several "yes" readings | |
-| **Gainsayer** | ~Day 1, for its Demon and Minion facts. Its Burden fact, ~day 3 | The Burden fact, as soon as it's relevant (Michael, Dec 31) | Holds its Burden fact as a counterclaim until then |
+| **Gainsayer** | ~Day 1, for its Demon and Minion facts. Its Burden fact, ~day 3 | The Burden fact, as soon as it's relevant (Michael, Dec 31) | About 2 in 3 hold the Burden fact as a counterclaim until then |
 | **Gravedigger** | ~Day 3 | A surprising result, such as someone the town was sure was evil reading as good | Doesn't volunteer it before it has read a hanging |
 | **Lamplighter** | ~Day 3 | Night sightings will probably press it into it | |
 | **Magistrate** | Once it has a reading | | Doesn't volunteer it before then |
@@ -57,7 +57,11 @@
 | **Veteran** | As late as possible, or it baits | Surviving an attack: it always comes out at the next meeting (Michael, Dec 31). *Built separately, see below* | |
 | **Warden** | Day 3 at the earliest | | Prefers to stay hidden longer |
 
-**"Relevant"** is Michael's word (Dec 31) for when the fact or reading would contradict or support something. Whichever comes first, that or about day 3, brings it out. What counts as relevant isn't settled; Beadle will propose it. Not built.
+**"Relevant"** is Michael's word (Dec 31) for when the fact or reading would contradict or support something. Whichever comes first, that or about day 3, brings it out. Not built.
+- **The Gainsayer's Burden fact** (settled, Michael, Dec 31): about 2 in 3 Gainsayers keep it back, where 1 in 3 do today. The rest tell all three facts at once. Those who keep it back tell it sooner when it:
+  - **contradicts something:** someone claims that Burden, or a Rumormonger names it;
+  - **supports something:** someone claims a different Burden, or a Rumormonger names one.
+- **The Rumormonger's reading:** what counts as relevant isn't settled yet.
 
 **The Veteran's attack is built separately** (Michael, Dec 31). Always coming out after surviving one isn't part of the timing version being measured now. It goes in Beadle's batch with the other Warden, Martyr, Sexton and Veteran changes, after the Psychologist's. See [the role](../roles/veteran.md).
 
