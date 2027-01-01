@@ -45,6 +45,7 @@ proven good or evil. Once it's shown to be true, the other statement must be the
 ## Reading a pair *(proposed)*
 
 - **At least one is false.** Both may be.
+  - On the Workshop card the player can mark one or both as false. There's no "Neither" (Michael, Dec 31): if both were true, the reading itself was false, so the player calls it Lying or Mistaken.
 - **Evil lies more than good people do,** so suspicion goes to whoever of the two seems likelier to be evil.
 - **Good people say false things too:** a poisoned or Delusional reading, a "yes" on the Seer's Red Herring, or a walk they're hiding for love or for their gift.
 - Or the Psychologist was poisoned that night, is Delusional, or is an evil bluffer.

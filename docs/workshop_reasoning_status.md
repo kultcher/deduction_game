@@ -903,6 +903,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2027-01-01 (what someone can name as their reason; Michael, Jan 1; playtest 54238):** A Town Hall record couldn't be named, so Odette gave her own reading as what turned her on
+  Greta. A Lookout was named by whom it saw, even when what counted was who stayed in. → A record and a Lookout that saw nobody can be named (`ReplyReason.NAMED_KINDS`), and a
+  Lookout is named by its place ("your lookout on the Docks last night"). Wording only: no judgement is run or changed. Golden doesn't move.
 - **2026-12-30 (two clues that clash; Michael, Dec 30; playtest 57096):** A listener moved by two cards contradicting each other said "I might have doubted one, but not the two
   together". → The reason says when the pair makes one of its tellers look worse (`ReplyReason._clash`, Lantern's test), and each voice has a line for it. Wording only: no
   judgement is run or changed. Golden doesn't move.

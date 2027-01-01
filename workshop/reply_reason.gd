@@ -162,7 +162,9 @@ static func _one_teller(view: Dictionary, ids: Array) -> bool:
 	return tellers.size() == 1
 
 
-const NAMED_KINDS = ["report", "sighting", "alibi", "claim", "secret_claim", "trace"]
+## A Town Hall record is one (Michael, Jan 1; playtest 54238: it turned Odette on Greta, and she named her own reading instead), and so is a
+## Lookout that saw nobody go out ("coverage").
+const NAMED_KINDS = ["report", "sighting", "alibi", "claim", "secret_claim", "trace", "town_hall", "coverage"]
 
 static func _can_name(card: Dictionary) -> bool:
 	return str(card.get("kind", "")) in NAMED_KINDS and not card.get("player_word", false)
