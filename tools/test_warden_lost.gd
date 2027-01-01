@@ -122,3 +122,23 @@ func _evil() -> void:
 	fit.n.history[fit.w.time_key(2, C.NIGHT)] = "home:" + fit.n.home_block
 	fit.n.warden_log["2"] = fit.friend.id
 	check(WD.losses(fit.w, fit.n).is_empty() and fit.n.warden_log["2"] == fit.friend.id, "nor once it has told of another door")
+	_late()
+
+## Under a Demon that kills the night after its visit, one person killed fits two nights. Evil is asked about each of them once.
+func _late() -> void:
+	var s: Dictionary = _deal(true)
+	s.w.case_script.demons = s.w.case_script.demons + ["breathstealer"]
+	# Somebody else was killed the night before, so that neither night is quiet. Set by hand.
+	s.other.alive = false
+	s.other.death_cause = "demon"
+	s.other.death_day = 1
+	s.w.day = 4
+	var asked: Array = []
+	s.w.decision_draw_override = func(_d, _p, _n, topic, target, _e, draw, _s2):
+		if topic == "warden_lost_door":
+			asked.append(target)
+			return 0.99
+		return draw
+	WD.losses(s.w, s.n)
+	WD.losses(s.w, s.n)
+	check(s.v.id in asked and asked.all(func(a): return asked.count(a) == 1), "where the Demon may kill late, each person killed is weighed once (%s)" % [asked])

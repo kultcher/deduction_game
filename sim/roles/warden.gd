@@ -259,8 +259,9 @@ static func _kills_late(w) -> bool:
 
 
 ## Whether evil `n` says the door it guarded on night `nd` was the victim's: 1 time in 30 (Michael, Jan 1), or owning up to it would prove a
-## Warden real. Only where that door fits where it was, never on a quiet night, and never once it has told of another door. One roll a night,
-## remembered; the draw is its own, so a night it comes to nothing changes nothing else.
+## Warden real. Only where that door fits where it was, never on a quiet night, and never once it has told of another door. One roll a night and a
+## victim, remembered, or under a Demon that kills late the same victim would be weighed on two nights (Beadle on
+## #1801). The draw is its own, so a night it comes to nothing changes nothing else.
 func _claims_lost(w, n, nd: int) -> bool:
 	if n.warden_log.has(str(nd)) or nd < first_guard_night(w) or nd >= w.day or _was_quiet(w, nd):
 		return false
@@ -269,10 +270,10 @@ func _claims_lost(w, n, nd: int) -> bool:
 		return false
 	var hist: String = n.history.get(w.time_key(nd, 3), "home:" + n.home_block)
 	var block: String = hist.split(":")[1] if hist.begins_with("night:") else ""
-	var lost: Array = w.npcs.filter(func(m): return m != n and _killed_after(w, m, nd) and (block == "" or m.home_block == block))
+	var lost: Array = w.npcs.filter(func(m): return m != n and not m.id in rolled.values() and _killed_after(w, m, nd) and (block == "" or m.home_block == block))
 	if lost.is_empty():
 		return false
-	rolled[str(nd)] = true
+	rolled[str(nd)] = lost[0].id
 	var r := RandomNumberGenerator.new()
 	r.seed = hash([w.seed_value, "warden_lost_door", n.id, nd])
 	var draw: float = r.randf()
