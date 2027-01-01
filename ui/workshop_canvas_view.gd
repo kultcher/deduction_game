@@ -1054,8 +1054,10 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 		draw_string(font, badge.position + Vector2(8, 15) * zoom, "Can't be judged", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(12), Color("fbf6ea"))
 		tips.append({"rect": badge, "text": "The town can't judge this card yet, so a case that uses it can't be presented:\n" + note})
 	var y: float = 50.0
+	if lay.icon != "":
+		draw_texture_rect(CanvasSkin.tex("ui/roles/" + lay.icon, 0.05), Rect2(rect.position + Vector2(16, y - 3) * zoom, Vector2(20, 20) * zoom), false)
 	for line in lay.text:
-		_draw_named(line, rect.position + Vector2(16, y + 12) * zoom, _fs(14), ink)
+		_draw_named(line, rect.position + Vector2(16 + lay.indent, y + 12) * zoom, _fs(14), ink)
 		y += 18.0
 	tips.append({"rect": Rect2(rect.position + Vector2(0, 46) * zoom, Vector2(WIDTH, maxf(y - 46, 4)) * zoom), "text": said})
 	fields[id] = []

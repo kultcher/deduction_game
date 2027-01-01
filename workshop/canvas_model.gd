@@ -1070,6 +1070,8 @@ func title(id: String) -> String:
 		var n_cnt: int = node.get("selected_by_night", {}).keys().filter(func(k): return str(k) != TraceSolver.MARK).size()
 		return "Trace Chain (%d night%s)" % [n_cnt, "" if n_cnt == 1 else "s"]
 	var card = Solver.card_by_id(view, node.card)
+	if card.has("medium_learned"):
+		return C.role_name("medium")
 	if card.has("relay_source"):
 		return "Medium relay · " + (C.role_name(card.role) if card.get("role", "") != "" else card.kind.capitalize())
 	if card.kind == "event":

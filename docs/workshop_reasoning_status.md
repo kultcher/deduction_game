@@ -1478,6 +1478,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-31 (the Diviner is the Dowser; Michael, Dec 31):** Two gifts read the crowd by day, and the first Dowser's count could clear a whole crowd or find the whole team. → The Diviner has the Dowser's
   name and place, and the first Dowser is gone. Everything that took a Dowser's count, or its "none" as clearing someone, now takes "a Minion" or "no Minion", and a "no" leaves everyone there as likely to be the Demon.
   Cases saved with a count load with "a Minion" for one or more. `test_dowser_judge`, `test_renamed_roles`.
+- **2026-12-31 (a Medium learns what the dead person was; Michael, Dec 29 and 30):** A Medium can learn a dead person's real gift, or a Burden they never told. → The judge reads it as the Medium's own reading (`workshop/medium_told.gd`), not
+  something passed on. From a good Medium whose gift worked it's true, and says the dead person was good, so someone living who claims that gift or Burden lied. An evil Medium's says nothing, and a broken gift could have it wrong. It's read
+  beside the claims it bears on. Not read: whom an Unrequited person loved, as a reason they were seen out. `test_medium_told`.
 - **2026-12-31 (joined cards count whichever way they're drawn; Michael, Dec 31; playtest 54238):** A string drawn out of the card tied to the premise left the other card out of the case without a word, and one drawn out of a
   challenge didn't count as its grounds. → Two joined cards are both in the case if either is, a card joined to a challenge is its grounds, and a walker's claim explains the outing, whichever way the string was drawn. Cases already filed keep
   their grade; an open one drawn backwards gains the card. And the player's Lookout can contradict a sighting of someone it didn't see leave home that night, with the sighting the doubted card. It changes no grade and no answer.

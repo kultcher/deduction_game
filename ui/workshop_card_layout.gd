@@ -110,14 +110,17 @@ static func evidence_layout(m, id: String) -> Dictionary:
 	var y: float = 50.0
 	# The fewest words on the card; the full sentence is in the hover (Michael, Nov 18).
 	var fewest: String = str(card.get("short", card.get("text", "")))
-	var all_lines: Array = m._lines(fewest.left(1).to_upper() + fewest.substr(1), m.WIDTH - 32, 14)   # some start with "a Minion" or "no Minion"
+	# What a Medium learned the dead were has that gift's or Burden's icon beside it.
+	var learned: String = str(card.get("medium_learned", ""))
+	var indent: float = 26.0 if learned != "" else 0.0
+	var all_lines: Array = m._lines(fewest.left(1).to_upper() + fewest.substr(1), m.WIDTH - 32 - indent, 14)   # some start with "a Minion" or "no Minion"
 	var text_lines: Array = all_lines.slice(0, 3)
 	if node.kind != "modifier" and card.get("kind", "") == "report" and str(card.get("role", "")) == "confessor" and not card.get("duty_only", false):
 		all_lines = []   # its own lines below say it all, with the night and the place (Michael, Dec 30)
 		text_lines = []
 	if all_lines.size() > 3:
 		var last: String = text_lines[2]
-		while last != "" and m.font.get_string_size(last + " …", HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x > m.WIDTH - 32:
+		while last != "" and m.font.get_string_size(last + " …", HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x > m.WIDTH - 32 - indent:
 			last = last.substr(0, last.length() - 1).strip_edges(false, true)
 		text_lines[2] = last + " …"
 	y += text_lines.size() * 18.0 + 6.0
@@ -155,7 +158,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 				els.append({"t": "chip", "rect": Rect2(16.0, y, m.WIDTH - 32.0, 26), "text": cause[1], "on": cause_on, "disabled": false, "field": "mode:" + cause[0], "tip": cause[2]})
 				y += 32.0
 			y += 4.0
-		return {"h": y + 44.0, "els": els, "text": text_lines, "risk": REMOVE_CALL}
+		return {"h": y + 44.0, "els": els, "text": text_lines, "indent": indent, "icon": learned, "risk": REMOVE_CALL}
 	var answer: Dictionary = node.answers.get(card.get("id", ""), {})
 	var positive: Array = answer.get("positive", [])
 	var marked: Array = answer.get("marked", [])
@@ -391,7 +394,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 						"tip": "Direct night sightings cannot be misled." if dis_w else ("Why the statement was wrong: " + wopt[1])})
 					wx += ww + 5.0
 				y += 31.0
-	return {"h": y + 44.0, "els": with_way_back(m, card, answer, els), "text": text_lines, "risk": "" if unsupported(m, card) else risk_note(card, els)}
+	return {"h": y + 44.0, "els": with_way_back(m, card, answer, els), "text": text_lines, "indent": indent, "icon": learned, "risk": "" if unsupported(m, card) else risk_note(card, els)}
 
 ## Why each way of challenging this reading is greyed, or "" where it's open, in this
 ## order: mistaken, a lie, delusional all along (wording Michael, Dec 22). `side`: which

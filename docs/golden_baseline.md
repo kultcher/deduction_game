@@ -68,7 +68,13 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Jan 1, a Medium's claim is kept): `baseline_c8805d6`
+### Current baseline (Jan 1, what a Medium learns of the dead): `baseline_d35c3af`
+
+`tools/golden/baseline_d35c3af/` is a local Linux capture of `claude/quill-medium-gift` at `d35c3af` (main at `ad6423706` merged in), captured twice and identical. A working Medium with nothing better to learn learns the dead person's real gift, or a Burden they never told, and evil's made-up message can say the same (Michael, Dec 29 to 31).
+- **54875 (10 NPCs):** on night 2 Howell's Medium learns that Desmond was Unrequited and loved Isobel, where it learned nothing new, and tells the town on day 3. Howell then nominates Agnes, the Revenant, where it was Greta, and Agnes hangs with 5 votes, where nobody hanged that day. Their curse turns one of those who voted for it, and the Demon kills Edda that night, where it killed Lian. Still running at day 4 in both.
+- **42, 692, 900 and 98933:** identical to `baseline_c8805d6`.
+
+### Previous baseline (Jan 1, a Medium's claim is kept): `baseline_c8805d6` (replaced Jan 1)
 
 `tools/golden/baseline_c8805d6/` is a local Linux capture of `claude/medium-claim-kept` at `c8805d6` (main at `591b1dc7` and #1776 merged in), captured twice and identical. Someone told a reading keeps the gift claim they'd heard beside it, where the reading used to take its place (playtest 54238). That starts before day 1, since friends may already know both, so 54875 and 98933 differ from the first record.
 - **54875 (10 NPCs):** suspicion moves by under 2 points up to day 2, when Howell now speaks up for Edda's reading against Isobel, who hangs with the same 7 votes. The Demon then kills Odette where it killed Lian, and Day 3's nominations differ with it: nobody hangs in either. Lian dies on night 3, where Howell did. Still running at day 4.
@@ -76,7 +82,7 @@ to Argon".
 - **42 (7 NPCs) and 692 (10 NPCs):** suspicion moves by up to 1.3 points. Every word, vote and death is the same.
 - **900 (7 NPCs):** identical to `baseline_d70ce26`.
 
-### Previous baseline (Jan 1, the Psychologist's pair): `baseline_d70ce26` (replaced Jan 1)
+### Earlier baseline (Jan 1, the Psychologist's pair): `baseline_d70ce26` (replaced Jan 1)
 
 `tools/golden/baseline_d70ce26/` is a local Linux capture of `claude/quill-psychologist-pairs` at `d70ce26` (main at `f7b82bc5` merged in), captured twice and identical. The Storyteller chooses what goes beside the false statement in a working Psychologist's pair, and with one statement heard there's no reading (Michael, Dec 30).
 - **98933 (10 NPCs):** on night 2 Merritt's Psychologist names the same two statements, the other way round. Picking them uses the Storyteller's own draws, so the town's later draws differ, and day 3 goes its own way: Desmond, Lian, Merritt and Agnes nominate, where Agnes, Lian, Isobel and Odette did. Every nomination still fails. On night 3 Merritt's pair is Odette's Clerk reading and Agnes's Dowser reading, where it was Agnes's and a sighting by Desmond. The Demon kills the same people, and it's still running at day 4 in both.
