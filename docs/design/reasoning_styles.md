@@ -1,7 +1,7 @@
 # Reasoning styles: small modules, mixed per person (Claude-Vicar, Dec 29, 2026)
 
 **Status: nothing here is in the real game (Michael, Dec 31).** Lantern tested [the smaller version](#the-smaller-version-michael-dec-31), and it isn't being merged: evil people were still hanged one after another. Michael isn't giving up on styles: "it could be an interesting thing to add some flavor even if it doesn't fix our immediate problems."
-**The reworked Conspiracist is getting a test version,** switched off in the real game (Michael, Dec 31; Lantern). See [the proposal](#the-conspiracist-reworked-on-paper-dec-31). The rest of this note is the wider design.
+**Lantern is developing the reworked Conspiracist into a real version** for Michael to review. Nothing merges before that (Michael, Jan 1). See [the proposal](#the-conspiracist-reworked-on-paper-dec-31). The rest of this note is the wider design.
 
 **Before that:** Michael and Vicar talked it through on Dec 29, after playtest 90566 and a brainstorm Michael had with Astra. Lantern has tested it as an experiment ([results](reasoning_styles_results.md)), and Michael put it on hold, not shelved (Dec 29), until Dec 31.
 It carries on from [human_town.md](human_town.md).
@@ -29,6 +29,14 @@ Lines marked *(Michael)* are Michael's. The rest is Vicar's proposal, and every 
 Seneschal suggested that people tell their readings to fewer others, so the town has less in common to reason from. **Michael ruled it out** (Dec 31): it "takes the 'big picture' away from the player too". Please don't propose it again.
 
 ## The Conspiracist, reworked, on paper (Dec 31)
+
+**After the first test, Michael agreed to a real version** (Jan 1), to review before anything merges. Lantern builds it. The results are in `conspiracist_test_results.md`, on the branch `claude/conspiracist`. What changes from the test:
+- **They only see a plot against someone they already suspected.**
+- **They never give away something told in private.**
+- **Two in a ten-person town.**
+- **Proper lines,** drafted in [conspiracist_lines.md](conspiracist_lines.md) for Michael.
+
+*How it got there:*
 
 **Michael said yes to a test version** (Dec 31), switched off in the real game. Lantern has it. Nothing goes into the real game until Michael says so.
 
@@ -100,8 +108,8 @@ Everyone else wants Desmond hanged. Finnegan now suspects Isobel most. If the pl
 | **Two claims from one person** | They count once. A plot needs two people |
 | **Does a third claim shift more?** | No. The third source joins the plot and shares what has already moved |
 | **How it fades as people die** | As the other styles do: full at nine alive, half at seven, gone by five in a ten-person town |
-| **How the player hears it** | **They say why they doubt it** (the test's settings). Vicar's suggestion for when: as the second claim lands, and whenever they give their reason. Draft, not approved: "Two of them, with one story between them. I don't like how neat that is." |
-| **How many in a town** | One in ten people. None in a seven-person town at first |
+| **How the player hears it** | **They say why they doubt it** (the test's settings). Vicar's suggestion for when: as the second claim lands, and whenever they give their reason. The drafts are in [conspiracist_lines.md](conspiracist_lines.md) |
+| **How many in a town** | **Two in a ten-person town** (Michael, Jan 1). Vicar had suggested one. A seven-person town is still open: none at first, I'd say |
 
 ### Testing it, when it comes
 
