@@ -150,10 +150,11 @@ static func _was_quiet(w, nd: int) -> bool:
 ## save (_keeps_quiet).
 static func _worth_saving(w, n, cands: Array, nd: int) -> Array:
 	var Evil = load("res://sim/evil.gd")
-	var hot: Array = cands.filter(func(m): return Evil.is_teammate(w, n, m.id) and Evil.public_heat(w, m) >= float(Tuning.Roles.DOWSER.ally_hot_heat))
+	var fits: Array = cands.filter(func(m): return not Evil.EvilFrames.is_frame(w, m.id))  # evil can frame its own, too
+	var hot: Array = fits.filter(func(m): return Evil.is_teammate(w, n, m.id) and Evil.public_heat(w, m) >= float(Tuning.Roles.DOWSER.ally_hot_heat))
 	if not hot.is_empty() and w.decision_roll(n, "warden_saves_mate", float(Tuning.Roles.WARDEN.bluff_save_mate)):
 		return _by_heat(w, hot, true)
-	var good: Array = cands.filter(func(m): return not Evil.is_teammate(w, n, m.id) and not Evil.EvilFrames.is_frame(w, m.id))
+	var good: Array = fits.filter(func(m): return not Evil.is_teammate(w, n, m.id))
 	if good.is_empty():
 		n.dialogue_memory.get_or_add("saves_kept_quiet", {})[str(nd)] = true
 		return cands

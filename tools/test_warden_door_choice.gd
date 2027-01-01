@@ -96,6 +96,9 @@ func _saves() -> void:
 	check(not _tries(w, n).has(mate.id), "a suspected teammate, the roll against: still a good person")
 	mate_roll[0] = 0.0
 	check(_tries(w, n).keys() == [mate.id], "the roll for: the teammate")
+	w.evil_plan["scapegoat"] = mate.id
+	check(not _tries(w, n).has(mate.id), "but not one evil has given up as its frame")
+	w.evil_plan["scapegoat"] = good[1].id
 	w.decision_draw_override = Callable()
 	var hits: int = int(_tries(w, n, 400).get(mate.id, 0))
 	check(absf(hits / 400.0 - 0.25) < 0.08, "about 1 time in 4 (%d of 400)" % hits)
