@@ -1876,7 +1876,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
     double claim. The new gift must explain every night it's known to have been out, or it stands firm. The sharper its Insight, the sooner it does it, and never while
     nominated. The old readings fall, whoever they named is relieved, and everyone who heard trusts it less, most of all those who had acted
     on the lie. Good people use the same act to take back a safety lie (below).
-  - **The Martyr's declaration:** an evil soul that declares switches its bluff to Martyr.
+  - **Never to the Martyr,** unless it's in evil's own pool (Michael, Dec 31): only one whose bluff is already the Martyr declares.
 
   **Not going ahead:** switching just because another gift would serve better (closed unbuilt, Michael, Nov 20).
 - **Throw a teammate under the bus** beyond what the override gives: a pressured minion
