@@ -123,12 +123,19 @@ static func hanging_ahead(w, sx) -> String:
 	return ""
 
 
+## Whether `role` has a reading to come tonight by the rules everyone knows: a Chronicler only on the second night (Codex on #1781).
+static func _reads_tonight(w, role: String) -> bool:
+	if not content().has_role_def(role):
+		return false
+	var def = content().role_def(role)
+	return def.is_ongoing_info() and w.day >= def.min_gift_day and not def.public_claim_spent(w.day)
+
+
 ## Somebody it trusts, and doesn't suspect, whose gift it has heard of and will read again tonight. "" for nobody.
 static func reading_ahead(w, sx) -> String:
-	var C = content()
 	for x in w.living():
 		var role: String = str(x.claimed_role) if x.claim_public else str(sx.known_claims.get(x.id, {}).get("role", ""))
-		if x != sx and C.has_role_def(role) and C.role_def(role).is_ongoing_info() \
+		if x != sx and _reads_tonight(w, role) \
 				and float(sx.npc_trust.get(x.id, 0.5)) >= Tuning.Roles.SEXTON.toll_trust and load("res://sim/mind.gd").susp(sx, x.id) < 0.5:
 			return x.id
 	return ""
@@ -217,13 +224,10 @@ static func _fake_parts(w, n) -> Dictionary:
 	return parts
 
 
-## Whether evil's Poisoner struck somebody tonight whom it knows to read every night.
+## Whether evil's Poisoner struck somebody tonight whom it knows to have a reading to come.
 static func _poisoned_reader(w, n) -> bool:
 	var E = load("res://sim/evil.gd")
-	var C = content()
-	return w.living().any(func(x):
-		var role: String = E.known_role(n, x)
-		return E.poisoned_tonight(w, x.id) and C.has_role_def(role) and C.role_def(role).is_ongoing_info())
+	return w.living().any(func(x): return E.poisoned_tonight(w, x.id) and _reads_tonight(w, E.known_role(n, x)))
 
 
 ## Whether evil `n` has told anyone of its fake toll, the player or one neighbour in private included (Codex on #1781), so the night is settled for good.
