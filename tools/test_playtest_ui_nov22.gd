@@ -10,6 +10,7 @@ const C = preload("res://sim/content.gd")
 const Game = preload("res://game/game.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
 const MainActions = preload("res://ui/main_actions.gd")
+const UITheme = preload("res://ui/theme.gd")
 const CastList = preload("res://ui/cast_list.gd")
 
 var checks = 0
@@ -67,7 +68,12 @@ func _run() -> void:
 	check(ed.bg_about.item_count == scene.g.w.npcs.size() and ed.bg_about.size.y >= mini(int(need.y), ed.bg_about.max_size.y), "the list is tall enough for the whole cast, or scrolls (%s vs %s)" % [ed.bg_about.size, need])
 	ed.bg_about.hide()
 
-	# 3. The roster's guess tint.
+	# 3. The roster's guess: the border's colour, and none for the dead (Michael, Nov 22 and Jan 1).
+	for art in ["cream_good", "cream_evil", "gold_good", "gold_evil"]:
+		check(UITheme.tex("ui/plaque_" + art) != null, "a %s plaque" % art)
+	var faded: StyleBox = UITheme.grey_nine("ui/plaque_cream", 58, [12, 10, 12, 10])
+	var px: Color = faded.texture.get_image().get_pixel(40, 29)
+	check(px.s < 0.02 and UITheme.nine("ui/plaque_cream", 58, [12, 10, 12, 10]).texture.get_image().get_pixel(40, 29).s > 0.1, "the dead's plaque has no colour, and the living's keeps its own")
 	check(CastList.guess_lean("good") == "good" and CastList.guess_lean("evil") == "evil" and CastList.guess_lean("?") == "", "a good or evil guess leans its way; no guess, no tint")
 	var gift: String = C.GOOD_ROLES[0]
 	check(CastList.guess_lean(gift) == "good" and CastList.guess_lean("demon") == "evil", "a gift guess counts as good, a Demon guess as evil")
