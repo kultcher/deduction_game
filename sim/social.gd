@@ -101,7 +101,10 @@ static func scene_walk_night(scene: Dictionary) -> int:
 ## Whether evil `s` saw `b` from somewhere it has said it wasn't: it has told `l`, the Demonologist or the town that it was home that night. Telling
 ## it would give the lie away, so it keeps it back, as it does at the meeting (MindMeeting._public_sighting_allowed). In private nothing stopped it
 ## (playtest 97629: Lian told Kiran they'd stayed home, and in the same talk that Merritt was out on the Market; Kiran went from 26 to 81 on them).
+## Nor does evil tell of anyone it saw on a night it says it forgot who confessed to it (Confessor.saw_nobody; Michael, Jan 1).
 static func _away_from_story(s, l, b: Dictionary) -> bool:
+	if s.is_evil() and C.role_def("confessor").saw_nobody(s, int(b["day"])):
+		return true
 	if not s.is_evil() or b["block"] == s.home_block:
 		return false
 	var account: Dictionary = s.dialogue_memory.get("night_accounts", {}).get(str(b["day"]), {})
