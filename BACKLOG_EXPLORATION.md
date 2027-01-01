@@ -40,6 +40,7 @@ needed; **[deferred]** = held for bigger design work.
   15. The Coroner lies about whom it chose
   16. A bluffing Archivist calls a teammate the Revenant
   17. A Chronicler's three hide the Demon
+  18. Eavesdropping on conversations
 - [Numbers](#numbers)
   1. Storyteller control over trace types
   2. Window sightings rise as the town grows watchful
@@ -185,6 +186,7 @@ needed; **[deferred]** = held for bigger design work.
   #891). The nominee told something different in private, a claim or an account of a night,
   from what it says publicly. Today no podium press answers that contradiction: the press card
   routes only to a night press, a gift press or a counter-claim. Owner: **Beadle**. [open]
+  *Related:* how townsfolk react to the same thing is proposed in [private_and_public_claims.md](docs/design/private_and_public_claims.md) (Jan 1).
 
 - **NPCs accuse the player of lying** (Michael, Dec 20, from playtest 58715). NPCs accuse the player
   of lying as they do each other, when the player's claims or reports conflict with what an NPC
@@ -231,14 +233,8 @@ needed; **[deferred]** = held for bigger design work.
 
     [open]
 
-- **The Changeling wears the Demon's face on purpose** (Michael, Dec 6, via Seneschal; from the
-  #769 review; moved here from Smarter evil, Michael, Dec 21). Today `Changeling.pick_face()`
-  (`sim/roles/changeling.gd`) picks the living scapegoat or the most-suspected good soul and
-  explicitly skips `o.is_evil()`. A deliberate strategy would sometimes wear the Demon's face: when
-  the Demon is under suspicion, being "seen" far from the kill block muddies the case against it, at
-  the cost of drawing eyes to the Demon. It needs a rule for when that pays, and a logged reason. The
-  rest of the Changeling's work is built and closed (Dec 18). Owner **Beadle**. `[tentative]`
-  (Michael, Dec 18)
+- **The Changeling wears the Demon's face on purpose** (Michael, Dec 6). **Decided (Michael, Jan 1):** rarely, when the Demon has a night-walking
+  role, or on a Vindictus's dark night. It's in [the role document](docs/roles/changeling.md), Part 3, with Verger. `[decided]`
 
 - **The Revenant frame's follow-ups,** after a playtest (moved here from Smarter evil, Michael, Dec 21):
   the Revenant that "stops defending" itself, or "provokes". Not chosen yet (Michael, Dec 18). Owner
@@ -275,6 +271,19 @@ needed; **[deferred]** = held for bigger design work.
   holder and either a real Minion or the town's top suspect. None of a Chronicler's three can have been the Demon, so it "could plausibly protect the demon".
   **It needs testing, because it may backfire:** if the Chronicler is caught, its three point at the Demon. The role is in
   [docs/roles/chronicler.md](docs/roles/chronicler.md). Owners **Beadle** (the bluff) and **Quill** (the broken gift). `[open]`
+
+- **Eavesdropping on conversations** (Michael, Jan 1): "something to add to the exploration backlog: Eavesdropping on conversations." Michael
+  gave no details.
+  - **What's there already:** you can see who is talking with whom by day, as a card, but not what they say. At the tavern in the evening you hear
+    some of the day's talk, with no names on who said it. Nothing like listening in on one conversation has been tried.
+  - **Questions, from Vicar:**
+    - What does it cost, and how much do you hear: everything, a part, or only the subject?
+    - Can they notice you? The Dec 31 rule is that what you know never affects how townsfolk deal with each other. Being seen listening would be
+      something they noticed themselves, so they could act on that.
+    - Would evil watch its words, or say something false for you to hear?
+    - What's left for the tavern to do?
+
+  `[open]`
 
 ## Numbers
 

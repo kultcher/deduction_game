@@ -55,7 +55,7 @@
 
 - **Evil remembers whom it has told.** Changing its bluff is riskier for each living good person who heard the old one. Teammates and the dead don't count.
 - **So it usually sticks to its story,** and a careless one may slip.
-- **That covers changing its bluff when a Town Hall record shows it up,** or for any other reason. It weighs being caught in the old claim against being caught changing it.
+- **That covers changing its bluff when a Town Hall record shows it up** (approved by Michael, Jan 1, apart from this proposal), or for any other reason. It weighs being caught in the old claim against being caught changing it.
 - **When evil is the one who was told,** it keeps quiet and uses it: it goes by the private claim, as agreed on Dec 24.
 
 ## 6. With "Good townsfolk may lie" off

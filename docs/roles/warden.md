@@ -91,6 +91,7 @@ What it's worth depends on what else could explain the quiet night (Michael, Dec
 ## Evil's side
 
 - **An evil Warden fakes saves** on quiet nights (Nov 20), with the same words as a real one.
+- **A fake Warden seldom says it lost the person it guarded:** 1 time in 30 (Michael, Jan 1). Not built.
 - **The Demon can fake the quiet night** (Dec 22): once a game, behind a teammate's Warden or Veteran bluff, it may walk to a dead person's home and kill nobody. It doesn't when the only save to claim is one evil won't claim, so it fakes one less often than it did: "Yes, keep it" (Michael, Dec 31).
 - **It drops a save** where it has heard the player's ward stood (Dec 22).
 - **It chooses whose save to claim** (Michael, Dec 31):
