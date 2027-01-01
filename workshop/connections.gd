@@ -2588,7 +2588,7 @@ static func case_plan(case_list: Array, item_list: Array, listener: Dictionary, 
 			continue
 		out.append({"key": str(cs.get("key", "")), "presenter": str(cs.get("presenter", "")), "day": int(cs.get("day", day)), "weight": w, "rate": rate,
 			"keys": keys, "extra": extra, "challenges": cs.get("challenges", {}), "replaces": [], "cited": cs.get("cards", []),
-			"suspicious": bool(cs.get("suspicious", false)), "target": str(cs.get("target", "")), "targets": case_targets(cs)})
+			"suspicious": bool(cs.get("suspicious", false)), "target": str(cs.get("target", "")), "targets": case_targets(cs), "accuses": case_accuses(cs)})
 	# Oldest first, so a later entry is a later case.
 	var kept: Array = []
 	for i in range(out.size()):
@@ -2786,11 +2786,11 @@ static func case_step(state: Dictionary, cs: Dictionary) -> Dictionary:
 		var outside_keys: Array = shared_keys.filter(func(k): return k not in state["keys"])
 		var outside_extra: Array = shared_extra.filter(func(id): return id not in state["extra"])
 		if not (outside_keys.is_empty() and outside_extra.is_empty()):
-			terms.append([-1.0, outside_keys, outside_extra, cs.challenges])
+			terms.append([-1.0, outside_keys, outside_extra, cs.challenges, true])
 	else:
 		terms.append([1.0, cs.keys, cs.extra, cs.challenges])
 		if not (shared_keys.is_empty() and shared_extra.is_empty()):
-			terms.append([-1.0, shared_keys, shared_extra, cs.challenges])
+			terms.append([-1.0, shared_keys, shared_extra, cs.challenges, true])
 	return {"merged": touches, "shared": shared_keys.size() + shared_extra.size(), "terms": terms, "next": next}
 
 static func case_state(core_keys: Array) -> Dictionary:
@@ -2849,7 +2849,11 @@ static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Di
 				impossible = true
 				break
 			for p in run.others:
-				added[p] = float(added.get(p, 0.0)) + float(term[0]) * float(joint.lean[p])
+				var says: float = float(joint.lean[p])
+				# What an earlier case of theirs said of somebody it accused never counted below nothing, so no less than that is taken off (below).
+				if term.size() > 4 and p in cs.accuses:
+					says = maxf(says, 0.0)
+				added[p] = float(added.get(p, 0.0)) + float(term[0]) * says
 		if impossible:
 			# No world allows these cards together: the case says nothing as a whole.
 			entry["impossible"] = true
@@ -2857,6 +2861,11 @@ static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Di
 			state = step.next
 			for p in added:
 				var x: float = cs.weight * float(added[p])
+				# A case's own push never counts against the person it accuses (Michael, Jan 1: "a case should never make someone less suspicious of its
+				# target"). Its clues can say less together than added up, when one thing explains them all: that they're evil. Putting them
+				# together took that back off, and a good case left people trusting its target more (#1751: seed 100441, Lian on Constance).
+				if x < 0.0 and p in cs.accuses:
+					continue
 				# Premise centring, option B: the case's cards together count in full on its
 				# targets (every person it argues about) and at PREMISE_BYSTANDER_SHARE on
 				# everyone else.

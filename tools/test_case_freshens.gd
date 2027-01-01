@@ -4,6 +4,7 @@
 ##   - whom a case accuses: the player's, a nominator's; a case that somebody is good accuses nobody;
 ##   - in a real town: citing an old night clue against somebody it speaks for never leaves them less suspected.
 ##   - its badge strengthens only what tells against whoever it accuses, too (Michael, Jan 1): Connections.lift_spared.
+##   - and what its clues say together never counts against the person it accuses (Michael, Jan 1): Connections.cases.
 ##   godot --headless --path . --script res://tools/test_case_freshens.gd
 extends SceneTree
 
@@ -30,6 +31,7 @@ func _init() -> void:
 	_accused()
 	_badge()
 	_in_town()
+	_together()
 	print("A case freshens only what tells against its target: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -137,3 +139,44 @@ func _in_town() -> void:
 	var others: Array = accused["items"].filter(func(i): return i.key == f.it.key)[0].lean.keys().filter(func(p): return p != f.t.id)
 	var fresher: float = float(item.call(accused).attention) / float(item.call(before).attention)
 	check(fresher > 1.0 and others.all(func(p): return absf(float(item.call(accused).lean[p]) - fresher * float(item.call(before).lean.get(p, 0.0))) < 1e-6), "for everyone else the same clues are fresh, as before")
+
+
+## Setup only: a good listener with two clues against somebody that say less together than added up, as one thing explains both.
+func _together() -> void:
+	var f: Dictionary = Seeds.search(2, func(g):
+		for n in g.w.living_good():
+			var ins: Array = g._workshop_reason_ctx.get(n.id + ":good", {}).get("rctx", {}).get("inputs", [])
+			if ins.size() < 10 or not ins[9].get("result", {}).has("items"):
+				continue
+			var i: Dictionary = ins[9]
+			for t in g.w.living():
+				var on: Array = i.result["items"].filter(func(it): return it.kind == "card" and t != n and float(it.lean.get(t.id, 0.0)) > 0.15)
+				if on.size() < 2:
+					continue
+				var cards: Array = [on[0].cards[0], on[1].cards[0]]
+				if float(_case(i, t.id, cards, []).cases.lean.get(t.id, 0.0)) < -0.03:
+					return {"n": n, "t": t, "i": i, "cards": cards}
+		return {}, 10, Seeds.SEEDS_FROM, 30)
+	check(not f.is_empty(), "a listener with two clues against somebody that overlap")
+	if f.is_empty():
+		return
+	var id: String = f.t.id
+	var none: Dictionary = Connections.refresh(f.i.view, f.i.value, f.i.weigher, f.i.held, f.i.state)
+	var unsaid: Dictionary = _case(f.i, id, f.cards, [])   # the same clues put together, accusing nobody
+	var accused: Dictionary = _case(f.i, id, f.cards, [id])
+	print("  seed %d, %s on %s: %.3f before, %.3f with a case against them, %.3f if what it says together counted" % [f.seed, f.n.id, id, none.posterior[id], accused.posterior[id], unsaid.posterior[id]])
+	check(not accused.cases.lean.has(id), "put together in a case against them, the overlap doesn't count in their favour")
+	check(accused.posterior[id] > unsaid.posterior[id], "so the case leaves them more suspected than it would have")
+	var others: Array = unsaid.cases.lean.keys().filter(func(p): return p != id)
+	check(others.all(func(p): return is_equal_approx(float(unsaid.cases.lean[p]), float(accused.cases.lean.get(p, 0.0)))), "what it says of everyone else is the same")
+	# Told twice, the second adds to the first, and still never counts against its target.
+	var twice: Dictionary = _case(f.i, id, f.cards, [id], 2)
+	check(float(twice.cases.lean.get(id, 0.0)) >= 0.0, "and told again, it's the same")
+
+
+func _case(i: Dictionary, target: String, cards: Array, accuses: Array, times: int = 1) -> Dictionary:
+	var st: Dictionary = i.state.duplicate(true)
+	for k in times:
+		st["cases"] = st.get("cases", []) + [{"key": "case:%d" % (98 + k), "presenter": "player", "day": int(st.day), "cards": cards if k == 0 else cards.slice(0, 1), "type": "evil", "target": target, "targets": [target],
+			"accuses": accuses, "suspicious": false, "challenges": {}, "lift_cat": ""}]
+	return Connections.refresh(i.view, i.value, i.weigher, i.held, st)
