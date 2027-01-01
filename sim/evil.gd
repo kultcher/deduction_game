@@ -2331,7 +2331,8 @@ static func fake_quiet_target(w, kill_t: String, poison_t: String = "") -> Strin
 		if m != d and str(m.role) == "poisoner" and role == "warden" and w.by_id.has(poison_t):
 			# A Poisoner bluffing the Warden is out at its target's block, and can only have guarded a door there: a
 			# sighting of the Demon on that block would fit the save (Codex on #1243).
-			homes = homes.filter(func(x): return x.home_block != w.by_id[poison_t].home_block)
+			# And somebody there has to be worth a save, or the night is wasted (Michael, Dec 31).
+			homes = homes.filter(func(x): return x.home_block != w.by_id[poison_t].home_block and _save_to_claim_on(w, w.by_id[poison_t].home_block))
 		if not homes.is_empty():
 			pick = {"who": m.id, "role": role, "homes": homes}
 			break
@@ -2358,15 +2359,19 @@ static func standing_among_good(w, n) -> Dictionary:
 		t += float(l.npc_trust.get(n.id, 0.5))
 	return {"susp": s / maxf(1.0, goods.size()), "trust": t / maxf(1.0, goods.size())}
 
+## Whether anyone living on `block` is good and not one of evil's frames: a save a Warden bluffer would claim (Warden._worth_saving).
+static func _save_to_claim_on(w, block: String) -> bool:
+	return w.living_good().any(func(l): return l.home_block == block and not EvilFrames.is_frame(w, l.id))
+
 ## The dead souls whose homes suit a faked quiet night behind m's bluff. The Demon is really out and may
-## be seen there, so: a Demon bluffing the Warden goes where someone still lives, whose door it can say
-## it guarded; behind a teammate's bluff it keeps off that teammate's block, so a sighting of it doesn't
-## fit the attack or the guard they'll tell of; a Demon bluffing the Veteran stays on its own block if it
+## be seen there, so: a Demon bluffing the Warden goes where a good person still lives whose save it would claim,
+## so as not to give up a kill for a story it won't tell (Michael, Dec 31: never its frame's); behind a teammate's
+## bluff it keeps off that teammate's block, so a sighting of it doesn't fit the attack or the guard they'll tell of; a Demon bluffing the Veteran stays on its own block if it
 ## can, since it will say it was home.
 static func _fake_quiet_homes(w, d, m, role: String) -> Array:
 	var dead: Array = w.npcs.filter(func(x): return not x.alive)
 	if m == d and role == "warden":
-		return dead.filter(func(x): return w.living().any(func(l): return l != d and l.home_block == x.home_block))
+		return dead.filter(func(x): return _save_to_claim_on(w, x.home_block))
 	if m == d:
 		var near: Array = dead.filter(func(x): return x.home_block == d.home_block)
 		return near if not near.is_empty() else dead

@@ -116,6 +116,16 @@ func _saves() -> void:
 	w.evil_plan["demon_frame"] = ""
 	w.evil_plan["scapegoat"] = ""
 	check(wd.told_saves(w, n).is_empty(), "and the story doesn't change when evil drops the frame")
+	# The Demon bluffing it doesn't give up a kill to fake a night on that block, where it would have no save to claim.
+	w.evil_plan["demon_frame"] = good[0].id
+	var dead = good[2]
+	dead.alive = false
+	dead.home_block = block
+	check(not Evil._fake_quiet_homes(w, w.demon(), w.demon(), "warden").has(dead), "the Demon doesn't fake a quiet night where only its frame lives")
+	good[3].home_block = block
+	check(Evil._fake_quiet_homes(w, w.demon(), w.demon(), "warden").has(dead), "it may once a good person it isn't framing lives there")
+	dead.alive = true
+	w.evil_plan["demon_frame"] = ""
 	# Asked by the player to guard a frame.
 	w.evil_plan["scapegoat"] = good[1].id
 	n.dialogue_memory.erase("saves_kept_quiet")

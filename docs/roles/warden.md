@@ -141,7 +141,7 @@ As in Part 1, for a save. A guard on a night with no death also places the Demon
 **Bluffing it.**
 - **It makes up whose door it guarded,** when it first needs one, on the block where it really was, or anywhere if it stayed in. A night somebody died, that's anyone there.
 - **On a quiet night it picks whose save to claim** (Michael, Dec 31): a teammate the town suspects, 1 time in 4 when one fits; otherwise the good person the town has talked against least.
-- **It never claims to have saved a frame.** If only a frame or a teammate fits, or you asked it to guard a frame, it says it was at that door but tells of no save.
+- **It never claims to have saved a frame.** If only a frame or a teammate fits, or you asked it to guard a frame, it says it was at that door but tells of no save. The Demon doesn't fake a quiet night for a save like that.
 - **It believes its save as a real Warden would.** Once it has settled a night's story, it keeps to it.
 
 ## The values

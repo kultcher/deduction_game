@@ -161,9 +161,10 @@ func _poisoner() -> void:
 		return
 	var block: String = w.by_id[first].home_block
 	# Injected: the Poisoner's target lives on the dead soul's block.
-	var target: String = w.living_good()[1].id
+	# Someone evil isn't framing, so there's a save to claim there (Michael, Dec 31).
+	var target: String = w.living_good().slice(1).filter(func(l): return not EvilFrames.is_frame(w, l.id))[0].id
 	w.by_id[target].home_block = block
-	var elsewhere: Array = w.living_good().filter(func(l): return not l.home_block in [block, m.home_block])
+	var elsewhere: Array = w.living_good().filter(func(l): return not l.home_block in [block, m.home_block] and not EvilFrames.is_frame(w, l.id))
 	check(not elsewhere.is_empty() and goes.call(elsewhere[0].id) != "", "Poisoner: out on another block, it still can")
 	# Injected: a dead soul on another block, so the Demon has somewhere else to go. It may be dead already.
 	var other = elsewhere[0]
