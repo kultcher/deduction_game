@@ -75,14 +75,14 @@ static func has_attack_story(n) -> bool:
 ##   - Not when someone claiming the Warden is less suspected than it is, as the town's talk goes.
 func claim_stopped_attack(w, n) -> bool:
 	var plan: Dictionary = w.evil_plan
-	var night: int = w.day - 1
+	var night: int = _quiet_attack_night(w)
 	if not n.is_evil() or str(plan.get("bluffs", {}).get(n.id, "")) != id or not str(n.claimed_role) in ["", id] or not id in w.bluffs \
 			or int(plan.get("stopped_attack", {}).get("night", -1)) == night or has_attack_story(n):
 		return false
 	# The town has heard it was out, or it knows it was caught out or has said so itself: nobody came to its door (Beadle on #1772).
 	if load("res://sim/take_back.gd").seen_out(w, n).has(night) or night in load("res://sim/caught_out.gd").nights(w, n):
 		return false
-	if not _warden_stopped(w, night) or _ward_known(w, night):
+	if night < 0 or not _warden_stopped(w, night) or _ward_known(w, night):
 		return false
 	var Evil = load("res://sim/evil.gd")
 	for pc in w.standing_claims():
@@ -103,10 +103,18 @@ func claim_stopped_attack(w, n) -> bool:
 	return true
 
 
+## The night whose attack last night's quiet speaks to, or -1 when somebody died: the night before, for a Breathstealer,
+## whose kill comes a night late (Codex on #1772; Warden.told_saves goes by the same record).
+static func _quiet_attack_night(w) -> int:
+	for e in w.dlog.entries:
+		if e["type"] == "quiet_night" and int(e["data"].get("night", -1)) == w.day - 1:
+			return int(e["data"].get("credits", w.day - 1))
+	return -1
+
+
 ## Whether the Demon's own attack on `night` failed at a door with no ward of the player's on it.
 static func _warden_stopped(w, night: int) -> bool:
-	return w.dlog.entries.any(func(e): return e["type"] == "quiet_night" and int(e["data"].get("night", -1)) == night) \
-		and w.dlog.entries.any(func(e): return e["type"] == "kill_failed" and e["data"].has("why") and int(e.get("day", -1)) == night and str(e["data"]["why"]) != "protected_player")
+	return w.dlog.entries.any(func(e): return e["type"] == "kill_failed" and e["data"].has("why") and int(e.get("day", -1)) == night and str(e["data"]["why"]) != "protected_player")
 
 
 static func _ward_known(w, night: int) -> bool:

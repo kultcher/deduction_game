@@ -18,6 +18,7 @@ Row 1, a real survivor always coming out at the next meeting, waits for reveal t
 ## Small calls made on Michael's behalf
 
 - **How evil knows it was a Warden:** it only bluffs gifts it knows aren't in play. With the Veteran among them, an attack that failed at an unwarded door met a Warden. If a real Veteran could be in play, it makes no claim.
+- **With a Breathstealer, whose kill comes a night late,** the quiet night speaks to the night before, so the attack it claims is that night's (Codex on #1772).
 - **A night it passes up isn't looked at again,** but a later stopped attack is.
 - **It can't clash with an evil Warden's fake save.** A Warden who really stopped the Demon is in play, so it isn't among the gifts evil's team was dealt to bluff.
 
@@ -35,4 +36,4 @@ Row 1, a real survivor always coming out at the next meeting, waits for reveal t
 
 ## Tests
 
-New: `test_veteran_stopped_attack` (22 checks, fast list). All 48 suites that mention the Veteran passed on the branch, `test_fake_quiet` included.
+New: `test_veteran_stopped_attack` (23 checks, fast list). All 48 suites that mention the Veteran passed on the branch, `test_fake_quiet` included.

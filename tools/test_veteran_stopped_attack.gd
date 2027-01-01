@@ -113,6 +113,18 @@ func _refusals() -> void:
 	s.n.dialogue_memory["night_accounts"] = {"2": {"kind": "alibi", "home": false}}
 	check(not vet.claim_stopped_attack(s.w, s.n), "nor when it has said itself that it was out")
 
+	# A Breathstealer's kill comes a night late: the quiet third night speaks to the second night's attack (Codex on #1772). The
+	# log is given by hand, as World._quiet_night writes it.
+	s = _setup("protected_warden", false)
+	s.w.day = 3
+	s.w.phase = C.NIGHT
+	s.w.set_log_time()
+	s.w.dlog.add("quiet_night", "world", "", {"night": 3, "credits": 2}, "")
+	s.w.day = 4
+	s.w.phase = C.EVENING
+	var late: bool = vet.claim_stopped_attack(s.w, s.n)
+	check(late and s.n.info_log.any(func(e): return e.get("role", "") == "veteran" and int(e.data.attacked) == 2), "a Breathstealer's stopped visit: it claims the night of the visit")
+
 ## The Demon stages no quiet night for a Veteran that has already told of an attack (Codex on #1772).
 func _staged() -> void:
 	var s: Dictionary = _setup()
