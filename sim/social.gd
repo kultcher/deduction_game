@@ -417,9 +417,11 @@ static func _gift_disclosure(w, s, l, topic: Dictionary, bond: float):
 	if C.has_role_def(role):
 		C.role_def(role).score_disclosure_tier(w, s, parts)
 	var need: float = RevealTiming.need_to_tell(w, s)
-	var confide: bool = need > 0.0   # not once the player or the town knows it (Bailiff on #1751)
-	if confide:
+	if need > 0.0:
 		parts["confidant"] = need
+	# The first neighbour told warms to them, whether or not the player already knows the gift: "it shouldn't be dependent on what the player
+	# knows" (Michael, Dec 31, through Seneschal). The need above does look at the player. A gift the town knows never comes up here (_pick_item).
+	var confide: bool = not s.confided
 	var openness: float = 0.0
 	for v in parts.values():
 		openness += float(v)

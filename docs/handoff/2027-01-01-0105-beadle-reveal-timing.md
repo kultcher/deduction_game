@@ -59,7 +59,7 @@ and `CONFIDE_MAX_PER_GAME` (2). No other value changes.
 - Somebody who barely trusts the player doesn't ask for a promise.
 - The tutorial never asks for secrecy.
 - **Confiding warms a friendship on any day.** Someone's first private telling of their gift to a neighbour warms the two of them a little, whenever it comes. It used to be Day 1 only, for two people a
-  game at most. It follows from the need to tell growing each day. It doesn't count once the player or the town already knows the gift.
+  game at most. It follows from the need to tell growing each day. It doesn't depend on what the player knows (Michael, Dec 31, through Seneschal), though having told the player does end the need.
 - The Dowser keeps the old timing until its future is settled.
 
 ## Measured
@@ -89,8 +89,6 @@ Matched deals, the same ones on main and with this.
 ## Not measured
 
 - Added after the games, which weren't rerun: a quiet Day 1 no longer hurries a gift that can't have read yet. In the games with nobody playing, no Confessor, Diviner, Augur or Monitor came out on Day 1, good or bluffed.
-- After the games, confiding stopped warming a pair when the player already knew the gift (Bailiff's review). In the bot games that had been 7 of 58 confidings at ten people and 3 of 29 at seven, each worth
-  a little trust between two people, so the figures shouldn't move noticeably. The games weren't rerun. With nobody playing it couldn't come up.
 - What happens when a player refuses or breaks a promise: the bot always promises.
 
 ## Tests

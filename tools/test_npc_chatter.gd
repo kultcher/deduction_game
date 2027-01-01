@@ -82,27 +82,30 @@ func _test_confide() -> void:
 	var met: Dictionary = _pick_kinds(w, s, l, 600)
 	_check(met.get("role_claim", 0) < needing.get("role_claim", 0), "someone who has told one person looks for another less (%s vs %s)" % [str(met), str(needing)])
 	s.confided = false
-	# Having told the player meets it too: what it tells a neighbour after that is no confiding, and doesn't warm the pair (Michael, Dec 31; Bailiff on #1751).
+	# Having told the player meets the need too, but the first neighbour told still warms to them: "it shouldn't be dependent on what the player knows"
+	# (Michael, Dec 31). The player is told first here, then the neighbour.
+	s.max_tier = 3
+	_check(load("res://sim/reveal_timing.gd").need_to_tell(w, s) == 0.0, "having told the player, it needs nobody else")
 	var open_up: Dictionary = {"role": s.role, "can_claim": true, "can_hint": true, "package": C.hint_package(w, s.role)}
-	var marked := func() -> Array:
-		var out: Array = []
+	var tells := func():
 		for i in 400:
 			var it = Social._gift_disclosure(w, s, l, open_up, 1.0)
-			if it != null and str(it.kind) == "role_claim" and not bool(it.confide) in out:
-				out.append(bool(it.confide))
-		return out
-	var before: Array = marked.call()
-	s.max_tier = 3
-	var after: Array = marked.call()
-	s.max_tier = 0
-	_check(before == [true] and after == [false], "a gift told to a neighbour is a confiding until the player knows it (%s, %s)" % [str(before), str(after)])
+			if it != null and str(it.kind) == "role_claim":
+				return it
+		return null
+	var item = tells.call()
+	if item == null:
+		_check(false, "it tells the neighbour its gift, in this deal")
+		return
 	var lt0: float = l.npc_trust.get(s.id, 0.5)
 	var st0: float = s.npc_trust.get(l.id, 0.5)
-	var item: Dictionary = {"kind": "role_claim", "about": s.id, "from": s.id, "role": s.role, "key": "role_claim:" + s.id, "lie": false, "confide": true}
 	Social._deliver(w, s, l, item)
 	_check(s.confided, "telling one person meets the need")
 	_check(l.npc_trust[s.id] >= lt0 + Tuning.Social.CONFIDE_TRUST_LISTENER - 1e-9, "the listener warms to the one who confided (%.2f -> %.2f)" % [lt0, l.npc_trust[s.id]])
 	_check(s.npc_trust[l.id] >= st0 + Tuning.Social.CONFIDE_TRUST_TELLER - 1e-9 and s.npc_trust[l.id] - st0 < l.npc_trust[s.id] - lt0 + 1e-9, "the confider warms a little less")
+	var second = tells.call()
+	_check(second == null or not bool(second.confide), "a second neighbour told is no confiding")
+	s.max_tier = 0
 
 
 func _test_yesterday_gossip() -> void:
