@@ -1,6 +1,6 @@
 # The Medium learns the dead's gift or Burden (Claude-Quill)
 
-**Base:** main at 5350577fc. **Status:** PR open. **Next:** Codex, the complete run, then Bailiff. Michael approved "Lian loved them (Unrequited)" and the bluff's 0.8 on Dec 31.
+**Base:** main at ad6423706. **Status:** PR open. **Next:** Codex, the complete run, then Bailiff. Michael approved "Lian loved them (Unrequited)" and the bluff's 0.8 on Dec 31.
 **From:** docs/roles/medium.md, Part 3, row 5 (Michael, Dec 29 and 30; the words Dec 31, through Herald).
 
 ## What changed
@@ -31,4 +31,5 @@ once, evil keeps to it, invented readings for the dead included, and never gives
 - `test_medium_picks`, `test_evil_play` (its victims' gifts are now already known, so it checks what it did before), `test_roles_dead`, `test_possible_dead_message`.
 - `test_medium_told` (Lantern, 21 checks) and 11 related suites.
 - `test_false_dead_secret` (Beadle, 15 checks), on the fast list; and `test_dead_invention`.
-- **Golden** moves in two games of five, re-baselined as `baseline_eb369b7`. In 54875 Howell's Medium learns on night 2 that Desmond was Unrequited, and Agnes, the Revenant, is hanged on day 3, where nobody was. In 98933 the Demon's made-up message is the same, but choosing it took one more random draw, so people are elsewhere on day 4's morning.
+- **Golden** moves in one game of five, re-baselined as `baseline_d35c3af`. In 54875 Howell's Medium learns on night 2 that Desmond was Unrequited, and Agnes, the Revenant, hangs on day 3, where nobody did.
+- `test_agency_s2_days`: its comparison with the old rule is now made only over listeners in both games who still have something to learn from the case, as Lantern agreed. The two games had gone different ways by day 5 of 100029. Only days 1 and 2 of that town are left to compare.
