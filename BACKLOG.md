@@ -141,7 +141,8 @@ Each item goes to Michael through Seneschal before it's built, since some still 
       A made-up Psychologist or Monitor reading is hard to keep harmless, so Beadle proposes one for each before building them.
    3. Baiting.
 
-   **Going on with it** (Michael, Jan 1): "let's press on with more roles and baiting for now."
+   **Going on with it** (Michael, Jan 1): "let's press on with more roles and baiting for now." Then "Build, skip Monitor" on Beadle's plans for the Psychologist and
+   baiting, so the Monitor is left out. Section 14 of the design note has both.
 
    **Michael's plan (Dec 24):** two reasons, baiting and safety, gated by Confidence.
    - **Baiting,** mostly the Veteran for now: claim a role the Demon most wants dead, to be attacked.
