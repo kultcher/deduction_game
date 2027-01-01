@@ -527,7 +527,10 @@ someone, the Warden believes they made the save with confidence 1 / (1 + living 
 Veteran claims other than themselves). At 0.5 or more they believe it: their trust in the
 protectee rises, and if they trust the protectee enough they tell them. Coming out before the
 town, a Warden tells of the saves so far, and once out tells each new one at the next meeting. An evil
-Warden bluff tells its made-up ones the same way (Michael, Dec 22).
+Warden bluff tells its made-up ones the same way (Michael, Dec 22). Whose: a teammate the town
+suspects 1 time in 4, otherwise the good person the town has talked against least, and never one of
+evil's frames (Michael, Dec 31). Choosing a door, a real Warden leans to information gifts with
+readings still to come, told to the town or to it in private (Michael, Dec 31).
 
 What a listener makes of a claimed save (Michael, Dec 22; it was a flat 70%) depends on what else
 could explain the quiet night:
@@ -562,6 +565,8 @@ Behind an evil soul's Warden or Veteran bluff, the ordinary Demon may give up it
 and walk to a dead soul's home instead, unless it knows who the Augur that read it Hot is (#1607). It can be seen on the way, but leaves no trace. The Warden
 bluffer claims the save; the Veteran bluffer claims the attack, from the block where evil's frame
 lives. An evil Warden drops a save at a door where it has heard the player's ward stood that night.
+On a night a real Warden turned the Demon away, evil's Veteran may claim that attack too, 2 times in 5 and never more
+than one attack a game: not if the player's ward did it, nor against a claimed Warden less suspected than it is (Michael, Dec 31).
 A sighting near that door then counts towards the Demon, and a sighting elsewhere counts
 against. The Test juror names the guard when it moves the subject by a reason's weight.
 
@@ -704,8 +709,8 @@ possible, and the relay is then their bluff (#140), so it says nothing about the
 **Real Medium** (`World._medium_item`): the Storyteller picks whose hearth, and which thing the dead knew and
 never told the town (Michael, Dec 29): the most useful one left, or leaning evil something true that misleads.
 It can be a reading from any information gift, a night sighting, a door they guarded as the Warden, or a distrust
-(real for good dead above 0.35; the scapegoat for evil dead, a lie). With none of those left, that they were home on
-their last night, if they were; then "nothing they hadn't already told us". The order is in
+(real for good dead above 0.35; the scapegoat for evil dead, a lie). With none of those left, their real gift or a Burden
+they never told (Michael, Dec 30), then that they were home on their last night, if they were; then "nothing they hadn't already told us". The order is in
 [the role](docs/roles/medium.md#making-the-reading). If poisoned or Delusional, it hears a false message.
 
 **Fake Medium** (`Evil._fake_medium_item`) draws from the same kinds of answer: 15%
