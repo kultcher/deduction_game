@@ -68,7 +68,14 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Jan 1, a kept Burden fact or rumour): `baseline_e0f9a04`
+### Current baseline (Jan 1, a badge strengthens only what tells against the accused): `baseline_c87b87f`
+
+`tools/golden/baseline_c87b87f/` is a local Linux capture of `claude/badge-against-accused` at `c87b87f` (#1788 at `5b92e9495` and #1781 merged in), captured twice and identical. A case's badge no longer strengthens what speaks for the person it accuses (Michael, Jan 1).
+- **98933 (10 NPCs) and 900 (7 NPCs):** suspicion moves by up to 6.2 and 5.2 points, from NPC nominations. Every word, vote and death is the same.
+- **42 (7 NPCs) and 54875 (10 NPCs):** suspicion moves by up to 0.3 points. Every word, vote and death is the same.
+- **692 (10 NPCs):** identical to `baseline_e0f9a04`.
+
+### Previous baseline (Jan 1, a kept Burden fact or rumour): `baseline_e0f9a04` (replaced Jan 1)
 
 `tools/golden/baseline_e0f9a04/` is a local Linux capture of `claude/beadle-burden-timing` at `e0f9a04` (#1781's head `5aeed2980` merged in), captured twice and identical. A Gainsayer's Burden fact and a Rumormonger's reading come out at about Day 3, or as soon as they'd contradict or support something the town has heard (Michael, Dec 31 and Jan 1). Good wins three of the five by the end of day 3, where it won none; five games are too few to say more.
 - **900 (7 NPCs):** nominations start on day 1. Kiran, the Changeling, hangs on day 2 with 4 votes, where it was day 3 with 3, and Constance, the Demon, on day 3 with 3, so good wins.
@@ -77,7 +84,7 @@ to Argon".
 - **692 (10 NPCs):** Merritt hangs on day 1 with 9 votes, as before. Nobody hangs on day 3, where Constance, the Poisoner, did. Still running at day 4 in both.
 - **42 (7 NPCs):** identical to `baseline_0574e1b`.
 
-### Previous baseline (Jan 1, the Sexton saves its bell): `baseline_0574e1b` (replaced Jan 1)
+### Earlier baseline (Jan 1, the Sexton saves its bell): `baseline_0574e1b` (replaced Jan 1)
 
 `tools/golden/baseline_0574e1b/` is a local Linux capture of `claude/verger-sexton` at `0574e1b` (main at `0bf1b68b7` and #1769 merged in), captured twice and identical. A clever Sexton waits for a night that matters, evil's fake toll explains a walk or covers a poisoned reading, and the town doubts a silent Sexton later (Michael, Dec 31 and Jan 1).
 - **98933 (10 NPCs):** Lian, the Sexton, no longer rings on the first night, and the Demon kills them that night, where it killed Bartholomew. On day 2 Agnes, the Poisoner, hangs with 5 votes, where Isobel, who is good, did. On day 3 Desmond, the Changeling, hangs with 4, where Edda, the Demon, did and good won. Still running at day 4.
