@@ -463,6 +463,10 @@ const LINES = {
 	"question_reply_contradict": "{target}? Don't see it.",
 	"question_reply_neutral": "Hm.",
 	"question_reply_killed": "{name}. Out the night they died. Huh.",
+	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
+	"question_seen_fits": "{subject}. Says they're the {role}. Fits.",
+	"question_seen_clash": "{subject}. Says they're the {role}. The {role} doesn't go out. Doesn't fit.",
+	"question_seen_unclaimed": "{subject}. Hm. Not sure what to make of that yet.",
 	"question_reply_named_me": "Me? You're wrong.",
 	"question_reply_named_me_good": "…Thank you.",
 	"question_reply_vote_yes": "Good. Hold to it.",
