@@ -154,7 +154,9 @@ It holds back hard while the bell holds, then comes out readily from the second 
 - **The night moved in 2 of 20.** In one it explained a walk the town had heard of; in the other it covered a poisoned reader.
 - **The walk usually comes out too late.** It tells of the toll by the third or fourth day, and most sightings reach it that day or after.
 - **Nothing else changed much:** 12 were hanged and good won 14 either way, and good people suspected the bluffer about as much.
-- **7 of the 20 bluffers were sharp.** Most nights have a struck reader to cover, so a sharp one often names the first night, which a sharp real Sexton rarely would.
+- **7 of the 20 bluffers were sharp.** They often named the first night to cover a reader, which a sharp real Sexton rarely would, so Michael had that stopped (Jan 1).
+
+**15 games with a sharp bluffer, after that** (Jan 1, 2027): 6 still named the first night. Four did it to explain a walk that had got back to them, and two by chance, as a real one might.
 
 ## The values
 
