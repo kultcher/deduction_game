@@ -764,6 +764,11 @@ How the acting value differs (constants in `sim/tuning.gd`):
    it stays as faded on them as it was (Michael, Dec 29; `Connections.spoken_for`).
    This is the judge's item lean scaled before combining, so it moves the judge's value too; it
    is the one part that does.
+   **Reasoning styles** scale the same lean (Michael, Dec 31; `sim/reasoning_style.gd`, `Connections.styled_shares`): an Empiricist's sightings and traces
+   count for more and others' claims for less, a Believer's the other way round, fading as people die. What a set of clues says together is a correction to
+   their own values, so the core's and the cases' parts are scaled by how each clue in them was (`styled_together`). Left whole, they took off in
+   full what the clues no longer added (seed 300007, Day 2). Since it's the judge's own value that moves, the reasons people give follow it: the
+   leave-one-out (`drop_card_posterior`) weighs under the same style.
 2. **The squash** (`Connections.act_squash`). In log-odds, `prior + ACT_SQUASH * (judge - prior -
    lifted) + lifted`, ACT_SQUASH 0.7. Proved and settled people keep the judge's value. The result
    no longer sums to the evil count.

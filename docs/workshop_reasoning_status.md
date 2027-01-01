@@ -195,6 +195,13 @@ exact deduction. Three parts, all in `Connections.refresh` (constants in `sim/tu
   for a dull NPC and nine tenths for a sharp one; an old one, half. Items holding the
   listener's own readings count in full, and so does the core. Without a game's recency (a
   fixture listener) everything counts in full.
+- **Reasoning styles** (Michael, Dec 31; `sim/reasoning_style.gd`). In a ten-person town, five people weigh clues their own way, two of one style and
+  three of the other, whatever their side. An **Empiricist** counts what anyone could see or find (sightings, alibis, traces, and gifts that only say who was
+  out) at `STYLE_LIKED`, and what people claim (roles, readings, burdens, a Town Hall record) at `STYLE_PASSED_OVER`. A **Believer** is the other way round.
+  It multiplies attention, item by item and person by person (`Connections.styled_shares`), and what clues say together is scaled as those clues are
+  (`styled_together`). It's full with nine or more alive and gone at five. Never turned down: what a listener read or saw themselves, what others say of the
+  listener, and a claim to the listener's own gift. Which worlds are possible doesn't change, nor what settles someone outright. Nobody has one in
+  a seven-person town or the tutorial, and the Test juror has none.
 - **The squash.** The acting value is the prior plus 0.7 of the judge's move in log-odds. Proved
   and settled people keep the judge's value.
 - **The lift.** A stored case's cards count at their badge's share instead of 0.7: weak 0.8,
@@ -1457,3 +1464,5 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-30 (how a sighting fits a claim is counted once; Michael, Dec 30):** Where the nights are weighed as one group, they're read beside the claims of whoever they name. A case citing a sighting and such a claim read the two together again and added
   the result a second time: in seed 300009 Finnegan's own Warden claim excused them being out twice. → A case adds nothing for that fit, whether it helps the person or hurts them. What those cards say beside the case's other cards still counts.
   `test_claim_fit_once`, `test_connections_cases`.
+- **2026-12-31 (reasoning styles; Michael, Dec 31):** Everyone weighed every kind of clue alike, so a town that had heard the same things settled on the same people. → In a ten-person town two or three people are Empiricists and two or three are
+  Believers, early in the game. Only how much a clue counts changes, never what anyone saw or was told. Seven-person towns and the tutorial are unchanged. `test_reasoning_style`.

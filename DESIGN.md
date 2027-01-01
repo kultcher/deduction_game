@@ -1190,7 +1190,9 @@ player's case; it doesn't search for theories.**
     card, or citing it as the reason for a nomination or accusation, refreshes the evidence.
     For the accused only, old evidence that speaks in their favour retains its faded weight;
     evidence the case actually brings counts even if it favours them. For everyone else the
-    full refresh applies (#1705). An NPC's own readings never fade. Insight's card budget and recency also pick
+    full refresh applies (#1705). An NPC's own readings never fade.
+    **Reasoning styles** (Michael, Dec 31) work the same way: in a ten-person town, five people are Empiricists (who trust what can be seen over what's claimed)
+    or Believers (the reverse; a working name). It fades as people die, and is gone by the last five. Insight's card budget and recency also pick
     what an NPC cites and explains. Insight also sets how readily an NPC connects what it hears to what it
     knows firsthand: a sharp NPC links more cards to its own readings and nights, a dull
     one only the glaring ones. It never connects public cards that don't touch its own
