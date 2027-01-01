@@ -483,6 +483,8 @@ func _test_final_roles_hooks() -> void:
 	w.day = 1
 	var PR = preload("res://sim/roles/psychologist.gd")
 	PR.record_heard(w, psych, vet.id, {"kind": "alibi", "source": vet.id, "subject": [vet.id], "home": true, "block": vet.home_block, "day": 0, "phase": C.NIGHT, "text": "home"}, false)
+	_check(C.role_def("psychologist").generate_reading(w, psych, {}, Mind).is_empty(), "with one statement heard, the Psychologist has no reading (Michael, Dec 30)")
+	PR.record_heard(w, psych, sexton.id, {"kind": "alibi", "source": sexton.id, "subject": [sexton.id], "home": true, "block": sexton.home_block, "day": 0, "phase": C.NIGHT, "text": "home"}, false)
 	var psych_nf: Dictionary = C.role_def("psychologist").generate_reading(w, psych, {}, Mind)
 	_check(psych_nf.get("data", {}).get("mode", "") == "none_false" and int(psych_nf.get("data", {}).get("day_heard", -1)) == 1, "Psychologist generate_reading reports none_false when all heard statements are true")
 	PR.record_heard(w, psych, martyr.id, {"kind": "sighting", "source": martyr.id, "subject": [rumor.id], "block": rumor.home_block, "day": 0, "phase": C.NIGHT, "text": "saw"}, true, "lying")
