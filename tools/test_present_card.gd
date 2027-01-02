@@ -139,6 +139,16 @@ func _who_was_out(g, found: Dictionary) -> void:
 		mind.suspicion[c.id] = 0.1
 		mind.suspicion[most.id] = 0.9
 		check(Questions.seen_reply(g.w, n, {"source": "player", "kind": "sighting", "vigil": true, "day": 1, "subject": [b.id, c.id]}).text.contains(line.call("clash", most, "clerk")), "of two alike, the one they suspect more: %s" % most.name)
+	# Several who all claim a gift that goes out: one answer for the lot (Michael, Jan 1).
+	tell.call(a, "lamplighter")
+	tell.call(b, "nightwatch")
+	said = show.call([a, b])
+	check(str(voice.question_seen_fits_all) in said and not a.name + "?" in said, "two seen and both explained get the answer for all of them: %s" % said)
+	check(not str(voice.question_seen_fits_all) in show.call([a]), "one alone is named")
+	tell.call(c, "clerk")
+	check(not str(voice.question_seen_fits_all) in show.call([a, b, c]) and line.call("clash", c, "clerk") in show.call([a, b, c]), "not with one it doesn't explain")
+	var with_self: String = Questions.seen_reply(g.w, n, {"source": "player", "kind": "sighting", "vigil": true, "day": 1, "subject": [a.id, b.id, n.id]}).text
+	check(with_self != str(voice.question_seen_fits_all), "nor when they were seen too: %s" % with_self)
 	tell.call(a, "medium")
 	var early: Dictionary = {"source": "player", "kind": "sighting", "vigil": true, "day": 0, "subject": [a.id]}
 	check(line.call("clash", a, "medium") in Questions.seen_reply(g.w, n, early).text, "a Medium has nowhere to go before the Demon has killed")

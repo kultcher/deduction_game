@@ -488,6 +488,7 @@ static func seen_reply(w, n, card: Dictionary) -> Dictionary:
 	for pc in w.standing_claims():
 		told[str(pc.get("who", ""))] = str(pc.get("role", ""))
 	var best: Dictionary = {}
+	var claimed_gifts: int = 0   # of those seen, how many claim a gift that would have them out
 	for id in card.get("subject", []):
 		if str(id) == n.id or not w.by_id.has(str(id)) or not w.by_id[str(id)].alive:
 			continue
@@ -501,11 +502,16 @@ static func seen_reply(w, n, card: Dictionary) -> Dictionary:
 		elif C.ROLES.has(role):
 			kind = "fits" if _takes_out(w, role, night) else "clash"
 			called = C.role_name(role)
+			claimed_gifts += int(kind == "fits")
 		var rank: float = {"clash": 4.0, "unclaimed": 2.0, "fits": 0.0}[kind] + level(w, n, str(id))
 		if best.is_empty() or rank > best.rank:
 			best = {"id": str(id), "kind": kind, "role": called, "rank": rank}
 	if best.is_empty():
 		return {}
+	# Several seen, and every one of them claims a gift that explains it: one answer for the lot (Michael, Jan 1). Not with a burden's errand
+	# among them, which is no gift, nor with somebody left out above (the dead, or themselves).
+	if claimed_gifts >= 2 and claimed_gifts == card.get("subject", []).size():
+		return _mind().say_voiced(n, "question_seen_fits_all", "They each claim a gift that goes out at night. It seems to fit.", {})
 	var name: String = w.by_id[best.id].name
 	var plain: String = {"fits": "%s? The %s would be out at night. It seems to fit." % [name, best.role],
 		"clash": "%s? They say they're the %s. That doesn't explain being out at night." % [name, best.role],
