@@ -1,8 +1,9 @@
 ## Voting tactically (docs/design/voting.md, section 6; approved to build by Michael, Jan 1, for how a vote feels): someone who'd vote to hang the nominee, but
 ## would much rather hang somebody not yet nominated today, takes their hand down once there are votes enough without theirs. Short of enough, they vote yes, to
 ## put somebody on the block. Insight sets how big a gap makes them do it.
-##   - "Enough" puts the nominee on the block, past whoever is there. They count votes already cast and the raised hands still to come, which always become
-##     votes, so dropping out never saves the nominee. To keep that so, nobody who might drop out raises a hand early (MindVote.early_hands).
+##   - "Enough" puts the nominee on the block, past whoever is there. They count votes already cast and the raised hands still to come. Nobody who might
+##     drop out raises a hand early (MindVote.early_hands). Now and then somebody with a hand up thinks again as the count reaches them. If that leaves the
+##     nominee short, whoever dropped out puts theirs back up, so dropping out never saves the nominee (put_back; Codex on #1810).
 ##   - The nominator never drops out, nor anyone once nobody is left who could nominate the one they'd rather hang.
 ##   - A scripted vote (the tutorial) has none of it.
 extends RefCounted
@@ -64,6 +65,20 @@ static func weigh(w, v, nominee: String, by: String, counted: int, ahead: int) -
 	r["counted"] = counted
 	r["ahead"] = ahead
 	return r
+
+## The count is over. While it's short of what someone who dropped out was sure of, they put their hand back up, the last to drop first. Moves them from `no` to
+## `yes` and out of `dropped`, and returns who did. `player`: the player's vote, 1 or 0.
+static func put_back(yes: Array, no: Array, dropped: Dictionary, player: int) -> Array:
+	var back: Array = []
+	var ids: Array = dropped.keys()
+	ids.reverse()
+	for id in ids:
+		if yes.size() + player < int(dropped[id].enough):
+			no.erase(id)
+			yes.append(id)
+			dropped.erase(id)
+			back.append(id)
+	return back
 
 static func has_accused(w, v, suspect: String) -> bool:
 	return w.public_log.any(func(e): return str(e.get("kind", "")) == "accusation" and str(e.get("by", "")) == v.id and suspect in e.get("subjects", []))

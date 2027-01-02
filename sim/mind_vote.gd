@@ -473,7 +473,7 @@ static func early_hands(w) -> Array:
 			elif m >= Tuning.Meeting.EARLY_HAND_MARGIN:
 				found.append([m, i, id]))
 	found.sort_custom(func(a, b): return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
-	# Nobody who may yet take it down: a raised hand always becomes a vote, which tactical voters count on (docs/design/voting.md, section 6; Michael, Jan 1).
+	# Nobody who may yet take it down for tactics: tactical voters count on a raised hand (docs/design/voting.md, section 6; Michael, Jan 1).
 	var ids: Array = found.map(func(f): return f[2])
 	return ids if scripted != null else ids.filter(func(id): return id == by or load("res://sim/tactical_vote.gd").rather(w, w.by_id[id], nominee, by).is_empty())
 
@@ -737,7 +737,8 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 			break
 		# Nor whoever is on the block (playtest 51795: the Demon on the block spoke up for the
 		# counter-nominee): its "no" speaks for itself.
-		if vid == nominee or vid == str(res.get("prev_block", "")) or not w.by_id.has(vid):
+		# Nor whoever dropped out, who has said why, or had no room to (Codex on #1810).
+		if vid == nominee or vid == str(res.get("prev_block", "")) or not w.by_id.has(vid) or res.get("dropped", {}).has(vid):
 			continue
 		var v = w.by_id[vid]
 		if v.silenced or not v.alive:

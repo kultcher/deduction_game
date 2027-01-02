@@ -124,8 +124,9 @@ suspect, who hasn't been nominated yet.** Insight scales it: a duller person mos
 - Nisha has already been nominated today: Hollis commits to Jory.
 
 **How "enough" is counted** (as built, Jan 1)
-- They count **votes already cast, plus the early hands still ahead of them.** Early hands always become votes, so they're
-  safe to count on. For that to hold, a tactical voter never raises a hand early.
+- They count **votes already cast, plus the early hands still ahead of them.** A tactical voter never raises a hand early, so
+  those hands nearly always become votes. Now and then somebody with a hand up thinks again as the count reaches them. If that leaves the nominee short,
+  whoever dropped out puts their hand back up.
 - "Enough" means the number that puts the nominee on the block, including beating whoever is there now.
 - So dropping out **never saves the nominee**. It keeps their total low, which makes them easier to beat, or to tie, with a
   later nomination. A tie clears the block, so now and then a drop will end in no hanging at all.
