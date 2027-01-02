@@ -1,8 +1,10 @@
-## Hiding behind a gift with a reading (sim/safety_lie.gd; docs/design/good_lies.md, sections 6 and 7; Michael, Dec 29): the Clerk, Rumormonger and Surveyor.
+## Hiding behind a gift with a reading (sim/safety_lie.gd; docs/design/good_lies.md, sections 6 and 7; Michael, Dec 29): the Clerk, Rumormonger and Surveyor,
+## and the Magistrate (Michael, Jan 1).
 ##   - off until the judge knows of it: then only the modest gifts are claimed;
 ##   - someone who claims one keeps the reading back at first, and says so;
 ##   - asked for it at the podium, called on or in private, they make up one that only says what they already believe, once, and keep to it;
 ##   - with none to be had they go on keeping it back, and it counts as a refusal;
+##   - a Magistrate has one for each meeting with a nomination that counts, tells of those it can, and keeps the others back;
 ##   - they don't believe it themselves or argue from it, it's gone once they take the lie back, and nobody they doubt is ever spoken for.
 ## A real deal found by its cast. The draws, what the liar thinks of people and the claims it repeats are made here, and say so.
 ##   godot --headless --path . --script res://tools/test_safety_reading.gd
@@ -57,6 +59,8 @@ func _hiding(role: String, trusted: int) -> Dictionary:
 	w.public_claims.append({"day": 1, "who": f.claimant.id, "role": f.claimant.role})
 	w.burden_claims[str(w.case_script.secrets[0]) + ":public"] = [f.claimant.id]
 	var order: Array = [f.claimant] + f.others.filter(func(n): return n != f.claimant)
+	w.public_log.append({"day": 1, "kind": "nomination", "subjects": [order[1].id], "by": order[0].id})   # the day 1 meeting's first
+	f["order"] = order
 	var chance: Dictionary = {}
 	for p in w.npcs:
 		s.suspicion[p.id] = 0.0   # what votes go by runs far lower, and says nothing here
@@ -79,15 +83,16 @@ func _run() -> void:
 	check(not f.is_empty(), "a good Seer with someone else's claim to repeat (setup only)")
 	if f.is_empty():
 		return
-	var picks := func(on: bool) -> Array:
+	var picks := func(on: bool, real: String = "seer") -> Array:
 		var g: Dictionary = _hiding("clerk", 2)
 		g.s.claim_public = false
 		g.s.claimed_role = ""
 		g.s.dialogue_memory.erase("safety_lie")
+		g.s.role = real   # injected, for a Monitor: what it has to hide is all that counts here
 		g.g.w.public_claims = g.g.w.public_claims.filter(func(pc): return pc.who != g.s.id)
 		for role in Lie.WITH_READING:
 			if not role in g.g.w.case_script.town:
-				g.g.w.case_script.town.append(role)   # injected: all three on the script
+				g.g.w.case_script.town.append(role)   # injected: all of them on the script
 		var seen: Array = []
 		g.g.w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, draw, n):
 			if topic == "safety_lie_as":
@@ -99,7 +104,10 @@ func _run() -> void:
 		return seen
 	var few: Array = picks.call(false)
 	var more: Array = picks.call(true)
-	check(few.size() == 1 and more.size() == 1 and int(more[0]) > int(few[0]), "three more gifts to hide behind, once it's switched on (%s, then %s)" % [few, more])
+	check(few.size() == 1 and more.size() == 1 and int(more[0]) > int(few[0]), "more gifts to hide behind, once it's switched on (%s, then %s)" % [few, more])
+	# The Demon wants a Magistrate as much as a Monitor, so a Monitor gains nothing by claiming it (Beadle on #1808).
+	var monitor: Array = picks.call(true, "monitor")
+	check(monitor.size() == 1 and int(monitor[0]) == int(more[0]) - 1 and int(monitor[0]) > int(few[0]), "a Monitor has one fewer, not the Magistrate, and still the spent ones (%s)" % [monitor])
 
 	for role in Lie.WITH_READING:
 		var name: String = C.role_name(role)
@@ -116,7 +124,8 @@ func _run() -> void:
 			continue
 		print("  \"%s\"" % made[0].text)
 		check(Gifts.implicated(made[0]).is_empty() and Gifts.clears(made[0]).all(func(id): return f.chance[id] <= 0.15), "%s: it points at nobody, and speaks only for people it believes in" % name)
-		check(Podium.press_readings(w, s).outcome == "nothing_new" and _made(s).size() == 1 and Podium.options(w, s).gift == "", "%s: asked again, it has no more to tell" % name)
+		# A gift that reads night after night can always be pressed for more, a real one too.
+		check(Podium.press_readings(w, s).outcome == "nothing_new" and _made(s).size() == 1 and Podium.options(w, s).gift == ("readings" if role == "magistrate" else ""), "%s: asked again, it has no more to tell" % name)
 		Mind.update_from_own_info(w)
 		check(not s.ledger.has(Mind.info_eid(s.id, made[0])), "%s: it takes nothing from its own invention" % name)
 		check(w.dlog.entries.any(func(e): return e.type == "safety_reading" and e.actor == s.id), "%s: the reason is logged" % name)
@@ -140,8 +149,33 @@ func _run() -> void:
 		Podium.press_readings(p.g.w, p.s)
 		check(_made(p.s).size() == 1 and _made(p.s)[0].shared, "%s: and tells the town the same one" % name)
 
+	_magistrate()
+
 	# To a Demonologist it trusts with the truth, the made-up reading isn't its own.
 	f = _hiding("clerk", 2)
 	Podium.press_readings(f.g.w, f.s)
 	var gift: Dictionary = Mind.answer_gift(f.g.w, f.s, 4)
 	check(gift.facts.any(func(x): return x.kind == "claim" and x.role == "seer") and not gift.facts.any(func(x): return x.kind == "info" and str(x.get("role", "")) == "clerk"), "telling the Demonologist the truth in private, it doesn't repeat the invention")
+
+## A Magistrate's readings, one for each meeting: the first nomination each day is set by hand.
+func _magistrate() -> void:
+	var f: Dictionary = _hiding("magistrate", 3)
+	var w = f.g.w
+	var s = f.s
+	var nominate := func(day: int, by, who) -> void:
+		w.public_log.append({"day": day, "kind": "nomination", "subjects": [who.id], "by": by.id})
+	var days := func() -> Array: return _made(s).map(func(e): return [int(e.day), e.get("shared", false)])
+	Podium.press_readings(w, s)
+	w.day = 4
+	nominate.call(2, f.order[3], f.order[0])   # someone it doesn't believe in
+	nominate.call(3, f.order[1], f.order[2])
+	check(Lie.owes(w, s) == {"role": "magistrate", "day": 2}, "Magistrate: after two more meetings it has more to tell")
+	var out: Dictionary = Podium.press_readings(w, s)
+	check(out.outcome == "readings" and days.call() == [[1, true], [3, true]], "Magistrate: it tells of the pair it believes in, and not of the other (%s)" % [days.call()])
+	check(_made(s).all(func(e): return e.data.same and Gifts.implicated(e).is_empty()), "Magistrate: always the same side")
+	check(Podium.press_readings(w, s).outcome == "refused", "Magistrate: pressed for the other, it keeps it back")
+	w.day = 5
+	check(days.call().size() == 2 and int(Lie.owes(w, s).day) == 2, "Magistrate: a day nobody nominated, it has nothing new")
+	nominate.call(5, s, f.order[1])
+	w.day = 6
+	check(Lie.readings(w, s).is_empty(), "Magistrate: nor for a nomination of its own")
