@@ -485,7 +485,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
   solvability check"). **[open]** The Storyteller today
   doesn't guarantee a unique or solvable case.
 
-### Good gifts (24, including five experimental)
+### Good gifts (23, including four experimental)
 
 | Gift | Ability |
 |---|---|
@@ -494,7 +494,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Chronicler | On night 2, learns three other people (living or dead): at case start, one was an ordinary townsperson, one carried a secret, one was a Minion. Never holds a solo secret. See [role notes](docs/roles/chronicler.md). |
 | Clerk | Starts knowing that one of two people holds a particular gift. See [role notes](docs/roles/clerk.md). |
 | Confessor (experimental) | Each night from night 1, summons one living person to their workplace or one of their two haunts, and learns whether their spirit is good. The person summoned walks there in a trance and believes they stayed home. An evil soul, or a Marked one that registers, leaves no memory of who came, only of where. Is out at night. See [role notes](docs/roles/confessor.md). |
-| Dowser | The first time each day they're out in public on a block with two or more others also in public, learns whether at least one of those is a Minion. The Demon doesn't count. Marked can register. A day reading, shared with its time. (The Diviner until Dec 31, when it replaced the first Dowser, which counted the evil people: Michael.) See [role notes](docs/roles/dowser.md). |
+| Dowser | The first time each day they're out in public on a block with two or more others also in public, learns whether at least one of those is a Minion. The Demon and turned townsfolk don't count; a Scion counts only before rising. Marked can register. A day reading, shared with its time. See [role notes](docs/roles/dowser.md). |
 | Coroner (experimental) | Once a game, just before a meeting, secretly chooses someone. The morning after they die, learns their alignment and every role whose working ability chose them, including failed attacks. Marked can register as evil; poison or Delusion can corrupt the list. May confide the choice while the person lives. See [role notes](docs/roles/coroner.md). |
 | Gainsayer (experimental) | Starts knowing one Minion and one Burden that were not dealt, and one other person who was not the Demon at case start (they may still be a Minion). May hold back the Burden fact until later. See [role notes](docs/roles/gainsayer.md). |
 | Gravedigger | Each night after an execution (a Martyr's hanging counts), learns the hanged person's true role. A false Demon result for a Marked or misread soul is possible only with a Scion on the script and at least five alive before that hanging; otherwise a false evil role is a Minion. See [role notes](docs/roles/gravedigger.md). |
@@ -508,7 +508,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Registrar | Starts knowing three roles on the script (at most one Minion, never the Demon), at least one of them in play. Each night from night 1, checks one person and learns whether they hold one of those roles. Marked may register as yes if a Minion is listed. A listed Scion still returns yes after rising. See [role notes](docs/roles/registrar.md). |
 | Rumormonger | Starts knowing that one of two people carries a particular Burden. See [role notes](docs/roles/rumormonger.md). |
 | Seer | Each night picks two people and learns if either is the Demon. One good soul falsely registers as the Demon (the Red Herring), and a Marked soul may. See [role notes](docs/roles/seer.md). |
-| Sexton | Once per case, from night 1, may toll the church bell at the start of night and walk through every block. For that night and the next day the bell suppresses Minion abilities, including poison, a Changeling's disguise, a Maniac's hunt, and the Revenant's and Scion's abilities. The toll is not public. The day after, with a Scion or Revenant possible and a hanging likely, it may confide in one person it trusts, or in you; evil faking it does the same (Michael, Dec 31). A poisoned Sexton walks and tolls for nothing. See [role notes](docs/roles/sexton.md). |
+| Sexton | Once per case, from night 1, may toll the church bell at the start of night and walk through every block. For that night and the next day the bell suppresses Minion abilities, including poison, a Changeling's disguise, a Maniac's hunt, and the Revenant's and Scion's abilities. The toll is not public. A poisoned Sexton walks and tolls for nothing. See [role notes](docs/roles/sexton.md). |
 | Surveyor | Starts knowing whether all the residents of one random block (not their own, with at least two residents) share the same alignment. A Marked resident can register as evil, at the Storyteller's rate (80% leaning evil, 50% leaning good). See [role notes](docs/roles/surveyor.md). |
 | Veteran | The first attack fails; they learn the block the attacker came from, its home (Michael, Dec 8). A second attack kills. See [role notes](docs/roles/veteran.md). |
 | Warden | Each night from the first kill night (not night 0), guards one other person's door against the Demon. Stands at the door, so can be seen. After a quiet night may believe they made a save. See [role notes](docs/roles/warden.md). |
@@ -710,7 +710,7 @@ possible, and the relay is then their bluff (#140), so it says nothing about the
 **What the dead were** is different: a hidden gift or a Burden they knew they held (including whom an Unrequited loved) is the Medium's own reading, from a good victim's hearth, not the dead's testimony. The judge can weigh it as a Gravedigger's role reading or a one-person Burden reading, subject to doubt about the Medium. A sound one constrains the dead's role or Burden and competing claims; it is a usable Workshop card and appears on profiles (#1737).
 
 **Real Medium** (`World._medium_item`): the Storyteller picks whose hearth, and which thing the dead knew and
-never told the town (Michael, Dec 29): the most useful one left, or leaning evil something true that misleads.
+never told the town (including a matching reading already relayed to it; a different invented version does not count as the original, #1826; Michael, Dec 29): the most useful one left, or leaning evil something true that misleads.
 It can be a reading from any information gift, a night sighting, a door they guarded as the Warden, or a distrust
 (real for good dead above 0.35; the scapegoat for evil dead, a lie). With none of those left, their real gift or a Burden
 they never told (Michael, Dec 30), then that they were home on their last night, if they were; then "nothing they hadn't already told us". The order is in
@@ -814,7 +814,7 @@ You can answer or decline for free. They can ask whom you suspect or trust, whet
 you believe a gift claim (including competing claims), how you would vote, or what
 your Lookout saw. A yes to the vote question is a promise if the nomination comes
 up; showing a Lookout card presents that evidence without spending a question.
-In answer to "Did you see anyone?", they comment on a living person the Lookout saw leave, prioritizing a clash with a public gift claim, then an unclaimed person, then a compatible outing, and suspicion within each group. Known Unrequited outings and night-specific gift limits count; people not seen leaving are not treated as clears. This is a reply to the sighting, not a case (#1778). Good and evil both ask; being asked is not an alignment tell. The guided tutorial
+In answer to "Did you see anyone?", they comment on a living person the Lookout saw leave, prioritizing a clash with a public gift claim, then an unclaimed person, then a compatible outing, and suspicion within each group. Known Unrequited outings and night-specific gift limits count; people not seen leaving are not treated as clears. This is a reply to the sighting, not a case (#1778). If multiple living people seen all claim a gift that explains the outing, a single answer covers them. If nobody was seen, the reply checks residents' known night duties, naming a clash if a living claimant should have walked, a fit if the claims are compatible, or stays noncommittal if unclear (#1798, #1805). Good and evil both ask; being asked is not an alignment tell. The guided tutorial
 uses its scripted conversations instead. A request to keep Lookout and a question
 share the one unsolicited ask per conversation; terms on a disclosure you requested
 (such as keeping it quiet or warding a door) don't use that slot.
@@ -1472,8 +1472,7 @@ One question, four tiers, from Privacy, rapport, pressure and the day:
 
 - Good NPCs never fall back to a lower tier. If rapport drops after sharing, they withhold
   *new* readings and say so ("I've told you enough").
-- **Caution tied to the gift:** Seer, Night Watch and other recurring readers lean quieter
-  on days 1–2; start-knowledge gifts lean more open.
+- **Role-specific reveal timing** (#1751; [reveal timing](docs/design/reveal_timing.md)): each gift has its own usual day and key readings that hurry it out; timing is earlier in a seven-person town without preceding its first reading. Gifts awaiting their first useful result hold back, and Warden, Martyr and Veteran prefer to hide. Pressure, nomination and a competing claim can bring them out early. A quiet first meeting with fewer than three claims eases the early barrier for eligible gifts, not those still unable to read or meant to wait; the new Dowser needs a positive result to benefit. Good and evil use the same clock.
 - **Fear as cover:** refusals sometimes say "If I say what I am, I'll be dead by morning",
   likelier as deaths mount and for the skittish (same odds for evil bluffers). The fearful
   may instead ask for your ward, or a Lookout on someone they suspect, in exchange for their
@@ -1483,6 +1482,7 @@ One question, four tiers, from Privacy, rapport, pressure and the day:
 - **Public claims** have their own roll at each meeting (Privacy, day, pressure, gift
   kind; strongly up with four or fewer alive). Going public shares every unshared reading,
   and from then on they tell you their readings too unless they badly distrust you.
+  Deliberately kept facts are exceptions. A Veteran who survives an attack always tells at the next meeting unless silenced, even if it promised you first (#1789). People increasingly need to confide in one person while hidden; naming their gift to the player satisfies that need, and the nudge can open a private gift claim, not readings. Valuable holders may ask the player for secrecy first. A careful Clerk still tells the named pair first. A Gainsayer may keep its Burden fact, and a Rumormonger holds its reading until roughly Day 3 (earlier in seven-person towns) or until relevant to publicly heard evidence; a quiet Day 1 can hurry the Rumormonger. Both sides follow the rule, including a second turn in the meeting when relevant (#1788). See the role notes and [reveal timing](docs/design/reveal_timing.md).
 
 ### Lying and night accounts
 
@@ -1501,7 +1501,7 @@ Reasons NPCs lie, always recorded (`think`, topic `lie`):
 
 Asked where they were, an NPC with a disclosed walking gift names its duty (the watch
 kept, the door guarded, the hearth visited); evil bluffing a walking gift does the same
-from its bluff. A real Medium names the hearth only for a night when there was a dead person's hearth to visit.
+from its bluff. An excuse based on a walking gift must fit that specific night, including whether the gift could have fired (a Medium has no hearth before a death, for example; #1790).
 A good NPC shown a sound "you lied" about their own statement knows it's
 true: open or pressed ones own up, the rest stonewall. A good walker pressed with a
 sighting, or disclosing a walking gift later, owns the earlier lie ("So yes: I was out…").
@@ -1718,7 +1718,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   evil's own included, have accused them in public since yesterday; Michael, Dec 23), evil's next lies, plants and accusations go to the other frame; with both
   suspected plenty, they spare everyone: a made-up reading that would add to either frame is
   swapped for another of the gift's readings that adds to neither, evil plants nothing, accuses
-  no one, and an evil Medium frames nobody. Evil still votes to hang either frame. The Demon
+  no one, and an evil Medium frames nobody. When easing off, evil switches to a believable target the town already talks against, not one that a public defence or clearing reading (including a player's case or a relay) speaks for; otherwise it stays quiet. A not-Demon reading alone doesn't clear a Minion frame (#1816). Evil still votes to hang either frame. The Demon
   notices a frame's load on an Insight roll once a day, so careless evil keeps piling on and some
   obvious frames stay in the game. Two evil members don't publicly accuse the same frame on the
   same day: the second turns to the other frame, or holds its tongue. The Storyteller's rules
@@ -1738,7 +1738,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 - **Bluffs** cover every information gift. A Seer bluff never gives a "no" that covers the
   Demon frame (the scapegoat with one frame) and frames every night once five or fewer remain; a lone evil Seer bluffer
   never puts itself in its own pair. Each gift has its own bluff rule
-  (`generate_bluff_reading`), built around the scapegoat and the team. A Dowser bluff says "a
+  (`generate_bluff_reading`), built around the scapegoat and the team. Evil's Psychologist first tries to sacrifice a nearly caught or just-hanged teammate other than Demon or Scion, then targets its frame beside a trusted statement, occasionally reports nothing false if no teammate's lie was heard, or casts doubt on two good people's words (#1747). See [role notes](docs/roles/psychologist.md). A Dowser bluff says "a
   Minion" of two or three people when its Minion frame is there, and 1 time in 4 when it isn't; of four or
   more, 3 times in 4 either way. It never does about two or three when that would expose an
   ally the town already suspects.
@@ -1753,7 +1753,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   otherwise it confirms their claim, or guesses a good role (#136; `Evil.GRAVEDIGGER_FRAME_*`).
 - Evil bluffing a walking gift says their gift took them out when asked where they were;
   its invented sightings follow the window/route rule.
-- **Fabrications are checked against the public record** before they're told: one that
+- **Fabrications are checked against the public record** before they're told: a record heard by evil plus a claim of its other gift can prompt an untold bluff to change, more readily when the claimant is trusted. Made-up results (including dead relays and Coroner lists) cannot name a gift ruled out by such a record. Only records and claims actually heard by that evil soul count, including presented cases, not the player's private board (#1816). Additionally, one that
   would make the town suspect the liar or a teammate noticeably more (a reading that,
   beside what's already been shared, clears the wrong person) may be noticed, likelier the
   more insightful the liar, and then changed or kept quiet; careless liars still slip
@@ -1853,7 +1853,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   they are, the likelier they lie. They never volunteer it.
 - **What:** one of the Martyr, the Sexton and the Veteran, at random (Michael, Dec 26), that is on the script, that nobody they know of claims or claimed before dying, and that explains any night the town knows they were out.
   They tell no reading with it. A further hidden option for Clerk, Rumormonger and Surveyor bluffs and harmless invented
-  readings is implemented with its own switch off until the good-liar judge and reveal timing are ready (#1686).
+  readings, plus Magistrate and Psychologist, is implemented with its own switch off. The extra gifts are chosen only if safer than the true one. Magistrate says "shared" only about two good-seeming trusted people; Psychologist says none false only when it heard enough and trusts all speakers, never naming a pair (#1808, #1814).
 - **When they'd name the gift anyway:** someone else claims it, four or fewer are left, or they hold a reading that points at someone or speaks for someone accused.
 - **In private,** they repeat the lie to a Demonologist they don't trust, and tell the truth to one they do. A friend they told before keeps the secret while they live.
   Evil that was told the truth goes by that, and otherwise believes the lie.
@@ -1862,14 +1862,14 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   They also do when they choose to bring out what only their real gift explains: to accuse, nominate or clear someone with a reading, or to say why they were out at night.
   Until then they keep their real readings from the town, asked for or not, and each such choice costs them what it costs someone who hasn't claimed (Codex on #1512).
   Owning up to a modest lie earns scrutiny rather than near-conviction. A reading which told a particular listener nothing new
-  (pointed at nobody and only cleared those they already thought good) is treated as modest for them, using their view when first heard (#1686).
+  (pointed at nobody and only cleared those they already thought good) is treated as modest for them, using their view when first heard (#1686). With good lies enabled, the judge allows a false modest claim to come from a good liar at lower likelihood than evil, unless the speaker stands by a contested claim through a meeting in which they could respond. A listener privately told one gift but hearing another public claim still uses the private claim, with extra suspicion (small for plausible hiding, larger otherwise). A later public correction removes that contradiction (#1800, #1815).
 - **How often:** in 21 of 100 games with nobody playing (8 of 60 with seven people, 13 of 40 with ten).
 
 ### Decided and open directions (evil)
 
 - **Evil backs into a bluff** in five cases:
   - **Its planned gift is taken:** if it hasn't claimed yet and someone else claims its gift first, it takes a
-    spare from evil's bluff list (`switch_taken_bluff`, #390).
+    spare from evil's bluff list (`switch_taken_bluff`, #390). With good lies off, a private gift claim already told to a townsperson prevents switching to another in public (#1816).
   - **Caught out at night:** pressed again about a night out, it may claim a walking gift that explains it, in
     private or at the podium. Only from its own spares; with none, it stays put.
     So it may, too, when asked about its gift in private after being caught with a gift that
@@ -2010,7 +2010,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
      were lowered with the acting layer (Dec 16, #1059), since NPCs now act on a softened
      belief; a defender naming a suspect, and a good soul warming to an accuser, keep the old
      bar through a separate suspect-naming floor. A nominator commits to their own nomination. Evil votes
-     react to the running count. Tactical voting for good NPCs (withholding a surplus vote when a far better suspect could still be nominated) is approved, not shipped; see [voting](docs/design/voting.md) (#1777).
+     react to the running count. They weigh how conspicuous an unnecessary no would be, how strong the town's case is (including public player cases they heard), and whether the teammate will hang anyway. A doomed Minion is worth less to save, but the Demon with no Scion fallback is always worth saving (#1802). **Tactical voting** is shipped (#1810): a voter who would hang the nominee but strongly prefers a still-nominatable suspect may drop out only once the count and remaining raised hands suffice to put the nominee on the block; they fill in if the vote is short and put a dropped hand back if necessary. Nominators, tutorial votes and evil saving its own are exempt in the relevant circumstances. Dropping out doesn't change the hanging threshold or earn no-vote trust, and the reveal's influence comparison accounts for the fill-ins. See [voting](docs/design/voting.md); peer pressure from the count is not built.
 5. **On the block:** reaching half the voters (rounded up, the player included) puts the
    nominee on the block. A later nomination with more votes replaces them; a tie at the
    highest count clears the block.
