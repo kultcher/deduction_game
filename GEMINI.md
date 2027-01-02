@@ -47,12 +47,7 @@ review breaks their workflow.
 | **Steward** (scheduled) | Maintenance sweeps on Monday mornings (`docs/maintenance/<date>.md`; Michael, Dec 16: the Thursday run is off). | Flags doc/code hygiene issues. |
 
 - **Argon's lane:** performance work belongs to Argon (`argon/<topic>` branches); Claude
-  sessions stay off performance work. **Speed changes must not change the game (Michael,
-  Dec 20):** no change to anything an NPC says or does, or to any nomination, vote,
-  hanging, kill or outcome; any difference in private belief values under 0.01; Lantern
-  has traced the cause and confirmed it's harmless (rounding or summation order, not a
-  change in reasoning); and `Connections.cache_verify` clean. A PR that drifts this way
-  re-baselines golden in the same PR and merges one at a time. CLAUDE.md has the full rule.
+  sessions stay off performance work. **Speed changes must not change how anyone reasons (Michael, Jan 1; replaces Dec 20).** Follow the full updated speed-only acceptance rule in `CLAUDE.md`: Lantern traces rounding/summation-only drift, beliefs within 0.01 until the first changed action, that first action a near-tie, at most about one in ten games playing differently without further approval, about 40 before/after games if any diverge, and clean `Connections.cache_verify`. Any changed reasoning needs Michael's approval. Follow `CLAUDE.md` for re-baselining and merge order.
 - **Overlapping files:** when Argon and a Claude lead touch the same files, state which PR
   merges first in your handoff entry.
 - **New backlog items are proposed, never added.** Don't edit `BACKLOG.md` to add an item,
@@ -81,10 +76,9 @@ python tools/tuning_index.py                                      # after editin
 
 - PR CI takes a lane from the changed files (Dec 1; see `AGENTS.md` and `.github/workflows/ci.yml`):
   docs (only `.md`: classification only); presentation (only `ui/`, `assets/`, `fonts/`, `addons/`,
-  `.md`, `tools/test_*.gd` and their `.uid` files, and `tools/ci_fast_suites.txt`: the fast list, no golden); code (anything else: the fast list and
+  `.md`, `tools/test_*.gd` and their `.uid` files, and `tools/ci_fast_suites.txt`: fast-list suites that could reach changed screens/art, via `tools/ci_ui_suites.py`, no golden); code (anything else: the fast list and
   golden); belief (anything under `sim/`, `workshop/` or `game/`: the fast list, the slow list
-  and golden). Test-running lanes also run the suites it changes. Main and nightly runs execute
-  everything.
+  and golden). Test-running lanes also run the suites it changes. Shards run three suites concurrently, balanced by `tools/ci_suite_times.txt`. Main runs fast and slow lists plus golden; nightly and manual complete runs execute everything (Michael, Jan 1).
 - Some suites print failures and still exit 0; check the text or use `tools/run_gd_tests.py`.
 - PowerShell 5.1 notes: use `;` instead of `&&`, and pass multi-line PR bodies via
   `--body-file` to `gh pr create` / `gh pr comment`.
@@ -113,7 +107,7 @@ python tools/tuning_index.py                                      # after editin
   - **Golden-moving PRs:** record what diverged and each seed's outcome in the PR body,
     `docs/golden_baseline.md`, and your handoff entry, and note explicitly that the local
     capture was taken on Windows so Bailiff can capture the Linux `--tol 0` baseline if CI
-    flags platform float rounding. Golden-moving PRs merge one at a time.
+    flags platform float rounding. Follow `CLAUDE.md` for golden-moving merge order and Bailiff's approved bundle procedure (Michael, Jan 1).
 - **Codex reviews every PR when it opens.** Answer each finding on its review thread, fix
   or explain, then comment `@codex review` (the one `@` mention allowed in GitHub text).
   Its findings have nearly always been real. A follow-up commit touching only strings,

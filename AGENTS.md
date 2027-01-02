@@ -71,15 +71,14 @@ python3 tools/tuning_index.py                                      # after editi
 - PR CI takes a lane from the changed files (Dec 1; see `.github/workflows/ci.yml`):
   - **docs:** only `.md` files. Classification runs; suites and golden are skipped.
   - **presentation:** only `ui/`, `assets/`, `fonts/`, `addons/`, `.md`, `tools/test_*.gd` and their `.uid` files, and `tools/ci_fast_suites.txt`.
-    The fast list runs; golden is skipped.
+    Only the fast-list suites that could reach the changed screens or art run (`tools/ci_ui_suites.py` keeps uncertain suites); golden is skipped (Michael, Jan 1).
   - **code:** anything else. The fast list and golden run.
   - **belief:** anything under `sim/`, `workshop/` or `game/`. The fast list, the slow list
     and golden run.
 
   Test-running lanes also run the suites the PR changes. The fast list is
   `tools/ci_fast_suites.txt` (suites of about 15 s or less) and the slow list is
-  `tools/ci_slow_suites.txt` (about 15 minutes in all). Main and nightly runs execute every
-  suite.
+  `tools/ci_slow_suites.txt` (about 15 minutes in all). Shards run three suites concurrently (`--jobs 3`), balanced by `tools/ci_suite_times.txt`. Main runs both lists and golden; nightly and manually triggered complete runs execute every suite. A red nightly is fixed the next day (Michael, Jan 1).
 - Some suites print failures and still exit 0; check output text or use
   `tools/run_gd_tests.py`.
 
@@ -98,8 +97,7 @@ python3 tools/tuning_index.py                                      # after editi
 - **Golden captures:**
   - Always capture twice in parallel and confirm `--tol 0` identity between the two runs
     to verify determinism.
-  - Golden-moving PRs merge one at a time and record what diverged and each seed's outcome
-    in the PR body, `docs/golden_baseline.md`, and the handoff entry.
+  - Record what diverged and each seed's outcome in the PR body, `docs/golden_baseline.md`, and the handoff entry. For golden-moving merge order and Bailiff's approved bundle procedure, follow `CLAUDE.md` (Michael, Jan 1).
   - CI diffs golden on Linux at `--tol 0`. Non-Linux captures can differ in the last
     digits of floats (`~1e-12` to `1e-15`): don't overwrite `BASELINE` on zero-drift PRs,
     and flag non-Linux captures for Bailiff on golden-moving PRs.
