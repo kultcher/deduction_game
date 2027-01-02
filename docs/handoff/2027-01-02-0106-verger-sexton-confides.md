@@ -18,6 +18,8 @@ Row 2 of Part 3 in `docs/roles/sexton.md`: a Sexton that has rung the bell may t
 
 `sim/roles/sexton.gd`, one line in `sim/social.gd`, the `sexton_confide_bell` line in the 15 voices, and the docs.
 
+**This ships without the lean towards talking to a friend** tried below (Beadle and Seneschal, Jan 2).
+
 ## Measured
 
 Unled ten-person games with a real Sexton in town:
@@ -40,4 +42,5 @@ How often the Demonologist is the one it tells. Nobody was playing in these game
 
 ## Proposed for the backlog
 
-- **The Sexton goes to meet a friend to tell them of its bell** (sent to Seneschal, Jan 2; suggested `[open]`, owner Beadle). Townsfolk are almost never told as built. Going out of its way to find a friend would be new behaviour, so it's Michael's to decide.
+- **The Sexton goes to meet a friend to tell them of its bell** (sent to Seneschal, Jan 2; suggested `[open]`, owner Beadle). Townsfolk are almost never told as built (none in 19 games), and a lean towards talking to a friend gave 1 in 20. Going out of its way to find a friend would be new behaviour, so it's Michael's to decide. Seneschal is telling
+  Michael, and isn't adding it: the backlog is on hold for new items.
