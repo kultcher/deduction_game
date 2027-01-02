@@ -103,6 +103,30 @@ func _heard() -> void:
 	await GamePresentation.hear_town(g, g.w.living(), {"n": 0, "kind": "deduction", "text": "Case: they're good", "supports": [record], "conclusion": {"a": f.who.id, "type": "good"}}, 1.0, "meeting")
 	check(g.w.living().all(func(n): return Records.pairs(n) == [["martyr", "monitor"]]), "on a case put to the town, everyone there has heard it")
 	check(Records.ruled_out(g.w, f.m, "monitor", [f.m.id]) == f.who.id, "and with the Martyr claimed, nobody can be the Monitor")
+	# The player speaking up for somebody, at the meeting's floor or on a nomination (Codex on #1816).
+	for venue in ["meeting", "nomination"]:
+		g.w.spoken_for.clear()
+		await GamePresentation.hear_town(g, [], {"n": 0, "kind": "deduction", "text": "Case: they're good", "supports": [], "conclusion": {"a": f.who.id, "type": "good"}}, 1.0, venue)
+		check(g.w.spoken_for.has(f.who.id), "%s: a case that they're good speaks up for them" % venue)
+	_coroner(f)
+
+
+## A made-up Coroner's list leaves off a gift ruled out, a teammate's too (Codex on #1816). The dead person, the teammate's claim and its reading are set by hand.
+func _coroner(f: Dictionary) -> void:
+	var w = f.g.w
+	var coroner = C.role_def("coroner")
+	var goods: Array = w.living_good().filter(func(n): return n != f.who)
+	var ex = goods[0]
+	var mate = w.evil_team().filter(func(n): return n != f.m and n.alive)[0]
+	Seeds.inject_claim(mate, "seer")
+	mate.info_log = [{"role": "seer", "day": 1, "shared": true, "fake": true, "data": {"pair": [ex.id, goods[1].id], "yes": false}}]
+	Seeds.inject_claim(f.who, "dowser", true, "only the claim matters here")
+	w.public_claims.append({"who": f.who.id, "role": "dowser", "day": 1})
+	check("seer" in coroner.made_up_list(w, f.m, ex).data.roles, "a made-up Coroner's list keeps a teammate's Seer on it")
+	f.m.dialogue_memory["records_heard"] = [["seer", "dowser"]]
+	var l: Dictionary = coroner.made_up_list(w, f.m, ex)
+	check(not "seer" in l.data.roles, "but not once a record and somebody's claim rule it out")
+	check(Records.contradicts(w, f.m, {"role": "coroner", "data": {"target": ex.id, "align": "good", "roles": ["seer"]}}), "and no such list is told, a dead Coroner's included")
 
 
 func _bluff() -> void:

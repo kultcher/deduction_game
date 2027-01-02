@@ -80,6 +80,8 @@ static func contradicts(w, n, e: Dictionary, of_dead: String = "") -> bool:
 		if str(item.get("type", "")) == "gift":
 			return ruled_out(w, n, str(item.get("role", "")), [dead]) != ""
 		return str(item.get("type", "")) == "reading" and item.get("entry") is Dictionary and contradicts(w, n, item.entry, dead)
+	if role == "coroner" and d.get("roles", []).any(func(r): return ruled_out(w, n, str(r)) != ""):
+		return true   # its list names every gift used on the dead (Codex on #1816)
 	if not role in NAMES_GIFT:
 		return false
 	# Calling the claimant themself that gift says they lied about it: no contradiction.
