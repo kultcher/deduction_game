@@ -137,7 +137,6 @@ const LINES = {
 	"gallows_confirm_role": "I spoke only the truth to you: I am the {role}.",
 	"gallows_parting_suspect": "Please be careful when I'm gone... I still fear {suspect} is behind this.",
 	"trace_fit_locations": "So many of us go by {places} every week... finding {item} truly doesn't mean I harmed anyone.",
-	"trace_fit_connection": "Caring for {victim} or living near their lane doesn't make me a killer, truly.",
 	"trace_not_me": "That doesn't match anywhere I go, thank heaven.",
 	"trace_point_haunt": "I don't like to point at anyone, but {target} is often at {loc} when they aren't working.",
 	"trace_point_work": "{target} works at {loc}, if you are checking everyone who fits.",
