@@ -2267,7 +2267,6 @@ static func _pack_marked_count_specs(view: Dictionary, counting: Array, self_id:
 			target_or_same = 1 if bool(d.get("same", false)) else 0
 		else:
 			var rdef = Solver.C.role_def(role_str)
-			var is_site_group: bool = rdef != null and rdef.shape == "ROLE_AT_SITE" and rdef.site_mode == "group_count" and rdef.site_group_key == "group"
 			var is_surveyor: bool = rdef != null and rdef.shape == "GROUP_COUNT" and rdef.count_mode == "blocks"
 			if Solver.is_minion_group(role_str):
 				mode = 3
@@ -2277,13 +2276,6 @@ static func _pack_marked_count_specs(view: Dictionary, counting: Array, self_id:
 						group_mask |= (1 << g_i)
 				target_or_same = 1 if bool(d.get("yes", false)) else 0
 				group_size = Solver.augur_later_hanged_mask(view, int(obs_at.get("day", -1)))  # slot 6: those hanged since
-			elif is_site_group:
-				mode = 0
-				for pid in d.get(rdef.site_group_key, []):
-					var p_i: int = ids.find(str(pid))
-					if p_i >= 0:
-						group_mask |= (1 << p_i)
-				target_or_same = int(d.get("count", 0))
 			elif is_surveyor:
 				mode = 2
 				need_blocks = true
