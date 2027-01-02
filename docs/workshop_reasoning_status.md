@@ -34,7 +34,7 @@ the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sectio
 2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
 you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Sightings told before the town (section 2): 27 December 2026, against `ba5594d9`. Which sightings a nominee can answer (section 2, memory): 28 December 2026, against `63966769`.
 Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`. A reading evil said it was
-holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. Burdens told before the town (section 2): 28 December 2026, against `d4dc27da7`. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`. The living Demon (section 4): 29 December 2026, against `5035e3dcb`. A claim kept beside a reading, and how a Medium declares the gift (sections 2 and 4): 1 January 2027, against `c14b78b01`.
+holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. Burdens told before the town (section 2): 28 December 2026, against `d4dc27da7`. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`. The living Demon (section 4): 29 December 2026, against `5035e3dcb`. A claim kept beside a reading, and how a Medium declares the gift (sections 2 and 4): 1 January 2027, against `c14b78b01`. How far the player's cases moved evil's good self (section 2, memory): 2 January 2027, against `243d85fcf`.
 
 ## Keeping this current
 
@@ -388,6 +388,10 @@ Recency is attention-only (`sim/recency.gd`):
   case and what its good self thought then. Put to it again, it stands by that answer unless its good self has come to think
   something else. A half-agreement forced by what it has said aloud lasts for that meeting and isn't remembered. It used to
   half-agree every time. Its answers only: no good mind's beliefs change.
+- **How far the player's cases moved evil's good self** (`dialogue_memory.player_cases_on_mates`; Michael, Jan 1; #1802): for each case evil hears, it remembers how much its good self came to suspect each living teammate. Once the case has been put to the
+  town, `Evil.case_talk` counts it as talk against them when evil weighs saving them (`Evil.worth_saving`): by its vote, by what it says it will do, and by its answer to a case. Only what it says beyond the talk since counts, so the accusations it
+  sets off aren't added to it, and the same case put again adds nothing. It fades a day at a time as talk does (`HEAT_FADE`). Told to one person alone it doesn't count, but what it moved them then is kept for when the town hears it. Taken back, or
+  replaced by a revision, it's forgotten (`GamePresentation._workshop_retract`). It changes what evil does, and nobody's beliefs.
 - **What evil has been told in private** (`Evil.known_role`, `known_hostility`, `kill_threat`; Michael, Dec 23): for the
   Demon's kill and the Poisoner's choice, a gift told to evil, or a reading in it, counts as a public claim of that gift,
   by whatever the team has pooled. The Demon counts a suspicion of evil told in private as a public accusation; the
@@ -1498,3 +1502,5 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   never heard was left out. → Every cited card counts, taken from the nominator's own memory. It's rare: in four bot games, 1 nomination in 13 cited one. `test_nomination_grade`.
 - **2027-01-01 (a silent Sexton; Michael, Dec 31):** People expected a real Sexton to ring by the night's hangings and deaths alone, so one that saved the bell was soon taken for a liar. → The doubt uses the same odds as the Sexton's own new weighing
   (`Sexton.rung_by`), and never counts a toll as more than 9 in 10 likely by now. In a typical ten-person town, someone at 20% who claims the Sexton and never tells of a toll goes to 57% on day 5 (it was 75%) and stays at 71% from day 6 (it was 98%). `test_sexton_silence`.
+- **2027-01-02 (evil weighs the player's cases when it thinks of saving a teammate; Michael, Jan 1; #1802):** Evil judged how sure a teammate was to hang by what people had said of them, so after a damning case it could still break cover, before anyone had accused them. → It also counts the
+  player's cases before the town, by how far each moved its own good self. In seed 610002 a case that moved the Demon's good self 30 points against a Minion used to get a half-agreement that broke its cover. Now the Demon agrees. `test_worth_saving`.
