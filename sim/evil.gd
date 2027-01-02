@@ -578,7 +578,7 @@ static func plan_daily_frame(w) -> void:
 		if not m.alive or m.silenced or m.id == sg_id:
 			continue
 		# Someone the town would still believe tells it, unless they're cornered (Michael, Dec 29).
-		if not InventedSightings.could_plant(w, m):
+		if not InventedSightings.could_plant(w, m) or C.role_def("confessor").saw_nobody(m, nd):
 			continue
 		var key: String = "%s:%d" % [m.id, nd]
 		if plan.get("fake_sightings", {}).has(key):
@@ -1533,6 +1533,56 @@ static func teammate_value(w, id: String) -> float:
 			return Tuning.Evil.TEAMMATE_VALUE_SCION_ACTIVE
 		return Tuning.Evil.TEAMMATE_VALUE_MINION
 	return Tuning.Evil.TEAMMATE_VALUE_DEMON if id == w.demon_id else Tuning.Evil.TEAMMATE_VALUE_MINION
+
+## How strong the town's case against `id` looks to evil `n`, 0 to 1, by everything said of them before it, evil's own words included: the town can't tell
+## those apart. And by what the player has put to it (case_talk).
+static func town_case(w, n, id: String) -> float:
+	return clampf((float(exposure(w, w.by_id[id]).public_talk) + case_talk(w, n, id) - Tuning.Evil.MATE_CASE_FROM) / (Tuning.Evil.MATE_CASE_FULL - Tuning.Evil.MATE_CASE_FROM), 0.0, 1.0)
+
+## Evil `n` has heard the player's case `card`, which moved its good self's suspicion of each teammate by `rises` (id -> how much). `town`: put to the whole
+## town, not to `n` alone. Heard in private first, a case moves its good self little when the town hears it, so it keeps what it did then. Told to the town
+## again, it isn't a new case. A revision is another card, and the one it replaces is forgotten (forget_case).
+static func note_case(w, n, card: int, rises: Dictionary, town: bool) -> void:
+	var cases: Dictionary = n.dialogue_memory.get_or_add("player_cases_on_mates", {})
+	var c: Dictionary = cases.get_or_add(card, {"rises": {}, "town": false, "day": -1, "from": 0})
+	for id in rises:
+		c.rises[id] = maxf(float(rises[id]), float(c.rises.get(id, 0.0)))
+	if town and not c.town:
+		c.town = true
+		c.day = w.day
+		c.from = w.public_log.size()
+
+static func forget_case(n, card: int) -> void:
+	n.dialogue_memory.get("player_cases_on_mates", {}).erase(card)
+
+## What the player's strongest case before the town adds to the talk against `id`, as `n` judges it: a damning one can bring the town together before anyone
+## has accused them. Sized by how far it moved `n`'s good self (Michael, Jan 1, on #1802). Once people speak up, their words count in place of the case, not on
+## top of it: only what it says beyond the talk since. It fades as talk does.
+static func case_talk(w, n, id: String) -> float:
+	var most: float = 0.0
+	for c in n.dialogue_memory.get("player_cases_on_mates", {}).values():
+		if not c.town or float(c.rises.get(id, 0.0)) <= 0.0:
+			continue
+		var since: float = 0.0
+		for e in w.public_log.slice(int(c.from)):
+			if id in e["subjects"]:
+				since += _heat_of(e, id) * pow(HEAT_FADE, w.day - e["day"])
+		most = maxf(most, Tuning.Evil.PLAYER_CASE_TALK * float(c.rises[id]) * pow(HEAT_FADE, w.day - int(c.day)) - maxf(since, 0.0))
+	return most
+
+## What's left of `stakes`, what evil `n` would gain by saving its teammate `mate`, once it has asked how odd that will look and whether it will help (playtest
+## 79944: Isobel and Greta each voted to save a Minion the town was hanging anyway; Michael, Jan 1, "Build it as tried"):
+##   - it looks odder the stronger the town's case, and the more of those who've voted said yes;
+##   - a Minion the town is sure of, or that has the votes already (`passed`), will hang anyway. The Demon loses at most a share of that: it's worth more.
+## With no Scion to take over, a vote on the Demon never comes here: evil always tries to save it. `yes` of the `cast` votes so far, which a word said before
+## the vote can't know.
+static func worth_saving(w, n, mate: String, stakes: float, yes: int = 0, cast: int = 0, passed: bool = false) -> float:
+	var against: float = town_case(w, n, mate)
+	var alone: float = clampf((float(yes) / cast - 0.5) * 2.0, 0.0, 1.0) if cast >= 2 else 0.0
+	var left: float = stakes - Tuning.Evil.ODD_VOTE_COST * (Tuning.Evil.ODD_VOTE_CASE_SHARE * against + (1.0 - Tuning.Evil.ODD_VOTE_CASE_SHARE) * alone)
+	if mate == w.demon_id:
+		return left * (1.0 - Tuning.Evil.DOOMED_MATE_LOSS * Tuning.Evil.DOOMED_DEMON_SHARE * against)
+	return left * (1.0 - Tuning.Evil.DOOMED_MATE_LOSS * (1.0 if passed else against))
 
 ## How much someone has publicly acted against the evil team.
 static func public_hostility(w, n) -> float:
@@ -3208,15 +3258,15 @@ static func backfill_reading(w, n, role: String, target_day: int, block: String 
 	w.dlog.add("fake_info", n.id, "", entry, "%s (evil, now bluffing %s) prepares %s reading: %s [%s]" % [n.name, role, night_label, entry["text"], entry["why"]])
 	_note_fake_truth(w, "fake_info", n.id, entry, "")
 
-## Evil `n`'s made-up attack for `night`, ready to tell at this meeting (Veteran.claim_stopped_attack). Logged as any lie.
-static func add_attack_story(w, n, story: Dictionary, night: int) -> void:
-	var entry: Dictionary = _stamp_fake(w, story["entry"], "veteran", false)
+## Evil `n`'s made-up story for an earlier `night`, as `role`, ready to tell (Veteran.claim_stopped_attack, Sexton._settle_on). Logged as any lie.
+static func add_late_story(w, n, role: String, story: Dictionary, night: int) -> void:
+	var entry: Dictionary = _stamp_fake(w, story["entry"], role, false)
 	entry["day"] = night
 	_mark_fake(entry)
 	entry["why"] = "evil fabrication: " + str(story["why"])
 	n.info_log.append(entry)
-	_remember_frame(n, entry, EvilFrames.bluff_target(w, "veteran", false, n.id))
-	w.dlog.add("fake_info", n.id, "", entry, "%s (evil, bluffing veteran) prepares: %s [%s]" % [n.name, entry["text"], entry["why"]])
+	_remember_frame(n, entry, EvilFrames.bluff_target(w, role, false, n.id))
+	w.dlog.add("fake_info", n.id, "", entry, "%s (evil, bluffing %s) prepares: %s [%s]" % [n.name, role, entry["text"], entry["why"]])
 	_note_fake_truth(w, "fake_info", n.id, entry, "")
 
 ## A fabricated reading as it will be told: its gift, its night (or day phase).
@@ -3399,6 +3449,9 @@ static func has_shared_window_sighting(w, n) -> bool:
 static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String = "window", asked: bool = false):
 	# A night its Demon was hidden, it frames nobody by a sighting (knows_dark). It can still repeat its own made-up watch.
 	if knows_dark(w, nd) and _own_fake_watch(n, nd).is_empty():
+		return null
+	# Nor on one its made-up Confessor forgot: a real one sees nobody that night (Michael, Jan 1; playtest 79944).
+	if C.role_def("confessor").saw_nobody(n, nd):
 		return null
 	var planter_id: String = str(w.evil_plan.get("daily_planter", ""))
 	if vantage == "":

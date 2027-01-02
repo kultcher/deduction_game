@@ -199,6 +199,14 @@ func _second_target() -> void:
 	goods[3].info_log.append({"role": "clerk", "day": 0, "shared": true, "data": {"pair": [second, main], "role": "martyr"}})
 	check(EvilFrames.push_target(w) == talked.id, "and so does a Clerk's word for the gift they claim")
 	goods[3].info_log.pop_back()
+	# Passed on by hand for someone dead, as MindMeeting._late_relay records it: the public log has nothing of it.
+	w.relayed_readings.append({"by": goods[3].id, "src": "late", "entry": {"role": "clerk", "day": 0, "data": {"pair": [second, main], "role": "martyr"}}})
+	check(EvilFrames.push_target(w) == talked.id, "passed on for a dead Clerk, too")
+	w.relayed_readings.clear()
+	check(EvilFrames.push_target(w) == second, "(the other believable again)")
+	w.relayed_readings.append({"by": goods[3].id, "src": "late", "entry": {"role": "seer", "day": 1, "data": {"pair": [second, goods[3].id], "yes": false}}})
+	check(EvilFrames.push_target(w) == talked.id, "and a dead Seer's word that they aren't the Demon")
+	w.relayed_readings.clear()
 	for by in w.living_good().filter(func(n): return n.id != second).slice(0, Tuning.Evil.FRAME_ACCUSERS):
 		w.public_event("accusation", [second], by.id)
 	check(EvilFrames.push_target(w) == "", "with both suspected plenty, it still spares everyone (Michael, Dec 23)")

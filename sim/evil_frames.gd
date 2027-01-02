@@ -142,15 +142,20 @@ static func believable(w, id: String) -> bool:
 		return false
 	# "Not the Demon" leaves room for a Minion, and the other way round.
 	var as_what: String = "demon" if id == frame(w, "demon") else ("minion" if id == frame(w, "minion") else "")
+	var other_only := func(only: String) -> bool: return only != "" and only != as_what
 	if w.public_log.any(func(ev): return str(ev.kind) == "clear" and id in ev.subjects and not ev.get("withdrawn", false) \
-			and not ["demon", "minion"].any(func(k): return k != as_what and ev.get("data", {}).get(k + "_only", false))):
+			and not ["demon", "minion"].any(func(k): return other_only.call(k) and ev.get("data", {}).get(k + "_only", false))):
+		return false
+	# What somebody passed on for the dead counts too. The public log keeps only those that speak against somebody (World.relayed_readings).
+	if w.relayed_readings.any(func(r): return id in Gifts.clears(r.entry) and not other_only.call(Gifts.clears_only(r.entry))):
 		return false
 	var claimed: String = ""
 	for pc in w.standing_claims():
 		if str(pc.who) == id:
 			claimed = str(pc.get("role", ""))
-	return claimed == "" or not w.npcs.any(func(m): return m.id != id and m.info_log.any(func(e): return str(e.get("role", "")) == "clerk" and bool(e.get("shared", false)) \
-		and not e.has("withdrawn_day") and str(e.data.get("role", "")) == claimed and id in e.data.get("pair", [])))
+	var bears_out := func(e: Dictionary) -> bool: return str(e.get("role", "")) == "clerk" and str(e.data.get("role", "")) == claimed and id in e.data.get("pair", [])
+	return claimed == "" or not (w.npcs.any(func(m): return m.id != id and m.info_log.any(func(e): return bears_out.call(e) and bool(e.get("shared", false)) and not e.has("withdrawn_day"))) \
+		or w.relayed_readings.any(func(r): return str(r.src) != id and bears_out.call(r.entry)))
 
 ## The living good person the town already talks about most, by its own word and not evil's: believable, and not yet accused by so many that evil would ease off
 ## them too. "" when the town has nothing on anybody.

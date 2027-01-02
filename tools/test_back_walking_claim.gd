@@ -172,7 +172,7 @@ func _refusals(w, d, m, nd: int, plan: Dictionary, backs: Callable) -> void:
 	m.beliefs = m.beliefs.filter(func(b): return not b.get("backs", false))
 	plan["walk_backing"].clear()
 	plan["fake_sightings"].erase("%s:%d" % [m.id, nd])
-	load("res://sim/caught_out.gd").note_home_told(d, nd)   # as the meeting notes it
+	load("res://sim/caught_out.gd").note_home_told(w, d, nd)   # as the meeting notes it
 	check(no.call(), "but having told the town so does")
 	d.dialogue_memory.erase("night_accounts")
 	d.dialogue_memory.erase("home_told_town")

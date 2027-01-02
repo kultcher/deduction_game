@@ -85,6 +85,9 @@ var scion_rose_from: String = ""     # the Demon it replaced
 ## Everything said or done in public (what evil, and anyone, can know without being told).
 var public_log: Array = []          # {day, kind, subjects, by}
 var spoken_for: Dictionary = {}     # id -> [{day, by}]: who has spoken up for them before the town (EvilFrames.believable; Michael, Jan 1)
+## Readings of the dead passed on before the town by somebody who wasn't their reader, evil's inventions too: {by, src, entry}. The public log keeps only those
+## that speak against somebody, and the dead's own log never says they were told (sim/burden_relevance.gd; Codex on #1788).
+var relayed_readings: Array = []
 
 ## Meeting state (BotC-style: one nomination at a time, "on the block").
 var meeting = {}

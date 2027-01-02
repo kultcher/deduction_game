@@ -586,7 +586,7 @@ static func _town_hears(w, d, facts: Array, to: Array = []) -> void:
 		if not (kind in ["alibi", "refusal", "hint", "secret", "own_face"]):
 			continue
 		if kind == "alibi" and bool(f.get("home", false)) and f.get("subject", []) == [d.id]:
-			CaughtOut.note_home_told(d, int(f.get("day", -1)))
+			CaughtOut.note_home_told(w, d, int(f.get("day", -1)))
 		var card: Dictionary = f.duplicate(true)
 		card["day"] = int(f.get("day", w.day))
 		card["phase"] = int(f.get("phase", w.phase))

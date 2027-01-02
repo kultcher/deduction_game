@@ -266,6 +266,9 @@ class Roles:
 		# 0.3 approved Nov 20). It offsets most of the Warden's hiding floor.
 		"save_claim_bonus": 0.3,
 		"bluff_save_mate": 0.25,      # evil's Warden claims its save at a suspected teammate's door, when one fits (Michael, Dec 31)
+		# On a night somebody was killed, evil's Warden says the victim was the one it guarded, when the door fits where it was. A
+		# real one hardly ever has such a night to own up to (0 of 73 nights counted): "1 in 30" (Michael, Jan 1).
+		"bluff_lost_door": 1.0 / 30.0,
 	}
 
 	const DOWSER = {
@@ -298,8 +301,10 @@ class Roles:
 		# A starting point (accepted by Michael, Dec 25).
 		"friendly_weight": 2.0,
 		# How often it keeps the burden fact back at first (Michael, Dec 24: "sometimes"). A bluffer keeps
-		# it back as often, or holding back would prove someone good (Beadle). A starting point (accepted by Michael, Dec 25).
-		"hold_back_chance": 0.35,
+		# it back as often, or holding back would prove someone good (Beadle). "Make it ~2 in 3" (Michael, Dec 31); it was 0.35.
+		"hold_back_chance": 0.67,
+		# The day it tells a burden fact it kept back, if nothing said has brought it out sooner (Michael, Dec 31); a day sooner with seven people.
+		"kept_until_day": 3,
 		# An evil bluffer's person fact: the Demon this share of the time (a bluffer who isn't the Demon),
 		# a fellow Minion the next share, and otherwise a good soul (Beadle, adopted by Michael, Dec 24): when it
 		# comes out, one worth little to the Demon where it can (Michael, Dec 24).
@@ -397,6 +402,18 @@ class Roles:
 	const SEXTON = {
 		"toll_few_left": 0.35,
 		"toll_per_dead": 0.1,
+		# One that thinks saves the bell for a night that matters (Michael, Dec 31; the numbers, Jan 1: "Approve both", as a starting point).
+		"toll_waits": 0.6,      # how hard it holds on, on a night with nothing to ring for
+		"toll_hanging": 0.8,    # somebody it suspects may hang tomorrow; for evil's fake, its Poisoner struck a reader
+		"toll_reading": 0.45,   # somebody it trusts reads tonight
+		"toll_suspects": 0.3,   # how likely evil it must think whoever may hang
+		"toll_talked_of": 0.3,  # and how much the town has talked against them: two or three accusations
+		"toll_trust": 0.6,      # how far it trusts that reader
+		# How the town expects a real one to ring (rung_by), from 28 ten-person games: the share of Sextons that wait, and of nights with each reason to ring.
+		"toll_sharp_share": 0.45,
+		"toll_hanging_nights": 0.25,
+		"toll_reading_nights": 0.3,
+		"toll_sure_at_most": 0.9,  # never surer than this that a real one has rung (Lantern)
 		# Telling of the toll. The bell is not public: the Sexton keeps it quiet while the
 		# suppression runs (the toll night and the day after), then is open about it from
 		# the morning after that. Pressure, a nomination or the podium make them tell early.
@@ -924,6 +941,12 @@ class Meeting:
 	const LATE_RELAY_TELLER_MARK = 0.02
 	const MAX_VOTE_RESISTANCE_SPEAKERS = 2
 	const VOTE_RESISTANCE_CLOSE_MARGIN = 0.35
+	## Voting tactically (sim/tactical_vote.gd): how much more someone must suspect a person who can still be nominated today than the one on trial before they
+	## take their hand down, by Insight (Michael, Dec 23: about 5 points for the sharp, 10 for the average, 20 for the dull); and how many of them may speak.
+	const TACTICAL_GAP_SHARP = 0.05
+	const TACTICAL_GAP_AVERAGE = 0.10
+	const TACTICAL_GAP_DULL = 0.20
+	const TACTICAL_VOTE_SPEAKERS = 3
 	## Raised hands at a vote, for the screen only (Michael, Dec 23; MindVote.early_hands and wafflers):
 	## how far past their bar someone must be, whichever way the player votes, to raise a hand before
 	## the count; how near it, on either side, someone wavers; and at most how many waver at one vote.
@@ -1081,7 +1104,7 @@ class Reveal:
 	## is a gift that comes out at the first chance it gets. Everyone is asked two or three times a meeting: in turn, when something said stirs them, and once
 	## more if it's been quiet.
 	const USUAL_DAY = {
-		"archivist": 0.75, "surveyor": 0.5, "gainsayer": 0.5, "clerk": 1.25, "rumormonger": 2.0, "monitor": 2.0,
+		"archivist": 0.75, "surveyor": 0.5, "gainsayer": 0.5, "clerk": 1.25, "monitor": 2.0, "rumormonger": 3.0,
 		"confessor": 3.0, "diviner": 3.0, "gravedigger": 3.0, "lamplighter": 3.0, "nightwatch": 3.0, "registrar": 3.0,
 		"seer": 3.5, "augur": 3.5, "medium": 3.5, "warden": 4.0, "martyr": 6.0, "veteran": 6.0,
 		"chronicler": 3.0, "coroner": 3.0, "magistrate": 3.0, "psychologist": 3.0, "sexton": 3.0}
@@ -1099,7 +1122,7 @@ class Reveal:
 	const WAIT = 0.9
 	## A key reading: worth about a day.
 	const KEY_READING = 0.8
-	## A Clerk whose pair has settled itself always comes out.
+	## A Clerk whose pair has settled itself always comes out, as does a Rumormonger once something said bears on its reading (Michael, Dec 31).
 	const CLERK_CONFIRMED = 3.0
 	## Before the usual day, how much Insight and Composure count: one both dull and easily rattled (0.2 each) is about three-quarters of a day sooner, and
 	## one both sharp and calm (0.8 each) as much later.
@@ -1410,6 +1433,20 @@ class Evil:
 	const TEAMMATE_VALUE_SCION_ACTIVE = 1.45
 	const TEAMMATE_VALUE_MINION = 1.0
 	const TEAMMATE_VALUE_REVENANT_CURSE = 0.25  # a Revenant with its curse ready: let it hang
+	## Saving a teammate by voting no, or turning down a case against them, costs evil more the odder it looks, and gains it less the surer they are to hang
+	## (Evil.worth_saving; Michael, Jan 1, "Build it as tried"; playtest 79944). The most an odd vote costs, against a Minion's worth of 1.0 and a Demon's of 2.0:
+	const ODD_VOTE_COST = 0.35
+	## How much of that comes from the town's case against the teammate; the rest from how many of the votes so far are yes.
+	const ODD_VOTE_CASE_SHARE = 0.5
+	## How much of a Minion's worth goes when it will hang anyway, and the share of that loss a Demon takes.
+	const DOOMED_MATE_LOSS = 0.5
+	const DOOMED_DEMON_SHARE = 0.5
+	## The talk against a teammate (0.12 for an accusation, 0.2 for a nomination) where the town's case starts to count, and where it's as strong as it gets.
+	const MATE_CASE_FROM = 0.1
+	const MATE_CASE_FULL = 0.7
+	## What a case the player puts to the town counts for as talk against the teammate, for how far it moved evil's good self (Evil.case_talk; Michael asked for
+	## it on #1802 and approved the value, Jan 1): 2.0 makes 15 points of suspicion, "a lot" on the strip, as strong as two or three accusations, and about 35 as strong as it gets.
+	const PLAYER_CASE_TALK = 2.0
 	const PUBLIC_HOSTILITY_VOTE_WEIGHT = 0.5
 	const PUBLIC_HOSTILITY_CAP = 2.5
 	const INTEL_THREAT_CAP = 3.0

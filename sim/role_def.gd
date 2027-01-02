@@ -253,6 +253,12 @@ func ongoing_info_claim_term(day: int) -> float:
 	return 0.0
 
 
+## Why `n` tells the town of this gift at this meeting whatever else weighs on it, or "" (`MindMeeting._public_claim_decision`, e.g. a
+## Veteran who has survived an attack). Asked of evil bluffing the gift too, or waiting would give the bluff away.
+func must_come_out(_w, _n) -> String:
+	return ""
+
+
 ## Role-specific terms when `n` decides whether to publicly claim this role at a meeting (`Mind._public_claim_decision`).
 func score_public_claim(w, n, parts: Dictionary) -> void:
 	if RevealTiming.has(id):
@@ -505,6 +511,17 @@ func answer_gift_custom(_w, _n, _first_time: bool, _tier: int, _lines: Array, _f
 	return {}
 
 
+## What `n` believes it did with its gift and would tell neighbours of, though nothing is in its log (a Sexton's bell, rung with a broken gift).
+func unlogged(_w, _n) -> Array:
+	return []
+
+
+## Asked in private about a gift that gives no readings: whether `n` tells what it has done with it, adding the line and card, instead of saying
+## that the gift tells it nothing (the Sexton's bell). `open`: it would tell a reading.
+func tell_done(_w, _n, _open: bool, _lines: Array, _facts: Array, _mind) -> bool:
+	return false
+
+
 ## Whether a claimant of this role uses their night-duty alibi on night `nd`.
 func uses_night_duty_alibi(_w, _n, _nd: int, _was_out: bool) -> bool:
 	return false
@@ -594,9 +611,24 @@ func on_public_update(_w, _n, _lines: Array, _facts: Array, _mind) -> void:
 	pass
 
 
+## Lines and cards as `n`, already out with this role, answers a nomination (Warden: that the person it guarded was killed).
+func on_nominated(_w, _n, _lines: Array, _facts: Array, _mind) -> void:
+	pass
+
+
 ## At a meeting, for an evil NPC out (or coming out) as this role's bluff: what a real holder
 ## would tell the town that isn't a reading, on the same timing (Sexton: a faked toll).
 func on_bluff_public(_w, _n, _lines: Array, _facts: Array, _mind) -> void:
+	pass
+
+
+## Evil has just taken this role as its bluff in place of another: make up what it will say of a night it was seen out (Sexton: its toll).
+func on_taken_as_cover(_w, _n) -> void:
+	pass
+
+
+## Evil bluffing this role has told the town it was home on `night`: a story of being out then that nobody has heard goes (Sexton: its toll).
+func on_home_told(_w, _n, _night: int) -> void:
 	pass
 
 

@@ -291,6 +291,7 @@ static func _new_cover(w, n, was: String, now: String) -> void:
 		var seen: Dictionary = seen_out(w, n)
 		for nd in range(def.min_gift_day, w.day):
 			_evil().backfill_reading(w, n, now, nd, str(seen.get(nd, "")))
+	def.on_taken_as_cover(w, n)
 
 static func _think_once(w, n, text: String, cause: String) -> void:
 	var key: String = "take_back_stands:%s" % cause

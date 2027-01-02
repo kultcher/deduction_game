@@ -11,10 +11,12 @@ name: CI
 #                    The fast list holds suites of about 15 s or less; the slow list is kept to
 #                    about 15 min. Shards are balanced by recorded time (tools/ci_pick_suites.py,
 #                    tools/ci_suite_times.txt).
-#   main:          full suite (sharded) + golden diff + Windows golden check
-#   manual:        same as main; tick "windows" to include the Windows check
-#   nightly:       full suite + golden diff on main, so a red suite can't hide when
-#                  back-to-back merges supersede main's push runs (Nov 17)
+#   main:          after each merge, the fast + slow lists + golden diff + Windows golden check
+#                  (Michael, Jan 1: the full set ran after every merge, and held up waiting PRs)
+#   manual:        full suite (sharded) + golden diff; tick "windows" to include the Windows check
+#   nightly:       full suite + golden diff on main, so a suite outside the lists that went red
+#                  shows by the next morning
+# Each machine runs three suites at once (Michael, Jan 1): one keeps about a core busy, of four.
 on:
   pull_request:
   push:
@@ -40,7 +42,7 @@ concurrency:
 
 env:
   GODOT_VERSION: "4.7.2"
-  BASELINE: tools/golden/baseline_1570ded
+  BASELINE: tools/golden/baseline_341fd17
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_NOLOGO: "1"
 
@@ -50,7 +52,7 @@ jobs:
     # A pull request whose changed files are all Markdown skips the suites and golden
     # (Michael, Nov 17). No code or test reads a .md file; tools only write them. A job-level
     # `if` (not paths-ignore) so skipped jobs count as passing if checks are ever required.
-    # Pushes to main and manual runs always run everything.
+    # Pushes to main, manual and nightly runs never skip.
     runs-on: ubuntu-latest
     outputs:
       docs_only: ${{ steps.check.outputs.docs_only }}
@@ -145,6 +147,9 @@ jobs:
             : > "$RUNNER_TEMP/changed_suites.txt"
             for t in ${{ needs.changes.outputs.tests }}; do [[ -f "tools/$t.gd" ]] && echo "$t" >> "$RUNNER_TEMP/changed_suites.txt"; done
             lists+=("$RUNNER_TEMP/changed_suites.txt")
+          elif [[ "${{ github.event_name }}" == "push" ]]; then
+            # Main after a merge: both lists. The nightly run and manual runs do everything (Michael, Jan 1).
+            lists=(tools/ci_fast_suites.txt tools/ci_slow_suites.txt)
           else
             lists=(--full)
           fi
@@ -156,7 +161,7 @@ jobs:
         if: steps.pick.outputs.suites != ''
         env:
           CI_SHARD: ${{ matrix.shard }}
-        run: python3 tools/run_gd_tests.py --timings logs/test-run/timings.json --godot "${{ steps.godot.outputs.bin }}" --timeout 2400 ${{ steps.pick.outputs.suites }}
+        run: python3 tools/run_gd_tests.py --timings logs/test-run/timings.json --godot "${{ steps.godot.outputs.bin }}" --timeout 2400 --jobs 3 ${{ steps.pick.outputs.suites }}
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4

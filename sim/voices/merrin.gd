@@ -136,7 +136,6 @@ const LINES = {
 	"gallows_confirm_role": "Before heaven and this blind hall, I told you true: I am the {role}!",
 	"gallows_parting_suspect": "Mark my dying breath and beware {suspect}!",
 	"trace_fit_locations": "Half this doomed parish wanders through {places} every week! Must {item} condemn me to the gallows?!",
-	"trace_fit_connection": "Heaven help us, does merely knowing poor {victim} mark me as a butcher now?!",
 	"trace_not_me": "Mercifully, that grim token points nowhere near my path!",
 	"trace_point_haunt": "If your grim search haunts {loc}, look to {target}, who lingers there whenever work is done!",
 	"trace_point_work": "{target} toils at {loc}, a match as plain as candle-smoke!",
@@ -338,6 +337,8 @@ const LINES = {
 	"defence_red_herring": "Cursed luck! I am plainly the hapless innocent whom {source}'s Seer-sight forever misreads: the Red Herring!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Night by night I keep breathless vigil at a single door: {doors}.",
 	"warden_saves_claim": "Not a drop of blood fell when I shielded {saves}! The fiend itself clawed at that threshold and my watch drove it back!",
+	"warden_loss_town": "Oh, I can't keep it in any longer! I guarded {lost}, and they were killed all the same! Why my watch failed, heaven only knows!",
+	"sexton_confide_bell": "I rang the church bell last night, all alone in the dark! If it held, the Minions' gifts are stopped until nightfall. If we must hang someone, oh, let it be today!",
 	"meeting_relay_reading": "Hear me, townsfolk, secret word reached me from the {role}: {reading}!",
 	"gossip_reading_anon": "Dreadful news reached me of a {role}'s reading: {reading}!",
 	"gossip_sighting_anon": "I heard {who} was out on {block} {when}! Out, at such an hour!",
@@ -471,6 +472,9 @@ const LINES = {
 	"question_reply_killed": "{name}! Abroad on the very night death came for them! Oh, if only they'd stayed in!",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}, out in that awful dark! But the {role} must walk it, so they say. It seems to fit!",
+	"question_seen_fits_all": "More than one abroad in that awful dark! Yet each of them claims a gift that must walk it. It seems to fit!",
+	"question_seen_none_fits": "All safe indoors! And it fits what they've told us.",
+	"question_seen_none_clash": "All indoors? But {subject} says they're the {role}! They should have been out in that awful dark!",
 	"question_seen_clash": "{subject}?! But they told us they were the {role}! What could call the {role} out into the dark?",
 	"question_seen_unclaimed": "{subject}! Out there! Oh, I don't know what to make of it yet, and I don't like not knowing!",
 	"question_reply_named_me": "Me?! Of all the souls in this town? You can't mean that!",

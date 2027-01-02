@@ -68,7 +68,51 @@ harmless, and `Connections.cache_verify` is clean. It then re-baselines like any
 and its entry below says what moved. The full rule is in CLAUDE.md under "Performance belongs
 to Argon".
 
-### Current baseline (Jan 1, when each gift comes out): `baseline_1570ded`
+### Current baseline (Jan 2, two voting changes together): `baseline_341fd17`
+
+`tools/golden/baseline_341fd17/` is a local Linux capture of `claude/beadle-evil-votes` at `341fd17` (#1809's head `a195d07e5` and #1810 merged in), captured twice and identical. Captured again with #1810's last fix, it's the same. It covers two PRs, which Michael agreed to merge together (Jan 1).
+- **Evil's votes no longer give it away for a doomed Minion (#1802),** captured alone against `baseline_ed29c19`: moves 54875 only.
+  - **54875 (10 NPCs):** on day 2 Isobel, the Changeling, hangs, as before. Jory, the Demon, used to stay quiet and cast the only other no. Now they speak against Isobel and vote yes, so it's 8 votes, not 7. On day 3 Constance nominates Agnes, not Jory. Agnes and Jory then tie
+    at 4, so nobody hangs, where Jory did and good won. Still running at day 4.
+- **People who'd rather hang someone else drop out once a vote has enough (#1810),** captured on top of it: each vote now records who dropped out and who filled in, so all five towns differ. Nobody drops out in them, and no vote, hanging or death changes.
+  - **54875:** Greta explains a yes on Agnes in the new line, and **98933 (10 NPCs):** Isobel explains a yes on Edda in it.
+  - **692 (10 NPCs), 42 and 900 (7 NPCs):** nothing else.
+
+### Previous baseline (Jan 1, three changes together): `baseline_ed29c19` (replaced Jan 2)
+
+`tools/golden/baseline_ed29c19/` is a local Linux capture of `claude/case-push-against-accused` at `ed29c19`, captured twice and identical. Captured twice again with main at `7a23a9efd` and the last test fixes merged in, it's the same. It covers five PRs, which Michael agreed to merge together
+(Jan 1). #1788 and #1784 moved what the two entries below say (`baseline_e0f9a04`, then `baseline_c87b87f`; neither was ever main's). The other three were each captured alone against `baseline_c87b87f`, and change nobody's vote, hanging or death.
+- **A case's own push never counts against the person it accuses (#1795):** moves all five towns.
+  - **900 (7 NPCs):** suspicion moves by up to 9.8 points. On day 3 Jory also backs Odette against Constance, and Isobel gives their reason for nominating in one line, not two.
+  - **98933 (10 NPCs):** by up to 6.1 points. On day 3 Howell speaks against Edda, where Bartholomew did, and speaks up for Agnes, where nobody did.
+  - **692, 54875 (10 NPCs) and 42 (7 NPCs):** by up to 2.3, 1.7 and 1.0 points. Every word is the same.
+- **An excuse has to fit the night (#1790):** 900 only. Odette, the Medium, no longer says "If I was out after dark, it is because I'm the Medium" of the first night, when nobody was dead. Three listeners hold one fewer thing.
+- **A Veteran who survives an attack always tells (#1789):** moves none.
+
+### Earlier baseline (Jan 1, a badge strengthens only what tells against the accused): `baseline_c87b87f` (replaced Jan 1)
+
+`tools/golden/baseline_c87b87f/` is a local Linux capture of `claude/badge-against-accused` at `c87b87f` (#1788 at `5b92e9495` and #1781 merged in), captured twice and identical. A case's badge no longer strengthens what speaks for the person it accuses (Michael, Jan 1).
+- **98933 (10 NPCs) and 900 (7 NPCs):** suspicion moves by up to 6.2 and 5.2 points, from NPC nominations. Every word, vote and death is the same.
+- **42 (7 NPCs) and 54875 (10 NPCs):** suspicion moves by up to 0.3 points. Every word, vote and death is the same.
+- **692 (10 NPCs):** identical to `baseline_e0f9a04`.
+
+### Earlier baseline (Jan 1, a kept Burden fact or rumour): `baseline_e0f9a04` (replaced Jan 1)
+
+`tools/golden/baseline_e0f9a04/` is a local Linux capture of `claude/beadle-burden-timing` at `e0f9a04` (#1781's head `5aeed2980` merged in), captured twice and identical. A Gainsayer's Burden fact and a Rumormonger's reading come out at about Day 3, or as soon as they'd contradict or support something the town has heard (Michael, Dec 31 and Jan 1). Good wins three of the five by the end of day 3, where it won none; five games are too few to say more.
+- **900 (7 NPCs):** nominations start on day 1. Kiran, the Changeling, hangs on day 2 with 4 votes, where it was day 3 with 3, and Constance, the Demon, on day 3 with 3, so good wins.
+- **54875 (10 NPCs):** Isobel, the Changeling, hangs on day 2 with 7 votes, as before. On day 3 Constance, the Rumormonger, nominates Jory, the Demon, who hangs with 4, so good wins. It was still running at day 4.
+- **98933 (10 NPCs):** nobody hangs on day 2, where Agnes, the Poisoner, did. On day 3 Edda, the Demon, hangs with 5 votes, where Desmond, the Changeling, did, so good wins. Nisha dies on the first night and Lian on the second, where it was Lian and then Bartholomew.
+- **692 (10 NPCs):** Merritt hangs on day 1 with 9 votes, as before. Nobody hangs on day 3, where Constance, the Poisoner, did. Still running at day 4 in both.
+- **42 (7 NPCs):** identical to `baseline_0574e1b`.
+
+### Earlier baseline (Jan 1, the Sexton saves its bell): `baseline_0574e1b` (replaced Jan 1)
+
+`tools/golden/baseline_0574e1b/` is a local Linux capture of `claude/verger-sexton` at `0574e1b` (main at `0bf1b68b7` and #1769 merged in), captured twice and identical. A clever Sexton waits for a night that matters, evil's fake toll explains a walk or covers a poisoned reading, and the town doubts a silent Sexton later (Michael, Dec 31 and Jan 1).
+- **98933 (10 NPCs):** Lian, the Sexton, no longer rings on the first night, and the Demon kills them that night, where it killed Bartholomew. On day 2 Agnes, the Poisoner, hangs with 5 votes, where Isobel, who is good, did. On day 3 Desmond, the Changeling, hangs with 4, where Edda, the Demon, did and good won. Still running at day 4.
+- **692 (10 NPCs):** small changes in what people believe at the start of day 4. Every word, vote and death is the same.
+- **42, 900 (7 NPCs) and 54875 (10 NPCs):** identical to `baseline_1570ded`.
+
+### Earlier baseline (Jan 1, when each gift comes out): `baseline_1570ded` (replaced Jan 1)
 
 `tools/golden/baseline_1570ded/` is a local Linux capture of `claude/beadle-reveal-timing` at `1570ded` (main at `1d6da5c6` merged in), captured twice and identical. Each gift now has its usual day for coming out before the town, and people need to tell somebody by then (Michael, Dec 29 to 31). That changes whom people talk to from day 1, so all five games go their own way from there.
 - **42 (7 NPCs):** two claim on day 1, where three did, and four by day 3, where six had. On day 3 Finnegan, who is good, hangs with 4 votes, where Merritt, the Demon, hanged with 3 and good won. Desmond, Kiran and Agnes die in the night, where Agnes and Nisha did. Still running at day 4.
@@ -77,7 +121,7 @@ to Argon".
 - **692 (10 NPCs):** the same people claim on the same days, but for Howell, the Demon, who no longer claims on day 3. Merritt hangs on day 1 with 9 votes and Constance, the Poisoner, on day 3 with 4, as before, though others nominate. The same people die, and it's still running at day 4 in both.
 - **98933 (10 NPCs):** on day 2 Isobel, who is good, hangs with 5 votes, and on day 3 Edda, the Demon, with 5, so good wins. Nobody hanged before, and it was still running at day 4.
 
-### Previous baseline (Jan 1, evil's Psychologist): `baseline_817eaa9` (replaced Jan 1)
+### Earlier baseline (Jan 1, evil's Psychologist): `baseline_817eaa9` (replaced Jan 1)
 
 `tools/golden/baseline_817eaa9/` is a local Linux capture of `claude/verger-psychologist-bluff` at `817eaa9` (main at `375ed72d` merged in), captured twice and identical. Evil's fake Psychologist gives up a teammate already lost, sets its scapegoat's words beside those of whoever the town talks against least, and seldom swears nobody lied (Michael, Dec 30 and 31).
 - **42 (7 NPCs):** on day 1 Isobel, the Poisoner, still casts doubt on Finnegan's Surveyor reading, but beside Kiran's words where it was Finnegan's own. Day 2 then goes another way: Merritt, the Demon, is nominated and gets 3 votes, and nobody hangs, where Finnegan, who is good, hanged with 4. On day 3 Merritt hangs with 3 votes of 5 and good wins. The earlier game was still running at day 4. Agnes and Nisha die in the night in both.
