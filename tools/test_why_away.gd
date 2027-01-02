@@ -77,7 +77,7 @@ func _run() -> void:
 	# 4. It spoke for them.
 	check(why.call(info.call("seer", {"pair": [x.id, "edda"], "yes": false})) == Why.NOT_DEMON and why.call(info.call("gainsayer", {"person": x.id, "minion": "", "secret": ""})) == Why.NOT_DEMON, "a Seer's or a Gainsayer's no")
 	check(why.call(info.call("seer", {"pair": [x.id, "edda"], "yes": true})) == "", "not a yes")
-	check(why.call(info.call("dowser", {"group": [x.id, "edda"], "count": 0})) == Why.NOT_EVIL and why.call(info.call("dowser", {"group": [x.id, "edda"], "count": 1})) == "", "a count of none, and no other")
+	check([true, false].all(func(yes): return why.call(info.call("dowser", {"group": [x.id, "edda"], "yes": yes, "block": "market"})) == ""), "nor either of a Dowser's answers: one they had no Minion in doesn't say they weren't the Demon")
 	check(why.call(info.call("confessor", {"target": x.id, "good": true, "loc": "mill"})) == Why.NO_EVIL and why.call(info.call("confessor", {"target": "edda", "good": true, "loc": "mill"})) == "" and why.call(info.call("confessor", {"forgot": true, "loc": "mill"})) == "", "a Confessor who found them good, and not another or one it forgot")
 
 	# 5. A Minion instead.

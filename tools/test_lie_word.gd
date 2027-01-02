@@ -97,9 +97,8 @@ func _run() -> void:
 		just_evil = just_evil and (clerk_table[i] == 1) == TimeModel.evil_at(clerk_view, worlds[i], "fenwick", clerk.lies[0].observed_at)
 	check(just_evil, "a Clerk's lie doesn't make the two they named evil")
 
-	# A Dowser's count, made here for Isobel: two evil among three. A Marked soul can stand in for one of them on an honest gift, but it's
-	# still not two.
-	var count: Dictionary = reading.duplicate(true).merged({"id": "count", "role": "dowser", "data": {"group": ["greta", "agnes", "odette"], "count": 2}}, true)
+	# A Dowser's "a Minion among them", made here for Isobel. A Marked soul can stand in for one on an honest gift, but it's still not a Minion.
+	var count: Dictionary = reading.duplicate(true).merged({"id": "count", "role": "dowser", "data": {"group": ["greta", "agnes", "odette"], "yes": true, "block": "market"}}, true)
 	count["lied_at"] = reading.observed_at
 	var counted: PackedByteArray = Solver.lie_table(view, {"lies": [count], "liar": "isolde"})
 	var bits: Array = count.data.group.map(func(p): return 1 << Solver.person_index(view, p))
@@ -107,11 +106,11 @@ func _run() -> void:
 	var fooled := 0
 	var fits: PackedByteArray = Solver.reading_holds_table(view, count)
 	for i in range(worlds.size()):
-		var isnt: bool = bits.filter(func(b): return worlds[i].evil & b).size() != 2
+		var isnt: bool = bits.all(func(b): return not (worlds[i].evil & ~(1 << worlds[i].demon) & b))
 		var evil_teller: bool = TimeModel.evil_at(view, worlds[i], "isolde", reading.observed_at)
 		fact = fact and (counted[i] == 1) == (isnt and evil_teller)
 		fooled += 1 if isnt and evil_teller and fits[i] == 1 else 0
-	check(fact and fooled > 0, "a count is false wherever it's the wrong number, a Marked soul in it or not (%d worlds)" % fooled)
+	check(fact and fooled > 0, "a Dowser's yes is false wherever no Minion was there, a Marked soul in it or not (%d worlds)" % fooled)
 
 	# A Gainsayer's three facts, made here for Isobel.
 	var denies: Dictionary = reading.duplicate(true).merged({"id": "denies", "role": "gainsayer", "data": {"minion": "changeling", "secret": "ill_omened", "person": "odette"}}, true)

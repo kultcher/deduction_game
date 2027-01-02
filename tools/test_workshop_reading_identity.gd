@@ -28,9 +28,9 @@ func _live(size: int) -> void:
 				listener.workshop_state = {"reasoning_mode": "full", "confidence_mode": "scale"}
 	var source = g.w.living_good()[0]
 	var observer = g.w.living_good()[1]
-	var first = {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [source.id, observer.id], "count": 1}, "text": "One evil presence"}
+	var first = {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [observer.id, g.w.living_good()[2].id], "yes": true, "block": "market"}, "text": "A Minion there"}
 	var changed = first.duplicate(true)
-	changed.data.count = 0
+	changed.data.yes = false
 	var later = first.duplicate(true)
 	later.phase = 1
 	var repeated = first.duplicate(true)

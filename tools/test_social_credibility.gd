@@ -614,10 +614,16 @@ func _test_3_1_delta_confidence_and_proof_retraction_overrides() -> void:
 	# Day 1: present an accusing Dowser report against `suspect` to both listeners.
 	var c_evil: int = GameBoard.add_card(g, {
 		"kind": "info", "source": seer_src.id, "role": "dowser",
-		"day": 1, "phase": 0, "data": {"group": [suspect.id], "count": 1},
-		"text": "%s dowser 1/1 on %s" % [seer_src.id, suspect.id],
+		"day": 1, "phase": 0, "data": {"group": [suspect.id, clear_src.id], "yes": true, "block": "market"},
+		"text": "%s dowser yes on %s" % [seer_src.id, suspect.id],
 	})
-	var ded_evil: int = GameBoard.file_deduction(g, {"type": "evil", "a": suspect.id}, [c_evil])
+	# And an Archivist's pair with the suspect in it: one "a Minion among them" says less than the first Dowser's count did.
+	var c_evil2: int = GameBoard.add_card(g, {
+		"kind": "info", "source": other.id, "role": "archivist",
+		"day": 0, "phase": 3, "data": {"pair": [suspect.id, clear_src.id], "role": "poisoner"},
+		"text": "%s archivist pair with %s" % [other.id, suspect.id],
+	})
+	var ded_evil: int = GameBoard.file_deduction(g, {"type": "evil", "a": suspect.id}, [c_evil, c_evil2])
 	GamePresentation._evaluate_deduction(g, high_conf, g.board[ded_evil - 1], 1.0, false)
 	GamePresentation._evaluate_deduction(g, low_conf, g.board[ded_evil - 1], 1.0, false)
 	var d1_req_hi: float = float(high_conf.workshop_state.requested.get(suspect.id, 0.0))
@@ -631,11 +637,11 @@ func _test_3_1_delta_confidence_and_proof_retraction_overrides() -> void:
 		listener.workshop_state["committed_requested"] = listener.workshop_state.get("requested", {}).duplicate(true)
 	g.w.day = 2
 
-	# Day 2: introduce competing clearing Dowser report on `suspect` from a second source.
+	# Day 2: introduce a competing clearing Confessor report on `suspect` from a second source.
 	var c_clear: int = GameBoard.add_card(g, {
-		"kind": "info", "source": clear_src.id, "role": "dowser",
-		"day": 2, "phase": 0, "data": {"group": [suspect.id], "count": 0},
-		"text": "%s dowser 0/1 on %s" % [clear_src.id, suspect.id],
+		"kind": "info", "source": clear_src.id, "role": "confessor",
+		"day": 2, "phase": 3, "data": {"target": suspect.id, "good": true},
+		"text": "%s confessor clears %s" % [clear_src.id, suspect.id],
 	})
 	var ded_clear: int = GameBoard.file_deduction(g, {"type": "good", "a": suspect.id}, [c_clear])
 	GamePresentation._evaluate_deduction(g, high_conf, g.board[ded_clear - 1], 1.0, false)
@@ -687,7 +693,7 @@ func _test_3_2_per_card_source_trust_non_dilution_and_non_laundering() -> void:
 	_check(base_req > 0.0, "firsthand Seer YES reading produces positive requested shift (%.4f)" % base_req)
 
 	# Rumor non-dilution: hearing a 0.15-trust rumor implicating `suspect` must NEVER weaken `seer`'s firsthand belief!
-	var rumor_entry = {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [suspect.id, extra.id], "count": 1}, "text": "untrusted dowser rumor"}
+	var rumor_entry = {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [suspect.id, extra.id], "yes": true, "block": "market"}, "text": "untrusted dowser rumor"}
 	Mind.apply_info(g.w, seer, rumor_teller, rumor_entry, 0.5)
 	var after_rumor_req: float = float(seer.workshop_state.requested.get(suspect.id, 0.0))
 	_check(after_rumor_req >= base_req - 0.0001,
@@ -706,7 +712,7 @@ func _test_3_2_per_card_source_trust_non_dilution_and_non_laundering() -> void:
 		l.traits.insight = 0.8
 	listener_lo.npc_trust[rumor_teller.id] = 0.10
 	listener_hi.npc_trust[rumor_teller.id] = 0.95
-	var single_rumor = {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [suspect.id], "count": 1}, "text": "single dowser"}
+	var single_rumor = {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [suspect.id, partner.id], "yes": true, "block": "market"}, "text": "one dowser"}
 	Mind.apply_info(g.w, listener_lo, rumor_teller, single_rumor, 0.5)
 	Mind.apply_info(g.w, listener_hi, rumor_teller, single_rumor, 0.5)
 	var lo_req: float = float(listener_lo.workshop_state.requested.get(suspect.id, 0.0))
@@ -757,7 +763,7 @@ func _test_3_3_non_circular_credibility_dawn_and_tiered_weights() -> void:
 	# `uninformed` still has zero *independent* evidence, so Dawn must NOT self-validate the player's own case!
 	var cherry: int = GameBoard.add_card(g, {
 		"kind": "info", "source": witness.id, "role": "dowser",
-		"day": 1, "phase": 0, "data": {"group": [innocent.id], "count": 1},
+		"day": 1, "phase": 0, "data": {"group": [innocent.id, uninformed.id], "yes": true, "block": "market"},
 		"text": "cherry-picked report",
 	})
 	var ded_cherry: int = GameBoard.file_deduction(g, {"type": "evil", "a": innocent.id}, [cherry])
@@ -770,7 +776,7 @@ func _test_3_3_non_circular_credibility_dawn_and_tiered_weights() -> void:
 	uninformed.claim_record = {}
 	uninformed.credibility = 0.5
 	Credibility.record(uninformed, "evil", innocent.id, 1, Tuning.Trust.CRED_WEIGHT_FORMAL)
-	Mind.apply_info(g.w, uninformed, witness, {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [innocent.id], "count": 1}, "text": "independent dowser"}, 0.5)
+	Mind.apply_info(g.w, uninformed, witness, {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [innocent.id, uninformed.id], "yes": true, "block": "market"}, "text": "independent dowser"}, 0.5)
 	Credibility.dawn(g)
 	# Above 0.51, not 0.52: the acting layer (Michael, Dec 15) pulls the listener's belief toward its
 	# prior, so the same corroboration raises credibility a little less (0.516).

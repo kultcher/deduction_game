@@ -1703,24 +1703,20 @@ static func _omen_may_have_broken(w, e: Dictionary) -> bool:
 	return false
 
 ## Whether a reading evil knows to be false erred toward evil, as a Marked soul among its subjects
-## would make it (the Marked reads evil): a Seer's or Diviner's "yes", a Dowser's count too high, a Magistrate's
+## would make it (the Marked reads evil): a Seer's or Dowser's "yes", a Magistrate's
 ## answer either way.
 static func _false_toward_evil(w, e: Dictionary, holder_id: String = "") -> bool:
 	var d: Dictionary = e.get("data", {})
 	match str(e.get("role", "")):
-		"seer", "diviner":
+		"seer", "dowser":
 			return bool(d.get("yes", false))
 		"magistrate":
 			return true  # a Marked soul in the pair could have tipped "same" or "different" either way
-		"dowser":
-			var then: Dictionary = FabricationCheck.team_then(w, holder_id, e)
-			var evil_there: int = d.get("group", []).filter(func(id): return (str(id) in then.get("evil", [])) if not then.is_empty() else (w.by_id.has(str(id)) and FabricationCheck.evil_as_taken(w.by_id[str(id)], e))).size()
-			return int(d.get("count", 0)) > evil_there
 	return false
 
 ## Smarter evil 3.1, Spare the Delusional (Michael, Dec 20): whether evil takes a good soul to be
 ## Delusional. Evil knows its team, so it can tell a shared reading that is false
-## (FabricationCheck.believed_true: the Seer, Dowser, Diviner, Archivist, Magistrate; sightings never count,
+## (FabricationCheck.believed_true: the Seer, Dowser, Archivist, Magistrate; sightings never count,
 ## so its own Changeling's borrowed face can't mislead it; a Seer's false "yes" never does either,
 ## as its red herring may explain it). It blames the reader's mind when nothing
 ## else explains the error:
@@ -1778,7 +1774,7 @@ static func inferred_delusional(w, n) -> bool:
 ##     town forgives one wrong night as poison, but from the second it takes the reader for evil or
 ##     Delusional and weighs their later readings less (Lantern, Dec 20), so more poison compounds it.
 ##   "clears": at least POISON_KEEP_MIN_CLEARS shared readings, all true and none pointing at evil
-##     (a Seer's "no"s, a Dowser's empty crowd, a watch none of evil's crossed): poisoned, its readings start pointing at good souls
+##     (a Seer's "no"s, a Dowser's "no Minion", a watch none of evil's crossed): poisoned, its readings start pointing at good souls
 ##     and away from evil.
 ## The first night either holds, evil draws once (POISON_KEEP_CHANCE) whether to commit, so it isn't
 ## predictable, and remembers the answer. Committed, the Poisoner favours them (POISON_KEEP_BONUS,
@@ -3072,7 +3068,7 @@ static func _keep_frame(w, n, entry: Dictionary, alternatives: Callable, s: Stri
 		return {"entry": e2, "why": str(alt.get("why", ""))}
 	return {}
 
-## No evil plant clears the Demon frame (Michael, Dec 12: a Seer "no", a Dowser's 0, a Clerk's word
+## No evil plant clears the Demon frame (Michael, Dec 12: a Seer "no", a Clerk's word
 ## never speak for them). Returns {} when the reading doesn't clear it; else {"entry"} for another
 ## of the gift's readings that doesn't, or {"entry", "held": true} to keep this one quiet.
 static func _spare_demon_frame(w, n, entry: Dictionary, alternatives: Callable) -> Dictionary:

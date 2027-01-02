@@ -65,7 +65,17 @@ A speed-only PR doesn't have to be identical at `--tol 0`, so long as nobody's r
 (Michael, Jan 1; replaces Dec 20). The full rule is in CLAUDE.md under "Performance belongs to
 Argon". It then re-baselines like any other change, and its entry below says what moved.
 
-### Current baseline (Jan 2, two voting changes together): `baseline_341fd17`
+### Current baseline (Jan 2, the Diviner is the Dowser): `baseline_8425519`
+
+`tools/golden/baseline_8425519/` is a local Linux capture of `claude/quill-dowser-swap` at `8425519` (the two voting changes below merged in), captured twice and identical. Captured twice again with #1803 and #1808 merged in, it's the same. The Dowser now says whether a Minion was in its crowd, where the old one counted the evil there, and it usually comes out later (#1771).
+It moves the four towns with a Dowser claimed or dealt; 692 (10 NPCs) has none and is identical.
+- **42 (7 NPCs):** Nisha, the Dowser, comes out on day 1, not day 2, with "a Minion among Isobel and Finnegan", which is right. Finnegan, who is good, hangs on day 2, not day 3, and Kiran, good too, on day 3. Poisoned that day, Nisha senses no Minion in a crowd with Isobel, the Poisoner. Still running at day 4.
+- **54875 (10 NPCs):** Desmond, the Dowser, says "no Minion" and then "a Minion" where they counted 0 and 2. They no longer have 2 evil to cite against Jory, the Demon. Isobel, the Changeling, hangs on day 2 by the same votes. The Demon's last kill is Odette, not Greta. Still running at day 4.
+- **900 (7 NPCs):** Greta, the Dowser, used to come out on day 1 with 2 evil among four, two of them the Demon and the Changeling. Now they keep a right "a Minion" and a right "no Minion" to themselves, and the Demon kills them before day 3. Kiran, the Changeling, hangs on day 3, not day 2, and Constance, the Demon, isn't
+  hanged: still running at day 4, where good won on day 3.
+- **98933 (10 NPCs):** Agnes, the Poisoner, bluffs the Dowser, and claims it before the town on day 2, not day 1. They say "a Minion" each day, always of a crowd without one. Isobel, who is good and in the first of those crowds, hangs on day 2, where nobody did. Edda, the Demon, still hangs on day 3, and good still wins.
+
+### Previous baseline (Jan 2, two voting changes together): `baseline_341fd17` (replaced Jan 2)
 
 `tools/golden/baseline_341fd17/` is a local Linux capture of `claude/beadle-evil-votes` at `341fd17` (#1809's head `a195d07e5` and #1810 merged in), captured twice and identical. Captured again with #1810's last fix, it's the same. It covers two PRs, which Michael agreed to merge together (Jan 1).
 - **Evil's votes no longer give it away for a doomed Minion (#1802),** captured alone against `baseline_ed29c19`: moves 54875 only.
@@ -75,7 +85,7 @@ Argon". It then re-baselines like any other change, and its entry below says wha
   - **54875:** Greta explains a yes on Agnes in the new line, and **98933 (10 NPCs):** Isobel explains a yes on Edda in it.
   - **692 (10 NPCs), 42 and 900 (7 NPCs):** nothing else.
 
-### Previous baseline (Jan 1, three changes together): `baseline_ed29c19` (replaced Jan 2)
+### Earlier baseline (Jan 1, three changes together): `baseline_ed29c19` (replaced Jan 2)
 
 `tools/golden/baseline_ed29c19/` is a local Linux capture of `claude/case-push-against-accused` at `ed29c19`, captured twice and identical. Captured twice again with main at `7a23a9efd` and the last test fixes merged in, it's the same. It covers five PRs, which Michael agreed to merge together
 (Jan 1). #1788 and #1784 moved what the two entries below say (`baseline_e0f9a04`, then `baseline_c87b87f`; neither was ever main's). The other three were each captured alone against `baseline_c87b87f`, and change nobody's vote, hanging or death.

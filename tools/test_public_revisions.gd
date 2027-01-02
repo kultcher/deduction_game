@@ -38,6 +38,10 @@ func _game():
 	g.w.day = 2
 	return g
 
+## A Dowser's "a Minion among them" about `who` and one other: the last of the town who is neither them nor `reader`.
+func _crowd(g, reader, who: String) -> Dictionary:
+	return {"group": [who, g.w.npcs.filter(func(p): return p != reader and p.id != who)[-1].id], "yes": true, "block": "market"}
+
 func _read(g, source, role: String, day: int, data: Dictionary) -> int:
 	var number: int = GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": role, "day": day,
 		"phase": 0, "data": data, "text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
@@ -83,7 +87,7 @@ func _public_withdrawal() -> void:
 	var reader = goods[0]
 	var accused = goods[1]
 	var listeners: Array = g.w.living().filter(func(p): return p != reader and p != accused)
-	var dowse: int = _read(g, reader, "dowser", 1, {"group": [accused.id], "count": 1})
+	var dowse: int = _read(g, reader, "dowser", 1, _crowd(g, reader, accused.id))
 	var case_n: int = _file(g, "evil", accused.id, [dowse])
 	check(case_n > 0, "a case can be filed")
 	if case_n <= 0:
@@ -120,7 +124,7 @@ func _public_withdrawal() -> void:
 	var r2 = goods2[0]
 	var a2 = goods2[1]
 	var ls2: Array = g2.w.living().filter(func(p): return p != r2 and p != a2)
-	var d2: int = _read(g2, r2, "dowser", 1, {"group": [a2.id], "count": 1})
+	var d2: int = _read(g2, r2, "dowser", 1, _crowd(g2, r2, a2.id))
 	var c2: int = _file(g2, "evil", a2.id, [d2])
 	check(c2 > 0, "(fixture) the case to restate files (%d)" % c2)  # fail loudly, not skip (Steward E1b)
 	if c2 > 0:
@@ -137,8 +141,8 @@ func _revisions() -> void:
 	var b = goods[1]
 	var c = goods[2]
 	var listeners: Array = g.w.living().filter(func(p): return p != reader and p != b and p != c)
-	var d1: int = _read(g, reader, "dowser", 1, {"group": [b.id], "count": 1})
-	var d2: int = _read(g, reader, "dowser", 2, {"group": [c.id], "count": 1})
+	var d1: int = _read(g, reader, "dowser", 1, _crowd(g, reader, b.id))
+	var d2: int = _read(g, reader, "dowser", 2, _crowd(g, reader, c.id))
 	# A revision with nothing new: the old claim waits for the dawn.
 	var first: int = _file(g, "evil", b.id, [d1])
 	if first <= 0:
@@ -158,8 +162,8 @@ func _revisions() -> void:
 	var b2 = goods2[1]
 	var c2 = goods2[2]
 	var ls2: Array = g2.w.living().filter(func(p): return p != r2 and p != b2 and p != c2)
-	var e1: int = _read(g2, r2, "dowser", 1, {"group": [b2.id], "count": 1})
-	var e2: int = _read(g2, r2, "dowser", 2, {"group": [c2.id], "count": 1})
+	var e1: int = _read(g2, r2, "dowser", 1, _crowd(g2, r2, b2.id))
+	var e2: int = _read(g2, r2, "dowser", 2, _crowd(g2, r2, c2.id))
 	var f2: int = _file(g2, "evil", b2.id, [e1])
 	if f2 <= 0:
 		check(false, "the second game's case can be filed")
@@ -173,8 +177,8 @@ func _revisions() -> void:
 	var g3 = _game()
 	var goods3: Array = g3.w.living_good()
 	var ls3: Array = g3.w.living().filter(func(p): return p != goods3[0] and p != goods3[1] and p != goods3[2])
-	var h1: int = _read(g3, goods3[0], "dowser", 1, {"group": [goods3[1].id], "count": 1})
-	var h2: int = _read(g3, goods3[0], "dowser", 2, {"group": [goods3[2].id], "count": 1})
+	var h1: int = _read(g3, goods3[0], "dowser", 1, _crowd(g3, goods3[0], goods3[1].id))
+	var h2: int = _read(g3, goods3[0], "dowser", 2, _crowd(g3, goods3[0], goods3[2].id))
 	var f3: int = _file(g3, "evil", goods3[1].id, [h1])
 	check(f3 > 0, "(fixture) the case to revise files (%d)" % f3)
 	if f3 > 0:
@@ -189,8 +193,8 @@ func _withdraw_chain() -> void:
 	var g = _game()
 	var goods: Array = g.w.living_good()
 	var ls: Array = g.w.living().filter(func(p): return p != goods[0] and p != goods[1] and p != goods[2])
-	var k1: int = _read(g, goods[0], "dowser", 1, {"group": [goods[1].id], "count": 1})
-	var k2: int = _read(g, goods[0], "dowser", 2, {"group": [goods[2].id], "count": 1})
+	var k1: int = _read(g, goods[0], "dowser", 1, _crowd(g, goods[0], goods[1].id))
+	var k2: int = _read(g, goods[0], "dowser", 2, _crowd(g, goods[0], goods[2].id))
 	var first: int = _file(g, "evil", goods[1].id, [k1])
 	if first <= 0:
 		check(false, "the chain's first case can be filed")
@@ -218,9 +222,9 @@ func _weakens_warning() -> void:
 	var reader = goods[0]
 	var x = goods[1]
 	var y = goods[2]
-	var hit: int = _read(g, reader, "dowser", 1, {"group": [x.id], "count": 1})
-	var again: int = _read(g, goods[3], "dowser", 2, {"group": [x.id, y.id], "count": 1})
-	var clear: int = _read(g, goods[3], "dowser", 1, {"group": [x.id, y.id], "count": 0})
+	var hit: int = _read(g, reader, "dowser", 1, _crowd(g, reader, x.id))
+	var again: int = _read(g, reader, "dowser", 2, {"group": [x.id, y.id], "yes": true, "block": "market"})
+	var clear: int = _read(g, goods[3], "dowser", 1, {"group": [x.id, y.id], "yes": false, "block": "market"})
 	var first: int = _file(g, "evil", x.id, [hit])
 	if first <= 0:
 		check(false, "the warning's first case can be filed")
@@ -230,7 +234,8 @@ func _weakens_warning() -> void:
 	check(warn.get("text", "") == "This weakens your previous case" and float(warn.get("after", 1.0)) < float(warn.get("before", 0.0)),
 		"a revision citing a card that clears its subject warns that it weakens the case (%s)" % str(warn))
 	var stronger: Dictionary = _compile(g, "evil", x.id, [hit, again])
-	check(Live.revision_weakens(g, stronger, first).is_empty(), "a revision that adds support gives no warning")
+	var support: Dictionary = Live.revision_weakens(g, stronger, first)
+	check(support.is_empty(), "a revision that adds support gives no warning (%s)" % str(support))
 	var other: Dictionary = _compile(g, "evil", y.id, [hit, clear])
 	check(Live.revision_weakens(g, other, first).is_empty(), "a revision about someone else is a different case: no warning")
 	var epoch: Dictionary = weaker.duplicate(true)

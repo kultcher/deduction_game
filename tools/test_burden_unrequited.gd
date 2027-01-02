@@ -75,7 +75,7 @@ func _init() -> void:
 	o.out_last_night = false
 	# Withholding: a strong reading against the beloved is held back; a weak one isn't.
 	var strong: Dictionary = {"role": "seer", "day": 1, "data": {"pair": [b.id, goods[2].id], "yes": true}, "text": "x", "shared": false}
-	var weak: Dictionary = {"role": "dowser", "day": 1, "data": {"group": [b.id, goods[2].id, goods[3].id, goods[4].id], "count": 1}, "text": "x", "shared": false}
+	var weak: Dictionary = {"role": "dowser", "day": 1, "data": {"group": [b.id, goods[2].id, goods[3].id, goods[4].id], "yes": true, "block": "market"}, "text": "x", "shared": false}
 	var strong_held: bool = Burdens.withholds_for_beloved(w, o, strong)
 	_check(strong_held == (b.id in Burdens.Gifts.implicated(strong) and Burdens.Gifts.implicated(strong).size() <= 2), "a reading naming the beloved among two is held back")
 	_check(not Burdens.withholds_for_beloved(w, o, weak), "one naming them among four isn't")

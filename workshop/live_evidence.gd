@@ -5,8 +5,7 @@ const WatchReports = preload("res://workshop/watch_reports.gd")
 
 const FORMAT = "demonologist-live-evidence-1"
 const REPORT_FIELDS = {
-	"surveyor": ["block", "same", "count"], "dowser": ["group", "count", "block"],
-	"diviner": ["group", "yes", "block"],
+	"surveyor": ["block", "same", "count"], "dowser": ["group", "yes", "block"],
 	"hearthwitch": ["nbrs", "count"], "rumormonger": ["pair", "secret"],
 	"gainsayer": ["minion", "secret", "person"],
 	"nightwatch": ["block", "who", "out", "own_face"], "lamplighter": ["count"],

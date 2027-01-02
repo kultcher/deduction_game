@@ -1,7 +1,7 @@
 ## Storyteller Phase 2, batch 3 (sim/storyteller.gd; Michael's Dec 6 rules): the Marked and
 ## counting gifts, with Michael's evil-lean specifics (Dec 7). Every Marked registration (the
 ## Dowser, Surveyor, Magistrate, Monitor and Registrar) is the Storyteller's at the per-lean rate,
-## or the world's own earlier rate with it off; a broken count is a bluffing Dowser's; a broken
+## or the world's own earlier rate with it off; a broken
 ## yes-or-no is wrong at the Seer's rate, and leaning evil gives each gift's own answer; the
 ## Monitor reads a good walker leaning evil and frames passers as Minions.
 ## Calls the hooks on a dealt 10-NPC case with the Storyteller's mode set by hand.
@@ -70,38 +70,6 @@ func _init() -> void:
 	st.mode = "off"
 	var off_r: float = _rate(2000, func(): return st.registers_evil(w, reader, mk))
 	_check(absf(off_r - Tuning.Setup.MARKED_EVIL_CHANCE) < 0.04, "Storyteller off: the world's own MARKED_EVIL_CHANCE (%.3f)" % off_r)
-
-	# ---- 2. A broken count (Michael, Dec 7: a bluffing Dowser's): never the truth or beyond the
-	# town's evil unless nothing else is left; plausible is one off, and in a crowd of four or
-	# more only one over. Leaning evil, plausible at least the lean's share; neutral about half.
-	var cap: int = 3
-	for size in [3, 5]:
-		for truth in [0, 1, 2]:
-			var plaus := func(c: int) -> bool:
-				if c == truth + 1 and c <= mini(size, cap):
-					return true
-				return c == truth - 1 and truth > 0 and (size <= 3 or truth + 1 > mini(size, cap))
-			for mode in ["neutral", "evil", "good"]:
-				_lean(w, mode)
-				var hits: int = 0
-				var bad: int = 0
-				var hid_big: int = 0
-				for i in 600:
-					var c: int = int(st.mistaken_count(w, "test_count", reader, truth, size, cap, func(): return -1))
-					if c == truth or c < 0 or c > size or c > cap:
-						bad += 1
-					if plaus.call(c):
-						hits += 1
-					if size >= 4 and c < truth and truth + 1 <= mini(size, cap) and mode == "evil":
-						hid_big += 1
-				var share: float = hits / 600.0
-				_check(bad == 0, "%s, %d people, truth %d: never the truth or beyond the town's evil (%d bad)" % [mode, size, truth, bad])
-				if mode == "evil":
-					_check(share > Tuning.Storyteller.LEAN_SHARE - 0.06, "leaning evil, %d people, truth %d: a bluffing Dowser's count at least the lean's share (%.3f)" % [size, truth, share])
-				else:
-					_check(absf(share - Tuning.Storyteller.MISTAKEN_PLAUSIBLE_SHARE) < 0.08 or share > 0.98, "%s, %d people, truth %d: plausible about half (%.3f)" % [mode, size, truth, share])
-	st.mode = "off"
-	_check(int(st.mistaken_count(w, "test_count", reader, 1, 5, cap, func(): return 4)) == 4, "Storyteller off: the reader's own earlier draw")
 
 	# ---- 3. A broken yes-or-no (Surveyor, Magistrate, Registrar; Michael, Dec 7): wrong at the
 	# Seer's rate under neutral and leaning good; leaning evil, the gift's own answer when it has

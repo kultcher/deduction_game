@@ -9,7 +9,6 @@ const ATTACKED := "The Demon came to their door that night, so it wasn't them."
 const WATCHED := "There was a murder that night, and you never saw them leave home."
 const HOME := "There was a murder that night, and this says they were home."
 const NOT_DEMON := "This said they weren't the Demon."
-const NOT_EVIL := "This didn't count them among the evil."
 const NO_EVIL := "This found no evil in them."   # a Confessor's (Michael, Jan 1)
 const MINION := "This said they might be the %s, and a Minion isn't the Demon."
 const BURDEN := "Only good people carry a Burden, and this said they did."
@@ -41,8 +40,6 @@ static func reason(w, who: String, card: Dictionary) -> String:
 		return NOT_DEMON
 	if role == "confessor" and str(d.get("target", "")) == who and bool(d.get("good", false)):
 		return NO_EVIL
-	if role == "dowser" and who in d.get("group", []) and int(d.get("count", -1)) == 0:
-		return NOT_EVIL
 	# A Scion that rose is the Demon now, so being one is no way not to be.
 	if role == "archivist" and who in d.get("pair", []) and C.is_minion(str(d.get("role", ""))) and not (str(d.role) == "scion" and w.scion_rose != ""):
 		return MINION % C.role_name(str(d.role))

@@ -90,7 +90,7 @@ func _named_small_group() -> void:
 	var a = goods[2]
 	var b = goods[3]
 	_reside(g, [d, a, b], "hill", src)
-	var r: Dictionary = _defend(g, src, d, "dowser", {"group": [d.id, a.id, b.id], "count": 1, "block": "hill"})
+	var r: Dictionary = _defend(g, src, d, "dowser", {"group": [d.id, a.id, b.id], "yes": true, "block": "hill"})
 	var said: Array = _said(r)
 	_check("group_other" in r.get("moves", []), "a Dowser count over three: 'it's another of us' (%s)" % str(said))
 	_check(said.any(func(s): return a.name in s and b.name in s and "isn't me" in s), "naming the two others (%s)" % str(said))
@@ -103,7 +103,7 @@ func _unnamed_large_group() -> void:
 	var d = goods[1]
 	_reside(g, [d, goods[2], goods[3], goods[4]], "hill", src)
 	var grp: Array = [d.id, goods[2].id, goods[3].id, goods[4].id]
-	var r: Dictionary = _defend(g, src, d, "dowser", {"group": grp, "count": 1, "block": "hill"})
+	var r: Dictionary = _defend(g, src, d, "dowser", {"group": grp, "yes": true, "block": "hill"})
 	var said: Array = _said(r)
 	_check("group_other" in r.get("moves", []), "a count over four: still another of us (%s)" % str(said))
 	_check(said.any(func(s): return "among the rest" in s) and not said.any(func(s): return goods[2].name in s), "without naming three people (%s)" % str(said))
@@ -138,7 +138,7 @@ func _evil_shields_no_teammate() -> void:
 	var src = goods[0]
 	var good_one = goods[1]
 	_reside(g, [d, mate, good_one], "hill", src)
-	var r: Dictionary = _defend(g, src, d, "dowser", {"group": [d.id, mate.id, good_one.id], "count": 1, "block": "hill"})
+	var r: Dictionary = _defend(g, src, d, "dowser", {"group": [d.id, mate.id, good_one.id], "yes": true, "block": "hill"})
 	var said: Array = _said(r)
 	_check("group_other" in r.get("moves", []), "an evil nominee also says another of us (%s)" % str(said))
 	_check(not said.any(func(s): return mate.name in s), "but never names its teammate (%s)" % str(said))
@@ -151,7 +151,7 @@ func _evil_shields_no_teammate() -> void:
 	var goods2: Array = w2.living_good()
 	var gd = goods2[1]
 	_reside(g2, [gd, goods2[2], goods2[3]], "hill", goods2[0])
-	_defend(g2, goods2[0], gd, "dowser", {"group": [gd.id, goods2[2].id, goods2[3].id], "count": 1, "block": "hill"})
+	_defend(g2, goods2[0], gd, "dowser", {"group": [gd.id, goods2[2].id, goods2[3].id], "yes": true, "block": "hill"})
 	_check(not w2.dlog.entries.any(func(e): return str(e.get("actor", "")) == gd.id and e.get("data", {}).get("lie", false) and e.get("data", {}).get("move", "") == "group_other"), "a good defender's 'another of us' isn't logged as a lie")
 
 func _trusts_the_others() -> void:
@@ -160,7 +160,7 @@ func _trusts_the_others() -> void:
 	var src = goods[0]
 	var d = goods[1]
 	_reside(g, [d, goods[2], goods[3]], "hill", src)
-	var r: Dictionary = _defend(g, src, d, "dowser", {"group": [d.id, goods[2].id, goods[3].id], "count": 1, "block": "hill"}, 0.05)
+	var r: Dictionary = _defend(g, src, d, "dowser", {"group": [d.id, goods[2].id, goods[3].id], "yes": true, "block": "hill"}, 0.05)
 	_check(not ("group_other" in r.get("moves", [])), "suspecting the source more than anyone in the group: no 'another of us' (%s)" % str(_said(r)))
 
 
@@ -173,9 +173,9 @@ func _not_for_full_counts_or_relayed_lists() -> void:
 	var d = goods[1]
 	var a = goods[2]
 	var b = goods[3]
-	var full: Dictionary = {"role": "dowser", "data": {"group": [d.id, a.id], "count": 2, "block": "hill"}}
+	var full: Dictionary = {"role": "hearthwitch", "data": {"nbrs": [d.id, a.id], "count": 2}}   # the counting gift
 	_check(not (d.id in MindDefence._reading_group(w, full)), "two evil among two: no 'another of us'")
-	var part: Dictionary = {"role": "dowser", "data": {"group": [d.id, a.id, b.id], "count": 2, "block": "hill"}}
+	var part: Dictionary = {"role": "hearthwitch", "data": {"nbrs": [d.id, a.id, b.id], "count": 2}}
 	_check(d.id in MindDefence._reading_group(w, part), "two evil among three: still a group")
 	var watch: Dictionary = {"role": "nightwatch", "day": 1, "data": {"block": "hill", "who": d.id, "out": true}}
 	var relayed: Dictionary = {"role": "medium", "data": {"item": {"type": "reading", "entry": watch}}}

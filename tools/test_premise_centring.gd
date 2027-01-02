@@ -73,10 +73,10 @@ func _cards(g, kind: String) -> Array:
 	var out: Array = []
 	var away: String = p[2].home_block if p[2].home_block != x.home_block else p[1].home_block
 	if kind in ["two names", "mixed"]:
-		out.append(_add(g, {"kind": "info", "source": p[1].id, "role": "dowser", "day": 1, "phase": 0, "data": {"group": [x.id, y.id], "count": 1},
+		out.append(_add(g, {"kind": "info", "source": p[1].id, "role": "dowser", "day": 1, "phase": 0, "data": {"group": [x.id, y.id], "yes": true, "block": "market"},
 			"text": "%s dowser day 1: one of %s and %s is evil" % [p[1].id, x.id, y.id]}))
 	if kind == "two names":
-		out.append(_add(g, {"kind": "info", "source": p[5].id, "role": "dowser", "day": 2, "phase": 0, "data": {"group": [x.id, p[2].id], "count": 1},
+		out.append(_add(g, {"kind": "info", "source": p[5].id, "role": "dowser", "day": 2, "phase": 0, "data": {"group": [x.id, p[2].id], "yes": true, "block": "market"},
 			"text": "%s dowser day 2: one of %s and %s is evil" % [p[5].id, x.id, p[2].id]}))
 	if kind in ["sighting vs alibi", "mixed"]:
 		var sighter = y if kind == "sighting vs alibi" else p[5]

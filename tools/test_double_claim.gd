@@ -45,9 +45,9 @@ func _setup(sd: int) -> Dictionary:
 func _susp(t: Dictionary) -> Array:
 	return [Mind.susp(t.L, t.X), Mind.susp(t.L, t.Y)]
 
-## A Dowser reading told to the listener: `count` evil between `who` and the listener.
-func _dowse(t: Dictionary, who: String, count: int) -> void:
-	Mind.apply_info(t.w, t.L, t.D, {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [who, t.L.id], "count": count}, "text": "dowser test"}, 0.8)
+## A Dowser reading told to the listener: whether there's a Minion between `who` and the listener.
+func _dowse(t: Dictionary, who: String, yes: bool) -> void:
+	Mind.apply_info(t.w, t.L, t.D, {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [who, t.L.id], "yes": yes, "block": "market"}, "text": "dowser test"}, 0.8)
 
 func _init() -> void:
 	# 1. One claim alone, then a rival claim: both claimants rise.
@@ -62,7 +62,7 @@ func _init() -> void:
 	check(s2[0] > s0[0] and s2[1] > s0[1], "both claimants end above where they started")
 	# 2. A reading that implicates Y (one evil between Y and the good listener): the doubt
 	# moves off X.
-	_dowse(t, t.Y, 1)
+	_dowse(t, t.Y, true)
 	var s3: Array = _susp(t)
 	print("after a reading implicating the second claimant: %.3f / %.3f" % [s3[0], s3[1]])
 	check(s3[1] > s3[0], "the implicated claimant ends more suspected than the other")
@@ -72,7 +72,7 @@ func _init() -> void:
 	var u: Dictionary = _setup(5512)
 	Mind.hear_claim(u.w, u.L, u.X, u.gift, 0.5, "public")
 	var c1: Array = _susp(u)
-	_dowse(u, u.Y, 1)
+	_dowse(u, u.Y, true)
 	var c2: Array = _susp(u)
 	print("one claim only, before and after the reading on Y: %.3f -> %.3f" % [c1[0], c2[0]])
 	check(s2[0] - s3[0] > c1[0] - c2[0], "the reading moves the first claimant further when a rival claimed the same gift")
@@ -81,7 +81,7 @@ func _init() -> void:
 	Mind.hear_claim(v.w, v.L, v.X, v.gift, 0.5, "public")
 	Mind.hear_claim(v.w, v.L, v.Y, v.gift, 0.5, "public")
 	var d1: Array = _susp(v)
-	_dowse(v, v.X, 0)
+	_dowse(v, v.X, false)
 	var d2: Array = _susp(v)
 	print("after a reading clearing the first claimant: %.3f / %.3f (from %.3f / %.3f)" % [d2[0], d2[1], d1[0], d1[1]])
 	check(d2[0] < d1[0] and d2[1] > d1[1], "clearing one claimant raises the other")

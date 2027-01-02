@@ -248,7 +248,7 @@ func _broken_level(w, ag, seen: Dictionary, st) -> String:
 ## No broken reading clears evil's Demon frame (Michael, Dec 12): a Cold or Warm where the frame
 ## spent that part of the day (EvilFrames.clears_demon_frame) becomes the nearest level that
 ## doesn't clear it, other than the healthy one: Warm, then Hot. With none left, the healthy level
-## (the fallback, as the Dowser's A1).
+## (the fallback, A1).
 func _not_clearing(w, ag, level: String, healthy: String, phase: int, loc: String) -> String:
 	var EF = load("res://sim/evil_frames.gd")
 	var probe := func(l: String) -> bool:

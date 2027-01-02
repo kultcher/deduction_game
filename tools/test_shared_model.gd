@@ -108,7 +108,7 @@ func _test_ledger_receipts_and_ownership() -> void:
 	Mind.hear_claim(w, listener, speaker.id, "seer", 0.5, "public")
 	var rival_card: Dictionary = {"kind": "claim", "source": speaker.id, "subject": [speaker.id], "role": "seer", "day": 2, "phase": 0, "text": "I claim Seer."}
 	Mind.press(w, listener, rival_card)
-	var dowse_entry: Dictionary = {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [walker.id, saved.id], "count": 1}, "shared": true, "text": "1 evil in pair"}
+	var dowse_entry: Dictionary = {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [walker.id, saved.id], "yes": true, "block": "market"}, "shared": true, "text": "1 evil in pair"}
 	Mind.apply_info(w, listener, speaker, dowse_entry, 0.5)
 
 	# 2. Whispered sighting relay + relayed case
@@ -241,7 +241,7 @@ func _test_source_doubt() -> void:
 	listener.discounted[honest_reader.id + ":1"] = 0.90
 	listener.discounted[liar.id + ":*"] = 0.0
 	listener.honesty[honest_reader.id] = 0.10
-	Mind.apply_info(w, listener, honest_reader, {"day": 1, "role": "dowser", "data": {"group": [liar.id, scapegoat.id], "count": 1}, "text": "One evil"}, 0.6)
+	Mind.apply_info(w, listener, honest_reader, {"day": 1, "role": "dowser", "data": {"group": [liar.id, scapegoat.id], "yes": true, "block": "market"}, "text": "One evil"}, 0.6)
 	var snap: Dictionary = Bridge.capture(g, [], listener.id, "private", listener)
 	_check(snap.listener.has("source_doubt") and not snap.listener.has("discounted") and not snap.listener.has("honesty"),
 		"WorkshopBridge listener snapshot carries source_doubt and omits legacy discounted/honesty")
@@ -356,9 +356,8 @@ func _test_unready_refresh_keeps_last_good_vector_and_logs() -> void:
 	var listener = goods[0]
 	var src = goods[1]
 	var target_a = goods[2]
-	var target_b = goods[3]
 
-	var dowse = {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [target_a.id, target_b.id], "count": 2}, "text": "both read as evil"}
+	var dowse = {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [target_a.id, listener.id], "yes": true, "block": "market"}, "text": "a Minion there, and not the listener"}
 	Mind.apply_info(g.w, listener, src, dowse, 0.8)
 	# "Non-trivial": the size varies with the deal (0.13 on the Storyteller's deal for seed 692,
 	# Dec 6; it was above 0.15 on the old dealer's), so the bar is 0.10 (flagged to Lantern).

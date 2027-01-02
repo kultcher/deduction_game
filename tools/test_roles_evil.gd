@@ -103,7 +103,7 @@ func _run_mechanics_curse() -> void:
 	value.conclusion.at = "Original alignment"
 	var before = Eval.evaluate(view, value, listener)
 	check(not during.impossible and is_equal_approx(during.posterior, 1.0) and is_zero_approx(before.posterior), "current self-knowledge forces the other eligible voter evil now, but good before the curse")
-	var report = {"id": "before", "kind": "report", "source": "a", "role": "dowser", "night": -1, "observed_at": {"day": 1, "phase": "morning"}, "data": {"group": ["d"], "count": 0}}
+	var report = {"id": "before", "kind": "report", "source": "a", "role": "dowser", "night": -1, "observed_at": {"day": 1, "phase": "morning"}, "data": {"group": ["d", "e"], "yes": false}}
 	var early: PackedByteArray = Solver.valid_table(view, report)
 	report = report.duplicate(true)
 	report.id = "during"

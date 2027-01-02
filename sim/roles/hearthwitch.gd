@@ -30,7 +30,7 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	var reported: int = count
 	if broken:
 		# No broken reading clears evil's Demon frame (Michael, Dec 12): with it a neighbour and the
-		# Storyteller at work, never 0; with no other count left, the true one (the Dowser's A1).
+		# Storyteller at work, never 0; with no other count left, the true one (A1).
 		var lo: int = 0
 		var st = w.storyteller
 		if st != null and st.is_active():

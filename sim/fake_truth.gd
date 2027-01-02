@@ -16,16 +16,10 @@ const C = preload("res://sim/content.gd")
 static func judge(w, role: String, d: Dictionary, actor: String, night: int) -> Dictionary:
 	match role:
 		"dowser":
-			var grp: Array = d.get("group", [])
-			if grp.is_empty():
-				return {}
-			var evil: int = grp.filter(func(id): return w.by_id.has(id) and w.by_id[id].is_evil()).size()
-			return {"truth": int(d.get("count", -1)) == evil, "chance": 1.0 / float(grp.size() + 1)}
-		"diviner":
 			var crowd: Array = d.get("group", [])
 			if crowd.is_empty():
 				return {}
-			var minion: bool = crowd.any(func(id): return w.by_id.has(id) and C.role_def("diviner").is_minion_now(w, w.by_id[id]))
+			var minion: bool = crowd.any(func(id): return w.by_id.has(id) and C.role_def("dowser").is_minion_now(w, w.by_id[id]))
 			return {"truth": bool(d.get("yes", false)) == minion, "chance": 0.5}
 		"seer":
 			var pair: Array = d.get("pair", [])
