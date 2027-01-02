@@ -28,7 +28,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 |---|---|
 | **Poisoner** | Nobody is poisoned that night |
 | **Changeling** | It walks with its own face |
-| **Revenant** | Hanged the next day, it leaves no curse |
+| **Revenant** | Hanged the next day, it leaves no curse. Someone it has already turned stays evil: only finding the totem frees them (Michael, Jan 1) |
 | **Scion** | If the Demon hangs the next day, no Scion rises and the case is won |
 | **Maniac** | It doesn't hunt, so the Demon does |
 

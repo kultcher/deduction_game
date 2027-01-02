@@ -26,8 +26,32 @@ func _init() -> void:
 	_decision_cues()
 	_spoken_nights()
 	_opinions()
+	_friend_first()
+	_confession_night()
 	print("%d checks, %d failures" % [checks, fails])
 	quit()
+
+## Asked about a friend they fear, they own to the friendship and then say it (Michael, Jan 1; playtest 79944, Isobel on Constance).
+func _friend_first() -> void:
+	for id in Voices.VOICES:
+		for first in [true, false]:
+			var said: String = Dialogue.compose(id, {"kind": "friend", "statement": "I fear it's Edda."}, {"close": true, "subject": "Edda", "bond_first": first}, {}).text
+			check(said.ends_with("I fear it's Edda.") if first else said.begins_with("I fear it's Edda."), "%s, %s: %s" % [id, "a fear comes after the friendship" if first else "anything else comes before it", said])
+			check(said.length() > 20, "%s still mentions the friendship: %s" % [id, said])
+
+## A confession's own "in the night" goes once the sentence has named the night (Michael, Jan 1; playtest 79944, Nisha).
+func _confession_night() -> void:
+	var g = Game.new()
+	g.detailed_logging = false
+	g.new_case(1)   # any town: only the day and the names are used
+	g.w.day = 2
+	var role = C.role_def("confessor")
+	for id in Voices.VOICES:
+		for d in [{"loc": "mill", "forgot": true}, {"loc": "mill", "target": "edda"}]:
+			var text: String = role._spoken_text(d, func(_x): return "Edda", id)
+			var said: String = load("res://sim/mind_meeting.gd")._info_intent(g.w, {"id": id}, {"role": "confessor", "day": 1, "data": d, "text": text}).statement
+			check(said.begins_with("Last night, ") and not "in the night" in said and not "dark hours" in said and not "during the night" in said and "at the mill" in said, "%s names the night once: %s" % [id, said])
+			check(said[12] == said[12].to_lower() or said.substr(12).begins_with("I "), "%s runs on from it: %s" % [id, said])
 
 func _voice_coverage() -> void:
 	for id in Voices.VOICES:
@@ -125,6 +149,11 @@ func _opinions() -> void:
 	reply = Mind.answer_opinion(w, n, t)
 	check("doubts" in reply.lines[0].statement and "friend" in reply.lines[0].statement, "friend + doubt says both: " + reply.lines[0].statement)
 	check(reply.facts.size() == 1, "a bonded doubt still files the distrust fact")
+	# Sure of it, of a friend: the friendship comes first (Michael, Jan 1; playtest 79944).
+	setup.call(0.95, "friend", 1.0)
+	reply = Mind.answer_opinion(w, n, t)
+	var feared: String = Dialogue.voice_line(n.id, "opinion_accuse", "", {"subject": t.name})
+	check(feared in reply.lines[0].text and reply.lines[0].text.find(feared) > 10, "friend + fear opens with the friendship: " + reply.lines[0].text)
 	setup.call(0.1, "", 1.0)
 	reply = Mind.answer_opinion(w, n, t)
 	check(reply.lines[0].statement == "I don't take %s for one of the evil ones." % t.name, "a neutral clear opinion speaks to suspicion, not trust")

@@ -65,6 +65,14 @@ func summons_place(w, t) -> String:
 	return ""
 
 
+## Whether `n` saw nobody on `night`, since it forgot who came to it: "Confessor can get a night sighting even when they forget who they saw. We should
+## probably disable Confessor night sightings for those nights" (Michael, Jan 1; playtest 79944). A real one is given no glimpse then
+## (World._night_sightings). Evil that says it forgot keeps back what it saw that night and makes nothing up, so it doesn't stand out.
+static func saw_nobody(n, night: int) -> bool:
+	return n.info_log.any(func(e): return str(e.get("role", "")) == "confessor" and int(e.get("day", -1)) == night \
+		and bool(e.get("data", {}).get("forgot", false)) and not e.get("disowned", false))
+
+
 func score_gift_request(_w, _n, _targets: Array, _top: String, parts: Dictionary, _mind) -> void:
 	parts["confessor_secret"] = -9999.0
 
@@ -93,6 +101,14 @@ func _spoken_text(d: Dictionary, nm: Callable, speaker: String = "") -> String:
 	var who: String = nm.call(str(d.get("target", "")))
 	var plain: String = "I heard %s's confession%s: their heart was pure and their spirit good." % [who, at]
 	return Dialogue.voice_line(speaker, "confessor_reading_remembered", plain, {"name": who, "place": place}) if speaker != "" and place != "" else plain
+
+
+## The reading without its own "in the night", for a sentence that has already said which night: "Last night, I heard a confession at
+## the mill in the night" (Michael, Jan 1; playtest 79944, Nisha).
+static func without_night(body: String) -> String:
+	for said in [", in the night", " in the night", " in the dark hours", " during the night"]:
+		body = body.replace(said, "")
+	return body
 
 
 ## Passed on, only what was read, never the reader's own flourish: gossip had "Disappointingly pure,

@@ -1066,7 +1066,7 @@ func _after_run(cmd: String, previous_state: String, phase_before: Array, out: S
 func _meeting_owns_log(previous_state: String) -> bool:
 	return previous_state in ["meeting", "nomination"] or g.state in ["meeting", "nomination"]
 func _log_events(evs: Array) -> void:
-	var text: String = Game.render(evs)
+	var text: String = Game.render(evs, true)
 	if text != "":
 		_print(text)
 ## Something is still being shown (a speaker, a vote count, a trace, the town still

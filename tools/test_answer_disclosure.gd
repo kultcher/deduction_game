@@ -223,6 +223,9 @@ func _alibi_drawn_out() -> void:
 	m.beliefs.append({"kind": "stayed_in", "who": d.id, "loc": "", "block": d.home_block, "day": nd, "phase": C.NIGHT, "how": "window", "fake": true})
 	var s: Dictionary = AnswerDisclosure._sighting(w, m, d.id)
 	_check(str(s.get("kind", "")) == "sighting" and str(s.get("direction", "")) == "good" and s.get("fake", false), "%s's made-up alibi for its Demon %s can be drawn out (%s)" % [m.name, d.name, str(s)])
+	m.beliefs.back()["day"] = 0
+	_check(AnswerDisclosure._sighting(w, m, d.id).is_empty(), "but not one for the night before the Demonologist came, when no Demon walked (playtest 79944)")
+	m.beliefs.back()["day"] = nd
 	if s.is_empty():
 		return
 	s["target"] = d.id
