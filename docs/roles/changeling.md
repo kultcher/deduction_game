@@ -98,7 +98,16 @@ In this order:
 
 # Part 2. How it works today
 
-It matches Part 1, apart from what Part 3 asks.
+It matches Part 1, apart from what Part 3 still asks.
+
+## Whose face (rows 1 to 3, built Jan 2, 2027)
+
+- **A face that wouldn't look odd** is somebody it knows to have claimed a gift that walks, on a night that gift could be out, or an Unrequited love that still visits. It goes past them to evil's other frame, then to the most suspected person left. If nobody would
+  look odd, it chooses as before.
+- **Thinking of it goes by Insight.** At 0.6 or more it always does, and below that less often the duller it is. That's settled once for each person, so it doesn't change its mind from night to night.
+- **The Demon's face** comes up once a game at most: on the first night after the Demon has claimed, before the town, a gift that walks. The chance is 1 in 20, for that one night.
+- **On a Vindictus's dark night evil knows of,** it wears the Demon's face if the Demon is among the three people the town suspects most, and it thinks of it.
+- **A Demon who meets itself says nothing of it.** Otherwise it would tell the town it had seen its own face, and give its own Changeling away.
 
 ## What its faces do
 
@@ -133,9 +142,10 @@ It matches Part 1, apart from what Part 3 asks.
 | `Setup.NIGHT_SIGHTING_STREET_CHANCE` | 0.5 | How likely someone out on the same block is to see it |
 | `Setup.NIGHT_SIGHTING_WINDOW_CHANCE` | 0.15 | How likely someone at home is to see it pass |
 | `Evil.OWN_FACE_FAKE_CHANCE` | 0.25 | How often evil claims to have seen its own face, on a night it would help |
+| `Evil.DEMON_FACE_CHANCE` | 0.05 | How often it wears the Demon's face for a night, in a game where the Demon claims a gift that walks |
 | `Evil.FALSE_CHANGELING_CHANCE` | 0.2 | How often a bluffed Monitor or Gravedigger may name a Changeling |
 
-**Tests:** `test_changeling`, `test_changeling_walk_rate`, `test_blame_changeling`, `test_own_face`, `test_own_face_judge`, `test_lie_face_confidence`, `test_face_switch_cache`.
+**Tests:** `test_changeling`, `test_changeling_face`, `test_changeling_walk_rate`, `test_blame_changeling`, `test_own_face`, `test_own_face_judge`, `test_lie_face_confidence`, `test_face_switch_cache`.
 
 ---
 
@@ -145,9 +155,9 @@ It matches Part 1, apart from what Part 3 asks.
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | It skips a face that wouldn't look odd out at night, for evil's other frame, or else the most suspected person with no reason to be out. A dull one might not think of it. | It wears the Demon frame's face almost every night, even if they've claimed a gift that walks. | Verger, under Beadle |
-| 2 | It wears the Demon's face in about 1 game in 20, and only when the Demon claims a gift that walks. | Never. | Verger. Lantern checks whether the judge needs to allow for it |
-| 3 | It may wear the Demon's face on a Vindictus's dark night. | Never. | Verger, with Lantern as above |
+| 1 | It skips a face that wouldn't look odd out at night, for evil's other frame, or else the most suspected person with no reason to be out. A dull one might not think of it. | **Built Jan 2.** | Verger, under Beadle |
+| 2 | It wears the Demon's face in about 1 game in 20, and only when the Demon claims a gift that walks. | **Built Jan 2.** | Verger. Lantern: the judge needs no change (Jan 1) |
+| 3 | It may wear the Demon's face on a Vindictus's dark night. | **Built Jan 2.** | Verger, with Lantern as above |
 | 4 | A broken Night Watch sometimes says it met its own face when no Changeling walked: about 1 in 3 when the Storyteller leans evil, and 1 in 10 when neutral. | Never. The false Changeling of Dec 12 went with the old Night Watch. | Quill |
 
 **How I'd read the details** *(proposed, for whoever builds it)*:
