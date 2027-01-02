@@ -9,7 +9,7 @@ and removed on Dec 20.
 
 **Goals (Michael, Jan 1).** No new features for the time being.
 - **Immediate:**
-  1. finish count-aware voting;
+  1. finish count-aware voting (done Jan 1, apart from the voices for its new lines: Herald);
   2. finish good NPCs lying tactically;
   3. finish the current fixes, and any that playtests turn up over the next couple of days.
 - **Secondary:**
@@ -23,8 +23,7 @@ Dec 23). Each priority item goes to Michael through Seneschal before it's built,
 design work. It stays for everything else.
 
 **Priority (Michael, Dec 23):** the items in the [Priority section](#priority-michael-dec-23)
-come first. Three are left: voting from Dec 23, and two Michael added on Dec 24: the scoring
-system, and good NPCs lying tactically.
+come first. Two are left, both added on Dec 24: the scoring system, and good NPCs lying tactically.
 
 **State of play (Nov 16):** the connections belief model is on in play, and since purge
 phase 3 (Nov 18) it's the only one (design and spec in [docs/belief_model.md](docs/belief_model.md)).
@@ -36,9 +35,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 **Contents** (every open item, by section; closed ones are in BACKLOG_COMPLETED.md, open-ended ones in BACKLOG_EXPLORATION.md; `*` = in progress)
 
 - [Priority (Michael, Dec 23)](#priority-michael-dec-23)
-  1. Count-aware voting, and the vote's presentation *
-  2. Scoring system *
-  3. Good NPCs lie tactically *
+  1. Scoring system *
+  2. Good NPCs lie tactically *
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
   1. The test runner prints how a suite died
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
@@ -97,25 +95,11 @@ step 4.
 
 ## Priority (Michael, Dec 23)
 
-Michael moved six items here on Dec 23, and the scoring system joined them on Dec 24. They aren't ranked. Three are left. The podium answer, Workshop
+Michael moved six items here on Dec 23, and the scoring system joined them on Dec 24. They aren't ranked. Two are left. The podium answer, Workshop
 tabs, most of the Workshop cleanup, the case archive, gift doubt, the card picks that count (Dec 26), evil's tailored bluffs (Dec 26) and the Maniac (Dec 26) are built and closed, as is the Dec 11 slate (BACKLOG_COMPLETED.md).
 Each item goes to Michael through Seneschal before it's built, since some still need design work.
 
-1. **Count-aware voting, and the vote's presentation** (Michael, Dec 20).
-   - **A more reactive tally:** voters watch how others intend to vote and change their decisions.
-   - **A new kind of voter:** one who is willing to hang this person but not confident they're
-     evil. They vote only until the minimum to put the nominee on the block is met. If it's already
-     met, they withdraw their vote, to keep the nomination beatable.
-
-   **Design note:** [docs/design/voting.md](docs/design/voting.md) (Michael and Vicar, Dec 23). Exploratory: anything that
-   changes a vote is tested first. Presentation comes first, then tactical voting. **Step 1 is built (Dec 24; #1390, #1396):** raised
-   hands, waffling and two tallies, with no change to votes. **Step 2, tactical voting, is approved for building** (Michael, Jan 1),
-   with Beadle. **This item is finished once that and the fix to how evil votes are in.** Peer pressure is left out (Michael, Jan 1:
-   "Leave out peer pressure") and is in BACKLOG_EXPLORATION.md, with "wanting a hanging".
-
-   Owners **Beadle** (votes), with **Herald** (the tally's presentation). `[decided: direction]`
-
-2. **Scoring system** (moved here Dec 24): a score at the end of each case, and why the player lost. **The first version is built**
+1. **Scoring system** (moved here Dec 24): a score at the end of each case, and why the player lost. **The first version is built**
    (Herald, #1427): a score screen between the grim reveal and the final tabbed screen, and the score in Past Cases.
    - **Only the actual score for now,** with no "possible score" (Michael, Dec 24).
    - **The numbers are placeholders until progression** (Michael, Dec 26): "for now just make up the numbers, we'll rework them once we actually get
@@ -134,7 +118,7 @@ Each item goes to Michael through Seneschal before it's built, since some still 
 
    Owner **Herald**. `[decided: direction]`
 
-3. **Good NPCs lie tactically** (Michael moved it to Priority, Dec 24). **Approved to build (Michael, Dec 24)** in the design
+2. **Good NPCs lie tactically** (Michael moved it to Priority, Dec 24). **Approved to build (Michael, Dec 24)** in the design
    note's order, taking back a claim first: [docs/design/good_lies.md](docs/design/good_lies.md). Owners **Beadle** and **Lantern**, with **Herald** (the switch and
    wording). `[decided]`
 
