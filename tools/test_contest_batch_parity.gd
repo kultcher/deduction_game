@@ -1,9 +1,9 @@
-## Parity between LiveActivity._sighting_contests_cs_batch and the GDScript slow path
-## (_sighting_contests_slow), covering the cases flagged by Lantern and Codex on PR #1338:
+## Parity between LiveActivity._sighting_contests_cs_batch and the GDScript slow oracle
+## (Oracles.sighting_contests_slow in tools/live_activity_oracles.gd), covering the cases flagged by Lantern and Codex on PR #1338:
 ##   1. An own_face claim, with and without a proven innocent, and in a real deal (_real_deal).
 ##   2. A Night Watch who tells of their own face and is one of the contested tellers.
 ##   3. A known-dead Changeling (faces_end) with a proven innocent glimpsed:
-##      - after_end = 0.0 (direct parity with _sighting_contests_slow)
+##      - after_end = 0.0 (direct parity with Oracles.sighting_contests_slow)
 ##      - after_end = 0.4 (cs_batch compared against slow run with share * 0.4 and no faces_end)
 ##   4. A proven-innocent Medium known only through an unquoted relay — both kept (ri.RoleToken != 0)
 ##      and removed by a contest (relay_source innocent meta |= 1).
@@ -11,6 +11,7 @@
 extends SceneTree
 
 const Activity = preload("res://workshop/live_activity.gd")
+const Oracles = preload("res://tools/live_activity_oracles.gd")
 const Caches = preload("res://workshop/caches.gd")
 const SolverBackend = preload("res://workshop/solver_backend.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
@@ -183,7 +184,7 @@ func _check_contest_parity(label: String, view: Dictionary, cards: Array) -> voi
 	Caches.clear_all()
 	var s: Dictionary = _setup_contest(view, cards)
 	check(not s.by_person.is_empty(), label + ": has contested sighter")
-	var slow: Array = Activity._sighting_contests_slow(
+	var slow: Array = Oracles.sighting_contests_slow(
 		s.view, s.ids, s.env, s.cards, s.checked, s.curse, s.profiles, s.guard_items,
 		s.by_person, s.silent, s.passed_on, s.cursed_by, s.private_ids, s.disproved, s.has_curse, s.stride, s.bridge
 	)
@@ -199,7 +200,7 @@ func _check_contest_dispatch(label: String, view: Dictionary, cards: Array) -> v
 	Caches.clear_all()
 	var s: Dictionary = _setup_contest(view, cards)
 	check(not s.by_person.is_empty(), label + ": has contested sighter")
-	var slow: Array = Activity._sighting_contests_slow(
+	var slow: Array = Oracles.sighting_contests_slow(
 		s.view, s.ids, s.env, s.cards, s.checked, s.curse, s.profiles, s.guard_items,
 		s.by_person, s.silent, s.passed_on, s.cursed_by, s.private_ids, s.disproved, s.has_curse, s.stride, s.bridge
 	)
@@ -406,7 +407,7 @@ func _init() -> void:
 		s_of_soft.view, s_of_soft.ids, of_soft_env, s_of_soft.cards, s_of_soft.checked, s_of_soft.curse, s_of_soft.profiles, s_of_soft.guard_items,
 		s_of_soft.by_person, s_of_soft.silent, s_of_soft.passed_on, s_of_soft.cursed_by, s_of_soft.private_ids, s_of_soft.disproved, s_of_soft.has_curse, s_of_soft.stride, s_of_soft.bridge
 	)
-	var slow_of_soft: Array = Activity._sighting_contests_slow(
+	var slow_of_soft: Array = Oracles.sighting_contests_slow(
 		s_of_soft.view, s_of_soft.ids, of_soft_env, s_of_soft.cards, s_of_soft.checked, s_of_soft.curse, s_of_soft.profiles, s_of_soft.guard_items,
 		s_of_soft.by_person, s_of_soft.silent, s_of_soft.passed_on, s_of_soft.cursed_by, s_of_soft.private_ids, s_of_soft.disproved, s_of_soft.has_curse, s_of_soft.stride, s_of_soft.bridge
 	)
@@ -631,7 +632,7 @@ func _init() -> void:
 	var sc_ref_env: Dictionary = sc_env.duplicate(true)
 	sc_ref_env.face["share"] = float(sc_env.face["share"]) * 0.4
 	sc_ref_env.face["ends"] = 2147483647
-	var sc_ref_slow: Array = Activity._scion_succession_splits_slow(sc_view, sc_ids, sc_ref_env, sc_soft_cards)
+	var sc_ref_slow: Array = Oracles.scion_succession_splits_slow(sc_view, sc_ids, sc_ref_env, sc_soft_cards)
 	var d_sc_soft: float = _max_diff(sc_batch[0].post_profiles, sc_ref_slow[0].post_profiles)
 	check(sc_batch.size() == 1 and d_sc_soft <= TOL, "scion faces_end after_end=0.4 post matches share*0.4 (max diff %.12f)" % d_sc_soft)
 
@@ -813,7 +814,7 @@ func _check_scion_split_parity(label: String, view: Dictionary, cards: Array) ->
 	Caches.clear_all()
 	var ids: Array = view.people.map(func(p): return p.id)
 	var env: Dictionary = Activity._pack_view_env(view, ids)
-	var slow: Array = Activity._scion_succession_splits_slow(view, ids, env, cards)
+	var slow: Array = Oracles.scion_succession_splits_slow(view, ids, env, cards)
 	check(not slow.is_empty(), label + ": has scion split")
 	var packed_checked: Dictionary = Activity._pack_activity_cards(ids, env.homes, cards, {}, {}, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}), false)
 	var got: Array = Activity._scion_succession_splits_cs(view, ids, env, cards, [], packed_checked, {})

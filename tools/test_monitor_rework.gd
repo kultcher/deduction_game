@@ -12,6 +12,7 @@ const Game = preload("res://game/game.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const LiveActivity = preload("res://workshop/live_activity.gd")
+const Oracles = preload("res://tools/live_activity_oracles.gd")
 const Solver = preload("res://workshop/solver.gd")
 const SolverBackend = preload("res://workshop/solver_backend.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
@@ -143,7 +144,7 @@ func _test_sum_to_one_and_parity() -> void:
 	for sw in score_worlds:
 		var pw: int = SolverBackend.pack_world(sw)
 		for dt in [false, true]:
-			var s_gd: float = LiveActivity.monitor_walked_score_gd(mt_s, sw, dt)
+			var s_gd: float = Oracles.monitor_walked_score_gd(mt_s, sw, dt)
 			var s_cs: float = float(bridge.LiveMonitorWalkedScore(pw, fh_s, dt))
 			max_score_err = maxf(max_score_err, absf(s_gd - s_cs))
 	_check(max_score_err < 1e-12, "C# MonitorScoreWorld matches GDScript mirror across sound/Delusional/evil worlds (max err=%s)" % str(max_score_err))
@@ -161,7 +162,7 @@ func _test_sum_to_one_and_parity() -> void:
 	for sw in score_worlds:
 		var pw: int = SolverBackend.pack_world(sw)
 		for dt in [false, true]:
-			max_nob_err = maxf(max_nob_err, absf(LiveActivity.monitor_walked_score_gd(mt_n, sw, dt) - float(bridge.LiveMonitorWalkedScore(pw, fh_n, dt))))
+			max_nob_err = maxf(max_nob_err, absf(Oracles.monitor_walked_score_gd(mt_n, sw, dt) - float(bridge.LiveMonitorWalkedScore(pw, fh_n, dt))))
 	_check(bool(mt_n.get("nobody", false)) and max_nob_err < 1e-12, "a 'no one walked' table: C# matches the GDScript mirror (max err=%s)" % str(max_nob_err))
 
 
@@ -180,7 +181,7 @@ func _test_broken_monitor_closed_form() -> void:
 		"cross_converted": [],
 	}
 	var w_del: Dictionary = {"evil": (1 << 5) | (1 << 6), "demon": 5, "marked": -1, "modifier": "delusional", "holders": (1 << 0), "converted": -1}
-	var sc_quiet_del: float = LiveActivity.monitor_walked_score_gd(mt_quiet, w_del, false)
+	var sc_quiet_del: float = Oracles.monitor_walked_score_gd(mt_quiet, w_del, false)
 	# A broken Monitor says anything plausible (Michael, Nov 30): its branch is neutral.
 	_check(absf(sc_quiet_del - 1.0) < 1e-12,
 		"Broken/Delusional Monitor on a quiet block is neutral (got %.6f)" % sc_quiet_del)
@@ -189,7 +190,7 @@ func _test_broken_monitor_closed_form() -> void:
 	# sim's exact pattern of mistakes.
 	var mt_certain: Dictionary = mt_quiet.duplicate(true)
 	mt_certain["cross_good"][1] = 1.0
-	var sc_certain_del: float = LiveActivity.monitor_walked_score_gd(mt_certain, w_del, false)
+	var sc_certain_del: float = Oracles.monitor_walked_score_gd(mt_certain, w_del, false)
 	_check(absf(sc_certain_del - 1.0) < 1e-12,
 		"Broken/Delusional Monitor when the named role is certain to cross is neutral too (got %s)" % str(sc_certain_del))
 
