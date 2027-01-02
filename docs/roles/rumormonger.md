@@ -62,7 +62,7 @@ It doesn't, and the player can't ask it to.
 
 ## Hiding and revealing *(proposed)*
 
-**When it reveals (Michael, Dec 29):** About day 2. See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd`.
+**When it reveals (Michael, Dec 31; it was about day 2):** About day 3, or as soon as its reading is relevant: when it would contradict or support something. See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd` and `sim/burden_relevance.gd`.
 
 - **It has little to lose.** Once its reading is out, the Demon has no reason to come for it. So it can reveal early.
 - **The secret isn't its own.** It may tell the two people before it tells the town.
@@ -125,7 +125,15 @@ pressure (Dec 26). This isn't built yet. It belongs to [good_lies.md](../design/
 
 ## Claiming the gift
 
-The same timing as the [Surveyor](surveyor.md#claiming-the-gift): with middling traits and no pressure, about 45% at the day 1 meeting, 89% by day 2 and 99% by day 3.
+With middling traits and no pressure, it's about as likely as not to have claimed by day 3, a day sooner in a seven-person town. It comes out at once when its reading is relevant:
+- **someone claims a Burden before the town,** whichever it is and whoever they are;
+- **a Gainsayer tells the town nobody has its Burden;**
+- **its Burden would explain something about one of its two people:** a reading against them (Marked), a nomination (Ill-Omened), word that they were out at night (Unrequited), or a reading of theirs that another's goes against (Delusional).
+
+Nothing else said about the two counts. A quiet day 1 still hurries it (Michael, Dec 31).
+
+*Measured with nobody playing, a Rumormonger in every town, 40 games at each size (Jan 1):* at ten people 17 came out on day 1, 10 on day 2, 9 on day 3, and 4 died first. At seven, 19, 13 and 3, with 1 on day 4, 3 dead first and 1 still quiet. On day 1, 11 of the 17 and 10 of the 19 had
+something relevant to answer.
 
 The hint it can give is "a gift of the town's affairs", shared with the Gainsayer, Magistrate and Surveyor.
 
