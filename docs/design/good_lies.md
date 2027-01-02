@@ -186,7 +186,10 @@ when someone else claims it, four or fewer are left, or they hold a reading the 
 
 **More gifts to hide behind** (Michael, Dec 29; built, switched off). The Clerk, the Rumormonger and the Surveyor, whose reading is spent by the first day. They keep it back at first. Asked for it before the town, called on or in private, they make up one
 that says only what they already believe, about people they hold at 15% or less, and keep to it; with none to be had, they go on keeping it back. It waits for the judge to allow that a claim of one may be a good person's lie (`SafetyLie.with_readings`), and
-for the new [reveal timing](reveal_timing.md). The Magistrate, the Psychologist and the Monitor come after.
+for the new [reveal timing](reveal_timing.md).
+
+**The Magistrate** (Michael, Jan 1; built, switched off with the rest). A real one learns something after every meeting where a nomination counts, and everyone saw that nomination. So someone hiding behind it keeps those readings back until asked, then says "shared an
+alignment" about each pair it believes in and goes on keeping back the rest. It never says "did not share", since that points at someone. A Lamplighter, Psychologist or Monitor never claims it, since the Demon wants a Magistrate just as much. The Psychologist comes after. The Monitor is left out (Michael, Jan 1).
 
 **A claimed Martyr has a job.** When someone good is about to hang, the town may ask why the Martyr doesn't step in. That's a fair way for the
 player to catch the lie.
