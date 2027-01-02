@@ -13,8 +13,8 @@ const MODEST: Array = ["martyr", "sexton", "veteran"]
 ## First-night gifts, spent by the time anyone asks, whose reading a good person can hold back or make up harmlessly (Michael, Dec 29: "more roles to
 ## hide behind"). Off until the judge allows that a claim of one may be a good person's lie (Lantern's workshop/good_liars.gd): without that, a good
 ## liar who's contradicted looks almost certainly evil.
-## The Magistrate (Michael, Jan 1) has a new one after each meeting.
-const WITH_READING: Array = ["clerk", "rumormonger", "surveyor", "magistrate"]
+## The Magistrate has a new one after each meeting, and the Psychologist after each day it heard enough (Michael, Jan 1).
+const WITH_READING: Array = ["clerk", "rumormonger", "surveyor", "magistrate", "psychologist"]
 static var with_readings: bool = false
 ## Marks a reading made up to stay safe. It isn't the teller's own knowledge: they don't believe it, and never use it to argue.
 const MADE_UP := "to_stay_safe"
@@ -87,6 +87,8 @@ static func tell(w, d, role: String, lines: Array, facts: Array, over: String = 
 	d.dialogue_memory["safety_lie"] = {"role": role, "day": w.day, "telling": true, "told_player": d.max_tier >= 3}
 	_meeting()._go_public(w, d, lines, facts, false, false)
 	d.dialogue_memory["safety_lie"].erase("telling")
+	if role == "psychologist":   # what a real one says before it catches a contradiction (Michael, Jan 1)
+		lines.append(load("res://sim/mind.gd").say_voiced(d, "psychologist_nothing_yet", "Nothing has come of it yet."))
 	w.dlog.add("safety_lie", d.id, "", {"as": role, "true_role": d.role, "instead_of": over}, "%s claims to be the %s, to keep it from the Demon that they're the %s." % [d.name, C.role_name(role), C.role_name(d.role)])
 	w.dlog.think(d.id, "lie", "Pressed before the town, claimed to be the %s: naming the %s would bring the Demon." % [C.role_name(role), C.role_name(d.role)], {"lie": true, "good": true, "as": role, "true_role": d.role, "why": "to stay safe from the Demon"})
 
@@ -94,12 +96,18 @@ static func is_made_up(e: Dictionary) -> bool:
 	return e.get(MADE_UP, false)
 
 ## The nights whose reading `n`'s claimed gift would have by now, or []: the first night's, or a Magistrate's after each meeting where a nomination
-## counted, which the whole town saw.
+## counted, which the whole town saw, or a Psychologist's after each day it heard enough to be told anything.
 static func _nights(w, n) -> Array:
 	var role: String = standing(n)
 	if role == "magistrate":
 		return range(C.role_def(role).min_gift_day, w.day).filter(func(nd): return not C.role_def(role).first_eligible_nomination(w, nd, n.id).is_empty())
+	if role == "psychologist":
+		return range(C.role_def(role).min_gift_day, w.day).filter(func(nd): return _heard_on(n, nd).size() >= C.role_def(role).STATEMENTS_NEEDED)
 	return [0] if role in WITH_READING else []
+
+## What `n` was told on day `nd` that a Psychologist's gift would judge.
+static func _heard_on(n, nd: int) -> Array:
+	return n.heard_statements.filter(func(x): return int(x.get("day_heard", -1)) == nd)
 
 ## What `n` made up for night `nd`, or {}.
 static func _made_up_for(n, nd: int) -> Dictionary:
@@ -144,6 +152,7 @@ static func readings(w, n) -> Array:
 ##   Rumormonger: someone who has owned to a Burden before the town, beside another.
 ##   Surveyor: a street where it believes in everyone who lives there: they're all on the same side.
 ##   Magistrate: the day's first nomination, where it believes in both: they're on the same side.
+##   Psychologist: a day when it believes in everyone who told it anything: none of it was false. Never a pair, which accuses somebody.
 static func harmless(w, n, role: String, nd: int = 0) -> Array:
 	var believes := func(id: String) -> bool: return id != n.id and _back().believes_good(n, id)
 	var good: Array = w.npcs.map(func(p): return str(p.id)).filter(believes)
@@ -175,6 +184,10 @@ static func harmless(w, n, role: String, nd: int = 0) -> Array:
 			var nom: Dictionary = gift.first_eligible_nomination(w, nd, n.id)
 			if not nom.is_empty() and str(nom.nominator) in good and str(nom.nominee) in good:
 				out.append({"data": {"nominator": nom.nominator, "nominee": nom.nominee, "same": true}, "text": gift._spoken_text(w, nom.nominator, nom.nominee, true)})
+		"psychologist":
+			if _heard_on(n, nd).all(func(x): return str(x.public_stmt.source) in good):
+				var told: Dictionary = C.role_def("psychologist")._none_false_dict(nd, false)
+				out.append({"data": told.data, "text": told.text})
 	return out
 
 ## Whoever `n` knows of that claims `role`: the living, and the dead who claimed it before the town. The judge counts both (Lantern, Dec 26), so a lie kept
