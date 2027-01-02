@@ -274,7 +274,7 @@ step 2 is in.
   lie in one game in three, it's about one false claim in ten.
 
 **As built (Lantern, Dec 26 and Jan 1; `workshop/good_liars.gd`), only with the switch on:**
-- **Where a claimed Martyr, Sexton or Veteran can't be true,** a town where they're good isn't ruled out: they lied. One liar at a time. Nothing changes where the claim can be true.
+- **Where a claimed Martyr, Sexton or Veteran can't be true,** a town where they're good isn't ruled out: they lied. One liar at a time. Nothing changes where the claim fits at least as well as a lie would. A claim that could be true but fits the rest badly can still be likelier a lie (Michael, Jan 1). In town 1002, Howell claims the Sexton while the Clerk's reading has Howell or Bartholomew as the Seer: a lie explains that without the reading being wrong.
 - **The Clerk, Rumormonger and Surveyor** are allowed for in the same way, once good people may claim them (`SafetyLie.with_readings`).
 - **Someone who stands by it** through a whole later meeting, after another claimed the same gift, gets no such allowance. A meeting they were silenced at doesn't count (Beadle).
 - **A claim of one of these gifts no longer says they stay home at night.**

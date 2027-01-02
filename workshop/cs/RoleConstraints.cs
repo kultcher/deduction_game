@@ -377,12 +377,12 @@ internal static class RoleConstraintsKernel
     /// Vectorised 1:1 port of CaseEval._marked_count_weight + Solver.marked_count_weight
     /// over a class-representative universe (or subset).
     /// cardSpecs stride = 7 ints per counting card:
-    ///   [0] mode: 0 = site_group (Dowser/Hearthwitch), 1 = parity_group (Magistrate / block-parity Surveyor), 2 = block_count Surveyor
+    ///   [0] mode: 1 = parity_group (Magistrate / block-parity Surveyor), 2 = block_count Surveyor, 3 = a Minion in the crowd (Dowser)
     ///   [1] srcIdx: person index of card.source (-1 if unknown)
     ///   [2] flags: bit 0 (1) = srcConvEvil, bit 1 (2) = contentConvEvil, bit 2 (4) = skipDeludedSrc
     ///   [3] omenMask: bitmask of card.omen_claimants
-    ///   [4] groupMask: bitmask of group/pair/block members (modes 0 and 1)
-    ///   [5] targetOrSame: target count (modes 0 and 2) or want_same 0/1 (mode 1)
+    ///   [4] groupMask: bitmask of group/pair/block members (modes 1 and 3)
+    ///   [5] targetOrSame: target count (mode 2), want_same 0/1 (mode 1) or yes 0/1 (mode 3)
     ///   [6] groupSize: popcount(groupMask) (mode 1)
     /// </summary>
     public static double[] MarkedCountWeights(
@@ -482,14 +482,7 @@ internal static class RoleConstraintsKernel
                 int targetOrSame = cardSpecs[off + 5];
                 bool asGood;
                 bool asEvil;
-                if (mode == 0)
-                {
-                    int cntGood = System.Numerics.BitOperations.PopCount((uint)(evilBits & groupMask));
-                    int cntEvil = cntGood + 1;
-                    asGood = cntGood == targetOrSame;
-                    asEvil = cntEvil == targetOrSame;
-                }
-                else if (mode == 1)
+                if (mode == 1)
                 {
                     int grpSz = cardSpecs[off + 6];
                     bool wantSame = targetOrSame != 0;

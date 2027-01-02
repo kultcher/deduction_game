@@ -43,7 +43,6 @@ internal static class SolverKernel
     public const int ContentWardenSaved = 2;
     public const int ContentLiveRumor = 3;
     public const int ContentFixtureRumor = 4;
-    public const int ContentSiteGroup = 5;
     public const int ContentSurveyor = 6;
     public const int ContentParityGroup = 7;
     public const int ContentChronicler = 8;
@@ -409,15 +408,9 @@ internal static class SolverKernel
                 return !hasAnsPos || (ansPosMask & mBit) != 0;
             }
 
-            case ContentSiteGroup:
             case ContentSurveyor:
             {
-                bool isSurveyor = contentMode == ContentSurveyor;
                 if (ansPosHasUnknown)
-                {
-                    return false;
-                }
-                if (!isSurveyor && (chosenBlockMasks.Length > 0 || chosenBlocksInvalid))
                 {
                     return false;
                 }
@@ -464,19 +457,12 @@ internal static class SolverKernel
                     }
 
                     int count = 0;
-                    if (isSurveyor)
+                    for (int b = 0; b < allBlockMasks.Length; b++)
                     {
-                        for (int b = 0; b < allBlockMasks.Length; b++)
+                        if ((posMask & allBlockMasks[b]) != 0)
                         {
-                            if ((posMask & allBlockMasks[b]) != 0)
-                            {
-                                count++;
-                            }
+                            count++;
                         }
-                    }
-                    else
-                    {
-                        count = BitOperations.PopCount((uint)(posMask & pairOrGroupMask));
                     }
 
                     if (count == targetOrSecretCode)
