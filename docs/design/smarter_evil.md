@@ -298,6 +298,15 @@ the Square says "yes, I saw them on the Square".
 - **Not pursued for now:** making the "they must be Delusional" excuse wear thin when false readings
   keep helping evil. Telling in the moment what helps evil is too hard.
 
+## 3b. Rulings from playtest 79944 (Michael, Jan 1)
+
+Approved for Beadle to build, through Seneschal. [The review](../playtests/79944.md) has the reasons.
+- **Evil changes a bluff that a Town Hall record shows up,** once the town has heard the record. How that fits with someone it has already told in private
+  is in [private_and_public_claims.md](private_and_public_claims.md), which is still a proposal.
+- **Its made-up readings respect a record the town has heard.** In that game a false Gravedigger named a gift the record had ruled out.
+- **It picks a believable second target.** When it eases off the person it's framing, it asks whether the town would believe the next one.
+- **Its votes weigh your recent cases against a teammate** (Michael, Jan 1 evening), by how far each would have moved its good self. Beadle, in #1802.
+
 ## 4. Before any build
 
 - **Done:** the two surveys and the bare-accusation measurement (#1098), with Michael's rulings
