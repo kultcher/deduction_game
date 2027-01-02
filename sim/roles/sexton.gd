@@ -319,6 +319,14 @@ func _toll_entry(w, n, nd: int) -> Dictionary:
 	return {"role": id, "day": nd, "shared": false, "true": true, "data": {"night": nd}, "text": "I tolled the church bell"}
 
 
+## A bell rung with a broken gift is told to neighbours as a working one is: it can't tell which it was (Michael, Dec 7).
+func unlogged(w, n) -> Array:
+	if n.is_evil() or not _really_rang(w, n):
+		return []
+	var e: Dictionary = _toll_entry(w, n, w.sexton_tolled_night)
+	return [] if e in n.info_log else [e]
+
+
 ## Talking with a friend, it confides. The friend keeps it quiet while the bell holds (may_pass_on); if the friend is evil, evil knows.
 func maybe_confide(w, n, l) -> void:
 	if (l.is_evil() and n.is_evil()) or (n.protect_lock and not n.claim_public) or float(n.npc_trust.get(l.id, 0.5)) < Tuning.Social.SEED_TRUST_MIN:
@@ -500,8 +508,8 @@ static func _town_fact(w, n, nd: int) -> Dictionary:
 
 
 ## Once the bell has worn off, it tells the Demonologist of it when asked about its gift, where it would tell a reading, in the words it has for the
-## town (Michael, Jan 1: "Yes, go ahead with the Sexton fix"). One rung with a broken gift is told of the same, and evil's fake too: silence about
-## either would give it away. Told already, it says so again, and that's the same card.
+## town (Michael, Jan 1: "Yes, go ahead with the Sexton fix"). One rung with a broken gift is told of the same, since it can't tell whether the
+## bell worked (Michael, Dec 7), and so is evil's fake. Told already, it says so again, and that's the same card.
 func tell_done(w, n, open: bool, lines: Array, facts: Array, mind) -> bool:
 	var fake: bool = n.is_evil() and not _really_rang(w, n)
 	var nd: int = int(n.dialogue_memory.get("fake_toll_night", -1)) if fake else (w.sexton_tolled_night if _really_rang(w, n) else -1)

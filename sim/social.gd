@@ -154,7 +154,8 @@ static func _pick_item(w, s, l):
 				cands.append([gos * Tuning.Social.SHARE_OPINION_INDISCRETION_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE, {"kind": "opinion", "about": sg_op, "why": Evil.bluff_reason(w, s, w.by_id[sg_op]), "from": s.id,
 					"key": "opinion:" + sg_op, "lie": true}])
 	else:
-		for e in s.info_log:
+		var own = C.role_def(s.role)
+		for e in s.info_log + (own.unlogged(w, s) if own != null else []):
 			var key = Gifts.telling_key(e)
 			if C.has_role_def(str(e.get("role", ""))) and not C.role_def(str(e.get("role", ""))).may_share_reading(w, s, e):
 				continue

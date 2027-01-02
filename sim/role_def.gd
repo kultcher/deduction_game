@@ -505,6 +505,11 @@ func answer_gift_custom(_w, _n, _first_time: bool, _tier: int, _lines: Array, _f
 	return {}
 
 
+## What `n` believes it did with its gift and would tell neighbours of, though nothing is in its log (a Sexton's bell, rung with a broken gift).
+func unlogged(_w, _n) -> Array:
+	return []
+
+
 ## Asked in private about a gift that gives no readings: whether `n` tells what it has done with it, adding the line and card, instead of saying
 ## that the gift tells it nothing (the Sexton's bell). `open`: it would tell a reading.
 func tell_done(_w, _n, _open: bool, _lines: Array, _facts: Array, _mind) -> bool:

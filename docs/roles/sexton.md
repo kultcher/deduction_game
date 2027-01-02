@@ -148,7 +148,7 @@ As in Part 1. While the bell holds, trust in you, pressure or a nomination can b
 **Once the bell has worn off, asking about its gift gets you the bell** (Michael, Jan 1). It takes the trust a reading would, unless it has told you or the town already. It uses its line for the town, and you get a card. Before, it only said that its gift
 gives no readings. A bell rung with a broken gift is told of in the same way, and so is evil's fake toll.
 
-**Gap:** in ordinary talk with neighbours, a Sexton whose gift was broken when it rang never mentions the bell, where others do once it has worn off.
+In ordinary talk with neighbours, a bell rung with a broken gift is told of as readily as a working one, at the same time, since the Sexton can't tell which it was (Michael, Dec 7).
 - **Between townsfolk it's very rare.** In 19 ten-person games with nobody playing (Jan 1, 2027), no Sexton told anyone. It needs a likely hanging, a friend it trusts enough, and a talk with them that same day, and people rarely talk more than once a day.
   How often it tells you isn't measured.
 

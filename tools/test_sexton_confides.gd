@@ -27,6 +27,7 @@ func _init() -> void:
 	_fake()
 	_broken()
 	_worn_off()
+	_neighbours()
 	print("Sexton confides: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -201,3 +202,28 @@ func _worn_off() -> void:
 	C.role_def("sexton").on_public_claim(t.w, t.n, lines, facts, Mind)
 	var p: Dictionary = _ask(t, 0.95)
 	check(_bell_cards(p).size() == 1 and _bell_cards(p)[0].text == facts[0].text, "told to the town already, asking gives that same card")
+
+
+## In ordinary talk, a bell rung with a broken gift is told of as often, and as late, as a working one (Michael, Dec 7: it can't tell which it was).
+func _neighbours() -> void:
+	var s: Dictionary = _deal(false)
+	s.n.npc_trust[s.friend.id] = 0.95
+	s.n.traits["privacy"] = 0.1
+	var picks := func(day: int) -> Array:
+		s.w.day = day
+		var out: Array = []
+		for k in range(200):
+			s.w.rng.seed = k
+			var it = Social._pick_item(s.w, s.n, s.friend)
+			out.append(str(it.get("key", "")) if it is Dictionary else "")
+		return out
+	var is_bell := func(k: String) -> bool: return k.begins_with("reading:") and k.ends_with("sexton")
+	var early: Array = picks.call(3)
+	var late: Array = picks.call(4)
+	# Injected, as in _broken: a broken toll leaves no reading behind.
+	s.n.info_log = s.n.info_log.filter(func(e): return str(e.get("role", "")) != "sexton")
+	s.w.sexton_suppression_night = -1
+	check(not early.any(is_bell) and not picks.call(3).any(is_bell), "neighbours: neither bell is told of in ordinary talk while it holds")
+	check(late.any(is_bell) and picks.call(4) == late, "neighbours: worn off, a broken one is told of in just the talks a working one is (%d of 200)" % late.filter(is_bell).size())
+	s.n.told_to[s.friend.id + "|" + Gifts.telling_key(C.role_def("sexton")._toll_entry(s.w, s.n, 2))] = true
+	check(not picks.call(4).any(is_bell), "neighbours: and not twice to the same person")
