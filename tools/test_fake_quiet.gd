@@ -80,7 +80,8 @@ func _case(role: String, by_demon: bool) -> void:
 	var tag: String = "%s bluff%s" % [C.role_name(role), ", the Demon's own" if by_demon else ""]
 	# A Demon bluffing the Warden needs a good person it isn't framing on the dead one's block: about 1 deal in 50, so its search starts nearer one.
 	var from: int = Seeds.SEEDS_FROM + (90 if role == "warden" and by_demon else 0)
-	var found: Dictionary = _find(role, by_demon, func(w, _m): return _could_be_augur(w, w.demon()), null, from)
+	# A Poisoner bluffing the Warden may have to give the fake up, by whom it poisons: _poisoner covers that.
+	var found: Dictionary = _find(role, by_demon, func(w, m): return _could_be_augur(w, w.demon()) and not (role == "warden" and m.role == "poisoner"), null, from)
 	check(not found.is_empty(), "%s: a deal for it (setup only)" % tag)
 	if found.is_empty():
 		return

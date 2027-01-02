@@ -64,6 +64,9 @@ Hangings and who wins, or games with the player in them.
 - `test_reveal_timing`, `test_gainsayer_town` and `test_gainsayer_voiced` follow the new timing.
 - `test_relay_contest` compared the cards of two different gifts, and a gift that reads by day carries the phase on its card. It now compares that field for the gift evil named. Not a tell, and not a game fault.
 - `test_fake_quiet`'s Poisoner part landed on a town with nobody suitable on a third block. It now sets where two people live, as it already did for one.
+- `test_fake_quiet`'s Warden part landed on a town whose Minion is the Poisoner. That night it poisons somebody on the only block where the Demon could fake its quiet night, and there the game rightly gives the fake up, which the Poisoner part covers. The Warden part now looks for another Minion. It still tests the same thing: that the Demon fakes a quiet night behind a teammate's Warden bluff. That a Poisoner may have to give it up is still tested, in the Poisoner part.
+- `test_sighting_false_share` landed on somebody who had publicly claimed a gift that walks past both places, which explains the sighting away, and on a liar the listener was already sure was evil, with no trust left to lose. It now looks for a town with neither. It still tests the same thing: that a sighting or a vouch the listener knows is wrong is scored as false, and costs its teller trust. That a claimed walk explains it away is still tested too, by adding such a claim by hand. In both suites the checks are unchanged, and so is the game's code.
+- **`test_agency_s4_add_cards` fails on this PR alone, and is left as it is.** In a town that now fits it (100015), with the acting layer off, a four-card case moves listeners slightly less than a two-card one (+5.85 against +6.57 points). Lantern traced it to a real fault in the judge that this PR only brings to light. #1795 fixes it: there the four cards move them +7.02.
 
 ## Golden
 
