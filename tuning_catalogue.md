@@ -137,7 +137,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `ONGOING_INFO_CLAIM_D2` | `-0.2` |  | `sim/role_def.gd`, `sim/roles/coroner.gd` |
 | `ONE_SHOT_GIFT_CLAIM` | `0.3` |  | `sim/role_def.gd`, `sim/roles/chronicler.gd` |
 | `CONFESSOR` | `{ "early_vouch_cost": 0.6, }` | Per-role tuning blocks (`sim/roles/*.gd`) A hidden Confessor coming forward to vouch for one it called (sim/confessor_excuse.gd): early_vouch_cost counts against it on the second day (and before), half on the third, nothing from the fourth (Michael, Nov 29: more withholding early; value approved by him). | `sim/confessor_excuse.gd` |
-| `SEER` | `{ "red_herring_defence_eff": -0.12, "focus_base": 0.3, "focus_insight_scale":...` |  | `sim/roles/magistrate.gd`, `sim/roles/registrar.gd`, `sim/roles/seer.gd`, `sim/roles/sexton.gd` |
+| `SEER` | `{ "red_herring_defence_eff": -0.12, "focus_base": 0.3, "focus_insight_scale":...` |  | `sim/roles/changeling.gd`, `sim/roles/magistrate.gd`, `sim/roles/registrar.gd`, `sim/roles/seer.gd`, `sim/roles/sexton.gd` |
 | `WARDEN` | `{ "quiet_night_effect": -0.15, "quiet_night_claim_weight": 0.06, "pick_noise"...` |  | `sim/roles/warden.gd` |
 | `DOWSER` | `{ # A bluffing Dowser's count (sim/roles/dowser.gd generate_bluff_reading; tr...` |  | `sim/roles/diviner.gd`, `sim/roles/dowser.gd`, `sim/roles/warden.gd` |
 | `HEARTHWITCH` | `{ }` |  | **Removal candidate:** no tracked call site in the audit |
@@ -787,6 +787,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `GRAVEDIGGER_FRAME_CONF` | `0.2` |  | `sim/roles/gravedigger.gd` |
 | `GRAVEDIGGER_FRAME_SURE` | `0.75` |  | `sim/roles/gravedigger.gd` |
 | `FALSE_CHANGELING_CHANCE` | `0.2` | How often a made-up reading may name the Changeling at all: a bluffed Monitor's or Gravedigger's (sim/false_minion.gd). "Rarely", since it gives framed people a way to explain away sightings (Michael, Dec 28). When it may, it's one choice among the Minions that fit. Rate approved by Michael, Dec 28. | `sim/false_minion.gd` |
+| `DEMON_FACE_CHANCE` | `0.05` | How often a Changeling wears the Demon's face for one night, in a game where the Demon claims a gift that walks: "like 1 game in 20" (Michael, Jan 1). Changeling.demon_face. | `sim/roles/changeling.gd` |
 | `FALSE_HOMEBODY_CHANCE` | `0.05` | How often a bluffed Monitor may name a Minion that stays home, such as the Revenant, and only where a Confessor could have called one out: "a very small chance" (Michael, Dec 28, rate approved the same day). | `sim/false_minion.gd` |
 | `EVIL_VOTE_TIE_CONF_SCALE` | `0.5` |  | `sim/evil.gd` |
 | `EVIL_VOTE_NATURAL_BASE` | `0.35` |  | `sim/evil.gd` |

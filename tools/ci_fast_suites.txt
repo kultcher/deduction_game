@@ -57,6 +57,7 @@ test_caught_lying
 test_caught_out_ladder
 test_challenge_strings
 test_changeling
+test_changeling_face
 test_changeling_walk_rate
 test_chronicler_bluff
 test_chronicler_trio

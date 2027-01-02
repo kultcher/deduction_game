@@ -560,7 +560,8 @@ func _night_sightings() -> void:
 			var forgetful: bool = o.role == "confessor" and C.role_def("confessor").saw_nobody(o, day)
 			if night_face_of(wn.id, where) == o.id:
 				# On its watch, whether it meets its own face is the gift's to say, as that night's one report (Michael, Dec 28).
-				if forgetful or (o.role == "nightwatch" and o.out_last_night):
+				# Evil knows its own Changeling when the Demon meets itself, and has nothing to tell (Michael, Jan 1).
+				if forgetful or o.is_evil() or (o.role == "nightwatch" and o.out_last_night):
 					continue
 				# As likely as any glimpse, on a draw of its own, so nobody else's night moves with it.
 				var fr := RandomNumberGenerator.new()
