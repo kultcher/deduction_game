@@ -1,6 +1,7 @@
 ## A good person may have claimed a modest gift to stay safe (docs/design/good_lies.md, section 11; Michael, Dec 24), only with "Good townsfolk
 ## may lie" on. Where such a claim can't be true, a town where its claimant is good isn't ruled out: they lied, which evil does more often
-## (Tuning.Workshop.GOOD_LIAR_ODDS). One liar at a time, and nothing changes where the claim can be true.
+## (Tuning.Workshop.GOOD_LIAR_ODDS). One liar at a time, and nothing changes where the claim fits at least as well
+## as a lie would. One that could be true but fits the rest badly can still be likelier a lie (Michael, Jan 1).
 extends RefCounted
 const Tuning = preload("res://sim/tuning.gd")
 const SafetyLie = preload("res://sim/safety_lie.gd")

@@ -1112,4 +1112,17 @@ public partial class SolverBridge : RefCounted
         double[] weights) =>
         CaseEvalKernel.CombineFits(
             nc, which, t, declarations, defaultErr, rsWeights, mcWeights, cfWeights, wAll, weights);
+
+    public static int[] CaseEvalGoodClassesForBit(int ccRepsHandle, long[] fallbackWorlds, int bit) =>
+        CaseEvalKernel.GoodClassesForBit(ccRepsHandle, fallbackWorlds, bit);
+
+    public static double[] CaseEvalMergeGoodLiarFits(
+        int ccRepsHandle,
+        long[] fallbackWorlds,
+        double[] fits,
+        double[] lied,
+        int bit,
+        double bluffWeight,
+        double odds) =>
+        CaseEvalKernel.MergeGoodLiarFits(ccRepsHandle, fallbackWorlds, fits, lied, bit, bluffWeight, odds);
 }

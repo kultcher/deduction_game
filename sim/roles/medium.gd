@@ -59,7 +59,7 @@ func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
 	var dead: String = "Late " + str(nm.call(d.get("dead", "")))
 	match it.get("type", ""):
 		"reading":
-			return "%s (%s): %s" % [dead, content().role_name(str(it["entry"]["role"])), _gifts().short_text(it["entry"]["role"], it["entry"]["data"], dead, nm)]
+			return "%s (%s, %s): %s" % [dead, content().role_name(str(it["entry"]["role"])), ("day %d" % int(it["entry"].day)) if it["entry"].has("phase") else content().night_name(int(it["entry"].get("day", 0))), _gifts().short_text(it["entry"]["role"], it["entry"]["data"], dead, nm)]
 		"sighting":
 			return "%s saw %s out" % [dead, nm.call(it.get("who", ""))]
 		"suspicion":
@@ -147,14 +147,15 @@ static func _storyteller_picks(w) -> bool:
 
 ## What the dead knew and never told the town, in the old fixed order: readings, night sightings, doors they guarded, whom they distrusted, their gift
 ## and Burden, and last that they were home. A good person's harmless made-up reading (SafetyLie.is_made_up) isn't something they knew. "mark" keeps
-## one from being heard twice, and "index" is the reading's place in their log. Nothing is marked here.
+## one from being heard twice, and "index" is the reading's place in their log. Nothing is marked here. Nor is a reading the town heard after their death,
+## from someone they'd told (playtest 11604: Isobel told Greta's on day 2, and Agnes heard the same one on night 3 as "what they never told us").
 static func _known(w, dead) -> Array:
 	var C = content()
 	var mind = load("res://sim/mind.gd")
 	var out: Array = []
 	for i in dead.info_log.size():
 		var e: Dictionary = dead.info_log[i]
-		if not e.get("shared", false) and not e.get("disowned", false) and not load("res://sim/safety_lie.gd").is_made_up(e) and C.ROLES.get(e.get("role", ""), {}).get("kind", "") == "info":
+		if not e.get("shared", false) and not e.get("disowned", false) and not _passed_on(w, dead, e) and not load("res://sim/safety_lie.gd").is_made_up(e) and C.ROLES.get(e.get("role", ""), {}).get("kind", "") == "info":
 			var told: Dictionary = e.duplicate(true)
 			told["shared"] = true
 			out.append({"type": "reading", "entry": told, "lie": e.get("fake", false), "index": i})
@@ -197,10 +198,18 @@ static func _known(w, dead) -> Array:
 	return out
 
 
+## Whether somebody has told the town this reading of `dead`'s since they died (MindMeeting._late_relay). One who told it otherwise, as evil may make one
+## up, leaves the real one still unheard, so it's matched on what it says too.
+static func _passed_on(w, dead, e: Dictionary) -> bool:
+	return w.relayed_readings.any(func(r): return str(r.src) == dead.id and _gifts().night_key(r.entry) == _gifts().night_key(e) \
+		and JSON.stringify(r.entry.get("data", {}), "", true) == JSON.stringify(e.get("data", {}), "", true))
+
+
 ## Whether the town has heard what `dead`'s gift was: they claimed it, or something it showed them has been told.
 static func _gift_told(w, dead) -> bool:
 	return (dead.claim_public and str(dead.claimed_role) == str(dead.role)) or w.public_claims.any(func(c): return str(c.who) == dead.id and str(c.role) == str(dead.role)) \
-		or dead.info_log.any(func(e): return e.get("shared", false) and str(e.get("role", "")) == str(dead.role)) or dead.told_to.keys().any(func(k): return str(k).begins_with("medium|guard:"))
+		or dead.info_log.any(func(e): return e.get("shared", false) and str(e.get("role", "")) == str(dead.role)) \
+		or w.relayed_readings.any(func(r): return str(r.src) == dead.id and str(r.entry.get("role", "")) == str(dead.role)) or dead.told_to.keys().any(func(k): return str(k).begins_with("medium|guard:"))
 
 
 ## How much the Storyteller wants a Medium to learn `item`, best highest (Michael, Dec 29): the most useful thing left for the town to act on now. Leaning
@@ -289,11 +298,29 @@ func _broken_item(w, n, dead, st) -> Dictionary:
 	return item
 
 
+## The dead person's reading, led by when it was from, or nobody could tell which night they meant (playtest 11604). Kept to be retold on later days, so a
+## fixed "the first night", never "last night". One that says its own day isn't told it twice.
+func _with_when(w, e: Dictionary) -> String:
+	var C = content()
+	var day: int = int(e.get("day", 0))
+	var said: String = C.third_person(_gifts().retold_text(w, e)).trim_suffix(".")
+	if said.contains(C.spoken_day(day)):
+		return said
+	var when: String = C.spoken_when(day, -1)
+	if e.has("phase"):
+		when = "on %s, in the %s" % [C.spoken_day(day), str(C.PHASES[int(e.phase)]).to_lower()]
+	else:
+		said = said.replace(" on night %d" % day, "")
+		if str(e.get("role", "")) == "confessor":
+			said = C.role_def("confessor").without_night(said)
+	return "%s, %s" % [when, said]
+
+
 func medium_text(w, dead, it: Dictionary) -> String:
 	var C = content()
 	match it["type"]:
 		"reading":
-			return "communing with the dead at %s's hearth, I heard what they never told us: %s" % [dead.name, C.third_person(_gifts().retold_text(w, it["entry"])).trim_suffix(".")]
+			return "communing with the dead at %s's hearth, I heard what they never told us: %s" % [dead.name, _with_when(w, it["entry"])]
 		"sighting":
 			# Spoken, and kept to be retold on later days: a fixed ordinal ("the second night"),
 			# not the card's "night 2" or a "last night" that would go stale (89077).

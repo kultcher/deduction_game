@@ -777,7 +777,6 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 					else:
 						content_mode = 0
 				else:
-					var is_site_group: bool = rdef != null and rdef.shape == "ROLE_AT_SITE" and rdef.site_mode == "group_count" and rdef.site_group_key == "group"
 					var is_surveyor: bool = rdef != null and rdef.shape == "GROUP_COUNT" and rdef.count_mode == "blocks"
 					if is_minion_group(role_str):
 						content_mode = 16
@@ -786,13 +785,6 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 							if g_i >= 0:
 								pair_or_group_mask |= (1 << g_i)
 						target_or_secret = (1 if bool(data.get("yes", false)) else 0) | (augur_later_hanged_mask(view, int(obs_at.get("day", -1))) << 1)
-					elif is_site_group:
-						content_mode = 5
-						for pid in data.get(rdef.site_group_key, []):
-							var p_i: int = person_index(view, str(pid))
-							if p_i >= 0:
-								pair_or_group_mask |= (1 << p_i)
-						target_or_secret = int(data.get("count", 0))
 					elif is_surveyor and data.has("block") and data.has("same"):
 						var blk_s: String = str(data.get("block", ""))
 						var b_mask_s: int = int(_cached_block_masks.get(blk_s, 0))
@@ -1608,8 +1600,8 @@ static func is_minion_group(role: String) -> bool:
 	return rdef != null and rdef.shape == "ROLE_AT_SITE" and rdef.site_mode == "group_minion"
 
 ## Whether a reading counts people and a Marked person among them registers evil by chance
-## (Tuning.Setup.MARKED_CHECK_CHANCE, sim World.registers_evil): the Dowser and Hearthwitch
-## (a group count), the Surveyor (blocks, or a parity of a block), the Magistrate (parity).
+## (Tuning.Setup.MARKED_CHECK_CHANCE, sim World.registers_evil): the Dowser (a Minion in
+## a crowd), the Hearthwitch (a group count), the Surveyor (blocks, or a parity of a block), the Magistrate (parity).
 static func marked_counts(card: Dictionary) -> bool:
 	if str(card.get("kind", "")) != "report" or card.get("quoted", false):
 		return false
@@ -2032,11 +2024,10 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 			if is_same_p == want_same:
 				return true
 		return false
-	var is_site_group: bool = rdef != null and rdef.shape == "ROLE_AT_SITE" and rdef.site_mode == "group_count" and rdef.site_group_key == "group"
 	var is_surveyor: bool = rdef != null and rdef.shape == "GROUP_COUNT" and rdef.count_mode == "blocks"
 	if is_minion_group(str(card.role)):
 		return _crowd_minion_holds(view, world, card, answer)
-	if not is_site_group and not is_surveyor:
+	if not is_surveyor:
 		return true
 	# A Marked person may register either way, independently for each reading.
 	var evil_bits: int = world.evil
@@ -2050,16 +2041,10 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 		if index < 0:
 			return false
 		ans_mask |= 1 << index
-	var group_mask: int = 0
-	if is_site_group:
-		for id in d.get(rdef.site_group_key, []):
-			group_mask |= (1 << person_index(view, id))
 	var target_count: int = d.count
 	_ensure_people(view)
 	var b_masks: Array = _cached_block_masks.values()
 	var chosen_blocks: Array = answer.get("blocks", [])
-	if not is_surveyor and not chosen_blocks.is_empty():
-		return false
 	for block in chosen_blocks:
 		if not _cached_block_masks.has(block):
 			return false
@@ -2075,12 +2060,9 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 		if not chosen_blocks.all(func(block): return bool(pos_mask & _cached_block_masks[block])):
 			continue
 		var count: int = 0
-		if is_surveyor:
-			for b in b_masks:
-				if (pos_mask & b) != 0:
-					count += 1
-		else:
-			count = popcount(pos_mask & group_mask)
+		for b in b_masks:
+			if (pos_mask & b) != 0:
+				count += 1
 		if count == target_count:
 			return true
 	return false
