@@ -1,0 +1,2 @@
+# Functions and constants that nothing mentions, kept on purpose: `path:name  # why it stays` (tools/unused_code.py). One with no reason, or no longer
+# needed, fails the check.

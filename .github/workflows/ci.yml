@@ -188,6 +188,20 @@ jobs:
             logs/test-run/timings.json
           if-no-files-found: ignore
 
+  unused:
+    name: Unused code
+    # Functions and constants in the game's scripts that nothing mentions (Michael, Jan 1: the clean-up). On main, the nightly and complete runs, never on
+    # a pull request, and no other job waits for it: a red one is fixed the next day. Needs neither Godot nor the build.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the scanner
+        run: python3 tools/test_unused_code.py
+      - name: Look for unused functions and constants
+        run: python3 tools/unused_code.py
+
   golden:
     name: Golden diff (Linux)
     needs: changes
