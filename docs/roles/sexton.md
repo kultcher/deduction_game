@@ -28,7 +28,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 |---|---|
 | **Poisoner** | Nobody is poisoned that night |
 | **Changeling** | It walks with its own face |
-| **Revenant** | Hanged the next day, it leaves no curse |
+| **Revenant** | Hanged the next day, it leaves no curse. Someone it has already turned stays evil: only finding the totem frees them (Michael, Jan 1) |
 | **Scion** | If the Demon hangs the next day, no Scion rises and the case is won |
 | **Maniac** | It doesn't hunt, so the Demon does |
 
@@ -144,6 +144,8 @@ As in Part 1. While the bell holds, trust in you, pressure or a nomination can b
 - **If the friend is evil,** evil believes the bell rang.
 - **It can't tell a bell that failed,** so a poisoned or Delusional one confides all the same.
 - **Evil's fake Sexton does the same by the same test,** in the same words. It never confides in a teammate.
+- **Between townsfolk it's very rare.** In 19 ten-person games with nobody playing (Jan 1, 2027), no Sexton told anyone. It needs a likely hanging, a friend it trusts enough, and a talk with them that same day, and people rarely talk more than once a day.
+  How often it tells you isn't measured.
 
 ## Claiming the gift
 

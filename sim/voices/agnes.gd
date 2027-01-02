@@ -333,6 +333,7 @@ const LINES = {
 	"defence_red_herring": "{source} keeps landing on my name because I'm the one innocent soul the Seer's sight always stumbles over, dear: the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I stand guard over one neighbor's door each night, dear: {doors}.",
 	"warden_saves_claim": "Not a soul died the nights I kept watch over {saves}; I truly believe the Demon came knocking and my vigil turned it back.",
+	"warden_loss_town": "I should have told you all this sooner. I guarded {lost}, and they were killed even so. I can't tell you why, and it's weighed on me.",
 	"sexton_confide_bell": "I rang the church bell last night. If it held, the Minions' gifts are no use to them till nightfall. If we must hang someone, better it's today.",
 	"meeting_relay_reading": "Quiet word reached me from our {role}, neighbors: {reading}.",
 	"gossip_reading_anon": "A little bird told me what a {role} learned, dear: {reading}.",
@@ -469,6 +470,9 @@ const LINES = {
 	"question_reply_killed": "Oh, {name}. Out in the dark, that night of all nights. Thank you for telling me, love.",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}? Well, the {role} would be out at night. It seems to fit.",
+	"question_seen_fits_all": "Well, they've each told us of a gift that would have them out. It all seems to fit.",
+	"question_seen_none_fits": "Nobody out at all? Well, that fits what they've told us.",
+	"question_seen_none_clash": "Nobody? But {subject} says they're the {role}. They ought to have been out.",
 	"question_seen_clash": "{subject}? But they told us they're the {role}. What would the {role} be doing out at night?",
 	"question_seen_unclaimed": "{subject}? Well. I don't know what to make of that yet, dear.",
 	"question_reply_named_me": "Me? Oh, love. You can't mean that.",

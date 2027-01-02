@@ -334,6 +334,7 @@ const LINES = {
 	"defence_red_herring": "Please, {source} keeps finding me only because I'm the one innocent soul the Seer's gift misreads every time. I'm the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Each night I stand quiet watch at one neighbor's door: {doors}.",
 	"warden_saves_claim": "Everyone survived the nights I watched over {saves}; I believe in my heart the Demon came for them and my watch turned it away.",
+	"warden_loss_town": "Forgive me, I've kept something from you. I guarded {lost}, and they were killed all the same. I don't know what went wrong.",
 	"sexton_confide_bell": "I rang the church bell last night. If it held, the Minions' gifts are stopped until nightfall. I hate to say it, but if we have to hang someone, it should be today.",
 	"meeting_relay_reading": "Word reached me quietly from the {role}, neighbors: {reading}.",
 	"gossip_reading_anon": "I heard—please don't ask from whom—what a {role} learned: {reading}.",
@@ -468,6 +469,9 @@ const LINES = {
 	"question_reply_killed": "{name}... so you saw them, that last night. I'm glad somebody did. Thank you for telling me.",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}... they told us they're the {role}, so they'd have to be out. It seems to fit. I hope it does.",
+	"question_seen_fits_all": "They've each told us they have to be out at night. It seems to fit. I'd like to believe every one of them.",
+	"question_seen_none_fits": "Everyone stayed in? That fits what they told us. I'm glad.",
+	"question_seen_none_clash": "Everyone stayed in? But {subject} told us they're the {role}. They'd have had to go out.",
 	"question_seen_clash": "{subject}? Oh. But they told us they're the {role}. I can't think why the {role} would be out.",
 	"question_seen_unclaimed": "{subject}? I'm not sure what to make of that yet. I'd rather ask them than guess.",
 	"question_reply_named_me": "Me? Please, you can't mean that.",

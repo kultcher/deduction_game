@@ -332,6 +332,7 @@ const LINES = {
 	"defence_red_herring": "{source}'s repeated readings against me are the Seer's old failing: one innocent soul who always reads falsely. I am that soul, the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "My office stations me before one threshold per night: {doors}.",
 	"warden_saves_claim": "No fatality occurred when I kept vigil over {saves}; the soundest inference is that my watch intercepted the Demon's attack.",
+	"warden_loss_town": "I must correct an omission. I guarded {lost}, and they were killed nonetheless. I can offer no explanation for the failure.",
 	"sexton_confide_bell": "I tolled the church bell last night. If it held, the Minions' gifts are suspended until nightfall. Should we intend a hanging, today is the proper day for it.",
 	"meeting_relay_reading": "A confidential communication has reached me from the {role}: {reading}.",
 	"gossip_reading_anon": "A reading of a {role} has reached me at second hand: {reading}.",
@@ -466,6 +467,9 @@ const LINES = {
 	"question_reply_killed": "{name}, then, on the night of their death. That is worth knowing, though it settles nothing by itself.",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject} claims to be the {role}, whose duties lie out of doors at night. It appears to agree.",
+	"question_seen_fits_all": "Each claims a gift whose duties lie out of doors at night. The whole appears to agree.",
+	"question_seen_none_fits": "No one abroad. That agrees with their stated claims.",
+	"question_seen_none_clash": "No one? {subject} claims to be the {role}, whose duties lie out of doors. That does not agree.",
 	"question_seen_clash": "{subject} claims to be the {role}. Nothing in that gift requires going out at night. The two do not agree.",
 	"question_seen_unclaimed": "{subject}. As they have claimed no gift, I am not yet certain what to make of it.",
 	"question_reply_named_me": "Me? I must say I find that conclusion unsupported.",

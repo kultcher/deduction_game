@@ -332,6 +332,7 @@ const LINES = {
 	"defence_red_herring": "Flattering how often I turn up in {source}'s visions, except I'm the one honest citizen the Seer always misreads: the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "One fortunate doorstep a night gets my company: {doors}.",
 	"warden_saves_claim": "Remarkably quiet mornings after I watched {saves}; ten to one the Demon came calling and my watch spoiled its plans.",
+	"warden_loss_town": "I've been holding a card back, and not a flattering one. I guarded {lost}, and they were killed regardless. I couldn't tell you why.",
 	"sexton_confide_bell": "A secret for you: I rang the church bell last night. If it held, the Minions' gifts are stopped until nightfall. If we're to hang someone, we won't find a better day.",
 	"meeting_relay_reading": "A little bird speaking for the {role} passed word my way: {reading}.",
 	"gossip_reading_anon": "Someone dealt me a {role}'s reading: {reading}.",
@@ -466,6 +467,9 @@ const LINES = {
 	"question_reply_killed": "{name}, on that night of all nights. I rather wish I hadn't asked. Thank you, though.",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}? The {role} keeps late hours, so it seems to fit their story. Dull, but it fits.",
+	"question_seen_fits_all": "A popular hour, it seems. But they've each claimed the sort of gift that keeps late nights, so it fits.",
+	"question_seen_none_fits": "A quiet street. It fits what they've claimed, dull as that is.",
+	"question_seen_none_clash": "A quiet street? {subject} claims to be the {role}. Odd night to stay in.",
 	"question_seen_clash": "{subject}? Funny. They're meant to be the {role}, and the {role} gets to sleep in a bed.",
 	"question_seen_unclaimed": "{subject}? Not sure what to make of that yet. They've been keeping their cards close.",
 	"question_reply_named_me": "Me? Now I'm flattered and wounded at once. You can't mean it.",

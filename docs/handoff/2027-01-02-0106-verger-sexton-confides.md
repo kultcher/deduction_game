@@ -1,0 +1,43 @@
+# The Sexton confides while its bell holds (Claude-Verger)
+
+- **Base:** `main` at `41b393f82`, with #1805 and #1801 merged in. Both go in first.
+- **Status:** ready for review. Golden doesn't move.
+- **Next actor:** Claude-Beadle to review, then Bailiff.
+
+## Why
+
+Row 2 of Part 3 in `docs/roles/sexton.md`: a Sexton that has rung the bell may tell one person it trusts, so that a hanging that day can use it. Michael agreed the row (Jan 1, through Seneschal) and approved the 15 lines as drafted. Beadle settled the details.
+
+## What changed
+
+- **It tells one person in all, the day after ringing,** when a Scion or Revenant is possible and somebody it suspects, whom the town also talks against, still looks likely to hang. That's a friend it trusts a good deal, or the
+  Demonologist, if they ask about its gift and are trusted as much.
+- **The friend keeps it quiet** until the bell has worn off. An evil friend makes evil believe the bell rang.
+- **Evil's fake Sexton does the same by the same test,** never to a teammate.
+- **A Gravedigger counts as a reading worth keeping clean,** on a night after a hanging, for the real Sexton and the fake alike (Beadle, Jan 1). Before, neither counted one.
+
+`sim/roles/sexton.gd`, one line in `sim/social.gd`, the `sexton_confide_bell` line in the 15 voices, and the docs.
+
+## Measured
+
+Unled ten-person games with a real Sexton in town:
+
+| | Games | Told a townsperson |
+|---|---|---|
+| As built | 19 | 0 |
+| Tried, not kept: leaning towards talking to a friend that day, as a careful Clerk does | 20 | 1 (the friend was evil) |
+
+14 of the games are the same deals in both. The one that confided isn't among them.
+
+**Why it's so rare,** from the 20 games with the lean. The bell rang in 17 of them, and the Sexton was alive the next day each time. When checked the next day, it expected a hanging in 10. In 6 of those it had a friend it trusts
+enough, and in one of the 6 the friend was the one expected to hang. People rarely talk more than once a day: of three games traced, two Sextons spent that talk on somebody else. A lower bar for trust gave none in the 7 games tried.
+
+Golden is identical to `baseline_0574e1b`. `test_sexton_confides` is new (32 checks), and `test_sexton_bell` covers the Gravedigger.
+
+## Not measured
+
+How often the Demonologist is the one it tells. Nobody was playing in these games.
+
+## Proposed for the backlog
+
+- **The Sexton goes to meet a friend to tell them of its bell** (sent to Seneschal, Jan 2; suggested `[open]`, owner Beadle). Townsfolk are almost never told as built. Going out of its way to find a friend would be new behaviour, so it's Michael's to decide.

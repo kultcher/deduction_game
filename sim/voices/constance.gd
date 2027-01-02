@@ -332,6 +332,7 @@ const LINES = {
 	"defence_red_herring": "{source} repeatedly implicates me only because I am the one blameless soul the Seer's gift persistently misreads: the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Each night I maintain watch before a single threshold: {doors}.",
 	"warden_saves_claim": "No life was lost on the nights I stood guard over {saves}; I am persuaded the Demon struck there and my vigil repelled it.",
+	"warden_loss_town": "I have withheld something from this meeting. I guarded {lost}, and they were killed regardless. I cannot say why my watch failed.",
 	"sexton_confide_bell": "I tolled the church bell last night. If it held, the Minions' gifts are stilled until nightfall. If there must be a hanging, let it be today.",
 	"meeting_relay_reading": "Word has been conveyed to me in confidence by the {role}: {reading}.",
 	"gossip_reading_anon": "It has come to my attention what a {role} learned: {reading}.",
@@ -466,6 +467,9 @@ const LINES = {
 	"question_reply_killed": "So {name} was abroad on the very night they were killed. I thank you for telling me plainly.",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject} professes to be the {role}, and the {role} goes abroad at night. It seems consistent.",
+	"question_seen_fits_all": "Each of them professes a gift that goes abroad at night. It seems consistent.",
+	"question_seen_none_fits": "Not a soul abroad. That is consistent with what they have professed.",
+	"question_seen_none_clash": "Not a soul? {subject} professes to be the {role}. They should have been abroad.",
 	"question_seen_clash": "{subject} professes to be the {role}, and that gift gives no cause to be abroad at night. The two do not agree.",
 	"question_seen_unclaimed": "{subject}. They have told us nothing of their gift, so I cannot say what to make of it yet.",
 	"question_reply_named_me": "Me? That is a grave thing to say, and I trust you do not say it lightly.",

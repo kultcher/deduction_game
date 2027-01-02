@@ -333,6 +333,7 @@ const LINES = {
 	"defence_red_herring": "Hold up, {source} keeps hitting my name because I'm the one good villager the Seer always reads wrong! I'm the Red Herring!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Every night I post up at one door to keep watch: {doors}.",
 	"warden_saves_claim": "Zero deaths on the nights I guarded {saves}! Pretty sure the Demon took a swing at them and bounced right off my watch!",
+	"warden_loss_town": "Okay, there's something I didn't tell you. I guarded {lost}, and they got killed anyway! I don't know why it didn't work!",
 	"sexton_confide_bell": "So, I rang the church bell last night! If it held, the Minions' gifts are stopped till nightfall. If we're hanging anybody, today's the day!",
 	"meeting_relay_reading": "Hey everyone, word got passed to me from the {role}: {reading}!",
 	"gossip_reading_anon": "Guess what I heard! A {role}'s reading: {reading}!",
@@ -467,6 +468,9 @@ const LINES = {
 	"question_reply_killed": "Wait, {name}? Last night? But that's when they... Oh. Right. Thanks for telling me.",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}? Oh, but they said they're the {role}! So they'd be out anyway. Seems to fit!",
+	"question_seen_fits_all": "Busy night! But they each said they've got a night gift, so... seems to fit!",
+	"question_seen_none_fits": "Nobody at all? Well, that fits what they said!",
+	"question_seen_none_clash": "Nobody? But {subject} said they're the {role}! They should've been out!",
 	"question_seen_clash": "Wait, {subject}? They said they're the {role}! Since when does the {role} go out at night?",
 	"question_seen_unclaimed": "{subject}? Huh! No idea what to make of that yet. Have they said what they are?",
 	"question_reply_named_me": "Me? No. No! Wrong one.",

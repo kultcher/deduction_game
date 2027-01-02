@@ -532,6 +532,11 @@ suspects 1 time in 4, otherwise the good person the town has talked against leas
 evil's frames (Michael, Dec 31). Choosing a door, a real Warden leans to information gifts with
 readings still to come, told to the town or to it in private (Michael, Dec 31).
 
+**When its watch fails** and the person it guarded is killed, a Warden keeps quiet at first. From the day
+after next it may own up to one person it trusts, and before the town it does so once nominated or
+pressed hard (Michael, Dec 31). It knows they died, never why. An evil Warden bluff says the victim was
+its charge 1 time in 30, where the door fits (Michael, Jan 1).
+
 What a listener makes of a claimed save (Michael, Dec 22; it was a flat 70%) depends on what else
 could explain the quiet night:
 - **A Veteran.** A living Veteran claimant, good or evil, explains it as well as the guard does. With
@@ -1512,7 +1517,8 @@ it cannot be disputed as a false sighting; a disclosed routine that explains nig
 outings covers every applicable night, unlike the Sexton's one-time outing. Denials name
 their night. A Confessor does not independently report seeing someone it summoned that
 night, and the summoned person does not treat that sighting as a lie after learning the
-summons (#1307, #1353).
+summons (#1307, #1353). A Confessor that forgets who came sees nobody at all that night, and evil
+that says it forgot tells of nobody (Michael, Jan 1).
 
 ### The town talks (NPC to NPC)
 

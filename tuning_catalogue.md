@@ -158,7 +158,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `REVENANT` | `{ "place_totem_probs": [0.45, 0.6, 1.0], "curse_voter_eff": 0.15, "evil_vote_...` |  | `sim/roles/revenant.gd` |
 | `WARDEN_SAVE_BELIEF_MIN` | `0.5` | Warden credit for quiet nights (Oct 30): belief = 1 / (1 + known alternatives). | `sim/roles/warden.gd`, `sim/world_night.gd` |
 | `WARDEN_SAVE_TRUST` | `0.1` | trust gained (x belief) by the Warden in the protectee, and back if believed | `sim/mind.gd`, `sim/world_night.gd` |
-| `WARDEN_TELL_TRUST` | `0.6` | the Warden tells the protectee when trusting them at least this much | `sim/world_night.gd` |
+| `WARDEN_TELL_TRUST` | `0.6` | the Warden tells the protectee when trusting them at least this much | `sim/roles/warden.gd`, `sim/world_night.gd` |
 | `WARDEN_SAVE_CREDIT` | `1.5` | at most this many times as likely to be a real Warden for a save it tells of (Michael, Dec 22) | `workshop/case_eval_classes.gd` |
 
 ## Mind

@@ -577,6 +577,7 @@ static func _public_sighting_allowed(w, n, b: Dictionary, ignore_beloved: bool =
 	# (Except the made-up one that backs its Demon's walking claim; Michael, Dec 22.)
 	if n.is_evil() and Evil.is_teammate(w, n, b.who) and not b.get("backs", false): return false
 	if not ignore_beloved and Burdens.withholds_info_on_beloved(w, n, [str(b.who)], "a sighting"): return false
+	if C.role_def("confessor").saw_nobody(n, int(b.day)): return false   # evil that says it forgot who confessed that night (Michael, Jan 1)
 	var pre_def = C.role_def(n.claimed_role)
 	if pre_def != null:
 		var pre_gate: int = pre_def.check_public_sighting_pregate(w, n, b, _mind())
@@ -995,6 +996,7 @@ static func _public_claim_decision(w, n, bump: float = 0.0) -> String:
 	# Promised to tell the Demonologist first once protected, or offered them a deal for it
 	# today (a vigil, a ward, or keeping it quiet): hold it back until that's settled
 	# (triage 3.2: Odette asked for a vigil, then claimed at that evening's meeting).
+	# The same 0.7 brings a Warden to own up to the town that the one it guarded was killed (Warden._tell_losses).
 	if (n.protect_lock or n.request_day == w.day) and not (n.id in w.meeting.get("nominated", []) or n.pressure >= 0.7 or w.living().size() <= 4):
 		w.observe_decision(n, "claim", false, {"gate": "protect_lock_promised_player_first" if n.protect_lock else "offered_player_a_deal_today"})
 		return ""

@@ -18,6 +18,7 @@ const LINES = {
 	"doubted": ["You think I'm making up stories? Bring hard proof if you mean to challenge my account. Until you do:", "Are you questioning my account, or just questioning me? Either way:"],
 	"doubted_visual": ["You think my eyes are going? Show me who puts them elsewhere, then. Until you do:", "Are you questioning what I saw, or just questioning me? Either way:"],
 	"friend": ["I stand by {subject} more than most in this town, and I don't hide it.", "{subject} has earned my trust—which is more than I can say for everybody."],
+	"friend_suspected": ["{subject} earned my trust, and not many do. So I don't enjoy this."],   # before she says she fears they're evil (Michael, Jan 1)
 	"conceal": ["And what makes you think you're entitled to that?", "Keep your nose out of my ledger."],
 	"revise": ["I'm not too stubborn to look at hard facts twice.", "I checked your math again."],
 	"repeat": ["Were your ears painted on the first time?", "Ask ten times, you'll get the same account:"],
@@ -333,6 +334,7 @@ const LINES = {
 	"defence_red_herring": "{source} keeps snagging on me because I'm the one clean villager the Seer's sight reads crooked: the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I plant myself at one door every night: {doors}.",
 	"warden_saves_claim": "Nobody died the nights I kept {saves} covered. I'd bet steel the Demon came for them and hit my watch instead.",
+	"warden_loss_town": "Fine. I kept something back. I guarded {lost}, and they were killed anyway. I don't know why, so don't bother asking.",
 	"sexton_confide_bell": "I rang the bell last night. If it held, the Minions' gifts are stopped till nightfall. If we're going to hang someone, don't dawdle. Today.",
 	"meeting_relay_reading": "Word reached me from the {role}, and I won't name who: {reading}.",
 	"gossip_reading_anon": "I heard what a {role} learned: {reading}. Make of it what you will.",
@@ -470,6 +472,9 @@ const LINES = {
 	"question_reply_killed": "{name}. Fat lot of good that does them now. What were they doing out there?",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}. Says they're the {role}, and the {role} goes out. Fine. Seems to match.",
+	"question_seen_fits_all": "They each say they've got night work. Fine. Seems to match. Doesn't mean I like it.",
+	"question_seen_none_fits": "Nobody out. Fine. That matches what they've said.",
+	"question_seen_none_clash": "Nobody? {subject} says they're the {role}. So why were they sat at home?",
 	"question_seen_clash": "{subject}? Says they're the {role}. So what's the {role} doing out at night? Doesn't match.",
 	"question_seen_unclaimed": "{subject}. Hm. Don't know what to make of that yet. They might try telling us what they are.",
 	"question_reply_named_me": "Me? Bold of you. Wrong, but bold.",

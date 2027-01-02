@@ -332,6 +332,7 @@ const LINES = {
 	"defence_red_herring": "Delightful as it is playing {source}'s favourite vision, I'm simply the one innocent the Seer's gift famously misreads: the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I spend each night keeping watch at a single door: {doors}.",
 	"warden_saves_claim": "Nobody died the nights I stood over {saves}; I rather suspect the Demon came calling and found the door occupied.",
+	"warden_loss_town": "I've been keeping an embarrassment to myself. I guarded {lost}, and they were killed anyway. Why, I haven't the faintest idea.",
 	"sexton_confide_bell": "I rang the church bell last night. If it held, the Minions' gifts are stopped until nightfall. If we simply must hang someone, do let's be punctual and make it today.",
 	"meeting_relay_reading": "Word reached me from the {role}, who sensibly prefers to stay unnamed: {reading}.",
 	"gossip_reading_anon": "A {role}'s reading found its way to me, uninvited: {reading}.",
@@ -466,6 +467,9 @@ const LINES = {
 	"question_reply_killed": "{name}. I asked hoping for scandal, and I got that instead. Thank you, I suppose.",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}. The {role}, out at night, as the {role} would be. It seems to fit. How disappointing.",
+	"question_seen_fits_all": "Each with a gift to excuse it. It seems to fit. How terribly well organized.",
+	"question_seen_none_fits": "Everyone in bed. It fits what they've claimed. How virtuous.",
+	"question_seen_none_clash": "Everyone in bed? {subject} claims to be the {role}. How restful for them.",
 	"question_seen_clash": "{subject}? The {role}, or so they tell us. What a curious hour for the {role} to be out.",
 	"question_seen_unclaimed": "{subject}? I'm not sure what to make of that yet. Do let me know if it gets interesting.",
 	"question_reply_named_me": "Me? That's a bold choice. And a wrong one.",

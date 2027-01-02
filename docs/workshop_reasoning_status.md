@@ -24,7 +24,7 @@ clashing statements (section 3): 21 December 2026, against `9fc7b243`. A listene
 at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`. Evil's frame
 memory: 12 December 2026, against `5676c2d3` (two frames). Lies caught about someone else, with
 the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2`. A Warden's saves (section 2): 1 January
-2027, against `7e56a3f2`. The one a Sexton confides in (section 2): 1 January 2027, against `396e32cb`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
+2027, against `7e56a3f2`. A Warden's losses (section 2): 1 January 2027, against `0aca9adf`. The one a Sexton confides in (section 2): 1 January 2027, against `396e32cb`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
 2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`. What evil has said at this meeting (section 2): 27 December 2026, against `main` at `d0b8815f` with #1536. The nights evil knows it was caught out (section 2): 27 December 2026, against `main` after #1536. A “suspicious” case about the listener (section 1): 23 December 2026, against `main` at `59d402bb` with #1296. Evil's inference over an Archivist (section 2): 23 December 2026, against `main` after #1291. Evil's memory of a hinted family (section 2): 23 December 2026, against `main` after #1300. A Warden's saves told to the town (section 2): 23 December 2026, against `main` at `e007299e`. Blaming a stolen face (section 4): 23 December 2026, against `main` at `72715095` with #1316. A Confessor's reading read with its night (section 2): 23 December 2026, against `main` at `40f6acb9`. A Confessor's own summons (section 4): 23 December 2026, against `main` at `14df25fc`. One's own stolen face, and a known dead Changeling (section 4): 23 December 2026, against `main` at `14df25fc`. A witness's own window alibi (section 4): 23 December 2026, against `main` at `97d666b7`. A revised case's badge (section 2, the lift): 27 December 2026, against `main` at `61a762e2` with #1560. A reading pressed on a nominee
@@ -377,6 +377,11 @@ Recency is attention-only (`sim/recency.gd`):
   Changeling's borrowed face, not by hearsay). An unclaimed good soul it saw is weighed at the kill
   as the average worth of the walking gifts it could hold (`Evil.walker_gift_value`). A soul who has
   claimed the Unrequited has its walks explained. Evil's choices only: no good mind's beliefs change.
+- **A Warden's losses** (`Warden.losses`, from `warden_log` and the public deaths; Michael, Dec 31): a Warden remembers that someone it
+  guarded was killed. It tells one friend in all (`loss_confided`), from the day after next. It tells the town once nominated, on the block or
+  pressed hard, each once (`losses_told_town`). Listeners hear the guard as its own report and keep it like any other told to them; a Warden's report on
+  someone who died is weighed as before. Evil bluffing the gift decides 1 time in 30 that the victim was its charge, once per person killed, and
+  remembers the answer (`lost_doors_weighed`).
 - **The one a Sexton told of its bell** (`toll_confided`; Michael, Dec 31): on the day after ringing, with a hanging likely and a Scion or Revenant possible, a
   Sexton tells one person in all, a trusted friend or the player. The friend holds it as any reading told to them, and doesn't pass it on until the
   bell has worn off (`Sexton.may_pass_on`). An evil friend makes evil believe the bell rang. Evil's fake does the same by the same test.
@@ -707,7 +712,8 @@ not NPC memory of the answer as a fact.
   many of that night's living haven't claimed another gift, down to none. That takes good people's
   claims as true: "we may need to revisit this when we add good NPCs that can lie"
   (`mark_confessor_open` and `summon_share` in `workshop/live_activity_base.gd`).
-  A Confessor holds no sighting of the person it called that night, since it met them. Once it has told of
+  A Confessor holds no sighting of the person it called that night, since it met them, and none of anybody on a
+  night it forgets who came (Michael, Jan 1; playtest 79944). Once it has told of
   calling someone, a sighting of them that night from the same Confessor is that summons, never a lie about
   them (`SourceDoubt.innocent_share_of_claim`, and `LieGuilt.told_summons` for trust, which needs the claim
   public and the reading shared; playtest 84166).
@@ -918,6 +924,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2027-01-02 (shown a Lookout that saw nobody go out; Michael, Jan 1):** They only said they'd bear it in mind. → If somebody living on that block publicly claims a gift that goes out every night, they say that person should
+  have been out; if everything claimed there fits, they say so (`NpcQuestions._none_seen_reply`). With no gift claimed there, the answer is as before. Wording only: what the card does to beliefs hasn't changed. Golden
+  doesn't move. `test_present_card`.
+- **2027-01-01 (shown a Lookout where everyone seen claims a night gift; Michael, Jan 1):** The answer named only one of them. → With two or more seen, and a claimed gift that explains every one, one line answers for
+  the lot (`NpcQuestions.seen_reply`, `question_seen_fits_all`). Wording only: what the card does to beliefs hasn't changed. Golden doesn't move. `test_present_card`.
 - **2027-01-01 (shown a Lookout on its own; Michael, Jan 1; playtest 54238):** The answer was a line about "your case", though you'd made none. → They say whether someone you saw out fits the gift
   they've claimed, clashes with it, or has claimed nothing (`NpcQuestions.seen_reply`), from public claims only. Wording only: what the card does to beliefs hasn't changed. Golden doesn't move.
   `test_present_card`.
@@ -1498,5 +1509,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   never heard was left out. → Every cited card counts, taken from the nominator's own memory. It's rare: in four bot games, 1 nomination in 13 cited one. `test_nomination_grade`.
 - **2027-01-01 (a silent Sexton; Michael, Dec 31):** People expected a real Sexton to ring by the night's hangings and deaths alone, so one that saved the bell was soon taken for a liar. → The doubt uses the same odds as the Sexton's own new weighing
   (`Sexton.rung_by`), and never counts a toll as more than 9 in 10 likely by now. In a typical ten-person town, someone at 20% who claims the Sexton and never tells of a toll goes to 57% on day 5 (it was 75%) and stays at 71% from day 6 (it was 98%). `test_sexton_silence`.
+- **2027-01-01 (a Warden whose charge is killed; Michael, Dec 31 and Jan 1; #1801):** A Warden whose guarded person was killed said so only when asked. → It keeps quiet the next day, then may tell one trusted friend, and tells the town once nominated or
+  pressed hard. Evil's Warden says the victim was its charge 1 time in 30. How listeners weigh a guard on someone who died hasn't changed. Golden doesn't move. `test_warden_lost`.
 - **2027-01-01 (a Sexton confides; Michael, Dec 31):** While the bell held, a Sexton told of it only when asked or pressed. → The day after ringing, it may tell one person it trusts, who keeps it quiet until the bell has worn off. It also counts a Gravedigger's
   reading after a hanging as one worth keeping clean (Beadle, Jan 1). Golden doesn't move. `test_sexton_confides`, `test_sexton_bell`.

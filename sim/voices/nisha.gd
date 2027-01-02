@@ -333,6 +333,7 @@ const LINES = {
 	"defence_red_herring": "{source}'s gift naming me again and again fits the Seer's Red Herring: one good soul it always reads wrongly. That's me.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "My record covers one guarded door per night: {doors}.",
 	"warden_saves_claim": "No kill resolved on the nights I guarded {saves}; the cleanest explanation is that the Demon targeted them and hit my protection.",
+	"warden_loss_town": "There's something I should have disclosed. I guarded {lost}, and they were killed anyway. I can't account for it.",
 	"sexton_confide_bell": "I rang the church bell last night. If it held, the Minions' gifts are stopped until nightfall. If we mean to hang someone, today is our best chance.",
 	"meeting_relay_reading": "Passing along an unattributed reading from the {role}: {reading}.",
 	"gossip_reading_anon": "A {role}'s reading reached me second-hand: {reading}.",
@@ -467,6 +468,9 @@ const LINES = {
 	"question_reply_killed": "{name}, on the night they died. Then the question is why they went out. Thank you.",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject} claims to be the {role}, and the {role} goes out at night. That seems to match.",
+	"question_seen_fits_all": "Everyone you saw claims a gift that explains it. That seems to match.",
+	"question_seen_none_fits": "Nobody left home. That matches what they've claimed.",
+	"question_seen_none_clash": "Nobody left home? {subject} claims to be the {role}. They should have been out.",
 	"question_seen_clash": "{subject} claims to be the {role}. Nothing about the {role} explains being out at night. That doesn't match.",
 	"question_seen_unclaimed": "{subject}. They haven't claimed anything, so I'm not sure what to make of that yet.",
 	"question_reply_named_me": "Me? Then something in your reasoning has gone astray.",

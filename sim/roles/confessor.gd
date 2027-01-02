@@ -65,6 +65,14 @@ func summons_place(w, t) -> String:
 	return ""
 
 
+## Whether `n` saw nobody on `night`, since it forgot who came to it: "Confessor can get a night sighting even when they forget who they saw. We should
+## probably disable Confessor night sightings for those nights" (Michael, Jan 1; playtest 79944). A real one is given no glimpse then
+## (World._night_sightings). Evil that says it forgot keeps back what it saw that night and makes nothing up, so it doesn't stand out.
+static func saw_nobody(n, night: int) -> bool:
+	return n.info_log.any(func(e): return str(e.get("role", "")) == "confessor" and int(e.get("day", -1)) == night \
+		and bool(e.get("data", {}).get("forgot", false)) and not e.get("disowned", false))
+
+
 func score_gift_request(_w, _n, _targets: Array, _top: String, parts: Dictionary, _mind) -> void:
 	parts["confessor_secret"] = -9999.0
 

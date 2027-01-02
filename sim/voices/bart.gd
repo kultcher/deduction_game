@@ -332,6 +332,7 @@ const LINES = {
 	"defence_red_herring": "{source} keeps reading me wrong because I'm the one honest townsperson the Seer always misreads. The Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I guard one door each night: {doors}.",
 	"warden_saves_claim": "Nobody died when I guarded {saves}. Reckon the Demon came for them and my watch turned it away.",
+	"warden_loss_town": "Kept something back. I guarded {lost}. They were killed anyway. Don't know why.",
 	"sexton_confide_bell": "Rang the bell last night. If it held, the Minions' gifts are stopped till nightfall. If we're hanging someone, do it today.",
 	"meeting_relay_reading": "Word came to me from the {role}: {reading}.",
 	"gossip_reading_anon": "Heard what a {role} saw: {reading}.",
@@ -466,6 +467,9 @@ const LINES = {
 	"question_reply_killed": "{name}. Out the night they died. Huh.",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}. Says they're the {role}. Fits.",
+	"question_seen_fits_all": "Each of them says they've cause. Fits.",
+	"question_seen_none_fits": "Nobody out. Fits what they've said.",
+	"question_seen_none_clash": "Nobody out? {subject} says they're the {role}. Should've been.",
 	"question_seen_clash": "{subject}. Says they're the {role}. The {role} doesn't go out. Doesn't fit.",
 	"question_seen_unclaimed": "{subject}. Hm. Not sure what to make of that yet.",
 	"question_reply_named_me": "Me? You're wrong.",
