@@ -1627,27 +1627,57 @@ static func _vouched_fits(view: Dictionary, cc: Dictionary, cards: Array, knowle
 ## Tests and tools only: another value to try.
 static var vouched_odds: float = Tuning.Workshop.VOUCHED_LIST_ODDS
 
+## Speed-only toggle for exact _good_liar_fits optimizations (items 3, 4, (a)); tests/tools only.
+static var good_liar_opt_enabled: bool = true
+
 ## `fits`, allowing in each town for one good person having told a safety lie (workshop/good_liars.gd).
 static func _good_liar_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary, fits: PackedFloat64Array) -> PackedFloat64Array:
 	if not GoodLiars.on(view) or not view.get("world_options", {}).get("roles", false):
 		return fits
+	var susp: Array = GoodLiars.suspects(view, cards, str(knowledge.get("self", "")))
+	if susp.is_empty():
+		return fits
+	if not good_liar_opt_enabled:
+		var out_slow: PackedFloat64Array = fits
+		for pair in susp:
+			var bit_s: int = 1 << Solver.person_ids(view).find(pair[0])
+			var lied_s: PackedFloat64Array = _class_fits(view, cc, GoodLiars.without(cards, pair), knowledge)
+			var worlds: Array = Solver.universe(view)
+			if out_slow == fits:
+				out_slow = fits.duplicate()  # never modify a cached table
+			for c in range(out_slow.size()):
+				if int(worlds[cc.rep[c]].evil) & bit_s == 0:
+					out_slow[c] = maxf(out_slow[c], lied_s[c] * Tuning.Workshop.BLUFF_WEIGHT / GoodLiars.odds_of(pair[1]))
+		return out_slow
 	var out: PackedFloat64Array = fits
-	for pair in GoodLiars.suspects(view, cards, str(knowledge.get("self", ""))):
-		var bit: int = 1 << Solver.person_ids(view).find(pair[0])
-		var lied: PackedFloat64Array = _class_fits(view, cc, GoodLiars.without(cards, pair), knowledge)
-		var worlds: Array = Solver.universe(view)
-		if out == fits:
-			out = fits.duplicate()  # never modify a cached table
-		for c in range(out.size()):
-			if int(worlds[cc.rep[c]].evil) & bit == 0:
-				out[c] = maxf(out[c], lied[c] * Tuning.Workshop.BLUFF_WEIGHT / GoodLiars.odds_of(pair[1]))
+	var ids: Array = Solver.person_ids(view)
+	var u_key: String = Solver._universe_key(view)
+	var universe: Array = Solver.universe(view)
+	var cc_reps_handle: int = _cc_reps_handle(u_key, universe, cc.rep)
+	var fallback_worlds := PackedInt64Array()
+	if cc_reps_handle < 0:
+		var reps_all: Array = []
+		reps_all.resize(cc.rep.size())
+		for c in range(cc.rep.size()):
+			reps_all[c] = universe[cc.rep[c]]
+		fallback_worlds = SolverBackend.pack_worlds(reps_all)
+	var bridge = SolverBackend._bridge()
+	for pair in susp:
+		var p_idx: int = ids.find(pair[0])
+		if p_idx < 0:
+			continue
+		var bit: int = 1 << p_idx
+		var lied: PackedFloat64Array = _class_fits(view, cc, GoodLiars.without(cards, pair), knowledge, bit)
+		out = bridge.CaseEvalMergeGoodLiarFits(cc_reps_handle, fallback_worlds, out, lied, bit, Tuning.Workshop.BLUFF_WEIGHT, GoodLiars.odds_of(pair[1]))
 	return out
 
 ## Role assignment per class (live views): one check per class representative, since
 ## a class shares everything the role check reads. A listener's own role and outings only
 ## add constraints, so only the classes the knowledge-free check allows are re-checked.
-static func _class_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary) -> PackedFloat64Array:
-	var fits: PackedFloat64Array = _class_fits_base(view, cc, cards, knowledge)
+## When `only_good_bit` != 0, only classes where `(evil & only_good_bit) == 0` are guaranteed exact
+## (used by _good_liar_fits item (a); Lantern on #1800 speed follow-up).
+static func _class_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary, only_good_bit: int = 0) -> PackedFloat64Array:
+	var fits: PackedFloat64Array = _class_fits_base(view, cc, cards, knowledge, only_good_bit)
 	# The listener's own forgotten Confessor readings weigh their place on both sides of a
 	# case (before and after), as own evidence does; one also cited in the case weighs once,
 	# through the case's cards (Codex on #659).
@@ -1677,7 +1707,20 @@ static func _class_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledg
 				fits[x] *= cf_weights[x]
 	return fits
 
-static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary) -> PackedFloat64Array:
+static func _good_classes_for_bit(view: Dictionary, cc: Dictionary, only_good_bit: int) -> PackedInt32Array:
+	var u_key: String = Solver._universe_key(view)
+	var universe: Array = Solver.universe(view)
+	var cc_reps_handle: int = _cc_reps_handle(u_key, universe, cc.rep)
+	var fallback_worlds := PackedInt64Array()
+	if cc_reps_handle < 0:
+		var reps_all: Array = []
+		reps_all.resize(cc.rep.size())
+		for c in range(cc.rep.size()):
+			reps_all[c] = universe[cc.rep[c]]
+		fallback_worlds = SolverBackend.pack_worlds(reps_all)
+	return SolverBackend._bridge().CaseEvalGoodClassesForBit(cc_reps_handle, fallback_worlds, only_good_bit)
+
+static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary, only_good_bit: int = 0) -> PackedFloat64Array:
 	var nc: int = cc.team.size()
 	if not view.get("world_options", {}).get("roles", false):
 		var ones = PackedFloat64Array()
@@ -1690,6 +1733,7 @@ static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, kno
 	if not knowledge.get("public_roles", {}).is_empty():
 		personal["public_roles"] = knowledge.public_roles
 	var bare: bool = role_cards.is_empty() # the "before" side: no role-constraining case cards (see evaluate)
+	var use_good_only: bool = only_good_bit != 0 and not bare
 	var u_key: String = Solver._universe_key(view)
 	var base_fit_ref: Array
 	var rep_key = cc.get("_rep_key", cc.rep)
@@ -1712,20 +1756,49 @@ static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, kno
 	if cards.any(func(c): return _is_forgot_place(c)):
 		base_fit_ref.append(view.get("regular_haunts", {}))
 	var base_fit_fp: String = SolverBackend.cache_key(base_fit_ref)
-	var neutral_key: String = base_fit_fp + "|N"
+	var full_neutral_key: String = base_fit_fp + "|N"
+	var ng_neutral_key: String = (base_fit_fp + "|NG:" + str(only_good_bit)) if use_good_only else ""
+	var neutral_key: String = ng_neutral_key if use_good_only else full_neutral_key
 	var w_all := PackedFloat64Array()
 	var neutral: PackedFloat64Array
+	var neutral_is_full: bool = true
 	var u_neutral := PackedFloat64Array()
+	var good_classes := PackedInt32Array()
 	if bare:
 		u_neutral = _bare_world_fits(view, {})
-	if cache_enabled and _fits_cache.has(neutral_key):
-		var n_hit: Dictionary = _fits_cache[neutral_key]
-		SolverBackend.lru_touch(_fits_cache, neutral_key, n_hit)
+	if cache_enabled and _fits_cache.has(full_neutral_key):
+		var n_hit: Dictionary = _fits_cache[full_neutral_key]
+		SolverBackend.lru_touch(_fits_cache, full_neutral_key, n_hit)
 		neutral = n_hit.out
 		w_all = n_hit.get("w_all", PackedFloat64Array())
+		neutral_key = full_neutral_key
+		neutral_is_full = true
+	elif cache_enabled and use_good_only and _fits_cache.has(ng_neutral_key):
+		var ng_hit: Dictionary = _fits_cache[ng_neutral_key]
+		SolverBackend.lru_touch(_fits_cache, ng_neutral_key, ng_hit)
+		neutral = ng_hit.out
+		w_all = ng_hit.get("w_all", PackedFloat64Array())
+		neutral_is_full = false
 	else:
 		if bare:
 			neutral = _slice_by_rep(u_neutral, cc.rep)
+		elif use_good_only:
+			neutral_is_full = false
+			good_classes = _good_classes_for_bit(view, cc, only_good_bit)
+			if live and _has_bluff_card(role_cards) and not good_classes.is_empty():
+				var universe_g: Array = Solver.universe(view)
+				var cc_reps_h_g: int = _cc_reps_handle(u_key, universe_g, cc.rep)
+				var reps_g: Array = []
+				if cc_reps_h_g < 0:
+					reps_g.resize(good_classes.size())
+					for gi in range(good_classes.size()):
+						reps_g[gi] = universe_g[cc.rep[int(good_classes[gi])]]
+				var sub_w: PackedFloat64Array = Solver.Roles.bluff_weights(view, reps_g, role_cards, cc_reps_h_g, good_classes)
+				w_all = PackedFloat64Array()
+				w_all.resize(nc)
+				for gi in range(good_classes.size()):
+					w_all[int(good_classes[gi])] = sub_w[gi]
+			neutral = _fits_over(view, cc, role_cards, {}, good_classes, w_all)
 		else:
 			if live and _has_bluff_card(role_cards):
 				var universe: Array = Solver.universe(view)
@@ -1742,7 +1815,7 @@ static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, kno
 			_fits_cache[neutral_key] = {"out": neutral, "w_all": w_all}
 	if personal.own_role == "" and personal.own_outings.is_empty() and personal.get("public_roles", {}).is_empty():
 		return neutral
-	var fits: PackedFloat64Array = _personal_fits(view, cc, role_cards, personal, neutral, neutral_key, bare, base_fit_fp, u_neutral, w_all)
+	var fits: PackedFloat64Array = _personal_fits(view, cc, role_cards, personal, neutral, neutral_key, bare, base_fit_fp, u_neutral, w_all, only_good_bit if use_good_only else 0, neutral_is_full, good_classes)
 	return fits
 
 static var use_cc_reps_handle: bool = true
@@ -1754,22 +1827,34 @@ static func _cc_reps_handle(u_key: String, universe: Array, rep: PackedInt32Arra
 	var sub_key: String = "cc_reps:%d:%d" % [rep.size(), hash([u_key, rep])]
 	return SolverBackend.get_sub_universe_handle(sub_key, base_u_handle, rep)
 
-static func _personal_fits(view: Dictionary, cc: Dictionary, cards: Array, personal: Dictionary, neutral: PackedFloat64Array, neutral_key: String, bare: bool, base_fit_fp: String, u_neutral: PackedFloat64Array = PackedFloat64Array(), w_all: PackedFloat64Array = PackedFloat64Array()) -> PackedFloat64Array:
+static func _personal_fits(view: Dictionary, cc: Dictionary, cards: Array, personal: Dictionary, neutral: PackedFloat64Array, neutral_key: String, bare: bool, base_fit_fp: String, u_neutral: PackedFloat64Array = PackedFloat64Array(), w_all: PackedFloat64Array = PackedFloat64Array(), only_good_bit: int = 0, neutral_is_full: bool = true, pre_good_classes: PackedInt32Array = PackedInt32Array()) -> PackedFloat64Array:
 	var live: bool = Domain.live(view)
-	var key: String = SolverBackend.cache_key([base_fit_fp, personal, live, bare])
-	if cache_enabled and _fits_cache.has(key):
-		var p_hit: PackedFloat64Array = _fits_cache[key]
-		SolverBackend.lru_touch(_fits_cache, key, p_hit)
+	var full_key: String = SolverBackend.cache_key([base_fit_fp, personal, live, bare])
+	if cache_enabled and _fits_cache.has(full_key):
+		var p_hit: PackedFloat64Array = _fits_cache[full_key]
+		SolverBackend.lru_touch(_fits_cache, full_key, p_hit)
 		return p_hit
+	var key: String = SolverBackend.cache_key([base_fit_fp, personal, live, bare, only_good_bit]) if (only_good_bit != 0 and not bare) else full_key
+	if key != full_key and cache_enabled and _fits_cache.has(key):
+		var pg_hit: PackedFloat64Array = _fits_cache[key]
+		SolverBackend.lru_touch(_fits_cache, key, pg_hit)
+		return pg_hit
 	var out: PackedFloat64Array
 	if bare:
 		var u_pers: PackedFloat64Array = _bare_world_fits(view, personal, u_neutral)
 		out = _slice_by_rep(u_pers, cc.rep)
 	else:
 		var open: Array = []
-		for c in range(cc.team.size()):
-			if neutral[c] > 0.0:
-				open.append(c)
+		if only_good_bit != 0 and neutral_is_full:
+			var good_list: PackedInt32Array = pre_good_classes if not pre_good_classes.is_empty() else _good_classes_for_bit(view, cc, only_good_bit)
+			for ci in good_list:
+				var c_g: int = int(ci)
+				if neutral[c_g] > 0.0:
+					open.append(c_g)
+		else:
+			for c in range(cc.team.size()):
+				if neutral[c] > 0.0:
+					open.append(c)
 		if live and _has_bluff_card(cards) and w_all.is_empty():
 			var u_key: String = Solver._universe_key(view)
 			var universe: Array = Solver.universe(view)

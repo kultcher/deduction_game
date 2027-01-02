@@ -2035,4 +2035,64 @@ internal static class CaseEvalKernel
         }
         return outFits;
     }
+
+    /// <summary>
+    /// Class indices where the suspect (identified by <paramref name="bit"/>) is good (evil &amp; bit == 0).
+    /// Used by CaseEval._good_liar_fits (item (a)) so role checks skip classes where the claimant is evil.
+    /// </summary>
+    public static int[] GoodClassesForBit(int ccRepsHandle, long[] fallbackWorlds, int bit)
+    {
+        long[] repWorlds = SolverContext.ResolveWorlds(ccRepsHandle, Array.Empty<int>(), fallbackWorlds);
+        int n = repWorlds.Length;
+        int count = 0;
+        for (int c = 0; c < n; c++)
+        {
+            if ((new WorldEntry(repWorlds[c]).Evil & bit) == 0)
+            {
+                count++;
+            }
+        }
+        int[] outIdx = new int[count];
+        int p = 0;
+        for (int c = 0; c < n; c++)
+        {
+            if ((new WorldEntry(repWorlds[c]).Evil & bit) == 0)
+            {
+                outIdx[p++] = c;
+            }
+        }
+        return outIdx;
+    }
+
+    /// <summary>
+    /// Clones <paramref name="fits"/> and raises each class where the claimant is good
+    /// to max(fits[c], lied[c] * bluffWeight / odds) in the exact multiply-then-divide order
+    /// used by GDScript (Lantern on #1800 speed follow-up, item 3). Never mutates input arrays.
+    /// </summary>
+    public static double[] MergeGoodLiarFits(
+        int ccRepsHandle,
+        long[] fallbackWorlds,
+        double[] fits,
+        double[] lied,
+        int bit,
+        double bluffWeight,
+        double odds)
+    {
+        long[] repWorlds = SolverContext.ResolveWorlds(ccRepsHandle, Array.Empty<int>(), fallbackWorlds);
+        int n = fits.Length;
+        double[] dst = new double[n];
+        Array.Copy(fits, dst, n);
+        for (int c = 0; c < n; c++)
+        {
+            if ((new WorldEntry(repWorlds[c]).Evil & bit) == 0)
+            {
+                double cand = lied[c] * bluffWeight / odds;
+                if (cand > dst[c])
+                {
+                    dst[c] = cand;
+                }
+            }
+        }
+        return dst;
+    }
 }
