@@ -352,6 +352,10 @@ drafting. Draft name: **"Good townsfolk may lie"**, off or on.
 
 *Still to go to Michael:* every new line (Herald drafts them), and any new number besides the 1 in 3, such as how the judge weighs bait.
 
-**Jan 1: the judge** takes a false claim as 4 times likelier to come from someone evil ("Yes to both").
+**Jan 1: the judge** takes a false claim as likelier to come from someone evil:
+- **4 times** for the Martyr, Sexton and Veteran ("Yes to both");
+- **10 times** for the Clerk, Rumormonger and Surveyor. A reading from someone who claims one of those also gets a 5 in 100 doubt.
+
+**Jan 1: with the switch off,** evil never claims one gift in private and another in public, as good people can't. See [private_and_public_claims.md](private_and_public_claims.md).
 
 **Not confirmed yet:** showing players the switch before baiting is in. It was recommended to Michael. It would come once the first gifts, a fresh count and the wording are done, and Michael has played with it on. Seneschal will ask again before it's shown.

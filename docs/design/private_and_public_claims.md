@@ -60,13 +60,10 @@
 
 ## 6. With "Good townsfolk may lie" off
 
-It's off for players now. Good people never claim a false gift, so **two different claims can only come from evil.**
+**Evil never does it** (Michael, Jan 1): "with good townsfolk lying off, we should also prevent evil townsfolk from making that play to keep parity." Good people never claim a false gift then, so a mismatch would have
+given evil away on the spot. That replaces my suggestion, that it be close to proof for whoever was told. If Beadle finds a case that's left, that one still needs an answer.
 
-- **Howell should be nearly certain of her.** Going easier would be wrong, because everyone in town knows that good people don't do this.
-- **For the rest of the town it's still his word against hers.** An evil Howell could have made it up.
-- **Evil should hardly ever do it,** since one listener is enough to sink it. I'd have it change only when nobody living and good has heard the old claim, or when it's about to hang anyway.
-
-So with the switch off this is a rare, sharp catch, and with it on it's a more common and softer clue.
+So the whole thing matters only with the switch on.
 
 ## 7. Could evil make it up?
 
@@ -85,7 +82,7 @@ So with the switch off this is a rare, sharp catch, and with it on it's a more c
 ## The smallest useful fix
 
 **Michael chose this part** (Jan 1):
-- **Whoever was told something different suspects the speaker more** (Lantern; small).
+- **Whoever was told something different suspects the speaker more** (Lantern; small). Someone they held at 33% goes to 38% if it looks like hiding, and to about 67% otherwise (Michael, Jan 1).
 - **They say so at the meeting,** in one line, unless they trust the speaker (Beadle and Herald).
 
 The rest is on the backlog: coming to you in private, the speaker's explanation, the clash on the board, evil weighing who has heard, and evil making it up.

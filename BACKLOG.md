@@ -251,7 +251,7 @@ No known bug that moves golden is waiting.
 
 - **Claiming one thing in private and another in public: the small fix** (Michael, Jan 1; playtest 79944, note 5). Whoever was told one gift in private and hears
   the same person claim another before the town suspects them more, and says so at the meeting in one line, such as "That isn't what you told me". A friend who
-  trusts the speaker keeps quiet when it looks like hiding. With "Good townsfolk may lie" off, it's close to proof for whoever was told. The line goes to Michael.
+  trusts the speaker keeps quiet when it looks like hiding. It goes from 33% to 38% if it looks like hiding, and to about 67% otherwise. With "Good townsfolk may lie" off, evil never does it. The line goes to Michael.
   Design: [docs/design/private_and_public_claims.md](docs/design/private_and_public_claims.md). Owners **Lantern** (suspicion) and **Beadle** (saying so), with **Herald** (the line). `[decided]`
 
 - **...and the rest of it** (Michael, Jan 1: "put the rest on the backlog"). From the same design, not for now: someone coming to you about it in private, the

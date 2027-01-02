@@ -305,6 +305,7 @@ Approved for Beadle to build, through Seneschal. [The review](../playtests/79944
   is in [private_and_public_claims.md](private_and_public_claims.md), which is still a proposal.
 - **Its made-up readings respect a record the town has heard.** In that game a false Gravedigger named a gift the record had ruled out.
 - **It picks a believable second target.** When it eases off the person it's framing, it asks whether the town would believe the next one.
+- **Its votes weigh your recent cases against a teammate** (Michael, Jan 1 evening), by how far each would have moved its good self. Beadle, in #1802.
 
 ## 4. Before any build
 
