@@ -1638,7 +1638,7 @@ static func _good_liar_fits(view: Dictionary, cc: Dictionary, cards: Array, know
 			out = fits.duplicate()  # never modify a cached table
 		for c in range(out.size()):
 			if int(worlds[cc.rep[c]].evil) & bit == 0:
-				out[c] = maxf(out[c], lied[c] * Tuning.Workshop.BLUFF_WEIGHT / GoodLiars.odds)
+				out[c] = maxf(out[c], lied[c] * Tuning.Workshop.BLUFF_WEIGHT / GoodLiars.odds_of(pair[1]))
 	return out
 
 ## Role assignment per class (live views): one check per class representative, since

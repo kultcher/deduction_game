@@ -266,6 +266,9 @@ class Roles:
 		# 0.3 approved Nov 20). It offsets most of the Warden's hiding floor.
 		"save_claim_bonus": 0.3,
 		"bluff_save_mate": 0.25,      # evil's Warden claims its save at a suspected teammate's door, when one fits (Michael, Dec 31)
+		# On a night somebody was killed, evil's Warden says the victim was the one it guarded, when the door fits where it was. A
+		# real one hardly ever has such a night to own up to (0 of 73 nights counted): "1 in 30" (Michael, Jan 1).
+		"bluff_lost_door": 1.0 / 30.0,
 	}
 
 	const DOWSER = {
@@ -298,8 +301,10 @@ class Roles:
 		# A starting point (accepted by Michael, Dec 25).
 		"friendly_weight": 2.0,
 		# How often it keeps the burden fact back at first (Michael, Dec 24: "sometimes"). A bluffer keeps
-		# it back as often, or holding back would prove someone good (Beadle). A starting point (accepted by Michael, Dec 25).
-		"hold_back_chance": 0.35,
+		# it back as often, or holding back would prove someone good (Beadle). "Make it ~2 in 3" (Michael, Dec 31); it was 0.35.
+		"hold_back_chance": 0.67,
+		# The day it tells a burden fact it kept back, if nothing said has brought it out sooner (Michael, Dec 31); a day sooner with seven people.
+		"kept_until_day": 3,
 		# An evil bluffer's person fact: the Demon this share of the time (a bluffer who isn't the Demon),
 		# a fellow Minion the next share, and otherwise a good soul (Beadle, adopted by Michael, Dec 24): when it
 		# comes out, one worth little to the Demon where it can (Michael, Dec 24).
@@ -1093,7 +1098,7 @@ class Reveal:
 	## is a gift that comes out at the first chance it gets. Everyone is asked two or three times a meeting: in turn, when something said stirs them, and once
 	## more if it's been quiet.
 	const USUAL_DAY = {
-		"archivist": 0.75, "surveyor": 0.5, "gainsayer": 0.5, "clerk": 1.25, "rumormonger": 2.0, "monitor": 2.0,
+		"archivist": 0.75, "surveyor": 0.5, "gainsayer": 0.5, "clerk": 1.25, "monitor": 2.0, "rumormonger": 3.0,
 		"confessor": 3.0, "diviner": 3.0, "gravedigger": 3.0, "lamplighter": 3.0, "nightwatch": 3.0, "registrar": 3.0,
 		"seer": 3.5, "augur": 3.5, "medium": 3.5, "warden": 4.0, "martyr": 6.0, "veteran": 6.0,
 		"chronicler": 3.0, "coroner": 3.0, "magistrate": 3.0, "psychologist": 3.0, "sexton": 3.0}
@@ -1111,7 +1116,7 @@ class Reveal:
 	const WAIT = 0.9
 	## A key reading: worth about a day.
 	const KEY_READING = 0.8
-	## A Clerk whose pair has settled itself always comes out.
+	## A Clerk whose pair has settled itself always comes out, as does a Rumormonger once something said bears on its reading (Michael, Dec 31).
 	const CLERK_CONFIRMED = 3.0
 	## Before the usual day, how much Insight and Composure count: one both dull and easily rattled (0.2 each) is about three-quarters of a day sooner, and
 	## one both sharp and calm (0.8 each) as much later.
@@ -2046,11 +2051,14 @@ class Workshop:
 	## them nothing new (TakeBack.already_held; Michael, Dec 29: "Use 15%"). It's the chance their judgement gives, not NPC.suspicion, which votes go by and which
 	## runs far lower: 86% of pairs are at 15% or less on that on day 1, evil ones among them, against 4% on this.
 	const HOLDS_GOOD_BELOW = 0.15
-	## Only with "Good townsfolk may lie" on: how much likelier evil is than someone good to have falsely claimed a gift good people hide behind
-	## (GoodLiars.safe). Michael, Jan 1: "Yes". The real Martyr, hearing someone else claim the Martyr, goes from 44% to about 75%, not over 99%.
+	## Only with "Good townsfolk may lie" on: how much likelier evil is than someone good to have falsely claimed the Martyr, Sexton or Veteran.
+	## Michael, Jan 1: "Yes". The real Martyr, hearing someone else claim the Martyr, goes from 44% to about 75%, not over 99%.
 	const GOOD_LIAR_ODDS = 4.0
-	## The chance that a good Clerk, Rumormonger or Surveyor who tells a reading isn't one and made it up. Recommended, and waits for Michael: about 5 in 100 of
-	## good people's claims of them are lies, and fewer of the readings they tell (100 games with nobody playing, Jan 1).
+	## The same for a gift with a reading that good people hide behind (SafetyLie.WITH_READING), which evil claims far more often: 43 times to good
+	## people's 7 in 100 games with nobody playing. About 88% in place of 75%. Michael approved it for the Clerk, Rumormonger and Surveyor (Jan 1).
+	const GOOD_LIAR_READING_ODDS = 10.0
+	## The chance that a good person who tells one of those gifts' readings made it up. About 5 in 100 of good people's claims of them were lies in the
+	## same games, and fewer of the readings they told (Michael, Jan 1).
 	const GOOD_LIAR_READING_DOUBT = 0.05
 
 	## Consequence & Jury conclusion weights and stance thresholds

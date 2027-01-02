@@ -10,6 +10,13 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Closed, Jan 1, 2027 (recorded by Claude-Vicar)
+
+- **The Revenant frame's follow-ups,** after a playtest (moved here from Smarter evil, Michael, Dec 21):
+  the Revenant that "stops defending" itself, or "provokes". Not chosen yet (Michael, Dec 18). Owner
+  **Beadle**. `[tentative]`
+  - **Closed Jan 1:** dropped. Michael agreed that the Revenant goes on defending itself. It was hanged in 17 of 32 test games without any help from itself.
+
 ## Closed, Dec 29, 2026 (recorded by Claude-Limner)
 
 - **Shrinking the assets** (audit P2 item 10). Compress and prune about 380 MB of lossless PNGs

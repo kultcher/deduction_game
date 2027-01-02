@@ -92,6 +92,13 @@ func set_grayscale(amount: float) -> void:
 		photo.material.set_shader_parameter("desaturate", _grayscale)
 	queue_redraw()
 
+## The dead lose their colour, gold ring and all (Michael, Jan 1; playtest 79944).
+func mourn(on: bool) -> void:
+	if on != (_grayscale >= 1.0):
+		set_grayscale(1.0 if on else 0.0)
+		var gold = UITheme.tex("ui/ring_gold", 0.3)
+		ring.texture = UITheme.greyed(gold) if on else gold
+
 func get_grayscale() -> float:
 	return _grayscale
 

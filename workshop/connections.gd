@@ -1867,20 +1867,53 @@ static func spoken_for(listener: Dictionary, by_id: Dictionary, it: Dictionary, 
 ## fraction (L - squash) / (1 - squash), fading by CASE_FADE a day since the case was stored.
 ## Overlapping cases take the largest. No presenter trust. A citation with no graded case (a
 ## meeting accusation, a relay) only refreshes attention. {} when nothing lifts.
-static func lift_shares(core_state: Dictionary) -> Dictionary:
+## `spare`: leaves out the cases that accuse this person (lift_spared).
+static func lift_shares(core_state: Dictionary, spare: String = "") -> Dictionary:
 	if not acting_layer or ACT_SQUASH >= 1.0:
 		return {}
 	var day: int = int(core_state.get("day", -1))
 	var out: Dictionary = {}
 	for cs in core_state.get("cases", []):
 		var l: float = float(LIFT_LEVELS.get(str(cs.get("lift_cat", "")), ACT_SQUASH))
-		if l <= ACT_SQUASH:
+		if l <= ACT_SQUASH or (spare != "" and spare in case_accuses(cs)):
 			continue
 		var f: float = pow(CASE_FADE, maxi(0, day - int(cs.get("day", day))))
 		var e: float = (l - ACT_SQUASH) / (1.0 - ACT_SQUASH) * f
 		for id in cs.get("cards", []):
 			out[str(id)] = maxf(float(out.get(str(id), 0.0)), e)
 	return out
+
+
+## A badge strengthens only what tells against whoever its case accuses (Michael, Jan 1, in place of the Dec 24 ruling that it lifts all of a night's
+## evidence; that still holds for everyone else). Lifting what speaks for them too left people less suspicious of someone after a good case against
+## them (#1751: seed 100441, day 5, Lian from 22% to 7% on Constance). So what speaks for them gets only what other cases give it.
+## {accused: lift_shares without the cases that accuse them}.
+static func lift_spared(core_state: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for cs in core_state.get("cases", []):
+		for p in case_accuses(cs):
+			if not out.has(p):
+				out[p] = lift_shares(core_state, p)
+	return out
+
+
+## How much of each person's lean from a set of cards is lifted: {person: share}, for those any of it is lifted for.
+static func lifted_shares(shares: Dictionary, spared_shares: Dictionary, ids: Array, lean_in: Dictionary) -> Dictionary:
+	var most := func(by: Dictionary) -> float: return ids.reduce(func(m, id): return maxf(m, float(by.get(str(id), 0.0))), 0.0)
+	var all: float = most.call(shares)
+	var out: Dictionary = {}
+	if all <= 0.0:
+		return out
+	for p in lean_in:
+		var share: float = most.call(spared_shares[p]) if float(lean_in[p]) < 0.0 and spared_shares.has(p) else all
+		if share > 0.0:
+			out[p] = share
+	return out
+
+
+## Whom a stored case accuses: what its presentation says (`accuses`), or an NPC nomination's nominee.
+static func case_accuses(cs: Dictionary) -> Array:
+	return cs.accuses if cs.has("accuses") else ([str(cs.target)] if str(cs.get("type", "")) == "evil" and str(cs.get("target", "")) != "" else [])
 
 
 ## The acting squash (Michael, Dec 15: "loosen the perfect solver math"): what the listener
@@ -1952,6 +1985,8 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	var kept_before: int = int(cache_stats.hits)
 	var part: int = Profiler.open("baseline")
 	var run: Dictionary = begin(view, case_data, listener)
+	if core_state.get("unspared", false):
+		run["unspared"] = true   # see cases()
 	Profiler.close(part)
 	var others: Array = run.others
 	var baseline: Dictionary = run.baseline
@@ -1984,6 +2019,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	# The lift (Michael, Dec 16): per card, the share a stored case's badge puts outside the
 	# acting squash; `lifted` gathers each person's lifted lean for act_squash.
 	var lift: Dictionary = lift_shares(core_state)
+	var lift_others: Dictionary = {} if lift.is_empty() else lift_spared(core_state)
 	var lifted: Dictionary = {}
 	for it in item_list:
 		var v: Dictionary = value(run, it)
@@ -2021,9 +2057,9 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 			for id in it.ids:
 				lift_share = maxf(lift_share, float(lift.get(str(id), 0.0)))
 			entry["lift"] = lift_share  # the fraction of this item's value outside the squash
-			if lift_share > 0.0:
-				for p in v.lean:
-					lifted[p] = float(lifted.get(p, 0.0)) + lift_share * float(v.lean[p])
+			var shares: Dictionary = lifted_shares(lift, lift_others, it.ids, v.lean)
+			for p in shares:
+				lifted[p] = float(lifted.get(p, 0.0)) + float(shares[p]) * float(v.lean[p])
 		entries.append(entry)
 	Profiler.close(part)
 	# The core: what the listener's own knowledge and the cards tied to it say together,
@@ -2554,7 +2590,7 @@ static func case_plan(case_list: Array, item_list: Array, listener: Dictionary, 
 			continue
 		out.append({"key": str(cs.get("key", "")), "presenter": str(cs.get("presenter", "")), "day": int(cs.get("day", day)), "weight": w, "rate": rate,
 			"keys": keys, "extra": extra, "challenges": cs.get("challenges", {}), "replaces": [], "cited": cs.get("cards", []),
-			"suspicious": bool(cs.get("suspicious", false)), "target": str(cs.get("target", "")), "targets": case_targets(cs)})
+			"suspicious": bool(cs.get("suspicious", false)), "target": str(cs.get("target", "")), "targets": case_targets(cs), "accuses": case_accuses(cs)})
 	# Oldest first, so a later entry is a later case.
 	var kept: Array = []
 	for i in range(out.size()):
@@ -2729,16 +2765,17 @@ static func points(run: Dictionary, by_key: Dictionary, keys: Array, extra: Arra
 ##   involves an item new from this presenter counts.
 ## state: {"keys", "extra", "challenges": the core's growing set, "seen": {presenter:
 ## {"keys", "extra"}}} (case_state). Returns {"merged", "shared": how many of its items an
-## earlier case of the presenter's held, "terms": [[sign, keys, extra, challenges]],
+## earlier case of the presenter's held, "terms": [[sign, keys, extra, challenges]], with whom
+## the earlier case spared after them where it's that case's being taken off (spared_before),
 ## "next": the state once this case has counted}.
 static func case_step(state: Dictionary, cs: Dictionary) -> Dictionary:
-	var seen: Dictionary = state.seen.get(cs.presenter, {"keys": [], "extra": []})
+	var seen: Dictionary = state.seen.get(cs.presenter, {"keys": [], "extra": [], "cases": []})
 	var shared_keys: Array = cs.keys.filter(func(k): return reuse_rule and k in seen["keys"])
 	var shared_extra: Array = cs.extra.filter(func(id): return reuse_rule and id in seen["extra"])
 	var touches: bool = not state["keys"].is_empty() and cs.keys.any(func(k): return k in state["keys"])
 	var next: Dictionary = state.duplicate()
 	next["seen"] = state.seen.duplicate()
-	next.seen[cs.presenter] = {"keys": _union(seen["keys"], cs.keys), "extra": _union(seen["extra"], cs.extra)}
+	next.seen[cs.presenter] = {"keys": _union(seen["keys"], cs.keys), "extra": _union(seen["extra"], cs.extra), "cases": seen["cases"] + [cs]}
 	var terms: Array = []
 	if touches:
 		next["keys"] = _union(state["keys"], cs.keys)
@@ -2752,12 +2789,25 @@ static func case_step(state: Dictionary, cs: Dictionary) -> Dictionary:
 		var outside_keys: Array = shared_keys.filter(func(k): return k not in state["keys"])
 		var outside_extra: Array = shared_extra.filter(func(id): return id not in state["extra"])
 		if not (outside_keys.is_empty() and outside_extra.is_empty()):
-			terms.append([-1.0, outside_keys, outside_extra, cs.challenges])
+			terms.append([-1.0, outside_keys, outside_extra, cs.challenges, spared_before(cs, seen["cases"], outside_keys, outside_extra)])
 	else:
 		terms.append([1.0, cs.keys, cs.extra, cs.challenges])
 		if not (shared_keys.is_empty() and shared_extra.is_empty()):
-			terms.append([-1.0, shared_keys, shared_extra, cs.challenges])
+			terms.append([-1.0, shared_keys, shared_extra, cs.challenges, spared_before(cs, seen["cases"], shared_keys, shared_extra)])
 	return {"merged": touches, "shared": shared_keys.size() + shared_extra.size(), "terms": terms, "next": next}
+
+## Whom `cs` accuses that the earlier cases that put these shared items together accused too, so that what they said of them never counted below nothing (cases()). By those
+## cases, not the one being told now, which may accuse somebody else (Codex on #1795). Where none held two of the items, by any that held one.
+## Somebody they accused and this one doesn't is left out: clues told again add nothing, for them or against.
+static func spared_before(cs: Dictionary, earlier: Array, keys: Array, extra: Array) -> Array:
+	var held := func(least: int) -> Array:
+		return earlier.filter(func(c): return c["keys"].filter(func(k): return k in keys).size() + c["extra"].filter(func(id): return id in extra).size() >= least)
+	var told: Array = held.call(2)
+	if told.is_empty():
+		told = held.call(1)
+	if told.is_empty():
+		return []
+	return cs.get("accuses", []).filter(func(p): return told.all(func(c): return p in c.get("accuses", [])))
 
 static func case_state(core_keys: Array) -> Dictionary:
 	return {"keys": core_keys.duplicate(), "extra": [], "challenges": {}, "seen": {}}
@@ -2798,6 +2848,8 @@ static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Di
 	# The set the core judges together grows as cases that touch it merge in.
 	var state: Dictionary = case_state([] if own.get("impossible", false) else own.get("seed", []) + own.get("members", []))
 	var total: Dictionary = {}
+	# Only the Workshop's "points elsewhere" asks what the clues say with nobody spared (ProfileJudge, `unspared`).
+	var spares: bool = not run.get("unspared", false)
 	for cs in case_plan(case_list, item_list, run.listener, day, CASE_FADE, (func(c): return buy_in_rate(run, by_key, values, c)) if buy_in else Callable()):
 		var step: Dictionary = case_step(state, cs)
 		var entry: Dictionary = {"key": cs.key, "presenter": cs.presenter, "day": cs.day, "weight": cs.weight, "rate": cs.rate, "merged": step.merged, "cards": 0,
@@ -2815,7 +2867,11 @@ static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Di
 				impossible = true
 				break
 			for p in run.others:
-				added[p] = float(added.get(p, 0.0)) + float(term[0]) * float(joint.lean[p])
+				var says: float = float(joint.lean[p])
+				# What an earlier case of theirs said of somebody it accused never counted below nothing, so no less than that is taken off (below).
+				if spares and term.size() > 4 and p in term[4]:
+					says = maxf(says, 0.0)
+				added[p] = float(added.get(p, 0.0)) + float(term[0]) * says
 		if impossible:
 			# No world allows these cards together: the case says nothing as a whole.
 			entry["impossible"] = true
@@ -2823,6 +2879,11 @@ static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Di
 			state = step.next
 			for p in added:
 				var x: float = cs.weight * float(added[p])
+				# A case's own push never counts against the person it accuses (Michael, Jan 1: "a case should never make someone less suspicious of its
+				# target"). Its clues can say less together than added up, when one thing explains them all: that they're evil. Putting them
+				# together took that back off, and a good case left people trusting its target more (#1751: seed 100441, Lian on Constance).
+				if spares and x < 0.0 and p in cs.accuses:
+					continue
 				# Premise centring, option B: the case's cards together count in full on its
 				# targets (every person it argues about) and at PREMISE_BYSTANDER_SHARE on
 				# everyone else.

@@ -7,6 +7,7 @@ const SafetyLie = preload("res://sim/safety_lie.gd")
 const History = preload("res://workshop/live_history.gd")
 ## Tests and tools only: another value to try.
 static var odds: float = Tuning.Workshop.GOOD_LIAR_ODDS
+static var reading_odds: float = Tuning.Workshop.GOOD_LIAR_READING_ODDS
 static var made_up: float = Tuning.Workshop.GOOD_LIAR_READING_DOUBT
 
 static func on(view: Dictionary) -> bool:
@@ -15,6 +16,10 @@ static func on(view: Dictionary) -> bool:
 ## Whether a good person might claim `role` to stay safe. The Clerk, Rumormonger and Surveyor only once the townsfolk may (SafetyLie.with_readings).
 static func safe(role: String) -> bool:
 	return role in SafetyLie.MODEST or SafetyLie.with_readings and role in SafetyLie.WITH_READING
+
+## How much likelier evil is than someone good to have made this claim falsely.
+static func odds_of(role: String) -> float:
+	return reading_odds if role in SafetyLie.WITH_READING else odds
 
 ## The chance that a good person who tells `role`'s reading made it up to stay safe. People doubt it by that much, as they do a gift that may have been
 ## poisoned (SourceDoubt.derive), and so does whoever hears a Psychologist name it as false (CaseEval._psych_statement_broken).

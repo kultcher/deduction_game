@@ -45,6 +45,7 @@ func _run() -> void:
 	_test_portraits(scene)
 	await _test_stage()
 	await _test_like_daytime()
+	await _test_silence()
 	await _test_puppets()
 	await _test_block_panel()
 	await _test_meeting(scene)
@@ -123,6 +124,38 @@ func _test_like_daytime() -> void:
 		_check(over.is_empty(), "and each window of it fits without scrolling (%s)" % [over])
 		holder.queue_free()
 	day.queue_free()
+
+## A quiet meeting: the silence has a window of its own, with nobody in it (Michael, Jan 1; playtest 79944).
+func _test_silence() -> void:
+	var holder = Control.new()
+	holder.size = Vector2(1200, 700)
+	root.add_child(holder)
+	var stage = CourtroomStage.new()
+	holder.add_child(stage)
+	await process_frame
+	var hush: Dictionary = {"k": "narration", "text": "There's a moment of uneasy silence…", "aside": true}
+	stage.push([_speech("isolde", "Isobel", "Nothing from me."), hush, _speech("isolde", "Isobel", "Well, someone ought to say something.")])
+	stage.advance()
+	stage.advance()
+	_check(hush.text in stage.speech.get_parsed_text() and not stage.speaker_label.visible and not stage.name_rule.visible and stage.portrait.texture == null and stage.puppet_host == null, "the silence is shown with no name or portrait")
+	stage.advance()
+	stage.advance()
+	_check(stage.speaker_label.visible and stage.speaker_label.text == "Isobel" and stage.portrait.texture != null and not hush.text in stage.speech.get_parsed_text(), "and the next speaker comes forward as usual")
+	holder.queue_free()
+	# In play: once, and only where the speaking order runs again. What each speaker finds to say is left to the game.
+	var told: int = 0
+	var found: Dictionary = preload("res://tools/fixture_seeds.gd").search(1, func(quiet): return {"at": quiet})
+	var g = found.g
+	g.events.clear()
+	g._testimony = preload("res://sim/mind.gd").testimony_start(g.w)
+	g._testimony["spoken"] = 0
+	g._testimony["i"] = g._testimony["speakers"].size()   # everyone has had their turn, and said nothing
+	while not g._testimony.is_empty():
+		preload("res://game/game_meeting.gd")._testimony_turn(g)
+	for e in g.events:
+		told += int(e.get("aside", false))
+	_check("uneasy silence" in preload("res://game/game.gd").render(g.events, true) and not "uneasy silence" in preload("res://game/game.gd").render(g.events), "the log has it")
+	_check(told == 1, "the town's silence is told once (%d)" % told)
 
 func _test_stage() -> void:
 	var holder = Control.new()

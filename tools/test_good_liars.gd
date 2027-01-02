@@ -162,6 +162,14 @@ func _run() -> void:
 		print("  two others claiming the %s: %.3f, %.3f once good people may" % [role, before, after])
 		check(is_equal_approx(before, usual) and is_equal_approx(off_still, usual) and after < usual, "%s: a contested claim may be a good person's lie, only once they may tell one, with the switch on" % role)
 	listener.knowledge["own_role"] = theirs
+	# The real holder of one of them, and the same of a gift with none.
+	listener.knowledge["own_role"] = "clerk"
+	SafetyLie.with_readings = true
+	var clerk: float = _judge(true, [_event("public_claim", x, 2, "clerk")])[x]
+	SafetyLie.with_readings = false
+	listener.knowledge["own_role"] = theirs
+	print("  a real Clerk on someone else who claims it: %.3f" % clerk)
+	check(clerk > by[4.0] + 0.05 and clerk < off, "a false claim of a gift with a reading looks worse than a modest one, as evil makes more of them, but not certain")
 	# Their readings.
 	var plan: Dictionary = f.g._workshop_plans[me + ":good"]
 	var doubt := func(on: bool, role: String, relay: bool = false) -> float:

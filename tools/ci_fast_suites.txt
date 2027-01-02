@@ -23,6 +23,7 @@ test_augur_rework
 test_augur_wording
 test_badge_text
 test_beliefs
+test_bell_and_curse
 test_better_hanged_settled
 test_block_reading_subjects
 test_bluff_slots
@@ -30,6 +31,7 @@ test_board
 test_board_nominations
 test_bot_m4
 test_build_info
+test_burden_relevance
 test_burden_ruled_out
 test_burden_unrequited_walk
 test_burdens_ui
@@ -62,6 +64,7 @@ test_codex_fixes
 test_common_knowledge_homes
 test_confessed_night
 test_confessor_rework
+test_confessor_sightings
 test_connections_cases
 test_connections_why
 test_contest_batch_parity
@@ -306,6 +309,7 @@ test_readings_agree
 test_reason_attribution_per_target
 test_refusal_answer
 test_refusal_juror
+test_register_once
 test_registrar_claims
 test_registrar_incriminate
 test_registrar_scion
@@ -344,6 +348,7 @@ test_self_clash_challenge
 test_self_doubt_poisoner
 test_self_doubt_reveal
 test_sexton_bell
+test_sexton_confides
 test_sexton_fake_toll
 test_sexton_silence
 test_sexton_toll_tour
@@ -382,6 +387,7 @@ test_theme_checkbox
 test_this_case
 test_tooltips
 test_totem_evidence
+test_totem_once
 test_town_hall_evil_lean
 test_town_note
 test_town_ui
@@ -400,6 +406,7 @@ test_unrequited_counterclaim
 test_veteran_home_block
 test_veteran_not_poisoned
 test_veteran_stopped_attack
+test_veteran_tells_attack
 test_vote_callouts
 test_vote_hands
 test_vote_shape
@@ -409,6 +416,7 @@ test_walker_self_conviction
 test_ward_thanks
 test_warden_challenge
 test_warden_door_choice
+test_warden_lost
 test_warden_quiet_route
 test_warden_save_worth
 test_warden_saves

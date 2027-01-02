@@ -42,7 +42,7 @@ func _init() -> void:
 func _real() -> void:
 	var s: Dictionary = Seeds.search_deal(func(g):
 		var sx: Array = g.w.living_good().filter(func(n): return n.role == "sexton")
-		var rd: Array = g.w.living_good().filter(func(n): return C.role_def(n.role).is_ongoing_info() and C.role_def(n.role).min_gift_day <= 1)
+		var rd: Array = g.w.living_good().filter(func(n): return C.role_def(n.role).is_ongoing_info() and C.role_def(n.role).min_gift_day <= 1 and not C.role_def(n.role).requires_execution)
 		return {} if sx.is_empty() or rd.is_empty() else {"sx": sx[0], "rd": rd[0]}, 10)
 	check(not s.is_empty(), "a deal with a real Sexton and somebody who reads every night (setup only)")
 	if s.is_empty():
@@ -67,6 +67,13 @@ func _real() -> void:
 		w.day = nd
 		return Sexton.reading_ahead(w, sx) != "")
 	w.day = 1
+	# Injected again, as a Gravedigger, who reads only after a hanging (Beadle, Jan 1).
+	sx.known_claims[s.rd.id] = {"role": "gravedigger", "day": 1}
+	w.executed_today = ""
+	var unhanged: String = Sexton.reading_ahead(w, sx)
+	w.executed_today = d.id
+	check(unhanged == "" and Sexton.reading_ahead(w, sx) == s.rd.id, "a Gravedigger gives it one only on a night after a hanging")
+	w.executed_today = ""
 	sx.known_claims[s.rd.id] = {"role": s.rd.role, "day": 1}
 	check(ahead == [false, true, false], "a Chronicler gives it one only on the second night, not once its reading is in (%s)" % [ahead])
 	w.case_script.minions = ["scion"]
@@ -109,7 +116,7 @@ func _fake() -> void:
 	check(Sexton._fake_parts(w, n) == Sexton._toll_parts(w) and Sexton._fake_parts(w, n) == Sexton.tonight_parts(w, n), "on a script with nothing to wait for, it weighs the night as a real one would")
 	w.case_script.minions = minions
 	check(float(Sexton._fake_parts(w, n).covers) == 0.0, "no Poisoner's work to cover: it holds on")
-	var rd = w.living_good().filter(func(x): return C.role_def(x.role).is_ongoing_info() and C.role_def(x.role).min_gift_day <= 1)[0]
+	var rd = w.living_good().filter(func(x): return C.role_def(x.role).is_ongoing_info() and C.role_def(x.role).min_gift_day <= 1 and not C.role_def(x.role).requires_execution)[0]
 	Seeds.inject_claim(rd, rd.role)
 	w.evil_plan["poisoned"] = {rd.id: [2]}
 	check(float(Sexton._fake_parts(w, n).covers) > 0.0, "its Poisoner struck a claimed reader tonight: it means to cover that")
@@ -118,6 +125,11 @@ func _fake() -> void:
 	w.evil_plan["poisoned"] = {rd.id: [2, 3]}
 	w.day = 3
 	check(not Sexton._poisoned_reader(w, n), "a Chronicler struck after its one reading is no reading to cover")
+	rd.claimed_role = "gravedigger"
+	check(not Sexton._poisoned_reader(w, n), "nor is a Gravedigger struck on a day nobody hanged")
+	w.executed_today = w.living_good().filter(func(x): return x != rd)[0].id
+	check(Sexton._poisoned_reader(w, n), "but one struck after a hanging is")
+	w.executed_today = ""
 	rd.claimed_role = was
 	w.evil_plan["poisoned"] = {rd.id: [1, 2]}
 	w.day = 1

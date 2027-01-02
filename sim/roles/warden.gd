@@ -118,6 +118,8 @@ func first_guard_night(w) -> int:
 func warden_door(w, n, nd: int) -> String:
 	if n.warden_log.has(str(nd)) or not n.is_evil() or nd < first_guard_night(w):
 		return n.warden_log.get(str(nd), "")
+	if _claims_lost(w, n, nd):
+		return n.warden_log[str(nd)]
 	var hist: String = n.history.get(w.time_key(nd, 3), "home:" + n.home_block)
 	var was_out: bool = hist.begins_with("night:")
 	var block: String = hist.split(":")[1] if ":" in hist else n.home_block
@@ -233,6 +235,112 @@ func score_public_claim(w, n, parts: Dictionary) -> void:
 		parts["save_to_tell"] = Tuning.Roles.WARDEN.save_claim_bonus
 
 
+## The people `n` says it guarded who were killed all the same, night -> who. It knows they died, never why its guard failed. Under a
+## Demon that kills the night after its visit, the night after the guard counts too (first_guard_night).
+func losses(w, n) -> Dictionary:
+	var out: Dictionary = {}
+	for nd in range(first_guard_night(w), w.day):
+		if n.is_evil():
+			_claims_lost(w, n, nd)
+		var who: String = str(n.warden_log.get(str(nd), ""))
+		if w.by_id.has(who) and not who in out.values() and _killed_after(w, w.by_id[who], nd):
+			out[str(nd)] = who
+	return out
+
+
+## Whether `who` was killed in the night on night `nd`, or the night after where a Demon may kill late.
+static func _killed_after(w, who, nd: int) -> bool:
+	return not who.alive and str(who.death_cause) == "demon" and (int(who.death_day) == nd or (_kills_late(w) and int(who.death_day) == nd + 1))
+
+
+static func _kills_late(w) -> bool:
+	var C = load("res://sim/content.gd")
+	return w.case_script != null and w.case_script.demons.any(func(d): return C.is_delayed_demon(str(d)))
+
+
+## Whether evil `n` says the door it guarded on night `nd` was the victim's: 1 time in 30 (Michael, Jan 1), or owning up to it would prove a
+## Warden real. Only where that door fits where it was, never on a quiet night, and never once it has told of another door. One roll a night and a
+## victim, remembered, or under a Demon that kills late the same victim would be weighed on two nights (Beadle on
+## #1801). The draw is its own, so a night it comes to nothing changes nothing else.
+func _claims_lost(w, n, nd: int) -> bool:
+	if n.warden_log.has(str(nd)) or nd < first_guard_night(w) or nd >= w.day or _was_quiet(w, nd):
+		return false
+	var rolled: Dictionary = n.dialogue_memory.get_or_add("lost_doors_weighed", {})
+	if rolled.has(str(nd)):
+		return false
+	var hist: String = n.history.get(w.time_key(nd, 3), "home:" + n.home_block)
+	var block: String = hist.split(":")[1] if hist.begins_with("night:") else ""
+	var lost: Array = w.npcs.filter(func(m): return m != n and not m.id in rolled.values() and _killed_after(w, m, nd) and (block == "" or m.home_block == block))
+	if lost.is_empty():
+		return false
+	rolled[str(nd)] = lost[0].id
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([w.seed_value, "warden_lost_door", n.id, nd])
+	var draw: float = r.randf()
+	if w.decision_draw_override.is_valid():
+		draw = w.decision_draw_override.call(w.day, w.phase, n.id, "warden_lost_door", lost[0].id, "", draw, 0)
+	if draw >= float(Tuning.Roles.WARDEN.bluff_lost_door):
+		return false
+	n.warden_log[str(nd)] = lost[0].id
+	w.dlog.think(n.id, "lie", "Will say it guarded %s %s, as the Warden, and that they were killed all the same." % [lost[0].name, content().spoken_when(nd, -1)],
+		{"lie": true, "use": "warden_lost_door", "why": "a real Warden's guard can fail, and a liar has little reason to own up to it"})
+	return true
+
+
+## "It keeps quiet at first, since saying so makes it look like a liar. It owns up in private to someone it trusts, or before the town if it's
+## under pressure" (Michael, Dec 31). Asked outright, it has always told the truth (answer_gift_custom).
+## In private: once in all, to one person, and not on the first day. The trust is WARDEN_TELL_TRUST, shared with telling somebody it saved them.
+func maybe_own_up(w, n, l) -> void:
+	var evil: bool = n.is_evil()
+	if (str(w.evil_plan.get("bluffs", {}).get(n.id, "")) if evil else str(n.role)) != id or (evil and l.is_evil()):
+		return
+	if n.dialogue_memory.has("loss_confided") or n.npc_trust.get(l.id, 0.5) < Tuning.Roles.WARDEN_TELL_TRUST:
+		return
+	if (n.claim_public and n.claimed_role != id) or (n.protect_lock and not n.claim_public):
+		return  # going by another gift, or promised to tell the Demonologist first
+	var told: Dictionary = n.dialogue_memory.get("losses_told_town", {})
+	var lost: Dictionary = losses(w, n)
+	for k in lost:
+		var who = w.by_id[lost[k]]
+		if told.has(k) or w.day < int(who.death_day) + 2:
+			continue
+		n.dialogue_memory["loss_confided"] = l.id
+		var mind = load("res://sim/mind.gd")
+		if not n.claim_public and str(l.known_claims.get(n.id, {}).get("role", "")) != id:
+			load("res://sim/social.gd")._deliver(w, n, l, {"kind": "role_claim", "about": n.id, "from": n.id, "role": id, "key": "role_claim:" + n.id, "lie": evil, "confide": not n.confided})
+		w.dlog.add("warden_owns_up", n.id, l.id, {"night": int(k), "lost": who.id, "lie": evil}, "%s owns up to %s: it guarded %s, who was killed all the same.%s" % [n.name, l.name, who.name, "  [LIE]" if evil else ""])
+		if evil:
+			w.dlog.think(n.id, "lie", "Told %s it guarded %s, who was killed all the same." % [l.name, who.name], {"lie": true, "use": "warden_lost_door"})
+		if not l.is_evil():
+			_hears(w, n, l, guard_fact(w, n, int(k), who.id, content().block_name), mind, false)
+		return
+
+
+## Before the town: only once it's nominated, or as pressed as it takes to break a promise to tell the Demonologist first (the 0.7 in
+## MindMeeting._public_claim_decision: change one and weigh the other).
+func _tell_losses(w, n, lines: Array, facts: Array, mind, nominated: bool = false) -> void:
+	if not (nominated or n.id in w.meeting.get("nominated", []) or str(w.meeting.get("block", "")) == n.id or n.pressure >= 0.7):
+		return
+	var told: Dictionary = n.dialogue_memory.get_or_add("losses_told_town", {})
+	var lost: Dictionary = losses(w, n)
+	var said: Array = []
+	for k in lost:
+		if told.has(k):
+			continue
+		told[k] = lost[k]
+		var fact: Dictionary = guard_fact(w, n, int(k), lost[k], content().block_name)
+		_town_hears_save(w, n, fact, mind)
+		fact["public"] = true
+		facts.append(fact)
+		said.append("%s %s" % [w.by_id[lost[k]].name, content().spoken_when(int(k), w.day)])
+	if said.is_empty():
+		return
+	var s: String = " and ".join(PackedStringArray(said))
+	if n.is_evil():
+		w.dlog.think(n.id, "lie", "Told the town it guarded %s, killed all the same, as the Warden." % s, {"lie": true, "use": "warden_lost_door"})
+	lines.append(mind.say_voiced(n, "warden_loss_town", "There's something I've kept back. I guarded %s, and they were killed all the same. I don't know why my watch failed." % s, {"lost": s}))
+
+
 func guard_fact(w, n, nd: int, guarded: String, block_name_fn: Callable) -> Dictionary:
 	var gb: String = w.by_id[guarded].home_block
 	# A quiet night they take as their save (World._warden_credit): "the Demon came for them".
@@ -262,14 +370,21 @@ func guard_fact(w, n, nd: int, guarded: String, block_name_fn: Callable) -> Dict
 ## An evil Warden bluff tells its made-up ones the same way, with the same line and card.
 func on_public_claim(w, n, lines: Array, facts: Array, mind) -> void:
 	_tell_saves(w, n, lines, facts, mind)
+	_tell_losses(w, n, lines, facts, mind)
 
 
 func on_public_update(w, n, lines: Array, facts: Array, mind) -> void:
 	_tell_saves(w, n, lines, facts, mind)
+	_tell_losses(w, n, lines, facts, mind)
+
+
+func on_nominated(w, n, lines: Array, facts: Array, mind) -> void:
+	_tell_losses(w, n, lines, facts, mind, true)
 
 
 func on_bluff_public(w, n, lines: Array, facts: Array, mind) -> void:
 	_tell_saves(w, n, lines, facts, mind)
+	_tell_losses(w, n, lines, facts, mind)
 
 
 func _tell_saves(w, n, lines: Array, facts: Array, mind) -> void:
@@ -306,13 +421,17 @@ func _tell_saves(w, n, lines: Array, facts: Array, mind) -> void:
 ## someone told already hears it once, weighed by their trust in the teller as the podium's receipts are. The
 ## meeting's own delivery passes on only sightings of other people (Codex on #1304).
 func _town_hears_save(w, n, fact: Dictionary, mind) -> void:
+	for l in w.living():
+		if l != n:
+			_hears(w, n, l, fact, mind, true)
+
+
+func _hears(w, n, l, fact: Dictionary, mind, public: bool) -> void:
 	var card: Dictionary = fact.duplicate(true)
 	card["learned"] = [{"day": w.day, "phase": w.phase, "via": n.id}]
 	var receipt: Dictionary = mind.WorkshopLedger.Evidence.normalize_card(card)
-	for l in w.living():
-		if l != n:
-			mind.ledger_hear(w, l, "heard:" + receipt.id, [], 0.5 + 0.5 * l.npc_trust.get(n.id, 0.5), [n.id, int(fact["day"]), "report"],
-				{"kind": "tell", "workshop_card": receipt, "workshop_teller": n.id, "workshop_public": true})
+	mind.ledger_hear(w, l, "heard:" + receipt.id, [], 0.5 + 0.5 * l.npc_trust.get(n.id, 0.5), [n.id, int(fact["day"]), "report"],
+		{"kind": "tell", "workshop_card": receipt, "workshop_teller": n.id, "workshop_public": public})
 
 
 func answer_gift_custom(w, n, first_time: bool, tier: int, lines: Array, facts: Array, mind, night_name_fn: Callable, block_name_fn: Callable) -> Dictionary:

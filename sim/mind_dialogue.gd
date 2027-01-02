@@ -374,7 +374,8 @@ static func secrecy_request(w, n, role: String, tier: int, refusal: Dictionary) 
 ## costing a question (the question was spent asking).
 static func keep_request(w, n, tier: int) -> Dictionary:
 	# Accepting an NPC's own secrecy deal spends no new question and never triggers question-4 fatigue.
-	return _answers().answer_gift(w, n, tier, false)
+	# Nor do they set a new condition on it: what they'd still keep back, they just keep (Michael, Jan 1; playtest 79944, Isobel).
+	return _answers().answer_gift(w, n, tier, false, false, true)
 
 ## Below this credit for someone's word (Mind honesty, evidence-based), an opinion that
 ## clears them adds a caveat about relying on what they say.
@@ -551,7 +552,8 @@ static func answer_opinion(w, n, t) -> Dictionary:
 	# An uncombined friend or rival gets the voice's partiality note after the opinion.
 	var tail_kind: String = bond if (bond != "" and not combined) else "friend"
 	var opinion_reply: Dictionary = voiced(n, tail_kind, text, "opinion:" + t.id,
-		{"close": bond == "friend" and not combined, "rival": bond == "rival" and not combined, "subject": t.name})
+		{"close": bond == "friend" and not combined, "rival": bond == "rival" and not combined, "subject": t.name,
+			"bond_first": opinion_key in ["opinion_vibes", "opinion_accuse"]})
 	var opinion_cue: String = Dialogue.exchange_cue(n.dialogue_memory, "opinion", t.id)
 	opinion_reply["text"] = Dialogue.contextualize(n.id, opinion_reply["text"], opinion_cue, t.name)
 	opinion_reply["statement"] = canonical_opinion
@@ -778,14 +780,11 @@ static func react_to_trace(w, n, card: Dictionary, known_haunts: Dictionary = {}
 				pointer_target = cand
 				break
 	if fits_me:
-		match card.get("trace_family", ""):
+		match card.get("trace_family", ""):   # a tie to the victim is never dealt as a trace, so it has no line (Michael, Jan 2)
 			"locations":
 				var places: String = C.loc_list_or(card.get("locs", []))
 				var item_lbl: String = card.get("item_label", "that")
 				lines.append(say_voiced(n, "trace_fit_locations", "Plenty of us go by %s every week. Finding %s hardly pins a murder on me." % [places, item_lbl], {"places": places, "item": item_lbl}))
-			"connection":
-				var vname: String = w.by_id[card.get("victim", "")].name if w.by_id.has(card.get("victim", "")) else "them"
-				lines.append(say_voiced(n, "trace_fit_connection", "Knowing %s or living near their lane doesn't make me a killer." % vname, {"victim": vname}))
 	else:
 		lines.append(say_voiced(n, "trace_not_me", "That doesn't point to my habits, at least."))
 	if pointer_target != null:
