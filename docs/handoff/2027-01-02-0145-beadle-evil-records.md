@@ -21,12 +21,12 @@ The record rules are in `sim/heard_records.gd`, and the second target in `EvilFr
 
 ## New constants
 
-All in `Tuning.Evil`. Michael approved the changes and the first three values (Jan 1; "Approve all three"). The last two were put to Michael with a wrong description, so they wait for a second answer.
+All in `Tuning.Evil`. Michael approved the changes and the first three values on Jan 1 ("Approve all three"), and the last two the same evening ("Yes, go by talk").
 
 | Constant | Value | In the game |
 |---|---:|---|
 | `RECORD_SWITCH_TRUSTED`, `RECORD_SWITCH_MIDDLING`, `RECORD_SWITCH_SUSPECTED` | 0.8, 0.5, 0.2 | How often evil changes a spoiled bluff, by how the town sees the one claiming the other gift |
-| `RECORD_TRUSTED_BELOW`, `RECORD_SUSPECTED_FROM` | 0.25, 0.5 | By what the town has said against them: trusted until the first accusation, suspected from the third, or from two nominations. Older talk counts for a little less each day |
+| `RECORD_TRUSTED_BELOW`, `RECORD_SUSPECTED_FROM` | 0.25, 0.5 | By what the town has said against them: trusted until the first accusation, unsure at one or two, suspected at three, or at two nominations. Older talk counts for a little less each day |
 
 ## Small calls made on Michael's behalf
 

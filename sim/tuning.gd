@@ -1561,8 +1561,8 @@ class Evil:
 	const RECORD_SWITCH_TRUSTED = 0.8
 	const RECORD_SWITCH_MIDDLING = 0.5
 	const RECORD_SWITCH_SUSPECTED = 0.2
-	## The town's talk against them (public_heat, 0.15 with nothing said): trusted below the first, which one accusation passes; suspected from the second, about
-	## three accusations.
+	## By what the town has said against them, not what it thinks, which evil can't see (Michael, Jan 1: "Yes, go by talk"): trusted until the first accusation,
+	## unsure at one or two, suspected at three accusations or two nominations. In public_heat's terms, 0.15 with nothing said; older talk fades a little each day.
 	const RECORD_TRUSTED_BELOW = 0.25
 	const RECORD_SUSPECTED_FROM = 0.5
 	## The chance evil says it saw its own stolen face, for each night that would pay: it was out on work it can't
