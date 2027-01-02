@@ -276,6 +276,9 @@ static func _but_the_demon(alt: Dictionary, usual: Dictionary) -> Dictionary:
 		for k in ["maniac", "list_mix", "dark_mix"]:
 			seen.erase(k)
 		var first: int = mz.variants.size()
+		# With two possible dark nights and a Maniac, an earlier dark=1 skip_balance pass can
+		# leave c = 1.0 in old alt.maniac.variants entries that mz.hunter no longer points to
+		# after being overwritten from usual; nothing scores them, so it is harmless (Lantern on #1803).
 		mz["variants"] = mz.variants + usual.maniac.variants + [seen]
 		mz["hunter"] = usual.maniac.hunter.map(func(v): return first + (int(v) if int(v) >= 0 else usual.maniac.variants.size()))
 		out["maniac"] = mz

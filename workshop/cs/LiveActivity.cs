@@ -5933,6 +5933,85 @@ internal static class LiveActivityKernel
     ///   [.. + S*gSubs*n]: guard demon columns per side
     ///   [.. + Q*n*cStride]: scene crossings (cStride = hasCurse ? 3 : 2, Q = sceneQueries.Length / 3)
     /// </summary>
+    /// <summary>
+    /// Shared helper for selecting, filtering, and recomputing face/own-home fields for one
+    /// pre- or post-execution Scion-split side (Lantern on #1803).
+    /// </summary>
+    private static bool HasDynamicOutRate(int[] cardMeta, int baseCardCount)
+    {
+        for (int c = 0; c < baseCardCount; c++)
+        {
+            if ((cardMeta[c] & 4) != 0)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static PackedCardsBuf BuildScionSideBuf(
+        int execDay,
+        bool isPre,
+        int[] cardNights,
+        int[] cardMeta,
+        int baseCardCount,
+        int summonCount,
+        int[] baseInts,
+        double[] baseDoubles,
+        int[] personDeaths,
+        bool needFaceCheck,
+        bool hasDynamicOutRate,
+        double faceShare,
+        int faceEnds,
+        double faceAfterEnd,
+        int innocentsMask,
+        int[] faceIdleByRole,
+        double nwErr,
+        double goodOwnAlibiOut,
+        double stayHomeAlibiOut,
+        double[] baseCardReportErrs,
+        int[] keepBuf)
+    {
+        int k = 0;
+        bool removedFace = false;
+        bool removedRole = false;
+        for (int c = 0; c < baseCardCount; c++)
+        {
+            int ng = cardNights[c];
+            bool keep = ng < 0 || (isPre ? ng < execDay : ng >= execDay);
+            if (!keep)
+            {
+                int meta = cardMeta[c];
+                if (needFaceCheck && (meta & 1) != 0)
+                {
+                    removedFace = true;
+                }
+                if (hasDynamicOutRate && (meta & 2) != 0)
+                {
+                    removedRole = true;
+                }
+                continue;
+            }
+            if (baseInts[c * CardStride] == 0 && (baseInts[c * CardStride + 1] & (FlagHasRelaySource | FlagHasHearingWeight)) == 0)
+            {
+                continue;
+            }
+            keepBuf[k++] = c;
+        }
+        int[] kept = new int[k];
+        Array.Copy(keepBuf, 0, kept, 0, k);
+        PackedCardsBuf sideBuf = FilterPackedCards(baseInts, baseDoubles, baseCardCount, summonCount, kept);
+        if (removedFace)
+        {
+            RecomputeFaceFields(sideBuf, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
+        }
+        if (removedRole)
+        {
+            RecomputeOwnHomeOutRates(sideBuf, cardMeta, kept, goodOwnAlibiOut, stayHomeAlibiOut);
+        }
+        return sideBuf;
+    }
+
     public static double[] ComputeScionSplitsBatch(
         int[] personHomes,
         int[] personDeaths,
@@ -5977,15 +6056,7 @@ internal static class LiveActivityKernel
         double[] result = new double[profLen + guardLen + sceneLen];
 
         bool needFaceCheck = faceShare > 0.0;
-        bool hasDynamicOutRate = false;
-        for (int c = 0; c < baseCardCount; c++)
-        {
-            if ((cardMeta[c] & 4) != 0)
-            {
-                hasDynamicOutRate = true;
-                break;
-            }
-        }
+        bool hasDynamicOutRate = HasDynamicOutRate(cardMeta, baseCardCount);
 
         var keepBuf = new int[baseCardCount];
         var sideBufs = new PackedCardsBuf[sCount];
@@ -5993,43 +6064,11 @@ internal static class LiveActivityKernel
         {
             int execDay = execDays[s >> 1];
             bool isPre = (s & 1) == 0;
-            int k = 0;
-            bool removedFace = false;
-            bool removedRole = false;
-            for (int c = 0; c < baseCardCount; c++)
-            {
-                int ng = cardNights[c];
-                bool keep = ng < 0 || (isPre ? ng < execDay : ng >= execDay);
-                if (!keep)
-                {
-                    int meta = cardMeta[c];
-                    if (needFaceCheck && (meta & 1) != 0)
-                    {
-                        removedFace = true;
-                    }
-                    if (hasDynamicOutRate && (meta & 2) != 0)
-                    {
-                        removedRole = true;
-                    }
-                    continue;
-                }
-                if (baseInts[c * CardStride] == 0 && (baseInts[c * CardStride + 1] & (FlagHasRelaySource | FlagHasHearingWeight)) == 0)
-                {
-                    continue;
-                }
-                keepBuf[k++] = c;
-            }
-            int[] kept = new int[k];
-            Array.Copy(keepBuf, 0, kept, 0, k);
-            PackedCardsBuf sideBuf = FilterPackedCards(baseInts, baseDoubles, baseCardCount, summonCount, kept);
-            if (removedFace)
-            {
-                RecomputeFaceFields(sideBuf, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
-            }
-            if (removedRole)
-            {
-                RecomputeOwnHomeOutRates(sideBuf, cardMeta, kept, goodOwnAlibiOut, stayHomeAlibiOut);
-            }
+            PackedCardsBuf sideBuf = BuildScionSideBuf(
+                execDay, isPre, cardNights, cardMeta, baseCardCount, summonCount,
+                baseInts, baseDoubles, personDeaths, needFaceCheck, hasDynamicOutRate,
+                faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole,
+                nwErr, goodOwnAlibiOut, stayHomeAlibiOut, baseCardReportErrs, keepBuf);
             sideBufs[s] = sideBuf;
 
             double[] prof = ProfilesCached(false, personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil, sideBuf);
@@ -6104,57 +6143,17 @@ internal static class LiveActivityKernel
             return result;
         }
         bool needFaceCheck = faceShare > 0.0;
-        bool hasDynamicOutRate = false;
-        for (int c = 0; c < baseCardCount; c++)
-        {
-            if ((cardMeta[c] & 4) != 0)
-            {
-                hasDynamicOutRate = true;
-                break;
-            }
-        }
+        bool hasDynamicOutRate = HasDynamicOutRate(cardMeta, baseCardCount);
         var keepBuf = new int[baseCardCount];
         for (int s = 0; s < sCount; s++)
         {
             int execDay = sideExecDays[s];
             bool isPre = sideIsPre[s] != 0;
-            int k = 0;
-            bool removedFace = false;
-            bool removedRole = false;
-            for (int c = 0; c < baseCardCount; c++)
-            {
-                int ng = cardNights[c];
-                bool keep = ng < 0 || (isPre ? ng < execDay : ng >= execDay);
-                if (!keep)
-                {
-                    int meta = cardMeta[c];
-                    if (needFaceCheck && (meta & 1) != 0)
-                    {
-                        removedFace = true;
-                    }
-                    if (hasDynamicOutRate && (meta & 2) != 0)
-                    {
-                        removedRole = true;
-                    }
-                    continue;
-                }
-                if (baseInts[c * CardStride] == 0 && (baseInts[c * CardStride + 1] & (FlagHasRelaySource | FlagHasHearingWeight)) == 0)
-                {
-                    continue;
-                }
-                keepBuf[k++] = c;
-            }
-            int[] kept = new int[k];
-            Array.Copy(keepBuf, 0, kept, 0, k);
-            PackedCardsBuf sideBuf = FilterPackedCards(baseInts, baseDoubles, baseCardCount, summonCount, kept);
-            if (removedFace)
-            {
-                RecomputeFaceFields(sideBuf, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
-            }
-            if (removedRole)
-            {
-                RecomputeOwnHomeOutRates(sideBuf, cardMeta, kept, goodOwnAlibiOut, stayHomeAlibiOut);
-            }
+            PackedCardsBuf sideBuf = BuildScionSideBuf(
+                execDay, isPre, cardNights, cardMeta, baseCardCount, summonCount,
+                baseInts, baseDoubles, personDeaths, needFaceCheck, hasDynamicOutRate,
+                faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole,
+                nwErr, goodOwnAlibiOut, stayHomeAlibiOut, baseCardReportErrs, keepBuf);
             var key = new SolverContext.ProfileCacheKey(
                 false, personHomes, personDeaths, demonEvents,
                 hasCurse, curseFrom, curseUntil, sideBuf.Ints, sideBuf.Doubles);

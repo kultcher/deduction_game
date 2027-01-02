@@ -19,6 +19,7 @@ const GameBoard = preload("res://game/game_board.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const Canvas = preload("res://game/workshop_canvas.gd")
 const C = preload("res://sim/content.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks := 0
 var fails := 0
@@ -61,6 +62,17 @@ func _new_sinners() -> ScriptDef:
 		"forced": [],
 		"minions": ["changeling", "poisoner", "revenant", "scion"],
 		"name": "New Sinners",
+		"secrets": ["delusional", "ill_omened", "marked", "unrequited"],
+		"town": ["archivist", "clerk", "gravedigger", "lamplighter", "medium", "monitor", "seer", "surveyor", "veteran", "warden", "diviner", "nightwatch", "gainsayer", "martyr", "coroner"],
+	})
+
+
+func _new_sinners_maniac() -> ScriptDef:
+	return ScriptDef.from_dict({
+		"demons": ["vindictus"],
+		"forced": ["maniac"],
+		"minions": ["changeling", "poisoner", "revenant", "maniac"],
+		"name": "New Sinners Maniac",
 		"secrets": ["delusional", "ill_omened", "marked", "unrequited"],
 		"town": ["archivist", "clerk", "gravedigger", "lamplighter", "medium", "monitor", "seer", "surveyor", "veteran", "warden", "diviner", "nightwatch", "gainsayer", "martyr", "coroner"],
 	})
@@ -162,27 +174,34 @@ func _add_count_fixture_cards(g, lamp_id: String, other_id: String, nw_id: Strin
 func _init() -> void:
 	_test_all_leaves_have_contests_guard()
 
-	# 1. Real Lamplighter + Vindictus + Scion + Monitor (New Sinners, seed 200002 to day 3)
-	LiveActivity.leaf_reuse_enabled = true
-	var p_lamp: Dictionary = _play_to_day(200002, 10, _new_sinners(), 3, true)
-	check(p_lamp.wrong == 0, "seed 200002 (real Lamplighter): Connections.cache_verify clean (wrong=%d)" % p_lamp.wrong)
-	LiveActivity.leaf_reuse_enabled = false
-	var p_lamp_off: Dictionary = _play_to_day(200002, 10, _new_sinners(), 3, false)
-	check(_bit_eq(p_lamp.sus, p_lamp_off.sus), "seed 200002 day 3: exact belief parity reuse on == off")
+	# 1. Real Lamplighter + Vindictus + Scion + Monitor (New Sinners, found via FixtureSeeds)
+	var f_lamp: Dictionary = FixtureSeeds.search_deal(func(g0):
+		var lid := ""
+		var mid := ""
+		var oid := ""
+		for p in g0.w.npcs:
+			if p.alignment == "good" and p.role == "lamplighter":
+				lid = str(p.id)
+			elif mid == "":
+				mid = str(p.id)
+			elif oid == "":
+				oid = str(p.id)
+		return {"lamp": lid, "mon": mid, "other": oid} if lid != "" and mid != "" and oid != "" else {},
+		10, FixtureSeeds.SEEDS_FROM, 120, _new_sinners)
+	check(not f_lamp.is_empty(), "FixtureSeeds found New Sinners deal with real good Lamplighter")
+	if not f_lamp.is_empty():
+		var lamp_seed: int = int(f_lamp.seed)
+		LiveActivity.leaf_reuse_enabled = true
+		var p_lamp: Dictionary = _play_to_day(lamp_seed, 10, _new_sinners(), 3, true)
+		check(p_lamp.wrong == 0, "seed %d (real Lamplighter): Connections.cache_verify clean (wrong=%d)" % [lamp_seed, p_lamp.wrong])
+		LiveActivity.leaf_reuse_enabled = false
+		var p_lamp_off: Dictionary = _play_to_day(lamp_seed, 10, _new_sinners(), 3, false)
+		check(_bit_eq(p_lamp.sus, p_lamp_off.sus), "seed %d day 3: exact belief parity reuse on == off" % lamp_seed)
 
-	var g = p_lamp.g
-	var lamp_id := ""
-	var mon_id := ""
-	var other_id := ""
-	for p in g.w.npcs:
-		if p.alignment == "good" and p.role == "lamplighter":
-			lamp_id = str(p.id)
-		elif mon_id == "" and p.id != lamp_id:
-			mon_id = str(p.id)
-		elif other_id == "" and p.id != lamp_id and p.id != mon_id:
-			other_id = str(p.id)
-	check(lamp_id != "", "seed 200002 dealt a real good Lamplighter")
-	if lamp_id != "":
+		var g = p_lamp.g
+		var lamp_id: String = str(f_lamp.lamp)
+		var mon_id: String = str(f_lamp.mon)
+		var other_id: String = str(f_lamp.other)
 		_add_count_fixture_cards(g, lamp_id, other_id, "", mon_id)
 		var v_lamp: Dictionary = Canvas.view(g)
 		var listener: Dictionary = {"id": other_id}
@@ -195,7 +214,7 @@ func _init() -> void:
 			tl["executions"] = ex
 			v_lamp["timeline"] = tl
 		_test_immutability(v_lamp, tagged)
-		_compare_factors(v_lamp, tagged, "seed 200002 (2 mixed + 1 spare + Vindictus + Scion + Monitor)")
+		_compare_factors(v_lamp, tagged, "seed %d (2 mixed + 1 spare + Vindictus + Scion + Monitor)" % lamp_seed)
 
 		# Same-night searched crime scene fallback (forces scene_tables recompute instead of reuse).
 		# Deliberately synthetic: a real passive game doesn't always search a two-trace scene on
@@ -216,21 +235,30 @@ func _init() -> void:
 		v_sc["trace_assessments"] = ta_list
 		_compare_factors(v_sc, tagged, "same-night searched crime scene fallback")
 
-	# 2. Night Watch list + Lamplighter count (default script, seed 1002 day 2)
-	var p_nw: Dictionary = _play_to_day(1002, 10, null, 2, true)
-	check(p_nw.wrong == 0, "seed 1002 (NW + Lamplighter): Connections.cache_verify clean (wrong=%d)" % p_nw.wrong)
-	var g2 = p_nw.g
-	var l2 := ""
-	var nw2 := ""
-	var o2 := ""
-	for p in g2.w.npcs:
-		if p.role == "lamplighter":
-			l2 = str(p.id)
-		elif p.role == "nightwatch":
-			nw2 = str(p.id)
-		elif o2 == "":
-			o2 = str(p.id)
-	if l2 != "" and nw2 != "" and o2 != "":
+	# 2. Night Watch list + Lamplighter count (default script, found via FixtureSeeds)
+	var f_nw: Dictionary = FixtureSeeds.search_deal(func(g0):
+		var lid := ""
+		var nwid := ""
+		var oid := ""
+		for p in g0.w.npcs:
+			if p.role == "lamplighter":
+				lid = str(p.id)
+			elif p.role == "nightwatch":
+				nwid = str(p.id)
+			elif oid == "":
+				oid = str(p.id)
+		return {"lamp": lid, "nw": nwid, "other": oid} if lid != "" and nwid != "" and oid != "" else {},
+		10, FixtureSeeds.SEEDS_FROM, 120)
+	check(not f_nw.is_empty(), "FixtureSeeds found default deal with both Lamplighter and Night Watch")
+	if not f_nw.is_empty():
+		var nw_seed: int = int(f_nw.seed)
+		LiveActivity.leaf_reuse_enabled = true
+		var p_nw: Dictionary = _play_to_day(nw_seed, 10, null, 2, true)
+		check(p_nw.wrong == 0, "seed %d (NW + Lamplighter): Connections.cache_verify clean (wrong=%d)" % [nw_seed, p_nw.wrong])
+		var g2 = p_nw.g
+		var l2: String = str(f_nw.lamp)
+		var nw2: String = str(f_nw.nw)
+		var o2: String = str(f_nw.other)
 		_add_count_fixture_cards(g2, l2, o2, nw2, "")
 		var v_nw: Dictionary = Canvas.view(g2)
 		var c_nw: Array = CaseEval._list_broken(v_nw, v_nw.cards, {"id": o2})
@@ -238,7 +266,48 @@ func _init() -> void:
 			if str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "nightwatch" and not bool(c.get("quoted", false)):
 				c["broken_chance"] = 0.25
 				break
-		_compare_factors(v_nw, c_nw, "seed 1002 (NW list + Lamplighter counts)")
+		_compare_factors(v_nw, c_nw, "seed %d (NW list + Lamplighter counts)" % nw_seed)
+
+	# 3. Maniac + Vindictus + real good Lamplighter with counts and two dark nights (Lantern on #1803)
+	var f_man: Dictionary = FixtureSeeds.search_deal(func(g0):
+		var lid := ""
+		var man_id := ""
+		var oid := ""
+		for p in g0.w.npcs:
+			if p.alignment == "good" and p.role == "lamplighter":
+				lid = str(p.id)
+			elif p.role == "maniac":
+				man_id = str(p.id)
+			elif oid == "":
+				oid = str(p.id)
+		return {"lamp": lid, "maniac": man_id, "other": oid} if lid != "" and man_id != "" and oid != "" else {},
+		10, FixtureSeeds.SEEDS_FROM, 120, _new_sinners_maniac)
+	check(not f_man.is_empty(), "FixtureSeeds found Maniac + Vindictus deal with real good Lamplighter")
+	if not f_man.is_empty():
+		var man_seed: int = int(f_man.seed)
+		LiveActivity.leaf_reuse_enabled = true
+		var p_man: Dictionary = _play_to_day(man_seed, 10, _new_sinners_maniac(), 2, true)
+		check(p_man.wrong == 0, "seed %d (Maniac + Lamplighter): Connections.cache_verify clean (wrong=%d)" % [man_seed, p_man.wrong])
+		LiveActivity.leaf_reuse_enabled = false
+		var p_man_off: Dictionary = _play_to_day(man_seed, 10, _new_sinners_maniac(), 2, false)
+		check(_bit_eq(p_man.sus, p_man_off.sus), "seed %d day 2 (Maniac): exact belief parity reuse on == off" % man_seed)
+
+		var g3 = p_man.g
+		var l3: String = str(f_man.lamp)
+		var o3: String = str(f_man.other)
+		_add_count_fixture_cards(g3, l3, o3, "", "")
+		var v_man: Dictionary = Canvas.view(g3)
+		var tl_m: Dictionary = v_man.get("timeline", {}).duplicate(true)
+		var ex_m: Dictionary = tl_m.get("executions", {})
+		# Guarantee two dark nights to cover both single-dark and two-dark _but_the_demon with Maniac.
+		if not ex_m.has("1"):
+			ex_m["1"] = [o3]
+		if not ex_m.has("2"):
+			ex_m["2"] = [o3]
+		tl_m["executions"] = ex_m
+		v_man["timeline"] = tl_m
+		var c_man: Array = CaseEval._list_broken(v_man, v_man.cards, {"id": o3})
+		_compare_factors(v_man, c_man, "seed %d (Maniac + Vindictus + Lamplighter counts + 2 dark nights)" % man_seed)
 
 	LiveActivity.leaf_reuse_enabled = true
 	print("list_mix_leaf_reuse: %d checks, %d failures" % [checks, fails])
