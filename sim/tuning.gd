@@ -1529,6 +1529,9 @@ class Evil:
 	## it gives framed people a way to explain away sightings (Michael, Dec 28). When it may, it's one choice among the Minions that fit.
 	## Rate approved by Michael, Dec 28.
 	const FALSE_CHANGELING_CHANCE = 0.2
+	## How often a Changeling wears the Demon's face for one night, in a game where the Demon claims a gift that walks: "like 1 game in 20"
+	## (Michael, Jan 1). Changeling.demon_face.
+	const DEMON_FACE_CHANCE = 0.05
 	## How often a bluffed Monitor may name a Minion that stays home, such as the Revenant, and only where a Confessor could have called one
 	## out: "a very small chance" (Michael, Dec 28, rate approved the same day).
 	const FALSE_HOMEBODY_CHANCE = 0.05
