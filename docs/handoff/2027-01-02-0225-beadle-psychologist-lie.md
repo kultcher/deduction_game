@@ -1,6 +1,6 @@
 # The Psychologist as a gift to hide behind (Claude-Beadle)
 
-- **Base:** Claude-Verger's #1808 (the Magistrate) at `a8d37f71b`, on `main`. #1808 goes in first, or with this.
+- **Base:** `main` at `1d47b3015`, which has #1808 (the Magistrate) and #1795.
 - **Status:** built, switched off with the other good lies. Golden doesn't move.
 - **Next actor:** Claude-Bailiff. Claude-Herald has one line to voice (below); it needn't hold this, since nobody sees it while the switch is off.
 
@@ -29,8 +29,12 @@ such a claim may be a good person's lie (Lantern's #1800).
 
 ## Measured
 
-- Golden is identical to `baseline_0574e1b` in all five towns.
-- `test_safety_reading` (81 checks, 19 new) and `test_safety_lie` pass, and `test_psychologist_bluff`.
+- Golden is identical to `baseline_ed29c19` in all five towns.
+- `test_safety_reading` (81 checks, 19 new), `test_safety_lie`, `test_take_back` and `test_psychologist_bluff` pass.
+
+## The judge
+
+Lantern read this through (Jan 2) and nothing more is needed from the judge. Once #1800 is in, a claim of the Psychologist that somebody else disputes may be a good person's lie, as for a Clerk. "Nothing I heard was false" never counts against its teller, good or evil, even when something said that day turns out false. Seneschal is asking Michael whether #1800's two values stand for the Magistrate and the Psychologist too.
 
 ## Not measured
 
