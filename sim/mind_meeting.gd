@@ -72,8 +72,11 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		_rebut_lies(w, st, n, lines, facts)  # a lie about it just told: answered first
 		# With "Good townsfolk may lie" on, a claim can be taken back for another, once a game (Michael, Dec 24; sim/take_back.gd).
 		var change: Dictionary = TakeBack.wants(w, n) if w.good_lies else {}
+		var bait: String = load("res://sim/bait.gd").gift(w, n) if w.good_lies else ""   # a confident Veteran may offer itself as bait (Michael, Jan 1)
 		if not change.is_empty():
 			TakeBack.take_back(w, n, change.now, change.why, lines, facts, change.how, change.rival)
+		elif bait != "":
+			load("res://sim/bait.gd").tell(w, n, bait, lines, facts)
 		elif not n.claim_public and (attacked or _public_claim_decision(w, n) != ""):
 			# Under pressure, someone good may name a modest gift in place of its own ("Good townsfolk may lie"; Michael, Dec 26).
 			var lie: String = load("res://sim/safety_lie.gd").instead(w, n)
@@ -976,6 +979,9 @@ static func _public_claim_decision(w, n, bump: float = 0.0) -> String:
 	# meeting or (silenced, or it heard of the claim elsewhere) the next (Michael, Nov 19).
 	if not n.is_evil():
 		var rivals: Array = rival_claimants(w, n, role)
+		if not rivals.is_empty() and w.good_lies and load("res://sim/bait.gd").holds_back(w, n, rivals):
+			w.observe_decision(n, "claim", false, {"gate": "lets_rival_be", "rivals": rivals})
+			return ""
 		if not rivals.is_empty():
 			w.dlog.think(n.id, "counterclaim", "%s claimed my gift (the %s): I come out with it at once." % [", ".join(PackedStringArray(rivals.map(func(r): return w.by_id[r].name))), C.role_name(role)], {"rivals": rivals})
 			w.observe_decision(n, "claim", true, {"gate": "counterclaim", "rivals": rivals})

@@ -21,6 +21,7 @@ const MADE_UP := "to_stay_safe"
 
 static func _back(): return load("res://sim/take_back.gd")
 static func _meeting(): return load("res://sim/mind_meeting.gd")
+static func _bait(): return load("res://sim/bait.gd")
 
 ## The false gift `n` stands by before the town, or "".
 static func standing(n) -> String:
@@ -103,6 +104,8 @@ static func _nights(w, n) -> Array:
 		return range(C.role_def(role).min_gift_day, w.day).filter(func(nd): return not C.role_def(role).first_eligible_nomination(w, nd, n.id).is_empty())
 	if role == "psychologist":
 		return range(C.role_def(role).min_gift_day, w.day).filter(func(nd): return _heard_on(n, nd).size() >= C.role_def(role).STATEMENTS_NEEDED)
+	if role in _bait().GIFTS:
+		return _bait().nights(w, n, role)
 	return [0] if role in WITH_READING else []
 
 ## What `n` was told on day `nd` that a Psychologist's gift would judge.
@@ -184,6 +187,8 @@ static func harmless(w, n, role: String, nd: int = 0) -> Array:
 			var nom: Dictionary = gift.first_eligible_nomination(w, nd, n.id)
 			if not nom.is_empty() and str(nom.nominator) in good and str(nom.nominee) in good:
 				out.append({"data": {"nominator": nom.nominator, "nominee": nom.nominee, "same": true}, "text": gift._spoken_text(w, nom.nominator, nom.nominee, true)})
+		"seer", "dowser", "augur":
+			return _bait().harmless(w, n, role, nd, good)
 		"psychologist":
 			if _heard_on(n, nd).all(func(x): return str(x.public_stmt.source) in good):
 				var told: Dictionary = C.role_def("psychologist")._none_false_dict(nd, false)
@@ -204,6 +209,9 @@ static func comes_clean(w, n) -> Dictionary:
 	var role: String = standing(n)
 	if role == "" or n.silenced or _back().done(w, n.id):
 		return {}
+	var over: Dictionary = _bait().over(w, n)
+	if not over.is_empty():
+		return over
 	var rivals: Array = _rivals(w, n, role)
 	if not rivals.is_empty():  # its lie is hurting someone who may be honest (section 3: nearly always)
 		return {"cause": "real_holder", "why": "%s claims the %s too" % [w._names(rivals), C.role_name(role)]}

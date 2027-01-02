@@ -79,6 +79,9 @@ static func seen_out(w, n) -> Dictionary:
 
 ## What it would claim instead: {role, how: "spare" | "guess" | "double", rival}, or {}.
 static func next_gift(w, n) -> Dictionary:
+	var bait: Dictionary = load("res://sim/bait.gd").excuse(w, n)
+	if not bait.is_empty():
+		return bait
 	var role: String = spare_gift(w, n)
 	if role != "":
 		return {"role": role, "how": "spare"}
@@ -152,6 +155,7 @@ static func take_back(w, n, now: String, why: String, lines: Array, facts: Array
 			or (not n.is_evil() and now != n.role):  # someone good comes back to the truth
 		return {}
 	var was: String = str(n.claimed_role)
+	var baited: bool = how == "bait" or load("res://sim/bait.gd").baiting(n)
 	var hearers: Array = w.living().filter(func(l): return l != n)
 	var rec: Dictionary = {"who": n.id, "was": was, "now": now, "day": w.day, "phase": w.phase, "venue": "meeting", "hearers": hearers.map(func(l): return l.id), "why": why, "how": how}
 	w.claims_withdrawn.append(rec)
@@ -162,9 +166,12 @@ static func take_back(w, n, now: String, why: String, lines: Array, facts: Array
 		_new_cover(w, n, was, now)
 		if how == "double":
 			n.dialogue_memory["double_claim"] = {"day": w.day, "rival": rival, "role": now}
-	# Each voice has its own line, giving fear as the reason (Michael, Dec 25); this is only the fallback. A claim made as bait for the
-	# Demon gets a set of its own when baiting is built. The claim line that follows names the new gift.
-	lines.append(_mind().say_voiced(n, "take_back_claim", "I told you I was the %s. That wasn't true. I was afraid." % C.role_name(was), {"role": C.role_name(was)}))
+	# Each voice has its own line, giving fear as the reason (Michael, Dec 25); this is only the fallback. A claim made as bait for the Demon, or that
+	# evil says was, has one of its own. The claim line that follows names the new gift.
+	if baited:
+		lines.append(_mind().say_voiced(n, "take_back_bait", "I told you I was the %s. That was bait, for the Demon." % C.role_name(was), {"role": C.role_name(was)}))
+	else:
+		lines.append(_mind().say_voiced(n, "take_back_claim", "I told you I was the %s. That wasn't true. I was afraid." % C.role_name(was), {"role": C.role_name(was)}))
 	facts.append(card_of(w, rec))
 	for l in hearers:
 		var known: Dictionary = l.known_claims.get(n.id, {})

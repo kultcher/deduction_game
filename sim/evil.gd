@@ -2154,6 +2154,11 @@ static func kill_parts(w, d, n, warden_claimed: bool, by_night: bool = true) -> 
 			profile += seen_threat[k]
 		if profile > 0.0:
 			parts["caution_low_profile"] = snappedf(-caution * minf(profile, Tuning.Evil.KILL_CAUTION_PROFILE_CAP) * Tuning.Evil.KILL_CAUTION_SCALE, 0.01)
+	# An early claim to find evil may be bait. It goes by the stronger of that and its caution after a failed attack, never both (Michael, Jan 1).
+	var wary: float = load("res://sim/bait.gd").wariness(w, d, n, role, float(parts.get("info_claim", 0.0)) + float(parts.get("identifier", 0.0)))
+	if wary < float(parts.get("caution_low_profile", 0.0)):
+		parts.erase("caution_low_profile")
+		parts["maybe_bait"] = snappedf(wary, 0.01)
 	return parts
 
 ## The same, summed, for the Hexer (above).

@@ -795,6 +795,9 @@ class Social:
 	## "Good townsfolk may lie": how often someone confident, pressed by the town and about to name a gift the Demon wants, names a modest one instead (Michael, Dec 26:
 	## a safety lie in about 1 game in 5 or 6). Times their confidence. SafetyLie.instead.
 	const SAFETY_LIE_INSTEAD = 1.0
+	## Baiting (only with "Good townsfolk may lie"; Michael, Jan 1): a Veteran at least this confident offers itself as bait in about 1 game in 3. Bait.gift.
+	const BAIT_CONFIDENCE_MIN = 0.6
+	const BAIT_CHANCE = 0.33
 	## Lied about to its face, an NPC loses this share of its trust in the liar, scaled by how sure
 	## it is that it wasn't an honest slip (sim/lie_guilt.gd; Michael, Nov 30). TRUST_ACCUSED_ME
 	## stays the floor, so a likely honest slip still costs that much.
@@ -1633,6 +1636,13 @@ class Evil:
 	const KILL_LIKELY_WARDED = -0.8
 	const KILL_PROMISED_WARD_PENALTY = -4.0
 	const KILL_CAUTION_PROFILE_CAP = 4.0
+	## How wary the Demon is of a claim to find evil, offered early, that it has no reason to doubt: what comes off its worth on the first, second and third
+	## night, so that on the first it tempts about as much as an ordinary reading gift (Michael, Jan 1). A sharp Demon is half as wary again, a dull one half as wary.
+	## Only with "Good townsfolk may lie" on. Bait.wariness.
+	const WARY_BY_NIGHT = {1: 1.0, 2: 0.67, 3: 0.33}
+	## How often, once a game, a Minion caught in a false Seer, Dowser or Augur says it was bait, if nobody has claimed the Veteran ("rarely"; Michael, Jan 1;
+	## the value is proposed). Bait.excuse.
+	const BAIT_EXCUSE_CHANCE = 0.2
 	const KILL_CAUTION_SCALE = 0.7
 	const KILL_CAUTION_DECAY = 0.5
 	const KILL_FAILED_CAUTION_GAIN = 1.0
