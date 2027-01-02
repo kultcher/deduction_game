@@ -14,7 +14,7 @@
 - **Filling in.** If the vote is still short when the count reaches them, they vote yes, to put somebody on the block.
 - **It never saves the nominee.** Nobody who might drop out raises a hand early. Now and then somebody with a hand up thinks again as the count reaches them. If that leaves the nominee short, whoever dropped out puts their hand back up (Codex on #1810).
 - **Who never does it:** the nominator, and anyone once nobody is left who could nominate the person they'd rather hang. Evil goes by its good self's suspicions, but never to save a hand for one of its own, or while one of its own is on the block. The tutorial's votes stay scripted.
-- **They say why,** in the three lines Michael approved on Dec 23, before anyone else explains a vote. They name the person they'd rather hang only if they've accused them before the town already.
+- **They say why,** in the three lines Michael approved on Dec 23, before anyone else explains a vote. They name the person they'd rather hang only if they've accused them before the town already, and the town weighs that as an accusation.
 - **No thanks for it.** The nominee, and the others who voted no, don't trust them more for it.
 - **The reveal** doesn't count a dropped hand as a vote the player changed. Working out what would have happened without the player, it lets those who dropped out make up the number.
 
@@ -55,7 +55,7 @@ The same 21 ten-person games with a bot leading the town: evil's voting fix (#18
 
 ## Tests
 
-- `test_tactical_votes` (new): 24 checks, about 15 seconds.
+- `test_tactical_votes` (new): 26 checks, about 15 seconds.
 - 28 suites on votes, meetings, the reveal and the tutorial pass.
 
 ## Not measured

@@ -110,7 +110,19 @@ func _alone(at: Dictionary) -> void:
 	w.public_log = w.public_log.filter(func(e): return str(e.by) != v.id)
 	check(not w.by_id[other].name in said.call() and said.call() != "", "they say there's another, without naming them (%s)" % said.call())
 	w.public_event("accusation", [other], v.id)
-	check(w.by_id[other].name in said.call(), "and name them once they've accused them before the town (%s)" % said.call())
+	# An accusation from the day before, set by hand: the town has since heard them accuse somebody else.
+	w.public_log.back()["day"] = w.day - 1
+	w.stances[v.id] = {"target": nom, "day": w.day, "hint": false}
+	var hears = w.living_good().filter(func(x): return not x.id in [v.id, nom, other])[0]
+	Mind.refresh_consensus(w, hears, other)
+	var before: float = hears.consensus_pressure.get(other, 0.0)
+	var named: String = said.call()
+	check(w.by_id[other].name in named, "and name them once they've accused them before the town (%s)" % named)
+	check(str(w.stances[v.id].target) == other and hears.consensus_pressure.get(other, 0.0) > before, "the town weighs it as an accusation")
+	var logged := func() -> int: return w.public_log.filter(func(e): return str(e.kind) == "accusation" and str(e.by) == v.id and other in e.subjects).size()
+	var once: int = logged.call()
+	said.call()
+	check(once == 2 and logged.call() == once, "once a meeting")
 	# Evil, by its good self's suspicion.
 	var evils: Array = w.evil_team().filter(func(m): return m.alive and not m.id in [nom, by])
 	if evils.size() >= 2:

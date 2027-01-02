@@ -83,6 +83,13 @@ static func put_back(yes: Array, no: Array, dropped: Dictionary, player: int) ->
 static func has_accused(w, v, suspect: String) -> bool:
 	return w.public_log.any(func(e): return str(e.get("kind", "")) == "accusation" and str(e.get("by", "")) == v.id and suspect in e.get("subjects", []))
 
+## Naming them is an accusation the town hears and weighs like any other (note, section 11; Codex on #1810).
+static func _accuses(w, v, suspect: String) -> void:
+	w.public_event("accusation", [suspect], v.id)
+	w.meeting.get_or_add("accusations", []).append({"by": v.id, "target": suspect})
+	load("res://sim/mind_support.gd")._stance_against(w, v, w.by_id[suspect])
+	Evil.note_said(w, v, suspect, "against")
+
 ## What the tactical voters say, in the lines Michael approved (Dec 23), within the bubbles' limit (`room`): whoever dropped out first, since they may have told the
 ## Demonologist they'd vote to hang; then one who voted yes only to put somebody on the block. Naming the suspect is an accusation the town hears, so only someone who
 ## has already accused them in public does.
@@ -99,7 +106,7 @@ static func lines(w, res: Dictionary, room: int) -> Array:
 		if has_accused(w, v, suspect):
 			out.append(_mind().say_voiced(v, "vote_drop_named", "That's enough for %s without me. I'm saving my hand for %s." % [nominee, w.by_id[suspect].name], {"nominee": nominee, "suspect": w.by_id[suspect].name}))
 			if not load("res://sim/mind_meeting.gd").already_accused(w, v, suspect):
-				w.public_event("accusation", [suspect], v.id)
+				_accuses(w, v, suspect)
 		else:
 			out.append(_mind().say_voiced(v, "vote_drop", "There are votes enough already. There's another I'd sooner see up there.", {}))
 	if out.size() < room and str(res.outcome) == "on_block":
