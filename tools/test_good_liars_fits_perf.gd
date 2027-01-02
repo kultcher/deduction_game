@@ -17,6 +17,10 @@
 ##  10. Real deal played to Day 2 with good_lies = true, SafetyLie.with_readings = true,
 ##      Connections.cache_verify = true (wrong == 0), and exact belief parity opt vs slow
 ##
+## Cases 1 to 8 hand the judge claims and readings built by hand, put on people from a real deal without regard to their true gifts. No townsperson
+## makes them, so FixtureSeeds.inject_claim doesn't apply (Codex on #1817). Each needs an exact pairing that a real deal would seldom give, and the
+## test compares two ways of doing the same sum, not what the town should believe. Case 10 plays a real game, with nothing injected.
+##
 ##   godot --headless --path . --script res://tools/test_good_liars_fits_perf.gd
 extends SceneTree
 
@@ -190,7 +194,8 @@ func _run() -> void:
 			s.minions.append("revenant")
 		s.secrets_in_play = 1
 		return s
-	var f: Dictionary = Seeds.search(2, func(g):
+	# At the first meeting, as the cases bring their own claims: the town's are left out (_base_view).
+	var f: Dictionary = Seeds.search(1, func(g):
 		var m = g.w.living_with_role("martyr")
 		if m == null or m.is_evil() or not g._workshop_plans.get(m.id + ":good", {}).has("prepared"):
 			return {}
