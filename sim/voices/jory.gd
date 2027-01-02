@@ -157,7 +157,7 @@ const LINES = {
 	"tell_bond_third_rival": "Yeah, {a} and {b} butt heads constantly.",
 	"tell_bond_self_close": "{other} and I get along great!",
 	"tell_bond_self_rival": "Yeah, {other} and I clash pretty bad.",
-	"meeting_accuse_vibes": "Okay, maybe it's just a hunch, but something's really off with {target}!",
+	"meeting_accuse_vibes": "Okay, maybe it's just a hunch, guys, something feels super off with {target}!",
 	"meeting_accuse_reason": "Look, I gotta say it—I don't trust {target}! {reason}.",
 	"nomination_no_reasons": "I can't prove it yet, everyone, I just really don't trust {target}!",
 	"nomination_recap": "Think back to what we already know: {recap}.",
@@ -466,6 +466,8 @@ const LINES = {
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}? Oh, but they said they're the {role}! So they'd be out anyway. Seems to fit!",
 	"question_seen_fits_all": "Busy night! But they each said they've got a night gift, so... seems to fit!",
+	"question_seen_none_fits": "Nobody at all? Well, that fits what they said!",
+	"question_seen_none_clash": "Nobody? But {subject} said they're the {role}! They should've been out!",
 	"question_seen_clash": "Wait, {subject}? They said they're the {role}! Since when does the {role} go out at night?",
 	"question_seen_unclaimed": "{subject}? Huh! No idea what to make of that yet. Have they said what they are?",
 	"question_reply_named_me": "Me? No. No! Wrong one.",

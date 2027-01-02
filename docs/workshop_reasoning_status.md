@@ -916,6 +916,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2027-01-02 (shown a Lookout that saw nobody go out; Michael, Jan 1):** They only said they'd bear it in mind. → If somebody living on that block publicly claims a gift that goes out every night, they say that person should
+  have been out; if everything claimed there fits, they say so (`NpcQuestions._none_seen_reply`). With no gift claimed there, the answer is as before. Wording only: what the card does to beliefs hasn't changed. Golden
+  doesn't move. `test_present_card`.
 - **2027-01-01 (shown a Lookout where everyone seen claims a night gift; Michael, Jan 1):** The answer named only one of them. → With two or more seen, and a claimed gift that explains every one, one line answers for
   the lot (`NpcQuestions.seen_reply`, `question_seen_fits_all`). Wording only: what the card does to beliefs hasn't changed. Golden doesn't move. `test_present_card`.
 - **2027-01-01 (shown a Lookout on its own; Michael, Jan 1; playtest 54238):** The answer was a line about "your case", though you'd made none. → They say whether someone you saw out fits the gift
