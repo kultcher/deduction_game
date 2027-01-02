@@ -410,6 +410,10 @@ func _check_brakes(w, sg: String, df: String, other_good: String, mate_id: Strin
 	_accuse(w, {sg: hi, df: lo})
 	check(EvilFrames.braked(w, sg) and EvilFrames.push_target(w) == df and EvilFrames.frame_for(w, "archivist") == df and EvilFrames.plant_target(w) == df, "the Minion frame suspected plenty: evil's next lies and accusations go to the Demon frame")
 	check(EvilFrames.push_target(w, true) == sg and EvilFrames.frame_for(w, "archivist", true) == sg and EvilFrames.is_frame(w, sg), "unbraked for the Storyteller's rules, and still a frame evil votes to hang")
+	# By hand: nobody has spoken up for the Minion frame, and no reading has cleared them, so the town could still believe it (EvilFrames.believable; Michael, Jan 1).
+	w.spoken_for.erase(sg)
+	w.relayed_readings.clear()
+	w.public_log = w.public_log.filter(func(ev): return not (str(ev.kind) == "clear" and sg in ev.subjects))
 	_accuse(w, {sg: lo, df: hi})
 	check(EvilFrames.plant_target(w) == sg and EvilFrames.frame_for(w, "seer_yes") == sg and EvilFrames.push_target(w) == sg, "the Demon frame suspected plenty: the plant and a Seer 'yes' go to the Minion frame")
 	_accuse(w, {sg: hi, df: hi})
