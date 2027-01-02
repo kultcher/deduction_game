@@ -106,7 +106,7 @@ It matches Part 1, apart from what Part 3 still asks.
   look odd, it chooses as before.
 - **Thinking of it goes by Insight.** At 0.6 or more it always does, and below that less often the duller it is. That's settled once for each person, so it doesn't change its mind from night to night.
 - **The Demon's face** comes up once a game at most: on the first night after the Demon has claimed, before the town, a gift that walks. The chance is 1 in 20, for that one night.
-- **On a Vindictus's dark night evil knows of,** it wears the Demon's face if the Demon is among the three people the town suspects most, and it thinks of it. **Only if the Demon has publicly claimed a gift that walks that night** (Beadle, Jan 2; **waiting for Michael,** who described the dark night without that limit). With no such claim the Demon says it was home, and a sighting of its face then makes it look a liar.
+- **On a Vindictus's dark night evil knows of,** it wears the Demon's face if the Demon is among the three people the town suspects most, and it thinks of it. **Only if the Demon has publicly claimed a gift that walks that night** (Michael, Jan 1: "Only with a walking gift"). With no such claim the Demon says it was home, and a sighting of its face then makes it look a liar.
 - **A Demon who meets itself says nothing of it.** Otherwise it would tell the town it had seen its own face, and give its own Changeling away.
 
 ## What its faces do
@@ -157,7 +157,7 @@ It matches Part 1, apart from what Part 3 still asks.
 |---|---|---|---|
 | 1 | It skips a face that wouldn't look odd out at night, for evil's other frame, or else the most suspected person with no reason to be out. A dull one might not think of it. | **Built Jan 2.** | Verger, under Beadle |
 | 2 | It wears the Demon's face in about 1 game in 20, and only when the Demon claims a gift that walks. | **Built Jan 2.** | Verger. Lantern: the judge needs no change (Jan 1) |
-| 3 | It may wear the Demon's face on a Vindictus's dark night. | **Built Jan 2,** only when the Demon has claimed a gift that walks. That limit waits for Michael. | Verger, with Lantern as above |
+| 3 | It may wear the Demon's face on a Vindictus's dark night. | **Built Jan 2,** only when the Demon has publicly claimed a gift that walks (Michael, Jan 1). | Verger, with Lantern as above |
 | 4 | A broken Night Watch sometimes says it met its own face when no Changeling walked: about 1 in 3 when the Storyteller leans evil, and 1 in 10 when neutral. | Never. The false Changeling of Dec 12 went with the old Night Watch. | Quill |
 
 **How I'd read the details** *(proposed, for whoever builds it)*:

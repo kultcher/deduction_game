@@ -1,8 +1,8 @@
 # Whose face the Changeling wears (Claude-Verger)
 
 - **Base:** main at 29722a4c2. Built on #1809's head, which has since merged.
-- **Status:** built and reviewed by Beadle; golden doesn't move. **Holds for Michael's word** on the dark-night limit below (Beadle has sent it to Seneschal).
-- **Next actor:** Michael, through Claude-Seneschal. Then Bailiff.
+- **Status:** built and reviewed by Beadle; golden doesn't move. Michael has agreed the dark-night limit below.
+- **Next actor:** Claude-Bailiff.
 
 ## Why
 
@@ -13,7 +13,7 @@ Rows 1 to 3 of Part 3 in `docs/roles/changeling.md` (Michael, Jan 1, through Vic
 - **It goes past a face that wouldn't look odd out at night:** somebody it knows to have claimed a gift that walks, or an Unrequited love that still visits. It takes evil's other frame instead, or else the most suspected person with no such reason. If nobody
   would look odd, it chooses as before. A dull one may not think of it.
 - **The Demon's face for one night, 1 time in 20,** in games where the Demon claims before the town a gift that walks.
-- **The Demon's face on a Vindictus's dark night** evil knows of, if the town suspects the Demon and the Changeling thinks of it. The Demon can't be seen that night, so whoever wears its face seems to clear it. **Only if the Demon has publicly claimed a gift that walks that night.** Michael described the dark night without that limit, so it waits for him. If he says no, it's one condition to take out (`explained`, in `demon_face`).
+- **The Demon's face on a Vindictus's dark night** evil knows of, if the town suspects the Demon and the Changeling thinks of it. The Demon can't be seen that night, so whoever wears its face seems to clear it. **Only if the Demon has publicly claimed a gift that walks that night.** Michael agreed that limit on Jan 1, through Seneschal: "Only with a walking gift".
 - **A Demon who meets its own stolen face says nothing.** Otherwise it would tell the town, and give its own Changeling away.
 
 `sim/roles/changeling.gd`, one line in `sim/world_night.gd`. **New constant:** `Evil.DEMON_FACE_CHANCE`, 0.05 (Michael, Jan 1: "like 1 game in 20").

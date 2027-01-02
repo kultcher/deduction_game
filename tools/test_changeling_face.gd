@@ -117,7 +117,7 @@ func _run() -> void:
 		n.suspicion[demon.id] = 0.5
 	demon.claim_public = false
 	demon.claimed_role = ""
-	check(gift.pick_face(w, cl).face == a.id, "the town suspecting the Demon, which has claimed nothing: as ever (Beadle on #1813)")
+	check(gift.pick_face(w, cl).face == a.id, "the town suspecting the Demon, which has claimed nothing: as ever (Michael, Jan 1)")
 	Seeds.inject_claim(demon, "lamplighter", false)
 	check(gift.pick_face(w, cl).face == a.id, "...or has named a gift that walks in private only")
 	_claim(w, demon, "clerk")

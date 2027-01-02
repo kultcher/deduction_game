@@ -76,7 +76,7 @@ static func thinks_of(w, n, about: String) -> bool:
 ## The Demon's face, rarely (Michael, Jan 1), or {}:
 ##   - once a game at most, on the first night after the Demon has claimed a gift that walks, so that being seen out has its excuse;
 ##   - on a Vindictus's dark night evil knows of (Evil.knows_dark), when the town suspects the Demon: it can't be seen that night, so whoever was
-##     seen can't be it. Only once it has publicly claimed a gift that walks that night (Beadle on #1813, Jan 2; waiting for Michael): with no
+##     seen can't be it. Only once it has publicly claimed a gift that walks that night (Michael, Jan 1: "Only with a walking gift"): with no
 ##     such claim it says it was home, and the sighting makes it look a liar.
 func demon_face(w, n) -> Dictionary:
 	var d = w.demon()
