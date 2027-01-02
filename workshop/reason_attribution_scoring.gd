@@ -169,7 +169,7 @@ static func _score_reading_entry_in_world_impl(w, src_id: String, entry: Diction
 		"kind": "report",
 		"source": src_id,
 		"role": role,
-		"night": nd if phase_name == "night" or role in ["martyr", "sexton"] else -1,
+		"night": nd if phase_name == "night" or C.gift_has(role, "evening_or_night") else -1,
 		"observed_at": {"day": nd, "phase": phase_name},
 		"data": data.duplicate(true),
 		"subject": "",

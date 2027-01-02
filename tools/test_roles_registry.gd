@@ -604,7 +604,7 @@ func _test_final_roles_hooks() -> void:
 
 func _test_pools_hints_and_seer_solo_bluff() -> void:
 	# The Gainsayer joined as a fifth (Michael, Dec 24; docs/roles/gainsayer.md).
-	_check(C.START_ROLES == ["archivist", "clerk", "surveyor", "rumormonger", "gainsayer"],
+	_check(C.START_ROLES == ["archivist", "clerk", "gainsayer", "rumormonger", "surveyor"],
 		"START_ROLES keeps the 5 Night-0 info roles")
 	_check("augur" in C.IDENTIFIER_ROLES and C.GOOD_ROLES.size() >= 18,
 		"IDENTIFIER_ROLES includes augur and GOOD_ROLES has 18 roles")

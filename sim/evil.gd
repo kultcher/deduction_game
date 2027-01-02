@@ -876,7 +876,7 @@ static func dead_invention(w, n, told: Callable = Callable()) -> Dictionary:
 			night = invention_night(dd, talked, role)
 			if known != "":
 				# Never one it knows was told: the latest night before that it hasn't heard of.
-				if not C.has_readings(role) or role in ["gravedigger", "coroner"] or w.standing_claims().any(func(pc): return str(pc.get("role", "")) == role):
+				if not C.has_readings(role) or C.gift_has(role, "reads_the_dead") or w.standing_claims().any(func(pc): return str(pc.get("role", "")) == role):
 					continue
 				# Nor in a gift one of its own claims or means to, which the dead's word would give the lie to (Bailiff on #1425).
 				if w.npcs.any(func(x): return x.is_evil() and role in [str(x.claimed_role), str(plan.get("bluffs", {}).get(x.id, ""))]):
@@ -947,7 +947,7 @@ static func fitting_dead_gifts(w, n) -> Array:
 			continue
 		# A reading about a hanging or a death (the Gravedigger's, the Coroner's) is made from the
 		# deaths known now, which may postdate the talk with the dead: left out (Codex on #1209).
-		if r in ["gravedigger", "coroner"]:
+		if C.gift_has(r, "reads_the_dead"):
 			continue
 		out.append(r)
 	return out

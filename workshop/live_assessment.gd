@@ -94,7 +94,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 			result.issues.append("Incomplete or invalid reading payload: " + e.id)
 			continue
 		cards.append({"id": e.id, "fact_id": e.fact_id, "kind": "report", "source": e.source, "role": role,
-			"data": data.duplicate(true), "night": e.observed_at.day if e.observed_at.phase == "night" or role in ["martyr", "sexton"] else -1,
+			"data": data.duplicate(true), "night": e.observed_at.day if e.observed_at.phase == "night" or C.gift_has(role, "evening_or_night") else -1,
 			"observed_at": e.observed_at, "reported_at": e.reported_at, "learned_at": e.learned_at,
 			"acquired_day": e.learned_at.day if e.learned_at != null else e.observed_at.day,
 			"provenance": e.provenance, "text": e.text})

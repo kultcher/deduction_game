@@ -72,7 +72,7 @@ static func _card(src_id: String, e: Dictionary, idx: int) -> Dictionary:
 		"kind": "report",
 		"source": src_id,
 		"role": role,
-		"night": nd if phase_name == "night" or role in ["martyr", "sexton"] else -1,
+		"night": nd if phase_name == "night" or C.gift_has(role, "evening_or_night") else -1,
 		"observed_at": {"day": nd, "phase": phase_name},
 		"data": e.get("data", {}).duplicate(true),
 		"subject": "",

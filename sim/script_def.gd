@@ -47,7 +47,7 @@ const SUGGESTED_TAGS = {
 ## the spare roles a script should carry beyond each minimum so the guarantee doesn't give
 ## the dealt roles away: with exactly two start-knowledge gifts on a script, a player knows
 ## both are in play. `spare` is the ideal; one spare is the floor before the editor warns.
-const DRAW_RULES = [
+static var DRAW_RULES: Array = [
 	{"id": "start", "name": "start-knowledge gifts", "roles": C.START_ROLES, "min": 2, "spare": 2},
 	{"id": "identifier", "name": "strong identifiers", "roles": C.IDENTIFIER_ROLES, "min": 1, "spare": 2},
 ]

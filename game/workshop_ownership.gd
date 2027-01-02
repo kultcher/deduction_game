@@ -556,7 +556,7 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 	elif card.is_empty():
 		card = {"id": "heard-reading:" + key, "fact_id": "heard-reading:" + key, "kind": "report", "source": teller_id, "role": role,
 			"data": data.duplicate(true), "subject": "", "subjects": Gifts.implicated(entry),
-			"night": day if phase == "night" or role in ["martyr", "sexton"] else -1,
+			"night": day if phase == "night" or Gifts.C.gift_has(role, "evening_or_night") else -1,
 			"observed_at": {"day": day, "phase": phase}, "reported_at": {"day": g.w.day, "phase": ["morning", "afternoon", "evening", "night"][clampi(int(g.w.phase), 0, 3)]}}
 		# A Warden's guard walks to its target's home block, as LiveAssessment gives its reports
 		# (Codex on #771): the movement model reads the guard route from it.
