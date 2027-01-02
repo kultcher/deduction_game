@@ -1720,6 +1720,8 @@ static func _public_accusation(w, n, lines: Array = [], facts: Array = []):
 		if MartyrDeclare.spares(w, n, ranked[0].id):
 			w.observe_decision(n, "accuse", false, {"gate": "Martyr: won't accuse someone it would die for"}, ranked[0].id)
 		ranked = ranked.filter(func(o): return not MartyrDeclare.spares(w, n, o.id))
+		if w.good_lies:
+			ranked = ranked.filter(func(o): return not load("res://sim/bait.gd").spares(w, n, o.id))
 		# Under the spell, not its beloved: it looks to its next suspect instead.
 		if not ranked.is_empty() and Burdens.shields_beloved(n, ranked[0].id):
 			w.observe_decision(n, "accuse", false, {"gate": "Unrequited: won't accuse its beloved while the spell holds"}, ranked[0].id)
@@ -2069,6 +2071,9 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 		# Nor a Martyr someone it would die for (Michael, Dec 10).
 		if MartyrDeclare.spares(w, n, t.id):
 			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "martyr_would_die_for"}, t.id, trace_id)
+			continue
+		if w.good_lies and load("res://sim/bait.gd").spares(w, n, t.id):
+			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "lets_rival_be"}, t.id, trace_id)
 			continue
 		var cooloff: float = nomination_cooloff(w, n.id, t.id)
 		var clear_adj: float = -own_clear_relief(n, t.id)

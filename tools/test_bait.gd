@@ -146,6 +146,9 @@ func _holder() -> void:
 	var s = f.w.living_with_role("seer")
 	Bait.tell(f.w, f.v, "seer", [], [])
 	check(MindMeeting._public_claim_decision(f.w, s) == "", "a calm, discreet holder lets a rival's claim stand")
+	s.suspicion[f.v.id] = 0.97   # set by hand: sure that it's a lie
+	check(Bait.spares(f.w, s, f.v.id) and MindMeeting._public_accusation(f.w, s) == null or f.w.stances.get(s.id, {}).get("target", "") != f.v.id, "and doesn't accuse them")
+	check(not s.claim_public, "so its gift stays its own")
 	f.w.public_log.append({"day": 1, "kind": "accusation", "subjects": [s.id], "by": f.v.id})
 	check(MindMeeting._public_claim_decision(f.w, s) == "seer", "until it's accused itself")
 	f.w.public_log.pop_back()

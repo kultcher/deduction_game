@@ -10,6 +10,8 @@ const Tuning = preload("res://sim/tuning.gd")
 static var on: bool = false
 ## What it claims to be: gifts that read night after night and can find the Demon.
 const GIFTS: Array = ["seer", "dowser", "augur"]
+## Tried, not decided: somebody else claiming the gift doesn't end the bait until the next meeting, so the Demon has two to choose from that night.
+static var stands_a_night: bool = false
 
 static func _lie(): return load("res://sim/safety_lie.gd")
 static func _back(): return load("res://sim/take_back.gd")
@@ -112,6 +114,11 @@ static func holds_back(w, n, rivals: Array) -> bool:
 		if n.dialogue_memory.lets_rival_be:
 			w.dlog.think(n.id, "counterclaim", "%s claimed my gift (the %s). I keep it to myself before the town: they may be lying for a reason." % [w._names(rivals), C.role_name(str(n.role))], {"rivals": rivals, "held": true})
 	return n.dialogue_memory.lets_rival_be
+
+## Whether `n`, keeping quiet, leaves `id` alone: accusing or nominating them would mean saying whose gift it is.
+static func spares(w, n, id: String) -> bool:
+	return on and w.good_lies and not n.claim_public and n.dialogue_memory.get("lets_rival_be", false) and not _lie().pressed(w, n) and w.living().size() > 4 \
+		and id in load("res://sim/mind_meeting.gd").rival_claimants(w, n, str(n.role))
 
 # ---------------------------------------------------------------- the Demon
 

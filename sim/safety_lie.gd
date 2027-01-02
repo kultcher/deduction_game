@@ -213,7 +213,7 @@ static func comes_clean(w, n) -> Dictionary:
 	if not over.is_empty():
 		return over
 	var rivals: Array = _rivals(w, n, role)
-	if not rivals.is_empty():  # its lie is hurting someone who may be honest (section 3: nearly always)
+	if not rivals.is_empty() and not (_bait().stands_a_night and _bait().baiting(n) and int(n.dialogue_memory.safety_lie.day) == w.day):  # its lie is hurting someone who may be honest (section 3: nearly always)
 		return {"cause": "real_holder", "why": "%s claims the %s too" % [w._names(rivals), C.role_name(role)]}
 	for nd in _back().seen_out(w, n):
 		if not _back().would_cover(w, n, role, nd):
