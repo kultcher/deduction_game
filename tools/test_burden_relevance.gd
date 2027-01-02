@@ -8,6 +8,7 @@
 ## Real deals, found by who holds what. Burden claims are made by the game's own claim; where the town's record is written by hand, a comment says so.
 extends SceneTree
 
+const Gifts = preload("res://sim/gifts.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const Relevance = preload("res://sim/burden_relevance.gd")
@@ -172,6 +173,22 @@ func _delusional() -> void:
 	w.public_event("clear", [others[0].id], others[1].id, {"minion_only": true})
 	check("disputes" in _why(f), "delusional: and no Minion by another is")
 	w.relayed_readings.clear()
+	# A Medium's word of a dead person's reading is theirs too, whether it accuses or clears (Codex on #1795). Put on record as the meeting does it.
+	var medium_says: Callable = func(teller: String, dead: String, yes: bool) -> void:
+		var e: Dictionary = {"role": "medium", "day": 1, "shared": true, "fake": false, "data": {"dead": dead, "item": {"type": "reading",
+			"entry": {"role": "seer", "day": 0, "data": {"pair": [others[0].id, others[3].id], "yes": yes}}}}}
+		w.by_id[teller].info_log.append(e)
+		w.public_event("reading", Gifts.implicated(e), teller, {"reading": Gifts.identity(teller, e)})
+		w.public_event("clear", Gifts.clears(e), teller)
+	for yes in [true, false]:
+		var what: String = "accusing" if yes else "clearing"
+		for theirs in [false, true]:   # whether the dead reader is one of the two, or the Medium is
+			w.public_log = w.public_log.filter(func(ev): return not str(ev.kind) in ["reading", "clear"])
+			var teller = others[2] if theirs else w.by_id[pair[0]]
+			medium_says.call(teller.id, pair[0] if theirs else others[2].id, yes)
+			w.public_event("clear" if yes else "reading", [others[0].id], others[1].id)
+			check(("disputes" in _why(f)) == theirs, "delusional: a disputed %s reading a Medium gave them is %s (%s)" % [what, "the dead one's of the two" if theirs else "not the Medium's own", _why(f)])
+			teller.info_log.pop_back()
 
 ## A sound Gainsayer with its burden kept back, on day 1.
 func _gainsayer_town(npcs: int = 10) -> Dictionary:
