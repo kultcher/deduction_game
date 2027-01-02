@@ -1529,6 +1529,9 @@ class Evil:
 	## it gives framed people a way to explain away sightings (Michael, Dec 28). When it may, it's one choice among the Minions that fit.
 	## Rate approved by Michael, Dec 28.
 	const FALSE_CHANGELING_CHANCE = 0.2
+	## How often a Changeling wears the Demon's face for one night, in a game where the Demon claims a gift that walks: "like 1 game in 20"
+	## (Michael, Jan 1). Changeling.demon_face.
+	const DEMON_FACE_CHANCE = 0.05
 	## How often a bluffed Monitor may name a Minion that stays home, such as the Revenant, and only where a Confessor could have called one
 	## out: "a very small chance" (Michael, Dec 28, rate approved the same day).
 	const FALSE_HOMEBODY_CHANCE = 0.05
@@ -2071,6 +2074,16 @@ class Workshop:
 	## them nothing new (TakeBack.already_held; Michael, Dec 29: "Use 15%"). It's the chance their judgement gives, not NPC.suspicion, which votes go by and which
 	## runs far lower: 86% of pairs are at 15% or less on that on day 1, evil ones among them, against 4% on this.
 	const HOLDS_GOOD_BELOW = 0.15
+	## Only with "Good townsfolk may lie" on: how much likelier evil is than someone good to have falsely claimed the Martyr, Sexton or Veteran.
+	## Michael, Jan 1: "Yes". The real Martyr, hearing someone else claim the Martyr, goes from 44% to about 75%, not over 99%.
+	const GOOD_LIAR_ODDS = 4.0
+	## The same for a gift with a reading that good people hide behind (SafetyLie.WITH_READING), which evil claims far more often: 43 times to good
+	## people's 7 in 100 games with nobody playing. About 88% in place of 75%. Michael approved it for the Clerk, Rumormonger and Surveyor (Jan 1).
+	## For the Magistrate and the Psychologist, as they join that list, this and the doubt below are provisional until counted (Seneschal, Jan 1).
+	const GOOD_LIAR_READING_ODDS = 10.0
+	## The chance that a good person who tells one of those gifts' readings made it up. About 5 in 100 of good people's claims of them were lies in the
+	## same games, and fewer of the readings they told (Michael, Jan 1).
+	const GOOD_LIAR_READING_DOUBT = 0.05
 
 	## Consequence & Jury conclusion weights and stance thresholds
 	const CONCLUSION_COEFFS = {
