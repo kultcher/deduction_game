@@ -100,7 +100,8 @@ CI on a PR picks a lane from the files it changes (Michael, Dec 1; details in `.
 In test-running lanes, the suites the PR adds or changes run too. The fast list
 (`tools/ci_fast_suites.txt`) holds suites of about 15 s or less. The slow list
 (`tools/ci_slow_suites.txt`) is kept to about 15 minutes. Shards are balanced by the times in
-`tools/ci_suite_times.txt`. Main and the nightly run run everything, and a red nightly is fixed
+`tools/ci_suite_times.txt`, and each plays three suites at once (`--jobs 3`). Main runs both lists and golden after
+a merge; the nightly run, and a run started by hand (a "complete run"), do everything (Michael, Jan 1). A red nightly is fixed
 the next day. Run a suite by itself with
 `$GODOT --headless --path . --script res://tools/<suite>.gd`. Some suites print failures and
 still exit 0, so use the runner, which checks the text.
@@ -181,8 +182,8 @@ resolves `--godot` against the working directory, so a bare `godot` fails every 
 
   New suites are `tools/test_*.gd`; add any that runs in
   under about 15 seconds to `tools/ci_fast_suites.txt`, at its alphabetical place (the list
-  is kept sorted so that PRs don't all conflict on its last line). A slower suite runs on main
-  and the nightly run only, unless it has caught PR breaks in what NPCs do or believe. Then it
+  is kept sorted so that PRs don't all conflict on its last line). A slower suite runs in the
+  nightly and complete runs only, unless it has caught PR breaks in what NPCs do or believe. Then it
   can go on `tools/ci_slow_suites.txt`, which stays at about 15 minutes in all (Michael,
   Dec 1). A PR always runs the suites it changes.
 - **Comment the decision behind a fix (Michael, Dec 9):** when a fix or deliberate behaviour

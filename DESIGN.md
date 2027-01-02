@@ -512,7 +512,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Registrar | Starts knowing three roles on the script (at most one Minion, never the Demon), at least one of them in play. Each night from night 1, checks one person and learns whether they hold one of those roles. Marked may register as yes if a Minion is listed. A listed Scion still returns yes after rising. See [role notes](docs/roles/registrar.md). |
 | Rumormonger | Starts knowing that one of two people carries a particular Burden. See [role notes](docs/roles/rumormonger.md). |
 | Seer | Each night picks two people and learns if either is the Demon. One good soul falsely registers as the Demon (the Red Herring), and a Marked soul may. See [role notes](docs/roles/seer.md). |
-| Sexton | Once per case, from night 1, may toll the church bell at the start of night and walk through every block. For that night and the next day the bell suppresses Minion abilities, including poison, a Changeling's disguise, a Maniac's hunt, and the Revenant's and Scion's abilities. The toll is not public. A poisoned Sexton walks and tolls for nothing. See [role notes](docs/roles/sexton.md). |
+| Sexton | Once per case, from night 1, may toll the church bell at the start of night and walk through every block. For that night and the next day the bell suppresses Minion abilities, including poison, a Changeling's disguise, a Maniac's hunt, and the Revenant's and Scion's abilities. The toll is not public. The day after, with a Scion or Revenant possible and a hanging likely, it may confide in one person it trusts, or in you; evil faking it does the same (Michael, Dec 31). A poisoned Sexton walks and tolls for nothing. See [role notes](docs/roles/sexton.md). |
 | Surveyor | Starts knowing whether all the residents of one random block (not their own, with at least two residents) share the same alignment. A Marked resident can register as evil, at the Storyteller's rate (80% leaning evil, 50% leaning good). See [role notes](docs/roles/surveyor.md). |
 | Veteran | The first attack fails; they learn the block the attacker came from, its home (Michael, Dec 8). A second attack kills. See [role notes](docs/roles/veteran.md). |
 | Warden | Each night from the first kill night (not night 0), guards one other person's door against the Demon. Stands at the door, so can be seen. After a quiet night may believe they made a save. See [role notes](docs/roles/warden.md). |
@@ -531,6 +531,11 @@ Warden bluff tells its made-up ones the same way (Michael, Dec 22). Whose: a tea
 suspects 1 time in 4, otherwise the good person the town has talked against least, and never one of
 evil's frames (Michael, Dec 31). Choosing a door, a real Warden leans to information gifts with
 readings still to come, told to the town or to it in private (Michael, Dec 31).
+
+**When its watch fails** and the person it guarded is killed, a Warden keeps quiet at first. From the day
+after next it may own up to one person it trusts, and before the town it does so once nominated or
+pressed hard (Michael, Dec 31). It knows they died, never why. An evil Warden bluff says the victim was
+its charge 1 time in 30, where the door fits (Michael, Jan 1).
 
 What a listener makes of a claimed save (Michael, Dec 22; it was a flat 70%) depends on what else
 could explain the quiet night:
@@ -645,7 +650,7 @@ Benched: **Hearthwitch** (learns how many living lane-neighbours are evil; kept 
 | Poisoner | Each night poisons one person: their gift fails or lies until the next night. Out at night. The Changeling and, on an experimental script, the Maniac can also be out at night. |
 | Changeling | Walks every block wearing an innocent's face. It prefers evil's Demon frame, then its Minion frame or another plausible suspect, and goes past anyone who wouldn't look odd out at night, if it's sharp enough to think of it. Rarely it wears the Demon's own face: for one night in about 1 game in 20 where the Demon claims a gift that walks, or on a Vindictus's dark night when the town suspects the Demon (Michael, Jan 1). Face-based sightings can implicate the innocent; Lookout and Monitor track the real walker. |
 | Maniac (the Brute until Dec 24, Michael; experimental: custom or opted-in Dynamic scripts; never on a script with the Scion) | From night 1, while alive and not stopped by the Sexton's bell, hunts and kills in place of the Demon, dropping two traces; the Demon stays home. Registers as a Minion, not the Demon. With the Breathstealer, immediate deaths and deaths after a day of silence distinguish the hunters once the Demon type is known; with the Vindictus, hanging the Maniac hands the hunt to the Demon on the very night the Demon itself is hidden from sight (#1660). With the Hexer, the Maniac walks to the victim's door rather than killing by hex; the Hexer resumes its place-based kills when the Maniac hangs or the bell stops it. Townsfolk weigh the possible hunters and Demon types without knowing which is in play (#1478, #1481, #1483, #1492). |
-| Revenant | Hides a totem at a location it visits, on any day that began with no totem in play. If hanged with a totem hidden (and not poisoned), a random good yes-voter turns evil; the town is warned. `search` at the totem's location burns it (it's caked with the Revenant's home material, a lead). Found before the hanging: no curse. Found after: the turned soul is good again. Teammates often vote to let a Revenant with a totem hang. A good soul that takes the nominee for the Revenant (a reading naming the Revenant among a group with them) weighs the curse against its case while no totem has been burned that day: only moderately sure, it votes no and says why; very sure, it still votes to hang. The fear lapses at four or fewer alive, or when it takes the nominee for the Demon. A good nominator weighs the same fear, says it would name them but fears they could be the Revenant, and names its next suspect only if they clear its bar (Michael, Dec 15; replaces the Dec 6 absolute veto). |
+| Revenant | Hides a totem at a location it visits, on any day that began with no totem in play. Once one is burned, it can't hide another that day (Michael, Jan 1). If hanged with a totem hidden (and not poisoned), a random good yes-voter turns evil; the town is warned. `search` at the totem's location burns it (it's caked with the Revenant's home material, a lead). Found before the hanging: no curse. Found after: the turned soul is good again. Teammates often vote to let a Revenant with a totem hang. A good soul that takes the nominee for the Revenant (a reading naming the Revenant among a group with them) weighs the curse against its case while no totem has been burned that day: only moderately sure, it votes no and says why; very sure, it still votes to hang. The fear lapses at four or fewer alive, or when it takes the nominee for the Demon. A good nominator weighs the same fear, says it would name them but fears they could be the Revenant, and names its next suspect only if they clear its bar (Michael, Dec 15; replaces the Dec 6 absolute veto). |
 | Scion | If the demon is executed while five or more are alive, the Scion becomes the demon (no double kill). |
 
 - Evil NPCs know each other and receive bluffs (good roles on the script but not in play,
@@ -1185,8 +1190,10 @@ player's case; it doesn't search for theories.**
     for Moderate, all of it for Strong and above. A player's presentation carries the badge
     the player saw; an NPC's nomination is graded on all of the nominator's cited cards, including evidence not yet on the player's board, where available to the grader. Those cards are not granted to the player (#1768). A citation with no
     graded case behind it (a meeting accusation, a relay) gets no lift and only refreshes
-    attention. The lift halves each day as the case fades. **Decided, not built** (Michael, Jan 1): the badge will strengthen only what tells against
-    the accused, and leave suspicion of everyone else as it was. It replaces the Dec 24 ruling that the badge lifts all of a night's evidence.
+    attention. The lift halves each day as the case fades. For the person the
+    case accuses, it strengthens only what tells against them (Michael, Jan 1); everyone else gets all of a night's evidence lifted, as he ruled on Dec 24.
+  - **Overlapping clues** (Michael, Jan 1: "Sure, let's fix the overlap"; #1795): a case's own overlapping clues never count against
+    the person it accuses, unless the case brings a listener something new that clears them.
   - **The declaration** decides how movement is read: before one, each night alone;
     Walker, all nights as one movement connection; Hexer, each night alone plus the
     Hexer's day connection. On a known Hexer script with a possible Maniac, the nights
@@ -1812,8 +1819,8 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   - **What evil hears in private counts just as it would in public** (Michael, Dec 23; `Evil.known_role`), for the kill and
     the Poisoner's choice. A gift told to evil, or a reading in it, weighs as if claimed before the town. The Demon
     counts a suspicion of evil as it would a public accusation; the Poisoner ignores it, as it does in public. A hint or
-    a vague unease gives nothing. Evil counts what the team has pooled, not only what this one heard. *Planned (Michael,
-    Dec 24):* where a private claim and a public one differ, evil goes by the private one. Today the public one wins.
+    a vague unease gives nothing. Evil counts what the team has pooled, not only what this one heard. Where a good person's
+    private claim and a false public one differ, evil goes by the private one (Michael, Dec 24; only with "Good townsfolk may lie" on).
   - **An Augur it can work out is its first target** (Michael, Dec 23; `Evil.augur_target`): when a Hot on the Demon leaves
     only one person who could be the Augur. Its suspects take in everyone it shared a building with that day, the evening
     included.

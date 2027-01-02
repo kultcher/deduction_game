@@ -137,7 +137,6 @@ const LINES = {
 	"gallows_confirm_role": "You already had my role: I'm the {role}. Don't waste tomorrow's vote too.",
 	"gallows_parting_suspect": "Stay focused after I'm gone and check {suspect}.",
 	"trace_fit_locations": "Plenty of people move through {places} every week. {item} doesn't tie me to a killing.",
-	"trace_fit_connection": "Living near {victim} or knowing them proves nothing.",
 	"trace_not_me": "Doesn't match my work or my route.",
 	"trace_point_haunt": "Check {target} if you're working {loc}. They spend off-hours there.",
 	"trace_point_work": "{target} works at {loc}. Check them.",
@@ -333,6 +332,8 @@ const LINES = {
 	"defence_red_herring": "{source} naming me again is the Seer's known flaw: one townsperson always reads wrongly. That townsperson is me, the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I cover one door per night on watch: {doors}.",
 	"warden_saves_claim": "Zero kills on the nights I held {saves}'s door. That points straight to the Demon hitting my guard and bouncing off.",
+	"warden_loss_town": "I left something out. I guarded {lost}. They were killed anyway. I don't know why it failed.",
+	"sexton_confide_bell": "I rang the church bell last night. If it held, the Minions' gifts are stopped until nightfall. If we hang someone, it should be today.",
 	"meeting_relay_reading": "Relayed word from the {role}, keeping the source protected: {reading}.",
 	"gossip_reading_anon": "Heard a {role}'s reading: {reading}.",
 	"gossip_sighting_anon": "Heard {who} was out on {block} {when}.",
@@ -467,6 +468,8 @@ const LINES = {
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject} claims to be the {role}. The {role} goes out at night. Seems to match.",
 	"question_seen_fits_all": "Each of them claims a gift that goes out at night. Seems to match.",
+	"question_seen_none_fits": "Nobody went out. That matches what they've claimed.",
+	"question_seen_none_clash": "Nobody went out? {subject} claims to be the {role}. They should have.",
 	"question_seen_clash": "{subject} claims to be the {role}. The {role} doesn't go out at night. Doesn't match.",
 	"question_seen_unclaimed": "{subject}. No claim yet, so I'm not sure what to make of it.",
 	"question_reply_named_me": "Me? You're wrong. Check again.",

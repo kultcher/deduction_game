@@ -359,7 +359,10 @@ static func test_juror(g, value: Dictionary, hear_claims: bool = true) -> Dictio
 	# comparing each rival's heard odds-ratio shift against the target's (case #21798).
 	var c_type: String = str(value.get("conclusion", {}).get("type", ""))
 	if c_type in POINTS_ELSEWHERE_TYPES and str(result.get("category", "")) in POINTS_ELSEWHERE_BANDS:
-		if _heard_points_elsewhere(g.w, heard, str(value.get("conclusion", {}).get("target", ""))):
+		# By what the clues say, the accused included. A listener never lets a case speak for the one it accuses (Michael, Jan 1), which would
+		# hide that these clues fit somebody else better.
+		var said: Dictionary = listener_reading(g, value, "without_cards", {"unspared": true})
+		if _heard_points_elsewhere(g.w, said if said.ready else heard, str(value.get("conclusion", {}).get("target", ""))):
 			result["points_elsewhere"] = true
 	# A challenge is weighed as the listener weighs it (its grounds decide whether it's
 	# accepted), no longer assumed to hold; the readings it questions are still listed, for the

@@ -137,7 +137,6 @@ const LINES = {
 	"gallows_confirm_role": "I already told you the truth—I'm the {role}!",
 	"gallows_parting_suspect": "Please don't waste tomorrow too: look at {suspect}!",
 	"trace_fit_locations": "Wait, half the village goes through {places} every week! Finding {item} doesn't mean I killed anyone, I swear!",
-	"trace_fit_connection": "Just knowing {victim} or calling on their block doesn't make me a killer, does it?",
 	"trace_not_me": "Oh, thank goodness, that doesn't match my habits at all.",
 	"trace_point_haunt": "Not to point fingers, sorry, but if you're checking {loc}, {target} hangs around there in their free time a lot.",
 	"trace_point_work": "Um, {target} actually works at {loc}, if you're checking who fits that.",
@@ -334,6 +333,8 @@ const LINES = {
 	"defence_red_herring": "Wait, {source} keeps finding me because I'm the one innocent person the Seer always gets twisted. I'm the Red Herring!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Every night I pick one person's door to guard: {doors}.",
 	"warden_saves_claim": "Nobody died on the nights I guarded {saves}! I really think the Demon came for them and my watch stopped it!",
+	"warden_loss_town": "I should have said this before. I guarded {lost}, and they were killed anyway. I've gone over it again and again, and I don't know why.",
+	"sexton_confide_bell": "I, um, rang the church bell last night. If it held, the Minions' gifts are stopped until nightfall. I think. So if we have to hang someone... today would be the day.",
 	"meeting_relay_reading": "Um, listen, word reached me privately from the {role}: {reading}!",
 	"gossip_reading_anon": "I heard—secondhand, so take it carefully—what a {role} learned: {reading}.",
 	"gossip_sighting_anon": "I heard {who} was out on {block} {when}. I didn't see it myself.",
@@ -468,6 +469,8 @@ const LINES = {
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}? They did say they're the {role}, so... that fits, doesn't it? I think it fits.",
 	"question_seen_fits_all": "So everyone you saw had a reason to be out? By their own account, I mean. That... all fits, I think.",
+	"question_seen_none_fits": "Nobody went out? That... fits what they've told us, I think.",
+	"question_seen_none_clash": "Nobody? But {subject} said they're the {role}. Shouldn't they have been out?",
 	"question_seen_clash": "{subject}? But they said they're the {role}. Would the {role} be out at night? I don't think that fits.",
 	"question_seen_unclaimed": "{subject}? I don't know what to make of that yet. I'm sure I'll lie awake trying.",
 	"question_reply_named_me": "Me? I… I know how I must sound. But you can't mean that.",
