@@ -1,6 +1,6 @@
 # Evil minds what a Town Hall record rules out, and frames only people the town would believe (Claude-Beadle)
 
-**Base:** main. **Status:** built and tested; GOLDEN_STATUS **Next actor:** Bailiff (Codex's findings are Beadle's).
+**Base:** main. **Status:** built and tested; golden doesn't move, so it needs no slot. **Next actor:** Bailiff (Codex's findings are Beadle's).
 
 ## Why
 
@@ -63,7 +63,7 @@ Seven-person games, and the four changes one by one.
 
 ## Golden
 
-GOLDEN_RESULT
+Identical in all five games.
 
 ## Proposed for the backlog
 
