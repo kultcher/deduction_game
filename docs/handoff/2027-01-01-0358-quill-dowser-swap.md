@@ -15,6 +15,10 @@
 
 Two in `test_own_gift_doubt`, both new, with no fault found in the judge. The PR lists every check whose meaning changed.
 
+## Three suites that don't mention the Dowser
+
+`test_reading_lie`, `test_demon_lives` and `test_sighting_false_share` failed in CI because the towns they find changed. Nothing was wrong with the judge. Their setups now ask for the situation each tests; the PR says how.
+
 ## Golden
 
 `baseline_8425519` replaces `baseline_341fd17`. Four of the five towns move, all from the new gift; `docs/golden_baseline.md` says how each does. In the merge, a quiet Day 1 still hurries the Rumormonger (#1788), and the Dowser only on a "yes".

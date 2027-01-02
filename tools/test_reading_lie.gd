@@ -47,6 +47,12 @@ func _find() -> Dictionary:
 			var plan: Dictionary = g._workshop_plans.get(x.id + ":good", {})
 			if plan.is_empty() or not plan.get("ready", false):
 				continue
+			# A victim no Dowser it has heard, itself included, counted in a crowd with a Minion: that leaves some doubt whether they were one, so a reading
+			# that says so isn't all but disproved (seed 100000, where the listener's own "yes" had the victim in its crowd; #1771).
+			var mourned: Array = ys.filter(func(m): return not plan.prepared.view.cards.any(func(c):
+				return str(c.get("role", "")) == "dowser" and c.get("data", {}).get("yes", false) and m.id in c.get("data", {}).get("group", [])))
+			if mourned.is_empty():
+				continue
 			# No gift the listener has heard it claim or read: the reading claims no second one.
 			var claimed: Array = plan.prepared.view.cards.filter(func(c): return str(c.get("kind", "")) in ["claim", "report"]).map(func(c): return str(c.get("source", "")))
 			var cands: Array = w.npcs.filter(func(m): return m.alive and m != x and Mind.susp(x, m.id) < 0.35 and m.role != "archivist" and not m.id in claimed \
@@ -59,7 +65,7 @@ func _find() -> Dictionary:
 				continue
 			# A second teller with no gift claimed, for the control reading (a claimed gift would make
 			# an Archivist reading false on its own; Lantern on #1224).
-			var c2s: Array = w.npcs.filter(func(m): return m.alive and m != x and m != cands[0] and m.id != ys[0].id and str(m.claimed_role) == "" and not m.id in claimed)
+			var c2s: Array = w.npcs.filter(func(m): return m.alive and m != x and m != cands[0] and m.id != mourned[0].id and str(m.claimed_role) == "" and not m.id in claimed)
 			if c2s.is_empty():
 				continue
 			# The control suspect: the most suspected soul whom "it or the listener is the Minion" may
@@ -72,7 +78,7 @@ func _find() -> Dictionary:
 				var ctrl: Dictionary = {"day": 0, "phase": 3, "role": "archivist", "data": {"pair": [x.id, z.id], "role": minions[0].role}, "text": "test"}
 				var pf: Dictionary = LieGuilt.reading_false(w, x, c2s[0].id, ctrl)
 				if pf.is_empty() or float(pf.p_false) < Tuning.Social.LIE_PROVEN_MIN:
-					return {"x": x.id, "y": ys[0].id, "a": cands[0].id, "z": z.id, "c2": c2s[0].id, "role": minions[0].role}
+					return {"x": x.id, "y": mourned[0].id, "a": cands[0].id, "z": z.id, "c2": c2s[0].id, "role": minions[0].role}
 		return {})
 	return found
 
