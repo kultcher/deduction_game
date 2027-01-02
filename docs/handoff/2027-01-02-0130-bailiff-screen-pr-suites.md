@@ -16,3 +16,5 @@
 
 ## Also in this PR
 - **`CLAUDE.md`:** Michael's rule on bundling PRs when more than about five are waiting (Jan 1).
+- **`CLAUDE.md` and `docs/golden_baseline.md`:** Michael's gentler rule for speed changes (Jan 1, in Seneschal's chat: "Use the gentler rule"), in place of the Dec 20 one. The 1 in 10 and the 40 games are
+  starting guesses; say so if they prove impractical. It doesn't affect #1803, which was approved before it.
