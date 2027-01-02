@@ -28,7 +28,8 @@ Each night it sits at the hearth of someone murdered at night, and learns one th
 - **It can be a reading, a sighting, a door they guarded, or whom they distrusted.** When none is left, it can be their real gift or a Burden they never told the town, or that they were home on their last night, if they were. If nothing new
   is left at all, it learns that (Dec 29).
 - **The Storyteller picks whose hearth, and what it learns** (Dec 29): the most useful thing left to know. Leaning evil, it picks something true that misleads, such as a "yes" on the Red Herring.
-- **It never repeats what the dead person already told the town** (Dec 29), sightings included.
+- **It never repeats what the dead person already told the town** (Dec 29), sightings included, nor a reading somebody they'd told has passed on to the town since (Jan 2; playtest 11604).
+- **It says when a reading was from:** which night, or which part of which day (Jan 2; playtest 11604).
 - **Only people murdered at night.** The hanged have no hearth to visit.
 - **It's what the dead person believed,** so it carries their mistakes. A murdered Seer's "yes" can still point at the Red Herring, and a poisoned reading is still wrong.
 - **An evil person's hearth can lie.** Someone the Revenant turned, and then murdered, still speaks for evil.

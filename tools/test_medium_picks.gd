@@ -129,6 +129,45 @@ func _untold(w, med, a, b, c, evil, hears: Callable) -> void:
 	evil.claimed_role = ""
 
 
+## A reading the town heard after the death, from someone they'd told, isn't heard again as "what they never told us" (playtest 11604). Injected: the dead
+## one's watch, and what the town was told of it.
+func _heard_since(w, a, b, hears: Callable) -> void:
+	var rd = C.role_def("medium")
+	var watch := func(day: int, who: String) -> Dictionary: return {"role": "nightwatch", "day": day, "shared": false, "true": true, "text": "I watched.", "data": {"block": "square", "who": who, "out": false}}
+	var told := func(e: Dictionary) -> Dictionary: return {"by": w.living_good()[0].id, "src": a.id, "entry": e.duplicate(true)}
+	_kill(a, 2, [], [watch.call(0, b.id)])
+	a.claim_public = false
+	w.relayed_readings = [told.call(watch.call(0, b.id))]
+	var role_was: String = a.role
+	a.role = "nightwatch"
+	check(hears.call(a).type == "home", "a reading somebody passed on to the town isn't heard again, nor the gift that came with it")
+	_kill(a, 2, [], [watch.call(0, b.id), watch.call(1, b.id)])
+	check(hears.call(a).entry.day == 1, "one from another night is")
+	_kill(a, 2, [], [watch.call(0, b.id)])
+	w.relayed_readings = [told.call(watch.call(0, w.living_good()[1].id))]
+	check(w.living_good()[1].id != b.id and hears.call(a).type == "reading", "and the real one, where what the town heard was made up")
+	_kill(a, 2, [], [watch.call(0, b.id)])
+	w.relayed_readings = [told.call(watch.call(0, b.id)).merged({"src": b.id}, true)]
+	check(hears.call(a).type == "reading", "or was somebody else's")
+	w.relayed_readings = []
+	a.role = role_was
+
+	# It says when the dead one's reading was from, in the line and on the card (playtest 11604).
+	var nm: Callable = func(id): return w.by_id[id].name
+	var at := "communing with the dead at %s's hearth, I heard what they never told us: " % a.name
+	var says := func(e: Dictionary) -> Array:
+		var it: Dictionary = {"type": "reading", "entry": e, "lie": false}
+		return [rd.medium_text(w, a, it), rd.short_text({"dead": a.id, "item": it}, "", nm)]
+	var first: Array = says.call(watch.call(1, b.id))
+	check(first[0] == at + "on the first night, they watched the Square, and didn't see %s out" % b.name and "(Night Watch, night 1)" in first[1], "which night they watched: %s | %s" % first)
+	check(says.call(watch.call(0, b.id))[0] == at + "the night before you arrived, they watched the Square, and didn't see %s out" % b.name, "the one before the Demonologist came")
+	var crowd: Dictionary = {"role": "dowser", "day": 1, "phase": C.EVENING, "text": "on the Square I sensed a Minion among %s and %s" % [a.name, b.name], "data": {"group": [a.id, b.id], "yes": true, "block": "square"}}
+	var by_day: Array = says.call(crowd)
+	check(by_day[0].begins_with(at + "on the first day, in the evening, on the Square they sensed a Minion") and "(Dowser, day 1)" in by_day[1], "or which part of which day: %s" % by_day[0])
+	var aug: String = C.role_def("augur").reading_text({"level": "cold", "phase": C.MORNING, "loc": "mill"}, 1)
+	check(says.call({"role": "augur", "day": 1, "phase": C.EVENING, "text": aug, "data": {"level": "cold", "phase": C.MORNING, "loc": "mill"}})[0].count("first day") == 1, "and not twice, where the reading says so itself (%s)" % aug)
+
+
 ## The town suspects `ids` and nobody else (injected).
 func _suspect(w, ids: Array) -> void:
 	for m in w.living_good():
@@ -183,6 +222,8 @@ func _run() -> void:
 	_kill(a, 2, [_saw(evil, 1), _saw(c, 1)])
 	a.told_to[MindMeeting._town_sighting_key(a, a.beliefs[0])] = true
 	check(hears.call(a).who == c.id, "a sighting they'd told the town isn't heard again")
+
+	_heard_since(w, a, b, hears)
 
 	# Home only when it's true.
 	_kill(a, 2)
