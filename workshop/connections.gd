@@ -2765,16 +2765,17 @@ static func points(run: Dictionary, by_key: Dictionary, keys: Array, extra: Arra
 ##   involves an item new from this presenter counts.
 ## state: {"keys", "extra", "challenges": the core's growing set, "seen": {presenter:
 ## {"keys", "extra"}}} (case_state). Returns {"merged", "shared": how many of its items an
-## earlier case of the presenter's held, "terms": [[sign, keys, extra, challenges]],
+## earlier case of the presenter's held, "terms": [[sign, keys, extra, challenges]], with whom
+## the earlier case spared after them where it's that case's being taken off (spared_before),
 ## "next": the state once this case has counted}.
 static func case_step(state: Dictionary, cs: Dictionary) -> Dictionary:
-	var seen: Dictionary = state.seen.get(cs.presenter, {"keys": [], "extra": []})
+	var seen: Dictionary = state.seen.get(cs.presenter, {"keys": [], "extra": [], "cases": []})
 	var shared_keys: Array = cs.keys.filter(func(k): return reuse_rule and k in seen["keys"])
 	var shared_extra: Array = cs.extra.filter(func(id): return reuse_rule and id in seen["extra"])
 	var touches: bool = not state["keys"].is_empty() and cs.keys.any(func(k): return k in state["keys"])
 	var next: Dictionary = state.duplicate()
 	next["seen"] = state.seen.duplicate()
-	next.seen[cs.presenter] = {"keys": _union(seen["keys"], cs.keys), "extra": _union(seen["extra"], cs.extra)}
+	next.seen[cs.presenter] = {"keys": _union(seen["keys"], cs.keys), "extra": _union(seen["extra"], cs.extra), "cases": seen["cases"] + [cs]}
 	var terms: Array = []
 	if touches:
 		next["keys"] = _union(state["keys"], cs.keys)
@@ -2788,12 +2789,24 @@ static func case_step(state: Dictionary, cs: Dictionary) -> Dictionary:
 		var outside_keys: Array = shared_keys.filter(func(k): return k not in state["keys"])
 		var outside_extra: Array = shared_extra.filter(func(id): return id not in state["extra"])
 		if not (outside_keys.is_empty() and outside_extra.is_empty()):
-			terms.append([-1.0, outside_keys, outside_extra, cs.challenges, true])
+			terms.append([-1.0, outside_keys, outside_extra, cs.challenges, spared_before(seen["cases"], outside_keys, outside_extra)])
 	else:
 		terms.append([1.0, cs.keys, cs.extra, cs.challenges])
 		if not (shared_keys.is_empty() and shared_extra.is_empty()):
-			terms.append([-1.0, shared_keys, shared_extra, cs.challenges, true])
+			terms.append([-1.0, shared_keys, shared_extra, cs.challenges, spared_before(seen["cases"], shared_keys, shared_extra)])
 	return {"merged": touches, "shared": shared_keys.size() + shared_extra.size(), "terms": terms, "next": next}
+
+## Whom the earlier cases that put these shared items together accused, so that what they said of them never counted below nothing (cases()). By those
+## cases, not the one being told now, which may accuse somebody else (Codex on #1795). Where none held two of the items, by any that held one.
+static func spared_before(earlier: Array, keys: Array, extra: Array) -> Array:
+	var held := func(least: int) -> Array:
+		return earlier.filter(func(c): return c["keys"].filter(func(k): return k in keys).size() + c["extra"].filter(func(id): return id in extra).size() >= least)
+	var told: Array = held.call(2)
+	if told.is_empty():
+		told = held.call(1)
+	if told.is_empty():
+		return []
+	return told[0].get("accuses", []).filter(func(p): return told.all(func(c): return p in c.get("accuses", [])))
 
 static func case_state(core_keys: Array) -> Dictionary:
 	return {"keys": core_keys.duplicate(), "extra": [], "challenges": {}, "seen": {}}
@@ -2855,7 +2868,7 @@ static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Di
 			for p in run.others:
 				var says: float = float(joint.lean[p])
 				# What an earlier case of theirs said of somebody it accused never counted below nothing, so no less than that is taken off (below).
-				if spares and term.size() > 4 and p in cs.accuses:
+				if spares and term.size() > 4 and p in term[4]:
 					says = maxf(says, 0.0)
 				added[p] = float(added.get(p, 0.0)) + float(term[0]) * says
 		if impossible:

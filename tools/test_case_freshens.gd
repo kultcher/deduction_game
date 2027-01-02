@@ -172,6 +172,12 @@ func _together() -> void:
 	# Told twice, the second adds to the first, and still never counts against its target.
 	var twice: Dictionary = _case(f.i, id, f.cards, [id], 2)
 	check(float(twice.cases.lean.get(id, 0.0)) >= 0.0, "and told again, it's the same")
+	# What an earlier case took off somebody it didn't accuse did count, so a later case against them takes it back (Codex on #1795).
+	var told := func(accuses: Array, keys: Array) -> Dictionary: return {"presenter": "player", "keys": keys, "extra": [], "challenges": {}, "accuses": accuses}
+	var after := func(first: Array) -> Array:
+		var state: Dictionary = Connections.case_step(Connections.case_state([]), told.call(first, ["a", "b"])).next
+		return Connections.case_step(state, told.call(["ann"], ["a", "b", "c"])).terms[1][4]
+	check(after.call(["ann"]) == ["ann"] and not "ann" in after.call(["bob"]), "a second case counts the shared clues as the first one did, by whom the first accused")
 
 
 func _case(i: Dictionary, target: String, cards: Array, accuses: Array, times: int = 1) -> Dictionary:
