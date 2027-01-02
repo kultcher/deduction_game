@@ -190,7 +190,7 @@ func _test_registry_and_metadata() -> void:
 	_check(C.role_def("clerk").shape == "ROLE_IN_GROUP" and C.role_def("clerk").role_group_key == "pair" and C.role_def("clerk").role_target_pool == "good" and C.role_def("clerk").first_night, "Clerk RoleDef registered with ROLE_IN_GROUP shape and good pair metadata")
 	_check(C.role_def("archivist").shape == "ROLE_IN_GROUP" and C.role_def("archivist").role_group_key == "pair" and C.role_def("archivist").role_target_pool == "minion" and C.role_def("archivist").first_night, "Archivist RoleDef registered with ROLE_IN_GROUP shape and minion pair metadata")
 	_check(C.role_def("gravedigger").shape == "ROLE_IN_GROUP" and C.role_def("gravedigger").role_group_key == "executed" and C.role_def("gravedigger").role_target_pool == "any" and C.role_def("gravedigger").marked_registers and C.role_def("gravedigger").requires_execution, "Gravedigger RoleDef registered with ROLE_IN_GROUP shape and executed metadata")
-	_check(C.role_def("dowser").shape == "ROLE_AT_SITE" and C.role_def("dowser").site_mode == "group_count" and C.role_def("dowser").site_group_key == "group" and C.role_def("dowser").day and C.role_def("dowser").marked_registers, "Dowser RoleDef registered with ROLE_AT_SITE group_count metadata")
+	_check(C.role_def("dowser").shape == "ROLE_AT_SITE" and C.role_def("dowser").site_mode == "group_minion" and C.role_def("dowser").site_group_key == "group" and C.role_def("dowser").day and C.role_def("dowser").marked_registers, "Dowser RoleDef registered with ROLE_AT_SITE group_minion metadata")
 	_check(C.role_def("hearthwitch").shape == "ROLE_AT_SITE" and C.role_def("hearthwitch").site_mode == "group_count" and C.role_def("hearthwitch").site_group_key == "nbrs" and C.role_def("hearthwitch").marked_registers, "Hearthwitch RoleDef registered with ROLE_AT_SITE group_count metadata")
 	_check(C.role_def("medium").shape == "ROLE_AT_SITE" and C.role_def("medium").site_mode == "hearth_relay" and C.role_def("medium").night_walk, "Medium RoleDef registered with ROLE_AT_SITE hearth_relay metadata")
 	_check(C.role_def("surveyor").shape == "GROUP_COUNT" and C.role_def("surveyor").count_mode == "blocks" and C.role_def("surveyor").first_night and C.role_def("surveyor").marked_registers, "Surveyor RoleDef registered with GROUP_COUNT blocks metadata")
@@ -349,7 +349,7 @@ func _test_role_at_site_hooks() -> void:
 	_give(w, dowser, "dowser")
 	_give(w, medium, "medium")
 
-	# 1. Dowser ROLE_AT_SITE group_count reading (requires public locations, not at home)
+	# 1. Dowser ROLE_AT_SITE group_minion reading (requires public locations, not at home)
 	w.day = 1
 	dowser.loc = "home"
 	victim.loc = "home"
@@ -361,15 +361,15 @@ func _test_role_at_site_hooks() -> void:
 	var dw_r: Dictionary = C.role_def("dowser").generate_reading(w, dowser, {"day_phase": true}, Mind)
 	_check(dw_r.get("data", {}).get("group", []).size() >= 2 and dw_r.get("data", {}).get("block", "") == w.loc_block("tavern"), "Dowser generate_reading reads public crowd on block during day phase")
 	_check(C.role_def("dowser").generate_reading(w, dowser, {}, Mind).is_empty(), "Dowser generate_reading is a no-op during night _receive_info")
-	var dw_zero = {"role": "dowser", "day": 1, "data": {"group": [victim.id, other.id], "count": 0, "block": dowser.home_block}}
-	var dw_one = {"role": "dowser", "day": 1, "data": {"group": [victim.id, other.id], "count": 1, "block": dowser.home_block}}
-	_check(Gifts.implicated(dw_zero).is_empty() and Gifts.clears(dw_zero) == [victim.id, other.id], "Dowser count 0 clears group via ROLE_AT_SITE shape")
-	_check(Gifts.implicated(dw_one) == [victim.id, other.id] and Gifts.clears(dw_one).is_empty(), "Dowser count > 0 implicates group via ROLE_AT_SITE shape")
+	var dw_zero = {"role": "dowser", "day": 1, "data": {"group": [victim.id, other.id], "yes": false, "block": dowser.home_block}}
+	var dw_one = {"role": "dowser", "day": 1, "data": {"group": [victim.id, other.id], "yes": true, "block": dowser.home_block}}
+	_check(Gifts.implicated(dw_zero).is_empty() and Gifts.clears(dw_zero) == [victim.id, other.id], "Dowser \"no Minion\" clears the group via ROLE_AT_SITE shape")
+	_check(Gifts.implicated(dw_one) == [victim.id, other.id] and Gifts.clears(dw_one).is_empty(), "Dowser \"a Minion\" implicates the group via ROLE_AT_SITE shape")
 
 	var dw_card = GameBoard.add_card(g, {"kind": "info", "source": dowser.id, "role": "dowser", "day": 1, "phase": C.MORNING, "data": dw_zero["data"], "subject": [victim.id, other.id], "text": "on %s I sensed 0 evil" % C.block_name(dowser.home_block)})
 	var dw_snap = GamePresentation.workshop_snapshot(g, [dw_card], dowser.id)
 	var dw_prep = Assess.prepare(dw_snap)
-	_check(not Solver.solve(dw_prep.view, dw_prep.view.cards).worlds.is_empty(), "Workshop solver/assessment validates Dowser ROLE_AT_SITE group_count reading")
+	_check(not Solver.solve(dw_prep.view, dw_prep.view.cards).worlds.is_empty(), "Workshop solver/assessment validates Dowser ROLE_AT_SITE group_minion reading")
 
 	# 2. Medium ROLE_AT_SITE hearth_relay reading
 	victim.alive = false
@@ -552,7 +552,7 @@ func _test_final_roles_hooks() -> void:
 	_check(g.filter_cards("") == g.GameBoard.filter_cards(g, ""), "Game.filter_cards forwards identically to GameBoard.filter_cards")
 
 	# 8. Codex review regressions: raw-data implicated/clears & single Martyr registration roll
-	_check(vet.id in C.role_def("dowser").implicated({"group": [vet.id, sexton.id], "count": 1, "block": vet.home_block}), "Dowser implicated() accepts a raw data dict and names the group member")
+	_check(vet.id in C.role_def("dowser").implicated({"group": [vet.id, sexton.id], "yes": true, "block": vet.home_block}), "Dowser implicated() accepts a raw data dict and names the group member")
 	_check(vet.id in C.role_def("martyr").implicated({"target": vet.id, "evil": true}), "Martyr evil outcome implicates its target from a raw data dict")
 	_check(vet.id in C.role_def("gravedigger").clears({"executed": vet.id, "role": "warden"}), "Gravedigger good-role reading clears the executed from a raw data dict")
 	_check(vet.id in C.role_def("rumormonger").clears({"pair": [vet.id, sexton.id], "secret": "marked"}), "Rumormonger reading clears from a raw data dict")

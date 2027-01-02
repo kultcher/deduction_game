@@ -30,11 +30,18 @@ func _init() -> void:
 
 
 func _run() -> void:
-	# Setup only: a second day's meeting with someone dead and a good soul to ask.
+	# Setup only: a second day's meeting with someone dead and a good soul to ask, who'd think the dead at least 1 in 100 to have been the Demon if the
+	# rule didn't say otherwise. With less there's nothing for it to move to the living: in seed 100000 a Dowser's "yes" and then its "no" pointed at the
+	# dead person as the Minion, not the Demon (#1771).
 	var f: Dictionary = Seeds.search(2, func(g):
 		var dead: Array = g.w.npcs.filter(func(n): return not n.alive).map(func(n): return n.id)
 		for l in g.w.living_good():
-			if not dead.is_empty() and g._workshop_plans.get(l.id + ":good", {}).has("prepared"):
+			if dead.is_empty() or not g._workshop_plans.get(l.id + ":good", {}).has("prepared"):
+				continue
+			var p: Dictionary = g._workshop_plans[l.id + ":good"].prepared
+			Caches.clear_all()
+			var might: Dictionary = DemonCandidates.of(Solver.as_dealt(p.view), p.listener, p.view.cards.filter(func(c): return not c.get("context_only", false)).map(func(c): return str(c.id)))
+			if dead.any(func(d): return float(might.get(d, {"demon": 0.0}).demon) >= 0.01):
 				return {"l": l, "dead": dead}
 		return {}, 7, Seeds.SEEDS_FROM, 20)
 	check(not f.is_empty(), "a second day with someone dead")

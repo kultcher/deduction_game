@@ -290,12 +290,13 @@ func _init() -> void:
 		dead.claim_public = true
 		dead.info_log = []
 		# A Dowser reads the crowd they stood in by day (Michael, Dec 27), so everyone is put together at the tavern on the
-		# day the relay would be about: the Demon, that neighbour and whoever else evil frames.
+		# day the relay would be about: the Demon, that neighbour and whoever else evil frames. The Minions are kept out of it,
+		# or "a Minion among them" would be true, which a broken gift never says.
 		var crowd_key: String = w.time_key(maxi(1, dead.death_day - 1), C.MORNING)
 		var crowd: Array = w.npcs.duplicate()
 		var stood: Array = crowd.map(func(x): return x.history.get(crowd_key, ""))
 		for x in crowd:
-			x.history[crowd_key] = "tavern"
+			x.history[crowd_key] = "home" if x.is_evil() and x != demon else "tavern"
 		w.evil_plan["demon_frame"] = block_goods[0].id  # first of the Demon's good neighbours
 		w.public_log.push_back({"day": w.day - 1, "kind": "reading", "by": others[0].id, "subjects": [w.demon_id]})
 		var tally: Dictionary = {"readings": 0, "cleared": 0}

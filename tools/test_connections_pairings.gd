@@ -179,7 +179,7 @@ func _town_hall_pairing() -> void:
 		{"id": "cl_a", "kind": "claim", "source": "a", "role": "medium"},
 		{"id": "cl_b", "kind": "claim", "source": "b", "role": "psychologist"},
 		{"id": "cl_c", "kind": "claim", "source": "c", "role": "seer"},
-		{"id": "rd_d", "kind": "report", "role": "dowser", "source": "d", "data": {"group": ["a", "c"], "count": 0}},
+		{"id": "rd_d", "kind": "report", "role": "dowser", "source": "d", "data": {"group": ["a", "c"], "yes": false, "block": "market"}},
 	]
 	var by_id: Dictionary = {}
 	var held: Array = []

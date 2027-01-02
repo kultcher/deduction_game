@@ -147,7 +147,9 @@ func _holder() -> void:
 	Bait.tell(f.w, f.v, "seer", [], [])
 	check(MindMeeting._public_claim_decision(f.w, s) == "", "a calm, discreet holder lets a rival's claim stand")
 	s.suspicion[f.v.id] = 0.97   # set by hand: sure that it's a lie
-	check(Bait.spares(f.w, s, f.v.id) and MindMeeting._public_accusation(f.w, s) == null or f.w.stances.get(s.id, {}).get("target", "") != f.v.id, "and doesn't accuse them")
+	check(Bait.spares(f.w, s, f.v.id), "and leaves them alone")
+	MindMeeting._public_accusation(f.w, s)
+	check(str(f.w.stances.get(s.id, {}).get("target", "")) != f.v.id, "so it doesn't accuse them")
 	check(not s.claim_public, "so its gift stays its own")
 	f.w.public_log.append({"day": 1, "kind": "accusation", "subjects": [s.id], "by": f.v.id})
 	check(MindMeeting._public_claim_decision(f.w, s) == "seer", "until it's accused itself")
@@ -201,7 +203,12 @@ func _demon() -> void:
 	check(wary.call(true) <= -float(Tuning.Evil.KILL_INFO_CLAIM), "and that claim is worth nothing to it")
 	w.bluffs.erase("seer")
 	w.public_log.append({"day": 1, "kind": "nomination", "subjects": [f.v.id], "by": d.id})
-	check(judged.call(func(): pass) == "true" and wary.call(true) == 0.0, "pressed into it, they're believed")
+	check(judged.call(func(): pass) == "maybe", "what's said of them after they claim makes no difference")
+	f = _veteran()   # accused first, by hand
+	f.w.public_log.append({"day": 1, "kind": "accusation", "subjects": [f.v.id], "by": f.w.demon().id})
+	Bait.tell(f.w, f.v, "seer", [], [])
+	f.w.bluffs.erase("seer")
+	check(Bait._judge(f.w, f.v, "seer").thinks == "true", "pressed into it, they're believed")
 
 func _excuse() -> void:
 	var f: Dictionary = _town([])

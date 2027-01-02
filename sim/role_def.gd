@@ -71,8 +71,8 @@ var role_group_key: String = "pair"
 var role_target_pool: String = "good"
 
 # ROLE_AT_SITE shape parameters:
-# - site_mode: "group_count" (Dowser: crowd on a block; Hearthwitch: living lane neighbours)
-#              or "group_minion" (Diviner: whether any of a crowd is a Minion, data["yes"])
+# - site_mode: "group_count" (Hearthwitch: how many of its living lane neighbours are evil)
+#              or "group_minion" (Dowser: whether any of a crowd is a Minion, data["yes"])
 #              or "hearth_relay" (Medium: visits a dead victim's hearth and relays one item)
 # - site_group_key: "group" (Dowser) or "nbrs" (Hearthwitch)
 var site_mode: String = "group_count"

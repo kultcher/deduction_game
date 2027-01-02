@@ -36,7 +36,7 @@ static func configure(base: Dictionary, kind: String, native) -> Dictionary:
 		for attempt in range(200):
 			dowser.dowsed_day = -1
 			native._day_gifts()
-			if dowser.info_log[-1].data.count < 2:
+			if dowser.info_log[-1].data.yes == false:
 				break
 		var bad: Dictionary = view.cards.filter(func(c): return c.id == "dowse")[0]
 		bad.data = dowser.info_log[-1].data.duplicate(true)
@@ -53,7 +53,7 @@ static func configure(base: Dictionary, kind: String, native) -> Dictionary:
 		for attempt in range(200):
 			dowser.dowsed_day = -1
 			native._day_gifts()
-			if dowser.info_log[-1].data.count == 3:
+			if dowser.info_log[-1].data.yes == true:
 				break
 		var recovered = bad.duplicate(true)
 		recovered.id = "dowse_recovered"

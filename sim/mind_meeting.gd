@@ -1365,6 +1365,8 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 	var newly_claimed: bool = not n.claim_public
 	if not n.claim_public:
 		var claim: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else load("res://sim/safety_lie.gd").claim_of(n)
+		if w.good_lies:
+			n.dialogue_memory["claimed_pressed"] = load("res://sim/safety_lie.gd").pressed(w, n)   # whether anyone was pressing it then (Bait._judge)
 		n.claimed_role = claim
 		n.claim_public = true
 		n.max_tier = maxi(n.max_tier, 3)

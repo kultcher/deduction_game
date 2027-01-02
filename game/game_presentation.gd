@@ -597,8 +597,6 @@ static func _present_deduction(g, rest: String, progress: Callable = Callable())
 	if revised != "":
 		g._narr(revised)
 	g._narr("You take the floor: %s" % ded["text"])
-	if str(ded["conclusion"].get("type", "")) == "good":
-		g.w.note_spoken_for(str(ded["conclusion"].get("a", "")), "player")
 	if g.public_presentations.has(num) and WorkshopPresentation.faded(g, ded):
 		g._ev({"k": "note", "text": "The town has heard this case before. Putting it to them again brings it back to mind."})
 	elif g.public_presentations.has(num):
@@ -662,6 +660,8 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 	var target: String = str(ded.get("conclusion", {}).get("a", ""))
 	var kind: String = str(ded.get("conclusion", {}).get("type", "evil"))
 	var WP = preload("res://game/workshop_presentation.gd")
+	if kind == "good":
+		g.w.note_spoken_for(target, "player")   # at the meeting's floor and on a nomination alike (Codex on #1816)
 	var answers: Array = []
 	var moved: Dictionary = {}
 	var seat: int = 0

@@ -604,9 +604,9 @@ static func _answer(w, card: Dictionary, answer: Dictionary) -> Dictionary:
 			var burden: String = str(data.get("secret", ""))
 			return {"says": "%s: %s" % [named[0], burden], "fact": "%s %s" % [named[0], burden], "right": w.by_id[named[0]].secret_mod == burden,
 				"share": func(view, world, _i): return 1.0 if _holds(view, world, named[0], burden) else 0.0}
-		"dowser", "magistrate", "surveyor":
+		"magistrate", "surveyor":
 			return _registers(w, view_people(w), named, answer.get("marked", []), answer.get("blocks", []), when)
-		"diviner":
+		"dowser":
 			return _minions(w, card, named, answer.get("marked", []))
 	return {}
 
@@ -619,12 +619,12 @@ static func view_people(w) -> Dictionary:
 
 
 ## The first day whose hanging came after what a reading tells of: a Scion that rose at that hanging was still a Minion then, and the one
-## hanged the Demon. An Archivist's and a Chronicler's tell of the case's start, an Augur's and a Diviner's of a day before its meeting,
+## hanged the Demon. An Archivist's and a Chronicler's tell of the case's start, an Augur's and a Dowser's of a day before its meeting,
 ## and a Seer's of a night after it.
 static func _asks_from(card: Dictionary) -> int:
 	if card.role in ["archivist", "chronicler"]:
 		return 1
-	return maxi(1, int(card.get("observed_at", {}).get("day", 0)) + (0 if card.role in ["augur", "diviner"] else 1))
+	return maxi(1, int(card.get("observed_at", {}).get("day", 0)) + (0 if card.role in ["augur", "dowser"] else 1))
 
 
 ## A pick's share: `fits` ((view, world, who the Minions were, who the Demon was) -> 0..1, or -1 where the reading itself can't stand)
@@ -672,7 +672,7 @@ static func _demon(w, who: String, from: int) -> Dictionary:
 
 
 ## Everyone named was a Minion when the reading was made, as the gifts have it: not a Scion that had risen, nor a good soul the curse
-## turned (Astra's review of #1477). A Diviner's may be marked as registering because they're Marked instead.
+## turned (Astra's review of #1477). A Dowser's may be marked as registering because they're Marked instead.
 static func _minions(w, card: Dictionary, named: Array, marked: Array = []) -> Dictionary:
 	var from: int = _asks_from(card)
 	var plain: Array = named.filter(func(p): return not p in marked)

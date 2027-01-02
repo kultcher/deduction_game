@@ -128,30 +128,33 @@ func _run() -> void:
 	w.case_script.secrets_in_play = 2
 	check(Evil.inferred_delusional(w, n), "two burdens in play: a claimed Mark doesn't explain a false 'no'")
 	var crowd_m: Array = [marked_soul.id] + w.living_good().filter(func(x): return x != n and x != marked_soul).slice(0, 2).map(func(x): return x.id)
-	check(Evil._false_toward_evil(w, {"role": "dowser", "day": 1, "data": {"group": crowd_m, "count": 1}}), "a Dowser count too high leans toward evil: the Mark could explain it")
+	check(Evil._false_toward_evil(w, {"role": "dowser", "day": 1, "data": {"group": crowd_m, "yes": true, "block": "market"}}), "a Dowser's wrong \"a Minion\" leans toward evil: the Mark could explain it")
 	check(not Evil._false_toward_evil(w, e), "a Seer's false 'no' doesn't")
 	w.case_script.secrets_in_play = 1
 
-	# A reading true when taken stays true when one it read is turned later (seed 54875: a Dowser's
-	# empty crowd, one of whom the Revenant's curse turned two days on). A bare Dowser entry, judged
-	# alone; the turning is set by hand, as turn_evil would leave it.
+	# A reading true when taken stays true when one it read is turned later (seed 54875: the first
+	# Dowser's empty crowd, one of whom the Revenant's curse turned two days on). A bare Magistrate entry, whose gift reads
+	# alignment, judged alone; the turning is set by hand, as turn_evil would leave it.
 	var FabricationCheck = load("res://sim/fabrication_check.gd")
 	var crowd: Array = w.living_good().filter(func(x): return x != n).slice(0, 3)
-	var dz := {"role": "dowser", "day": 1, "data": {"group": crowd.map(func(x): return x.id), "count": 0}}
+	var dz := {"role": "magistrate", "day": 1, "phase": 2, "data": {"nominator": crowd[0].id, "nominee": crowd[1].id, "same": true}}
 	var tv = crowd[0]
 	tv.alignment = "evil"
 	tv.turned = true
 	tv.turned_day = 2
 	check(FabricationCheck.believed_true(w, dz) == 0 and FabricationCheck.believed_true(w, dz, true) == 1, "a soul turned since the reading: false by today's alignment, true as taken")
+	# The Dowser reads only Minions, and a soul the curse turned isn't one.
+	var dow := {"role": "dowser", "day": 1, "data": {"group": crowd.map(func(x): return x.id), "yes": false, "block": "market"}}
+	check(FabricationCheck.believed_true(w, dow) == 1 and FabricationCheck.believed_true(w, dow, true) == 1, "a Dowser's 'no Minion' is true of it either way")
 	tv.alignment = "good"
 	tv.turned = false
 	tv.turned_day = -1
-	# Turned at the day-1 hanging, so evil for that night's reading, then freed at the day-2 meeting
-	# (Codex on #1180): a Dowser count of one in that crowd was true as taken.
-	var dz1 := {"role": "dowser", "day": 1, "data": {"group": crowd.map(func(x): return x.id), "count": 1}}
+	# Turned at the day-1 hanging, so evil at the next day's nomination, then freed at that day's meeting
+	# (Codex on #1180): a Magistrate's "they don't share an alignment" was true as taken.
+	var dz1 := {"role": "magistrate", "day": 2, "phase": 2, "data": {"nominator": crowd[0].id, "nominee": crowd[1].id, "same": false}}
 	tv.turned_day = 1
 	tv.freed_day = 2
-	check(FabricationCheck.believed_true(w, dz1, true) == 1, "a soul cursed then freed: evil while the curse held, so the count of one was true as taken")
+	check(FabricationCheck.believed_true(w, dz1, true) == 1, "a soul cursed then freed: evil while the curse held, so the reading was true as taken")
 	# A Magistrate reads at the day's nomination, before that day's hanging turned anyone (Codex on #1180).
 	tv.turned_day = 2
 	tv.freed_day = -1
@@ -178,7 +181,7 @@ func _run() -> void:
 
 	# Evil's team as it stood when the reading was taken, noted with it (Codex on #1180: a curse
 	# lifted by day, a Scion become the Demon): judged by that, not by today's team.
-	var snap := {"role": "dowser", "day": 1, "data": {"group": crowd.map(func(x): return x.id), "count": 0}}
+	var snap := {"role": "magistrate", "day": 1, "data": {"nominator": crowd[0].id, "nominee": crowd[1].id, "same": true}}
 	w._note_team_then(n, snap)
 	var noted: Dictionary = FabricationCheck.team_then(w, n.id, snap)
 	check(not noted.is_empty() and noted["evil"].is_empty() and not snap.has("team_then"), "evil notes its team among a reading's subjects as it stood, in its plan, not on the reading: %s" % str(noted))

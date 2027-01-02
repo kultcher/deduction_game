@@ -77,7 +77,7 @@ func _run_fixes() -> void:
 # ---------------------------------------------------------------- from test_claude_audit_cleanup
 
 func _run_claude_audit_cleanup() -> void:
-	_test_dowser_bluff_can_report_two_plus()
+	_test_dowser_bluff_says_both()
 
 
 # ---------------------------------------------------------------- from test_phase2_bug_sweep
@@ -244,7 +244,7 @@ func _zag() -> void:
 # ---- test_claude_audit_cleanup
 
 
-func _test_dowser_bluff_can_report_two_plus() -> void:
+func _test_dowser_bluff_says_both() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
 	g.new_case(97930, 10)
@@ -252,26 +252,24 @@ func _test_dowser_bluff_can_report_two_plus() -> void:
 	w.day = 2
 	var evil_actor = w.demon()
 	var goods: Array = w.living_good()
-	# Place evil_actor and 4 good villagers (including scapegoat) on the same block, and move any minion elsewhere.
+	# Place evil_actor and 4 good villagers on the same block, and move any minion elsewhere.
 	var blk: String = "market"
 	for m in w.living():
 		m.loc = "wharf" # docks
 	evil_actor.loc = "tavern" # market
 	for i in range(4):
 		goods[i].loc = "tavern"
-	var scapegoat_id: String = goods[0].id
+	var scapegoat_id: String = goods[4].id   # its frame is somewhere else
 	var dw = C.role_def("dowser")
-	var saw_one: bool = false
-	var saw_two: bool = false
+	var saw_yes: bool = false
+	var saw_no: bool = false
 	for trial in range(80):
 		evil_actor.dowsed_day = -1
 		var res: Dictionary = dw.generate_bluff_reading(w, evil_actor, {}, scapegoat_id, null, [])
-		var cnt: int = int(res.get("entry", {}).get("data", {}).get("count", -1))
-		if cnt == 1:
-			saw_one = true
-		elif cnt == 2:
-			saw_two = true
-	_check(saw_one and saw_two, "Dowser bluff in a 4+ all-Good crowd can report both 1 and 2 evil")
+		var data: Dictionary = res.get("entry", {}).get("data", {})
+		saw_yes = saw_yes or data.get("yes") == true
+		saw_no = saw_no or data.get("yes") == false
+	_check(saw_yes and saw_no, "a Dowser bluff about four good people, its frame not there, can say either")
 
 
 # ---- test_phase2_bug_sweep

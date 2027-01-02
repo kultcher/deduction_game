@@ -58,7 +58,7 @@ func _game(insight: float = 0.5):
 
 func _read(g, source, role: String, day: int, data: Dictionary) -> int:
 	return GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": role, "day": day,
-		"phase": 3 if day == 0 else 0, "data": data,
+		"phase": 3 if day == 0 or role == "confessor" else 0, "data": data,
 		"text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
 
 ## A canvas case "target is <type>" over these board cards.
@@ -98,7 +98,7 @@ func _state(g) -> Dictionary:
 func _evidence() -> void:
 	var g = _game()
 	var p: Array = g.w.npcs
-	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "count": 2})
+	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "yes": true, "block": "market"})
 	var value: Dictionary = _value(g, "evil", p[3], [dowser])
 	var prepared: Dictionary = _prepared(g, value)
 	check(prepared.ready, "the test juror can judge the case")
@@ -114,10 +114,10 @@ func _evidence() -> void:
 	check(is_equal_approx(chain[0].p, 2.0 / 7.0), "with no cards the test juror starts at the base rate (%.4f)" % chain[0].p)
 	check(chain[1].p >= chain[2].p - 1e-9 and chain[2].p >= chain[3].p - 1e-9, "each allowance can only cost the premise (%.3f >= %.3f >= %.3f)" % [chain[1].p, chain[2].p, chain[3].p])
 	check(is_equal_approx(chain[3].p, b.posterior), "the last step is the verdict")
-	check(chain[1].p > chain[0].p, "an honest 2-of-3 count raises its members")
-	# With a good, healthy Dowser, 2 of the 3 named register evil: p3 is one of them in
-	# two of the three ways to choose (a little less, since a Marked member may register).
-	check(chain[1].p > 0.5 and chain[1].p <= 2.0 / 3.0 + 1e-6, "if the Dowser is honest, p3 is one of the two in up to 2/3 of the worlds (%.4f)" % chain[1].p)
+	check(chain[1].p > chain[0].p, "an honest \"a Minion among them\" raises its members")
+	# With a good, healthy Dowser, the town's one Minion is among the 3 named: p3 in a third of the worlds, and the Demon,
+	# one of the five others who aren't the Dowser, in a fifth of the rest (a little less, since a Marked member may register).
+	check(chain[1].p > 0.4 and chain[1].p <= 1.0 / 3.0 + 2.0 / 15.0 + 1e-6, "if the Dowser is honest, p3 is the Minion or the Demon in up to 7/15 of the worlds (%.4f)" % chain[1].p)
 	# World share against a brute count over the universe.
 	var row: Dictionary = b.cards[0]
 	var card: Dictionary = Solver.card_by_id(prepared.view, row.id)
@@ -129,22 +129,15 @@ func _evidence() -> void:
 		if not Solver.source_valid(prepared.view, world, card):
 			continue
 		valid += 1
-		var evil_n := 0
-		for i in idx:
-			if (int(world.evil) >> i) & 1 == 1:
-				evil_n += 1
-		# A good Marked member registers evil at the judge's Marked check chance (Tuning.Setup.MARKED_CHECK_CHANCE).
+		var minion: bool = idx.any(func(i): return (int(world.evil) >> i) & 1 == 1 and i != int(world.demon))
+		# A good Marked member registers as a Minion at the judge's Marked check chance (Tuning.Setup.MARKED_CHECK_CHANCE).
 		# With four burdens dealt (burdens prototype) the plain rule alone fell outside the
 		# tolerance, so the brute count takes the Marked member in too.
 		var m: int = int(world.get("marked", -1))
 		var marked_in: bool = m >= 0 and m in idx and (int(world.evil) >> m) & 1 == 0
-		if not marked_in:
-			holds += 1.0 if evil_n == 2 else 0.0
-		else:
-			var pm: float = Tuning.Setup.MARKED_CHECK_CHANCE
-			holds += (pm if evil_n == 1 else 0.0) + ((1.0 - pm) if evil_n == 2 else 0.0)
+		holds += 1.0 if minion else Tuning.Setup.MARKED_CHECK_CHANCE if marked_in else 0.0
 	var brute: float = holds / float(valid)
-	print("dowser 2-of-3: world share %.4f, brute count %.4f, q used %.4f" % [row.world_share, brute, row.q_used])
+	print("dowser yes on 3: world share %.4f, brute count %.4f, q used %.4f" % [row.world_share, brute, row.q_used])
 	check(absf(float(row.world_share) - brute) < 0.06, "the card's world share matches a count over the worlds (%.3f vs %.3f)" % [row.world_share, brute])
 	check(is_equal_approx(float(row.q_used), CaseEval.chance_content(prepared.view, card)), "q is the model's own chance_content")
 	check(row.status == "counted" and float(row.adds) > 1.0, "the card counts, and the premise is stronger with it (x%.2f)" % row.adds)
@@ -157,7 +150,7 @@ func _evidence() -> void:
 		total += float(grp.share)
 	check(absf(total - 1.0) < 1e-6, "the alternative groups partition what's left")
 	check(alt.groups.any(func(grp): return grp.key == "teller:" + p[2].id), "one alternative is that the Dowser can't be taken at their word")
-	check(alt.groups.any(func(grp): return grp.key == "other"), "another is that the count is true and the two are the other pair")
+	check(alt.groups.any(func(grp): return grp.key == "other"), "another is that the reading is true of the others there")
 	check(Why.strongest_alternative(prepared.view, b) != "", "the strongest alternative is named")
 	var text: String = Why.describe(prepared.view, b)
 	check(text.contains("holds in") and text.contains("What's left"), "the readout has the per-card share and the alternatives")
@@ -166,7 +159,7 @@ func _evidence() -> void:
 func _card_statuses() -> void:
 	var g = _game()
 	var p: Array = g.w.npcs
-	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "count": 2})
+	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "yes": true, "block": "market"})
 	# A Lamplighter's bare count of walkers names nobody: it fits nearly every world.
 	var vague = _read(g, p[1], "lamplighter", 0, {"count": 1})
 	var prepared: Dictionary = _prepared(g, _value(g, "evil", p[3], [dowser, vague]))
@@ -185,8 +178,8 @@ func _card_statuses() -> void:
 	# A second Dowser who clears the same three argues against "p3 is evil".
 	var g2 = _game()
 	var p2: Array = g2.w.npcs
-	var two = _read(g2, p2[2], "dowser", 1, {"group": [p2[3].id, p2[4].id, p2[5].id], "count": 2})
-	var clear = _read(g2, p2[6], "dowser", 2, {"group": [p2[3].id, p2[4].id, p2[5].id], "count": 0})
+	var two = _read(g2, p2[2], "dowser", 1, {"group": [p2[3].id, p2[4].id, p2[5].id], "yes": true, "block": "market"})
+	var clear = _read(g2, p2[6], "dowser", 2, {"group": [p2[3].id, p2[4].id, p2[5].id], "yes": false, "block": "market"})
 	var prepared2: Dictionary = _prepared(g2, _value(g2, "evil", p2[3], [two, clear]))
 	check(prepared2.ready, "the conflicting case can be judged (%s)" % str(prepared2.get("issues", [])))
 	if not prepared2.ready:
@@ -207,7 +200,7 @@ func _vote_bar() -> void:
 	var p: Array = g.w.npcs
 	var n = p[0]
 	Mind.refresh_beliefs(g.w, n, " (baseline)")
-	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "count": 2})
+	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "yes": true, "block": "market"})
 	var number: int = Live.file(g, _value(g, "evil", p[3], [dowser]), 0)
 	var was: Dictionary = WorkshopWhy.before(n)
 	GamePresentation._evaluate_deduction(g, n, g.board[number - 1], 1.0, false, "meeting")
@@ -231,7 +224,7 @@ func _neutral_when_on() -> void:
 		g.workshop_why = on
 		for q in p:
 			Mind.refresh_beliefs(g.w, q, " (baseline)")
-		var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "count": 2})
+		var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "yes": true, "block": "market"})
 		var seer = _read(g, p[1], "seer", 1, {"pair": [p[3].id, p[6].id], "yes": true})
 		var first: int = Live.file(g, _value(g, "evil", p[3], [dowser]), 0)
 		var second: int = Live.file(g, _value(g, "demon", p[3], [dowser, seer]), 0)

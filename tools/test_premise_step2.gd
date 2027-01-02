@@ -54,7 +54,7 @@ func _game(credibility: float = 0.7):
 
 func _read(g, source, role: String, day: int, data: Dictionary) -> int:
 	return GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": role, "day": day,
-		"phase": 3 if day == 0 else 0, "data": data,
+		"phase": 3 if day == 0 or role == "confessor" else 0, "data": data,
 		"text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
 
 ## A Seer "yes" on p3 and p4, presented as "p3 holds <mod>". The baseline is the same
@@ -147,7 +147,7 @@ func _dowser_case(type: String, g = null) -> Dictionary:
 	Mind.refresh_beliefs(g.w, n, " (baseline)")
 	var before: Dictionary = n.suspicion.duplicate(true)
 	var pressure0: float = p[3].pressure
-	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "count": 2})
+	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "yes": true, "block": "market"})
 	var number = GameBoard.file_deduction(g, {"type": type, "a": p[3].id}, [dowser])
 	GamePresentation._evaluate_deduction(g, n, g.board[number - 1], 1.0, false)
 	return {"g": g, "dowser": dowser, "t": n.suspicion[p[3].id] - before[p[3].id], "o": n.suspicion[p[4].id] - before[p[4].id],
@@ -203,7 +203,7 @@ func _suspicious() -> void:
 	var n2 = g2.w.npcs[0]
 	var q: Array = g2.w.npcs
 	var before2: float = q[3].pressure
-	var unrelated = _read(g2, q[6], "dowser", 1, {"group": [q[5].id], "count": 0})
+	var unrelated = _read(g2, q[6], "seer", 1, {"pair": [q[5].id, q[1].id], "yes": false})
 	var second = GameBoard.file_deduction(g2, {"type": "suspicious", "a": q[3].id}, [unrelated])
 	GamePresentation._evaluate_deduction(g2, n2, g2.board[second - 1], 1.0, false)
 	# Under connections a reading that clears someone else still lifts the target a little
@@ -293,7 +293,7 @@ func _marked_answers() -> void:
 	var g = _game()
 	var p: Array = g.w.npcs
 	g.w.day = 2
-	GameBoard.add_card(g, {"kind": "info", "source": p[2].id, "role": "dowser", "day": 1, "phase": 0, "data": {"group": [p[3].id, p[4].id, p[5].id], "count": 1}, "text": "dowse"})
+	GameBoard.add_card(g, {"kind": "info", "source": p[2].id, "role": "dowser", "day": 1, "phase": 0, "data": {"group": [p[3].id, p[4].id, p[5].id], "yes": true, "block": "market"}, "text": "dowse"})
 	var view = Live.view(g)
 	var model = CanvasModel.new(view)
 	model.marked_answers = false

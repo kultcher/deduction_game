@@ -74,7 +74,7 @@ static func harmless(w, n, role: String, nd: int, good: Array) -> Array:
 		"dowser":
 			var crowd: Dictionary = g.crowd_that_day(w, n, nd)
 			if not crowd.is_empty() and crowd.ids.all(func(id): return id in good):
-				return [{"data": {"group": crowd.ids, "count": 0, "block": crowd.block}, "phase": crowd.phase, "text": "on %s I sensed 0 evil among %s" % [C.block_name(crowd.block), w._names(crowd.ids)]}]
+				return [{"data": {"group": crowd.ids, "yes": false, "block": crowd.block}, "phase": crowd.phase, "text": "on %s I sensed no Minion among %s" % [C.block_name(crowd.block), w._names(crowd.ids)]}]
 		"augur":   # Cold says it of everyone on the street
 			var at: Dictionary = g.first_free(w, n, nd)
 			if at.is_empty():
@@ -146,7 +146,7 @@ static func _judge(w, n, role: String) -> Dictionary:
 	var made: Array = w.standing_claims().filter(func(pc): return str(pc.who) == n.id and str(pc.role) == role).map(func(pc): return int(pc.day))
 	if made.is_empty() or made.min() > 2:
 		return {"thinks": "true", "why": "it came too late to be bait"}
-	if w.public_log.any(func(ev): return str(ev.kind) in ["accusation", "nomination"] and n.id in ev.subjects and int(ev.day) in [made.min() - 1, made.min()]):
+	if n.dialogue_memory.get("claimed_pressed", false):   # not by what was said of them afterwards
 		return {"thinks": "true", "why": "they were pressed into it, and bait is offered freely"}
 	if n.info_log.any(func(e): return e.get("shared", false) and _evil().info_implicates(w, e)):
 		return {"thinks": "true", "why": "their reading points at us"}

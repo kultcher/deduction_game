@@ -48,7 +48,7 @@ func _run() -> void:
 		fact.merge({"source": src.id, "subject": group, "day": 1 if fact.get("role", "") in ["seer", "lamplighter", "dowser"] else 0, "text": "%s, card %d." % [str(fact.get("role", fact.kind)), g.board.size()]})
 		return Live.Evidence.normalize_card(g.board[GameBoard.add_card(g, fact) - 1]).id
 	var ids: Dictionary = {
-		"dowser": put.call({"kind": "info", "role": "dowser", "phase": 0, "data": {"group": group, "count": 1}}),
+		"dowser": put.call({"kind": "info", "role": "dowser", "phase": 0, "data": {"group": group, "yes": true, "block": "market"}}),
 		"clerk": put.call({"kind": "info", "role": "clerk", "data": {"pair": group.slice(0, 2), "role": "seer"}}),
 		"seer_no": put.call({"kind": "info", "role": "seer", "data": {"pair": group.slice(0, 2), "yes": false}}),
 		"lamplighter": put.call({"kind": "info", "role": "lamplighter", "data": {"count": 1}}),

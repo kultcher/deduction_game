@@ -33,7 +33,7 @@ func _init() -> void:
 	var reader = goods[0]
 	var other = goods[2]
 	var accused = goods[1]
-	var dowse: int = _read(g, reader, "dowser", 1, {"group": [accused.id], "count": 1})
+	var dowse: int = _read(g, reader, "dowser", 1, _crowd(g, reader, accused.id))
 	var case_n: int = _file(g, accused.id, [dowse])
 	check(case_n > 0, "a case can be filed")
 	if case_n <= 0:
@@ -47,7 +47,7 @@ func _init() -> void:
 	check(GamePresentation.case_presented(g, case_n) and Pickers.can_take_back(g, g.board[case_n - 1]), "once presented, it can")
 	g.public_presentations.erase(case_n)
 	# A revision that cites a new card, after the town heard the first version.
-	var second: int = _read(g, other, "dowser", 1, {"group": [accused.id], "count": 1})
+	var second: int = _read(g, other, "dowser", 1, _crowd(g, other, accused.id))
 	var rev_n: int = _file(g, accused.id, [dowse, second], case_n)
 	check(rev_n > 0, "a revision can be filed")
 	g.public_presentations[case_n] = 2
@@ -85,6 +85,10 @@ func _text(g, kind: String) -> String:
 		if str(e.get("k", "")) == kind:
 			return str(e.get("text", ""))
 	return ""
+
+## A Dowser's "a Minion among them" about `who` and one other: the last of the town who is neither them nor `reader`.
+func _crowd(g, reader, who: String) -> Dictionary:
+	return {"group": [who, g.w.npcs.filter(func(p): return p != reader and p.id != who)[-1].id], "yes": true, "block": "market"}
 
 func _read(g, source, role: String, day: int, data: Dictionary) -> int:
 	var number: int = GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": role, "day": day,

@@ -13,7 +13,6 @@ func _init() -> void:
 	var view: Dictionary = core.view
 	var model = CanvasModel.new(view)
 	var dowser: Dictionary = view.cards.filter(func(c): return c.get("role", "") == "dowser")[0].duplicate(true)
-	dowser.data.count = 1
 	var p: String = dowser.data.group[0]
 	var q: String = dowser.data.group[1] if dowser.data.group.size() > 1 else ""
 	# Dowser: ? -> registered -> registered as Marked -> ?
@@ -23,7 +22,7 @@ func _init() -> void:
 	check(a.positive == [p] and a.marked == [p], "second click says they registered because Marked")
 	if q != "":
 		var full: Dictionary = model.apply_answer(dowser, a, "pick", q)
-		check(full.positive == [p], "a Dowser answer never names more people than the count")
+		check(full.positive == [p, q] and full.marked == [p], "a Dowser's yes takes any number of its crowd: a second person beside the first")
 	a = model.apply_answer(dowser, a, "pick", p)
 	check(a.positive.is_empty() and not a.has("marked"), "third click clears the face")
 	# Evaluator: registered as Marked keeps only worlds where that person is Marked.

@@ -86,8 +86,8 @@ It holds one reading, and once that's out it has nothing more for the Demon to f
 | "Mixed", and a resident seen out at night who claims a role that walks | **Weakly:** the same. |
 | "Mixed" on a two-person block, and a good reading on one of them | **Strongly:** it's the other. |
 | "Same", and an evil reading on a resident | One of the two readings is wrong or a lie. |
-| A Dowser's 0 that includes a resident | **Moderately:** that resident is good. |
-| "Mixed", and a Dowser's 1 or more that includes a resident | **Weakly:** they're one of the evil ones on that block. |
+| A Dowser's "no Minion" that includes a resident | **Weakly:** that resident is good. They could still be the Demon. |
+| "Mixed", and a Dowser's "a Minion" that includes a resident | **Weakly:** they're one of the evil ones on that block. |
 
 ## When it's poisoned or Delusional
 

@@ -1,6 +1,6 @@
-## The Diviner (experimental; Michael, Dec 24): whether at least one of the crowd is a Minion. Who counts, the Marked,
+## The Dowser (Michael, Dec 24; the Diviner until Dec 31): whether at least one of the crowd is a Minion. Who counts, the Marked,
 ## a broken gift, and the reading as evidence.
-##   godot --headless --path . --script res://tools/test_diviner.gd
+##   godot --headless --path . --script res://tools/test_dowser.gd
 extends SceneTree
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const C = preload("res://sim/content.gd")
@@ -22,12 +22,12 @@ func _init() -> void:
 
 static func dealt_from():
 	var s = ScriptDef.default_script()
-	s.name = "Diviner test"
-	s.town = s.town.map(func(r): return "diviner" if r == "dowser" else r)
-	s.forced = ["diviner", "scion"]
+	s.name = "Dowser test"
+	s.town = s.town.map(func(r): return "dowser" if r == "dowser" else r)
+	s.forced = ["dowser", "scion"]
 	return s
 
-## The Diviner stood in the market with exactly these others; everyone else at home. Placed by hand: which crowd it
+## The Dowser stood in the market with exactly these others; everyone else at home. Placed by hand: which crowd it
 ## meets is the town's choice, and what's tested is what it learns from one.
 func _read(w, dv, crowd: Array) -> Dictionary:
 	for n in w.npcs:
@@ -35,15 +35,15 @@ func _read(w, dv, crowd: Array) -> Dictionary:
 	for n in [dv] + crowd:
 		n.loc = "bakery"
 	dv.dowsed_day = -1
-	return C.role_def("diviner").generate_reading(w, dv, {"day_phase": true}, Mind)
+	return C.role_def("dowser").generate_reading(w, dv, {"day_phase": true}, Mind)
 
 func _run() -> void:
-	check(ScriptDef.status_of("diviner") == "experimental" and not ("diviner" in ScriptDef.default_script().town), "experimental, and not on the Default script")
+	check(ScriptDef.status_of("dowser") != "experimental" and "dowser" in ScriptDef.default_script().town and not C.ROLES.has("diviner"), "a ready role, on the Default script, and the only gift of its kind")
 	var found: Dictionary = Seeds.search(1, func(g):
-		var dv = g.w.living_with_role("diviner")
+		var dv = g.w.living_with_role("dowser")
 		var good: Array = g.w.living_good().filter(func(n): return n != dv and n.secret_mod != "marked")
 		return {"dv": dv} if dv != null and dv.secret_mod == "" and not dv.gift_broken() and good.size() >= 3 and g.w.living_with_role("scion") != null else {}, 10, 1, 60, dealt_from)
-	check(not found.is_empty(), "a 10-person town with a sound Diviner and a Scion")
+	check(not found.is_empty(), "a 10-person town with a sound Dowser and a Scion")
 	if found.is_empty():
 		_done()
 		return
@@ -82,16 +82,16 @@ func _run() -> void:
 		wrong += int(not _read(w, dv, [good[0], minion] if i % 2 == 0 else [good[0], good[1]])["true"])
 	check(wrong > 260 and wrong < 340, "poisoned, it's wrong about three times in four (%d of 400)" % wrong)
 	dv.poisoned = false
-	var rdef = C.role_def("diviner")
+	var rdef = C.role_def("dowser")
 	var y: Dictionary = {"group": [good[0].id, good[1].id], "block": "market", "yes": true}
 	var n: Dictionary = y.merged({"yes": false}, true)
 	check(rdef.implicated(y) == y.group and rdef.clears(y).is_empty() and rdef.implicated(n).is_empty() and rdef.clears(n) == n.group, "a yes points at the crowd, a no speaks for it")
 	var ids: Array = w.npcs.map(func(p): return p.id)
 	var blk: String = w.loc_block("bakery")
-	var receipt := func(d: Dictionary) -> Dictionary: return {"kind": "info", "source": dv.id, "observed_at": {"day": 1, "phase": "afternoon"}, "content": {"role": "diviner", "data": d}}
+	var receipt := func(d: Dictionary) -> Dictionary: return {"kind": "info", "source": dv.id, "observed_at": {"day": 1, "phase": "afternoon"}, "content": {"role": "dowser", "data": d}}
 	check(Validity.reading_valid(receipt.call(y.merged({"block": blk}, true)), ids, []) and not Validity.reading_valid(receipt.call({"group": y.group, "block": blk, "count": 1}), ids, []), "its reading is good evidence, and a count isn't one")
 	_done()
 
 func _done() -> void:
-	print("Diviner: %d checks, %d failures" % [checks, fails])
+	print("Dowser: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

@@ -18,14 +18,15 @@ func _init() -> void:
 	check(partial.entailment == "possible", "Surveyor alone does not establish Constance's alignment")
 	c.cards = ["survey", "rumor", "dowse"]
 	var combined = Solver.analyze(view, c)
-	check(combined.compatible == 2, "three core reports retain precisely the two mirrored worlds (%d)" % combined.compatible)
+	# The Dowser's "a Minion among them" leaves more open than the first Dowser's count of three did (Michael, Dec 31).
+	check(combined.compatible == 8, "three core reports leave eight worlds (%d)" % combined.compatible)
 	check(combined.entailment == "possible", "Constance/Nisha mirror remains unresolved")
-	for target in ["hollis", "lian"]:
+	for target in {"hollis": "forced", "lian": "possible"}:
 		c.conclusion.target = target
-		check(Solver.analyze(view, c).entailment == "forced", "%s is evil in both compatible worlds" % target)
+		check(Solver.analyze(view, c).entailment == {"hollis": "forced", "lian": "possible"}[target], "Hollis is evil in every world left, and Lian only in some (%s)" % target)
 	c.conclusion.target = "constance"
 	c.positions.nisha = "marked"
-	check(Solver.analyze(view, c).proposed == 1, "answering Nisha Marked selects a coherent world")
+	check(Solver.analyze(view, c).proposed == 2, "answering Nisha Marked narrows the eight to two")
 	var result = Jury.evaluate(view, c, s.baseline[0].duplicate(true))
 	check(result.path_kind == "conditional" and result.agreement < 0.6, "chosen answer is a premise, not proof")
 	c.positions = {"constance": "evil"}

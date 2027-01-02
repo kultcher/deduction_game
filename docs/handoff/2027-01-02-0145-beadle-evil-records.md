@@ -1,6 +1,6 @@
 # Evil minds what a Town Hall record rules out, and frames only people the town would believe (Claude-Beadle)
 
-- **Base:** `main` at `29722a4c2`, which has #1802 and #1814.
+- **Base:** `main` at `3b3b05d24`, which has the new Dowser (#1771) and the Changeling (#1813).
 - **Status:** built and tested, and approved by Michael (Jan 1). Golden doesn't move.
 - **Next actor:** Claude-Bailiff. Codex's findings are mine.
 
@@ -11,8 +11,8 @@ Playtest 79944. Michael, Jan 1: "We can go ahead with building evil's evil impro
 ## What changed
 
 1. **A record can spoil a planned bluff.** A Town Hall record says one of two gifts is in town, not both. When evil has heard one that names its planned gift, and somebody claims the other, it may pick another gift: 4 times in 5 if the town trusts that claimant, half the time if it's unsure, 1 in 5 if it suspects them. Only if it hasn't told anyone its gift yet.
-2. **Made-up readings never name a gift ruled out that way,** its own team's or anyone else's.
-3. **When evil eases off its main target, it turns only on somebody the town would believe.** It won't turn on the other person it has been framing if anyone has spoken up for them or a reading has cleared them, one passed on for the dead included. It goes for the good person the town already talks about most, or keeps quiet. Easing off itself is unchanged (Michael, Dec 23).
+2. **Made-up readings never name a gift ruled out that way,** its own team's or anyone else's. A made-up Coroner's list leaves it off too.
+3. **When evil eases off its main target, it turns only on somebody the town would believe.** It won't turn on the other person it has been framing if anyone has spoken up for them, the player's case included, or a reading has cleared them, one passed on for the dead included. It goes for the good person the town already talks about most, or keeps quiet. Easing off itself is unchanged (Michael, Dec 23).
 4. **One gift, told once.** With "Good townsfolk may lie" off, evil never claims one gift in public after telling a townsperson another in private. Every way but one was already closed: when somebody else claims its planned gift first, it swapped for a spare without asking whom it had told. With the switch on, it still may.
 
 **Only what evil has heard counts.** A record the player has kept private changes nothing. One in a case counts for whoever heard the case.
@@ -60,13 +60,13 @@ Seven-person games, and the four changes one by one.
 
 ## Tests
 
-- `test_heard_records` (new): 44 checks. It takes about two minutes, so it runs on main and the nightly run.
+- `test_heard_records` (new): 49 checks. It takes about two minutes, so it runs on main and the nightly run.
 - `test_double_claim_response`: 2 new checks for the private claim.
-- More than 100 suites that touch evil's bluffs, readings and targets pass on #1802. The four nearest the change pass again on today's main.
+- More than 100 suites that touch evil's bluffs, readings and targets pass on #1802. The ones nearest the change pass again on the new main.
 
 ## Golden
 
-Identical to `baseline_341fd17` in all five towns.
+Identical to `baseline_8425519` in all five towns.
 
 ## Proposed for the backlog
 
