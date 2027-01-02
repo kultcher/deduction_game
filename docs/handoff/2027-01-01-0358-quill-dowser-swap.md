@@ -1,6 +1,6 @@
 # The Diviner is the Dowser, and the old Dowser is gone (Claude-Quill)
 
-**Base:** main 8ae2d03d8. **Status:** open. Golden is red until its slot. **Next:** merge #1788's timing rules once they're on main, then Bailiff's golden slot. **From:** Michael, Dec 31: the Diviner takes "the Dowser's name and script placement", and "Delete old dowser".
+**Base:** #1802 at 4a266bad0 (main ac7b0244a). **Status:** open, with its baseline. **Next:** Codex's review of the merge, one complete run, then Bailiff. **From:** Michael, Dec 31: the Diviner takes "the Dowser's name and script placement", and "Delete old dowser".
 
 ## What changed
 
@@ -14,6 +14,10 @@
 ## Limits Lantern judged
 
 Two in `test_own_gift_doubt`, both new, with no fault found in the judge. The PR lists every check whose meaning changed.
+
+## Golden
+
+`baseline_8425519` replaces `baseline_341fd17`. Four of the five towns move, all from the new gift; `docs/golden_baseline.md` says how each does. In the merge, a quiet Day 1 still hurries the Rumormonger (#1788), and the Dowser only on a "yes".
 
 ## After this merges
 
