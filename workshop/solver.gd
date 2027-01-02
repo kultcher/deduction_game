@@ -894,17 +894,6 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 	SolverBackend.record_boundary_call("Solver.report_table", pack_u)
 	return SolverBackend._bridge().SolverReportTable(u_handle, fallback, n_people, is_live, spec, req_marked, chosen_block_masks, all_block_masks)
 
-## A world's key without the demon's identity. Report contents and source validity
-## never read it, so worlds differing only there share one answer. -1: no key.
-static func content_sig(view: Dictionary, world: Dictionary) -> int:
-	if world.has("converted"):
-		return int(world.get("__i", -1)) # Source validity now depends on the turnee.
-	if not world.has("__key"):
-		return -1
-	if world.has("demon"):
-		return int(world.__key) / (view.people.size() + 1)
-	return int(world.__key)
-
 ## Roles whose report content can fail in a world (the rest only need a valid source).
 const CONTENT_ROLES = ["gainsayer", "surveyor", "dowser", "rumormonger", "nightwatch", "warden", "medium", "gravedigger", "chronicler", "augur", "magistrate", "coroner", "registrar", "monitor", "confessor"]
 
@@ -994,7 +983,7 @@ static func _valid_table_cs(view: Dictionary, u_key: String, u_worlds: Array, ca
 
 static var _sig_groups: Dictionary = {}
 
-## Per universe: worlds grouped by content_sig (dense ids, one representative each).
+## Per universe: worlds grouped by what their reports can say, whoever the Demon is (dense ids, one representative each).
 ## Worlds without a key get a group of their own.
 static func sig_groups(view: Dictionary) -> Dictionary:
 	var key = _universe_key(view)

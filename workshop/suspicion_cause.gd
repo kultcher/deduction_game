@@ -13,8 +13,6 @@ const Profiles = preload("res://workshop/live_activity_profiles.gd")
 
 ## Kinds that can be said in a clause.
 const SAYABLE := ["report", "sighting", "alibi", "refusal", "own_face"]
-## Gifts whose reading says where people were that night.
-const NIGHT_GIFTS := ["nightwatch", "monitor", "warden", "medium", "lamplighter", "confessor"]
 
 
 ## `cx`: the refresh's own inputs and result ({view, value, weigher, held, state, result}, as ReasonAttribution gets them). `target`: whom they

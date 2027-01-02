@@ -166,7 +166,7 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		own_tellers |= delusion_odds_mask(view, case_data)
 	if own_tellers != 0:
 		key_input.append(["own_tellers", own_tellers])
-	# The listener's own burden rules worlds out (_own_burden_dead, and the compile's own counts),
+	# The listener's own burden rules worlds out (_own_burden_ok, and the compile's own counts),
 	# so it splits the classes: without it in the key, one listener reused another's compile
 	# (test_connections_cache on #799: the bare compile, cards none, cached vs fresh).
 	if not view.get("own_burden", {}).is_empty():
@@ -476,23 +476,9 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_fp: Strin
 
 static var _coarse_cache: Dictionary = {}
 
-## A good listener knows its own burden unless it's hidden (WorkshopBridge.own_burden;
-## ScriptDef.HIDDEN_SECRETS), so its worlds where it holds a burden it would know of, other
-## than the one it knows, are impossible: it can't be Marked unaware, and, one burden to a
-## game, a known holder rules out every other. Marks those worlds dead (dead is in the class
-## key, so classes split by it). A hidden burden on the listener stays possible.
-static func _own_burden_dead(view: Dictionary, universe: Array, dead: PackedByteArray) -> void:
-	var ob: Dictionary = view.get("own_burden", {})
-	if ob.is_empty():
-		return
-	var me: int = Solver.person_index(view, str(ob.get("self", "")))
-	if me < 0:
-		return
-	for i in range(universe.size()):
-		if not _own_burden_ok(ob, me, universe[i]):
-			dead[i] = 1
-
-## Whether a world fits what the listener knows of its own burden (see _own_burden_dead).
+## Whether a world fits what the listener knows of its own burden. A good listener knows it unless it's hidden (WorkshopBridge.own_burden;
+## ScriptDef.HIDDEN_SECRETS), so it can't be Marked unaware, and, one burden to a game, a known holder rules out every other. A hidden burden on the
+## listener stays possible.
 static func _own_burden_ok(ob: Dictionary, me: int, w: Dictionary) -> bool:
 	var known: String = str(ob.get("kind", ""))
 	var mine: String = ""
@@ -502,32 +488,12 @@ static func _own_burden_ok(ob: Dictionary, me: int, w: Dictionary) -> bool:
 		mine = str(w.get("modifier", ""))
 	return mine == known or (mine in ScriptDefRef.HIDDEN_SECRETS and known == "")
 
-## Knowledge, not evidence: zero the classes it rules out on both sides of the case (the
-## role fits before and after), as the listener's known-good people are, so a case with no
-## burden evidence moves nobody (test_workshop_secrets, test_workshop_votes on bc9a742d).
-## The classes split by it already (dead, in the class key), so each class's rep speaks for it.
-static func _own_burden_fits(view: Dictionary, cc: Dictionary, fits: PackedFloat64Array) -> PackedFloat64Array:
-	var ob: Dictionary = view.get("own_burden", {})
-	if ob.is_empty() or not Domain.live(view):
-		return fits
-	var me: int = Solver.person_index(view, str(ob.get("self", "")))
-	if me < 0:
-		return fits
-	var worlds: Array = Solver.universe(view)
-	var out: PackedFloat64Array = fits.duplicate() # never modify a cached role table
-	for c in range(out.size()):
-		if not _own_burden_ok(ob, me, worlds[cc.rep[c]]):
-			out[c] = 0.0
-	return out
-
 ## Who passed on a reading heard only second-hand, packed as the role check's card slot is. An Augur's and a
 ## Psychologist's factor counts for nothing where they're all evil (Codex on #1376).
 static func _passed_packed(view: Dictionary, card: Dictionary) -> int:
 	var passed: PackedInt32Array = Solver.Roles.inventors(view, card)
 	return passed[0] | (passed[1] << 16)
 
-## A world's movement/trace likelihood ratio (good everywhere = 1), as the support
-## model's world_score without its prior ranks.
 static func _augur_factors(view: Dictionary, cards: Array, case_data: Dictionary, live: bool) -> Array:
 	var result: Array = []
 	var challenges: Dictionary = case_data.get("reading_challenges", {})
@@ -2066,24 +2032,6 @@ static func _expand(cc: Dictionary, oc: Dictionary, w: PackedFloat64Array) -> Pa
 		out[i] = w[k] / counts[k] if counts[k] > 0.0 else 0.0
 	return out
 
-
-## A counting reading's Marked weight in one world (Solver.marked_count_weight), only where its
-## content is read: a good reader (Solver.source_valid), not the world's Delusional holder
-## (unless it's the listener's own reading), and not under a fallen omen.
-static func _marked_count_weight(view: Dictionary, world: Dictionary, card: Dictionary, self_id: String) -> float:
-	if not Solver.source_valid(view, world, card):
-		return 1.0
-	var src: int = Solver.person_index(view, str(card.get("source", "")))
-	var mod: String = str(world.get("modifier", ""))
-	var holders: int = int(world.get("holders", 0))
-	if src >= 0 and mod == "delusional" and (holders & (1 << src)) and str(card.get("source", "")) != self_id:
-		return 1.0
-	if mod == "ill_omened":
-		for cid in card.get("omen_claimants", []):
-			var ci: int = Solver.person_index(view, str(cid))
-			if ci >= 0 and (holders & (1 << ci)):
-				return 1.0
-	return Solver.marked_count_weight(view, world, card)
 
 ## A forgotten Confessor reading that names its place: the ones the place weight reads.
 static func _is_forgot_place(card: Dictionary) -> bool:

@@ -27,9 +27,6 @@ static func _told(s, l, key: String) -> bool:
 static func _mark(s, l, key: String) -> void:
 	s.told_to[l.id + "|" + key] = true
 
-static func _implicated(e: Dictionary) -> Array:
-	return Gifts.implicated(e)
-
 ## The gift this NPC would name to a peer: their own, or evil's agreed bluff.
 static func _my_role(w, s) -> String:
 	var r: String = str(w.evil_plan.get("bluffs", {}).get(s.id, "")) if s.is_evil() else str(s.role)

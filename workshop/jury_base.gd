@@ -70,27 +70,6 @@ static func _eval_case(view: Dictionary, case_data: Dictionary, attention: Dicti
 		scoped.conclusion.type = "evil"
 	return scoped
 
-## How far the listener trusts the sources behind the evidence about one person (Oct 30,
-## user): the belief step scales by (0.5 + this) instead of by trust in the player.
-## Per card: the listener's own evidence 1.0; public facts (no personal source) 1.0; the
-## player's own reports, trust in the player; an NPC's, the listener's trust in them.
-## Second-hand evidence averages the original source and the teller (a Medium's relay, a
-## testimony teller, or the player presenting what someone else said). The cards that
-## mention the person are averaged; with none, every attended card is.
-static func _source_trust(cards: Array, person: String, listener: Dictionary, player_tells: bool) -> float:
-	# Only cards that are someone's word (readings, testimony, sightings, claims) carry a
-	# source to trust; public records, traces and profile facts don't, and neither do the
-	# player's circumstantial observations (so a hub's vibes never change Stage 1).
-	var spoken: Array = cards.filter(func(c): return _spoken(c))
-	var about: Array = spoken.filter(func(c): return person in _mentions(c))
-	var pool: Array = about if not about.is_empty() else spoken
-	if pool.is_empty():
-		return clampf(float(listener.get("trust", 0.5)), 0.0, 1.0) if player_tells else 1.0
-	var total := 0.0
-	for card in pool:
-		total += _card_trust(card, listener, player_tells)
-	return total / pool.size()
-
 const SPOKEN_KINDS = ["report", "sighting", "alibi", "claim", "context", "testimony"]
 
 ## Someone's word, as opposed to a record: a "context" card counts only when it carries an

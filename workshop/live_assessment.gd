@@ -146,7 +146,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 		# movement model only (LiveActivity.own_home_cards); the Demonologist's view has none.
 		"own_home": snapshot.get("own_home", {}).duplicate(true),
 		# What a good listener knows of its own burden (WorkshopBridge.own_burden): its worlds
-		# drop the burdens it knows it doesn't hold (CaseEval._own_burden_dead).
+		# drop the burdens it knows it doesn't hold (CaseEval._own_burden_ok).
 		"own_burden": snapshot.get("own_burden", {}).duplicate(true)}
 	if snapshot.rules.get("good_lies", false):
 		view["good_lies"] = true  # everyone knows it (workshop/good_liars.gd)

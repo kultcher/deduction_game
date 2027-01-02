@@ -97,7 +97,7 @@ The behaviour is gone, but its names and plumbing remain:
   behind it. Decide whether this is parked or dead.
 - `CONNECTIONS`: on by default since #160 (Nov 16), and removed with the earlier model in
   purge phase 3 (#290, Nov 18); `--legacy-model` now stops with a note.
-- **21 constants that nothing reads**, including `MISLEADING_TRACE_CHANCE` and
+- **21 constants that nothing reads** (the ones named here are gone since Jan 2, except `CLERK` and `ARCHIVIST`, which are used now), including `MISLEADING_TRACE_CHANCE` and
   `RIVAL_CLAIM_EFF` (both labelled retired), `SHARE_TRUST_BUMP` ("superseded Oct 30"),
   `PARANOIA_DRIFT_RATE` ("unused since Oct 30"), the 10 `SHARE_ROLE_HINT_*` /
   `SHARE_ROLE_CLAIM_*` keys, `NIGHT_DOUBT_CAP`, `CHALLENGE_SOURCE_PENALTY_SCALE`,
@@ -107,6 +107,8 @@ The behaviour is gone, but its names and plumbing remain:
   `tuning_catalogue.md` lists all of these.
 
 ### D. Smaller dead functions (game code, never called)
+
+**Jan 2, 2027:** gone, except `shown_cards`, `player_locations_on`, `meta_at`, `set_enabled` and `set_volume_db`, which the game or a test uses, and `WithConverted`, in C#.
 
 `game/board_model.gd` `shown_cards`; `sim/deduction.gd` `conflict_of`; `sim/mind.gd`
 `night_reliability`, `_spoken_list`; `sim/social.gd` `_implicated`; `sim/world.gd`

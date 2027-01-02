@@ -189,6 +189,7 @@ test_lied_nominate
 test_lied_rebuttal
 test_live_activity_night_slice_cache
 test_live_activity_per_night_cache
+test_load_paths
 test_location_art
 test_location_solver
 test_log_jump_headlines

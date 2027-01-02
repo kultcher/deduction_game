@@ -818,21 +818,6 @@ static func _coarse_masks_dispatch(people: int, universe: Array, marked_m: int, 
 	var cs_out: PackedInt64Array = SolverBackend._bridge().RoleCoarseMasksByHandle(people, u_handle, sub_indices, fallback, marked_m, mediums)
 	return cs_out
 
-static func _coarse_mask_gd(people: int, world: Dictionary, marked_m: int, mediums: int) -> int:
-	var n: int = people + 1
-	var mk: int = int(world.marked)
-	var m_val: int = (mk + 1) if (marked_m != 0 and mk >= 0 and (marked_m & (1 << mk)) != 0) else 0
-	var mask: int = (int(world.evil) * n + int(world.get("demon", -1)) + 1) * n + m_val
-	if mediums != 0:
-		var mod: int = SolverBackend.modifier_code(world) if world.has("modifier") else 1
-		var tellers: int = mediums & 0xFFFF
-		var claimants: int = (mediums >> 16) & 0xFFFF
-		var held: int = int(world.get("holders", 0)) & ((tellers | claimants) if mod == 0 else (0 if mod == 1 else claimants))
-		mask = (mask * (1 << people) + held) * 5 + ((mod + 1) if held != 0 else 0)
-	if world.has("converted"):
-		mask = mask * n + int(world.converted) + 1
-	return mask
-
 ## The people whose holding a burden changes the role check, so the coarse memo key
 ## (coarse_mask) must tell them apart. Low 16 bits: Medium relayers and the teller of every
 ## reading, who matter only as the Delusional (in play a Delusional teller's reading content
@@ -943,8 +928,7 @@ static func _routing_cards(cards: Array) -> Array:
 	return out
 
 ## Per-person bitmask of people whose Marked status is read by RoleConstraints on `cards`.
-## Replaces the global seer_flag boolean so CoarseMask only splits on people actually named
-## by an evil-detecting reading or Marked claim (shrinking the x8 Marked multiplier to x(k+1)).
+## CoarseMask only splits on people actually named by an evil-detecting reading or Marked claim (shrinking the x8 Marked multiplier to x(k+1)).
 static func marked_mask(ids: Array, cards: Array) -> int:
 	var mask: int = 0
 	for c in cards:
@@ -983,11 +967,6 @@ static func marked_mask(ids: Array, cards: Array) -> int:
 					if gi >= 0:
 						mask |= 1 << gi
 	return mask
-
-static func seer_flag(cards: Array) -> bool:
-	# Counting readings a Marked person sways read world.marked too (Solver.marked_counts).
-	return cards.any(func(c): return not c.get("quoted", false) and (c.get("role") in ["seer", "archivist", "gravedigger", "martyr", "augur", "coroner", "registrar", "hearthwitch", "surveyor", "magistrate"]
-		or (burden_claims_bind and c.get("kind", "") == "secret_claim" and str(c.get("data", {}).get("secret_kind", "")) == "marked")))
 
 const FORBIDDEN_STRIDE = 5  # RoleConstraints.ForbiddenStride
 

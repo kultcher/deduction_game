@@ -211,9 +211,6 @@ static func direction(conclusion: Dictionary) -> int:
 	var t: String = str(conclusion.get("type", ""))
 	return 1 if t in ACCUSING else (-1 if t in CLEARING else 0)
 
-static func _log_ratio(a: float, b: float) -> float:
-	return log(maxf(a, 1e-12) / maxf(b, 1e-12))
-
 ## The whole evidence-side breakdown. listener: a CaseEval listener ({} for the neutral
 ## reference listener, as the Workshop's test juror). opts:
 ##   attended   ids this listener actually reads (omit: all of the case's cards)

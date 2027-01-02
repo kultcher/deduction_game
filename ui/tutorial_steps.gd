@@ -139,9 +139,6 @@ const STEPS = [
 
 # ---- Hooks (on_start / on_end) -----------------------------------------------------------
 
-func open_board(main) -> void:
-	main._open_case_view()
-
 func prepare_board_places(main) -> void:
 	if main == null or main.get("case_view") == null:
 		return

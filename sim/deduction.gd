@@ -1,14 +1,10 @@
-## The conclusion vocabulary (types, normalising, text, keys, filing checks) and card
-## assertions, used by the board, the Case Workshop canvas and presentations. The old
+## The conclusion vocabulary (types, normalising, text, keys, filing checks), used by the
+## board, the Case Workshop canvas and presentations. The old
 ## two-card template matcher and its `link` / `conclude` commands were retired in legacy
 ## purge phase 4 (docs/archive/legacy_retirement_plan.md): cases are built in the Workshop.
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
-
-## Conclusion types. The player builds them as "<name> <is / is not / should be> <status>".
-const CONCLUSION_TYPES = ["good", "evil", "demon", "notdemon", "notrole", "lied", "truthful", "misled", "unreliable",
-	"suspicious", "secret", "marked", "red_herring", "secret_mod"]
 
 ## Conclusions that speak against someone (as opposed to for them).
 const ACCUSING = ["evil", "demon", "lied", "notrole", "unreliable", "suspicious"]
@@ -25,114 +21,6 @@ static func _names(w, ids: Array) -> String:
 	if names.size() <= 1:
 		return "".join(PackedStringArray(names))
 	return ", ".join(PackedStringArray(names.slice(0, names.size() - 1))) + " and " + names[-1]
-
-# ---------------------------------------------------------------- assertions
-
-static func assertions(card: Dictionary) -> Array:
-	var out: Array = []
-	var k: String = card.get("kind", "")
-	var src: String = card.get("source", "")
-	var subj: Array = card.get("subject", [])
-	var day: int = card.get("day", -1)
-	var ph: int = card.get("phase", -1)
-	var n: int = card.get("n", 0)
-	match k:
-		"sighting":
-			if ph == C.NIGHT:
-				if card.get("vigil", false):
-					out.append({"t": "vigil", "block": card["block"], "night": day, "seen": subj, "src": src, "card": n})
-					for who in subj:
-						out.append({"t": "out", "who": who, "block": card["block"], "night": day, "src": src, "card": n})
-				else:
-					# Someone's own account of where their night took them (a watch kept, a door
-					# guarded, the hearth of the dead) names a destination; the lamp route
-					# passes every block.
-					var own = subj.size() == 1 and subj[0] == src
-					var dest = own and (card.get("watch_claim", false) or card.has("guard_claim") or (card.has("duty_claim") and card.get("duty", "") != "lamplighter"))
-					var lamp = own and card.has("duty_claim") and card.get("duty", "") == "lamplighter"
-					for who in subj:
-						out.append({"t": "out", "who": who, "block": card["block"], "night": day, "src": src, "card": n, "dest": dest, "lamp": lamp})
-			else:
-				for who in subj:
-					out.append({"t": "at", "who": who, "block": card.get("block", ""), "day": day, "phase": ph, "src": src, "card": n})
-		"vigil":
-			out.append({"t": "vigil", "block": card["block"], "night": day, "seen": [], "src": src, "card": n})
-		"secret":
-			out.append({"t": "secret_claim", "who": card.get("owner", subj[0] if not subj.is_empty() else src), "mod": card.get("mod", ""), "src": src, "card": n})
-			if card.has("block"):
-				out.append({"t": "out", "who": card["owner"], "block": card["block"], "night": day, "src": src, "card": n, "dest": true})
-		"home":
-			out.append({"t": "lives", "who": subj[0], "block": card.get("block", ""), "src": src, "card": n})
-		"alibi":
-			out.append({"t": "home", "who": subj[0], "night": day, "src": src, "card": n})
-		"claim":
-			var role: String = card.get("role", "")
-			if role != "":
-				out.append({"t": "claim", "who": subj[0], "role": role, "src": src, "card": n})
-		"info":
-			var d: Dictionary = card.get("data", {})
-			var role2: String = card.get("role", "")
-			out.append({"t": "reading", "src": src, "role": role2, "night": day, "data": d, "card": n})
-			if role2 == "nightwatch":
-				out.append({"t": "out", "who": src, "block": d["block"], "night": day, "src": src, "card": n, "dest": true})
-				if d.get("out", false):
-					out.append({"t": "out", "who": d["who"], "block": d["block"], "night": day, "src": src, "card": n})
-			if role2 == "gravedigger":
-				out.append({"t": "was_role", "who": d["executed"], "role": d["role"], "src": src, "night": day, "card": n})
-				if C.ROLES.get(d["role"], {}).get("align", "") == "evil":
-					out.append({"t": "believed_evil", "who": d["executed"], "eid": "", "src": src, "card": n})
-		"death":
-			out.append({"t": "killed", "who": subj[0], "night": card.get("night", day - 1), "src": src, "card": n})
-		"home":
-			if not subj.is_empty():
-				out.append({"t": "profile_home", "who": subj[0], "block": card.get("block", ""), "src": src, "card": n})
-		"work":
-			if not subj.is_empty():
-				out.append({"t": "profile_spot", "who": subj[0], "loc": card.get("loc", ""), "src": src, "card": n})
-		"haunt":
-			if not subj.is_empty():
-				for hloc in card.get("locs", [card.get("loc", "")]):
-					if hloc != "":
-						out.append({"t": "profile_spot", "who": subj[0], "loc": hloc, "src": src, "card": n})
-		"bond":
-			if subj.size() == 2:
-				out.append({"t": "profile_bond", "people": subj.duplicate(), "src": src, "card": n})
-		"trace":
-			if card.get("trace_family", "") != "":
-				out.append({"t": "trace_struct", "family": card.get("trace_family", ""), "locs": card.get("locs", []), "home_block": card.get("trace_home_block", ""), "evening_block": card.get("trace_evening_block", ""), "victim": card.get("victim", ""), "victim_block": card.get("victim_block", card.get("block", "")), "day": day, "src": src, "card": n})
-			else:
-				out.append({"t": "trace", "block": card.get("block", ""), "day": day, "src": src, "card": n})
-		"conversation":
-			for who in subj:
-				out.append({"t": "at", "who": who, "block": card.get("block", ""), "day": day, "phase": ph, "src": src, "card": n})
-			if subj.size() == 2:
-				out.append({"t": "talked", "a": subj[0], "b": subj[1], "day": day, "phase": ph, "src": src, "card": n})
-		"quiet":
-			out.append({"t": "quiet", "night": card.get("night", day), "ward": card.get("ward", ""), "src": src, "card": n})
-		"hint":
-			if card.get("package", "") == "shelter":
-				out.append({"t": "shelter_hint", "who": subj[0], "src": src, "card": n})
-		"martyr":
-			# The Martyr died in the nominee's place: both proven good, for all to see.
-			for who in subj:
-				out.append({"t": "proven_good", "who": who, "how": "martyr", "src": src, "card": n, "group": subj.duplicate()})
-		"deduction":
-			var dc: Dictionary = card.get("conclusion", {})
-			if dc.get("type", "") in ["good", "marked", "red_herring"] or (dc.get("type", "") == "secret_mod" and dc.get("mod", "") != "delusional"):
-				out.append({"t": "proven_good", "who": dc.get("a", ""), "how": "deduced", "src": src, "card": n})
-			if dc.get("type", "") in ["evil", "demon"]:
-				out.append({"t": "believed_evil", "who": dc.get("a", ""), "eid": "arg:" + conclusion_key(dc), "src": src, "card": n})
-			if dc.get("type", "") in ["misled", "unreliable"] and dc.has("night"):
-				out.append({"t": "ded_misled", "who": dc.get("a", ""), "night": dc["night"], "src": src, "card": n})
-		"execution":
-			# Hanged and the case went on: whoever it was, they weren't the demon, unless five or
-			# more were alive at the hanging, when a Scion could have taken the demon's place.
-			if not subj.is_empty():
-				out.append({"t": "not_demon", "who": subj[0], "src": src, "card": n, "scion_possible": card.get("alive_before", 99) >= 5})
-		"refusal":
-			if card.get("withheld", false) and not subj.is_empty():
-				out.append({"t": "withheld", "who": subj[0], "role": card.get("role", ""), "src": src, "card": n, "fear": card.get("fear", false)})
-	return out
 
 # ---------------------------------------------------------------- names
 

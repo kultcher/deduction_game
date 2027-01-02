@@ -951,9 +951,6 @@ static func reading_disclosed(n, entry: Dictionary) -> bool:
 static func _fake_watch_entry(n, nd: int) -> Dictionary:
 	return MindAnswers._fake_watch_entry(n, nd)
 
-static func _spoken_list(items: Array) -> String:
-	return Dialogue.Observations.spoken_list(items)
-
 static func _add_observation(groups: Array, observation: Dictionary) -> void:
 	MindDialogue._add_observation(groups, observation)
 
