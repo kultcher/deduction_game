@@ -59,13 +59,19 @@ take assigned work and coordinate with the listed owner when it crosses domains.
 - **Performance belongs to Argon** (Gemini, through Antigravity in VS Code). It works on
   `argon/<topic>` branches, follows this file like any agent, signs handoff entries
   `Argon`, and Bailiff reviews and merges its PRs.
-  **Speed changes must not change the game (Michael, Dec 20).** A speed-only PR passes when:
-  - its golden capture shows no change to anything an NPC says or does, or to any
-    nomination, vote, hanging, kill or outcome;
-  - any difference in private belief values is under 0.01;
-  - Lantern has traced the cause and confirmed it's harmless (rounding or the order sums
-    are done in, not a change in reasoning);
+  **Speed changes must not change how anyone reasons (Michael, Jan 1; replaces Dec 20).** A speed-only PR passes when:
+  - the reasoning is the same: any difference comes only from rounding or the order sums are done in,
+    and Lantern has traced it and confirmed it;
+  - until a game first plays out differently, every private belief value stays within 0.01;
+  - the first different action in each game is a near-tie that the tiny shift explains. What
+    follows from it doesn't count against the PR;
+  - no more than about 1 in 10 test games play out differently. If more do, it goes to Michael;
+  - if any game plays out differently, about 40 before-and-after games, including the roles being
+    sped up, show about the same hangings and wins, allowing for luck;
   - `Connections.cache_verify` is clean.
+
+  A shortcut that changes how NPCs weigh evidence, even slightly, isn't a speed-only change, and
+  goes to Michael each time.
 
   A PR that drifts this way still re-baselines golden in the same PR, like any
   golden-moving change, and merges one at a time. Claude sessions stay off
@@ -91,8 +97,9 @@ python3 tools/tuning_index.py                                     # after editin
 
 CI on a PR picks a lane from the files it changes (Michael, Dec 1; details in `.github/workflows/ci.yml`):
 - **docs:** only `.md` files. Classification runs; suites and golden are skipped.
-- **presentation:** only `ui/`, `assets/`, `fonts/`, `addons/`, `.md`, `tools/test_*.gd` and their `.uid` files, and `tools/ci_fast_suites.txt`. The fast
-  list runs, and golden is skipped.
+- **presentation:** only `ui/`, `assets/`, `fonts/`, `addons/`, `.md`, `tools/test_*.gd` and their `.uid` files, and `tools/ci_fast_suites.txt`. The suites on the
+  fast list that could reach a screen or art run (`tools/ci_ui_suites.py` works it out on each PR, and keeps any it isn't sure of; Michael,
+  Jan 1), and golden is skipped.
 - **code:** anything else. The fast list and golden run.
 - **belief:** anything under `sim/`, `workshop/` or `game/`. The fast list, the slow list and
   golden run.
@@ -130,7 +137,9 @@ resolves `--godot` against the working directory, so a bare `godot` fails every 
   be identical), commit the capture as `tools/golden/baseline_<sha7>/`, set `BASELINE` in
   `ci.yml`, and update "Current baseline" in `docs/golden_baseline.md` (what diverged and
   each seed's outcome). Delete the baseline folder the new one replaces, in the same PR
-  (Michael, Dec 7). Golden-moving PRs merge one at a time. If a change shouldn't move
+  (Michael, Dec 7). Golden-moving PRs merge one at a time, unless they're bundled: when more than about five PRs are waiting to
+  merge, Bailiff looks for ones to bundle (Michael, Jan 1). A bundle shares one baseline and one complete run. Each PR in it keeps its own
+  review, its own golden capture and its list of towns that moved. If a change shouldn't move
   golden and does, that's a bug to explain before merging.
 - **Codex reviews every PR when it opens.** Answer each finding on its thread, fix or
   explain, resolve it, then comment `@codex review` (the one `@` mention allowed in
@@ -141,9 +150,9 @@ resolves `--godot` against the working directory, so a bare `godot` fails every 
 - **How Bailiff checks a PR before merging (Michael, Nov 21; replaces the Nov 19 rule):**
   - **Zero-drift and text-only PRs:** Bailiff relies on CI, with no local re-run. CI's
     golden diff and suites run on the PR merged with main. A speed PR that moves golden
-    within the speed rule above (Michael, Dec 20) is checked as a golden-moving PR, plus
-    a capture comparison showing every action and outcome unchanged and Lantern's
-    confirmation of the cause.
+    within the speed rule above (Michael, Jan 1) is checked as a golden-moving PR, plus
+    a capture comparison showing the first different action in each game, Lantern's
+    confirmation of the cause and, if any game plays out differently, the 40 before-and-after games.
   - **Golden-moving PRs and changes to what NPCs believe (`sim/`, `workshop/`):** when
     CI's last run included every code merge to main since, Bailiff relies on CI's suites
     and runs only a quick local check on current main: a golden capture against the
