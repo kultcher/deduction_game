@@ -14,7 +14,7 @@
 ## build_case) and declares the demon type on two-kind scripts (_declaration_command).
 ## --no-crosscheck and --no-declare give the earlier bot, for paired sweep cells.
 ##
-## --force-town ID[,ID] deals those town gifts, adding them to the script (an experimental one: --force-town diviner).
+## --force-town ID[,ID] deals those town gifts, adding them to the script (an experimental one: --force-town dowser).
 ## --force-demon ID deals that demon type (the Demon stays on the script too, so the
 ## solver weighs both): e.g. --force-demon daykiller for the Hexer. --only-demon leaves it alone on the script.
 ## --storyteller MODE sets the Storyteller's hand during play (sim/storyteller.gd): auto (play's

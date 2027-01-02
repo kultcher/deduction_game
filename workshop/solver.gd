@@ -409,7 +409,7 @@ static func report_table(view: Dictionary, card: Dictionary, positive: Array = [
 ## as surely as true. The rest only ever COULD hold ("one of them is the Clerk" fits any world where either is good):
 ## where they don't fit, they're false, but where they fit they may be false too, and taking a lie there to mean
 ## "it doesn't fit" would make both of the Clerk's people evil.
-const LIE_SHOWS = ["surveyor", "dowser", "diviner", "seer", "rumormonger", "magistrate", "chronicler", "martyr"]
+const LIE_SHOWS = ["surveyor", "dowser", "seer", "rumormonger", "magistrate", "chronicler", "martyr"]
 static func lie_shows(reading: Dictionary) -> bool:
 	var role: String = str(reading.get("role", ""))
 	# A Gainsayer who named a Minion may have lied only of that, and no world says which Minions were dealt: put on its other facts, the
@@ -914,7 +914,7 @@ static func content_sig(view: Dictionary, world: Dictionary) -> int:
 	return int(world.__key)
 
 ## Roles whose report content can fail in a world (the rest only need a valid source).
-const CONTENT_ROLES = ["gainsayer", "surveyor", "diviner", "dowser", "rumormonger", "nightwatch", "warden", "medium", "gravedigger", "chronicler", "augur", "magistrate", "coroner", "registrar", "monitor", "confessor"]
+const CONTENT_ROLES = ["gainsayer", "surveyor", "dowser", "rumormonger", "nightwatch", "warden", "medium", "gravedigger", "chronicler", "augur", "magistrate", "coroner", "registrar", "monitor", "confessor"]
 
 static var _bits: Dictionary = {}
 
@@ -1602,7 +1602,7 @@ static func _mark_options(required: bool) -> Array:
 		return [_mark_reads_only == 1]
 	return [false, true]
 
-## Whether a gift says only if a crowd held a Minion (the Diviner; Michael, Dec 24).
+## Whether a gift says only if a crowd held a Minion (the Dowser; Michael, Dec 24).
 static func is_minion_group(role: String) -> bool:
 	var rdef = C.role_def(role)
 	return rdef != null and rdef.shape == "ROLE_AT_SITE" and rdef.site_mode == "group_minion"
@@ -2099,7 +2099,7 @@ static func _held_minion(view: Dictionary, world: Dictionary, crowd: int, risen:
 			return true
 	return false
 
-## The Diviner's reading in one world (SolverKernel's ContentGroupMinion and CrowdHeldMinion).
+## The Dowser's reading in one world (SolverKernel's ContentGroupMinion and CrowdHeldMinion).
 static func _crowd_minion_holds(view: Dictionary, world: Dictionary, card: Dictionary, answer: Dictionary) -> bool:
 	var d: Dictionary = card.get("data", {})
 	var yes: bool = bool(d.get("yes", false))

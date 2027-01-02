@@ -285,7 +285,7 @@ func _test_freed_soul() -> void:
 	pub_ally.claimed_role = "dowser"
 	pub_ally.claim_public = true
 	w.public_claims.append({"day": 3, "who": pub_ally.id, "role": "dowser"})
-	var pub_dowser: Dictionary = {"day": 2, "phase": C.NIGHT, "role": "dowser", "data": {"group": [suspect.id, pub_ally.id, priv_whisperer.id], "count": 1}, "true": true, "shared": true, "text": "Public Dowser"}
+	var pub_dowser: Dictionary = {"day": 2, "phase": C.AFTERNOON, "role": "dowser", "data": {"group": [suspect.id, victim.id], "yes": true, "block": "market"}, "true": true, "shared": true, "text": "Public Dowser"}
 	pub_ally.info_log = [pub_dowser]
 
 	# Free `victim`!

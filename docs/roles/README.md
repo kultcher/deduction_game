@@ -15,7 +15,7 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 |---|---|
 | [General rules](general_rules.md) | Michael's first comments are in (Dec 22); mostly checked by Beadle, Quill and Lantern |
 | [Seer](seer.md) | Michael's comments are in (Dec 22); checked by Beadle, Quill and Lantern |
-| [Dowser](dowser.md) | Read by Michael, no notes (Dec 22); checked by Beadle, Quill and Lantern |
+| [Dowser](dowser.md) | The Diviner until Dec 31, when it took over the name. Michael's comments are in (Dec 31); unchecked by the leads |
 | [Surveyor](surveyor.md) | Read by Michael, no notes (Dec 22); checked by Beadle, Quill and Lantern |
 | [Poisoner](poisoner.md) | Michael's comments are in (Dec 23); checked by Beadle |
 | [Augur](augur.md) | Michael's comments are in (Dec 23); the judge checked by Lantern, evil's side unchecked |
@@ -37,7 +37,6 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 | [Martyr](martyr.md) | Michael's comments are in (Dec 31); unchecked by the leads |
 | [Sexton](sexton.md) | Michael's comments are in (Dec 31); unchecked by the leads |
 | [Veteran](veteran.md) | Michael's comments are in (Dec 31); unchecked by the leads |
-| [Diviner](diviner.md) | Replacing the Dowser and taking its name (Michael, Dec 31); not built yet. Unchecked by the leads |
 | [Changeling](changeling.md) | Michael's comments are in (Jan 1); unchecked by the leads |
 | [Revenant](revenant.md) | Michael's comments are in (Jan 1); unchecked by the leads |
 | [Scion](scion.md) | Michael's comments are in (Jan 1); unchecked by the leads |

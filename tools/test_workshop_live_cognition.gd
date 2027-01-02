@@ -50,13 +50,13 @@ func _game():
 
 func _read(g, source, role: String, day: int, data: Dictionary) -> int:
 	return GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": role, "day": day,
-		"phase": 3 if day == 0 else 0, "data": data,
+		"phase": 3 if day == 0 or role == "confessor" else 0, "data": data,
 		"text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
 
 func _proof(g) -> int:
 	var p: Array = g.w.npcs
 	var rumor = _read(g, p[1], "rumormonger", 0, {"pair": [p[4].id, p[5].id], "secret": "marked"})
-	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "count": 3})
+	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[0].id], "yes": true, "block": "market"})
 	return GameBoard.file_deduction(g, {"type": "evil", "a": p[3].id}, [rumor, dowser])
 
 func _insight() -> void:
@@ -103,12 +103,10 @@ func _insight() -> void:
 		Mind.refresh_beliefs(g.w, n, "new date, original alignment unchanged")
 		# The connections model (purge phase 2): a presented case fades by the day, so the
 		# people it named drop a little at the new date and the others take up the slack. A
-		# second award would raise them instead. Measured as the group: the ones the case only
-		# mentions can take up a sliver of the slack from its subject (Nov 20, +0.001 on 692).
-		var named: Array = [g.w.npcs[3].id, g.w.npcs[4].id, g.w.npcs[5].id]
-		var named_sum = func(m: Dictionary) -> float:
-			return named.reduce(func(acc, id): return acc + float(m[id]), 0.0)
-		check(n.workshop_state.theories == theories and named_sum.call(n.suspicion) <= named_sum.call(beliefs) + 0.000001, "day advance does not reset original-alignment theories or award evidence again")
+		# second award would raise them instead. Measured on its subject, whom the Dowser's reading names: the pair one of whom is
+		# Marked are cleared by it, so they rise as it fades.
+		var subject: String = g.w.npcs[3].id
+		check(n.workshop_state.theories == theories and float(n.suspicion[subject]) <= float(beliefs[subject]) + 0.000001, "day advance does not reset original-alignment theories or award evidence again")
 		if insight < 0.2:
 			n.traits.insight = 0.9
 			var revised = GamePresentation._evaluate_deduction(g, n, g.board[number - 1], 1.0, false)
@@ -129,7 +127,7 @@ func _attention() -> void:
 	var own_id: String = Shared.reading(n.id, own).id
 	var cards: Array = []
 	for day in range(1, 7):
-		cards.append(_read(g, p[1], "dowser", day, {"group": [p[3].id], "count": 0}))
+		cards.append(_read(g, p[1], "confessor", day, {"target": p[3].id, "good": true}))
 	var number = GameBoard.file_deduction(g, {"type": "good", "a": p[3].id}, cards)
 	var r = GamePresentation._evaluate_deduction(g, n, g.board[number - 1], 1.0, false)
 	check(r.get("workshop", false), "seven legal receipts fit the unchanged workload capability gate")
@@ -142,7 +140,7 @@ func _attention() -> void:
 		Mind.refresh_beliefs(g.w, n, "same evidence")
 	check(n.workshop_state.theories == thought and _close(beliefs, n.suspicion), "automatic refresh cannot accumulate theory commitment")
 	# Known testimony from other people is not firsthand gift experience.
-	Mind.apply_info(g.w, n, p[1], {"role": "dowser", "day": 1, "phase": 0, "data": {"group": [p[3].id], "count": 0}}, 1.0)
+	Mind.apply_info(g.w, n, p[1], {"role": "confessor", "day": 1, "phase": 3, "data": {"target": p[3].id, "good": true}}, 1.0)
 	check(_without_town(g, n.workshop_state.reasoning.considered).size() == cards.size() + 1, "independently learning an already presented report does not create a second attention slot")
 
 ## Every mind holds the town's home and work cards as common knowledge, always in view and
@@ -214,7 +212,9 @@ func _registration() -> void:
 	var g2 = _game()
 	var p2: Array = g2.w.npcs
 	var n2 = p2[0]
-	var first = _proof(g2)
+	# A crowd of the two of them: each is as much what the reading is about as the other.
+	var first = GameBoard.file_deduction(g2, {"type": "evil", "a": p2[3].id}, [_read(g2, p2[1], "rumormonger", 0, {"pair": [p2[4].id, p2[6].id], "secret": "marked"}),
+		_read(g2, p2[2], "dowser", 1, {"group": [p2[3].id, p2[5].id], "yes": true, "block": "market"})])
 	GamePresentation._evaluate_deduction(g2, n2, g2.board[first - 1], 1.0, false)
 	var before2 = n2.suspicion.duplicate(true)
 	# The premise's type doesn't move beliefs: the same cards argued as "demon" about the same

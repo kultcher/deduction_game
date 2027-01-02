@@ -26,10 +26,10 @@ const LIE_KINDS: Dictionary = {
 	"augur_hot": "demon",              # puts the Demon where the frame was
 	"changeling_face": "demon",        # a walk past the victim's block looks like the killer's
 	"archivist": "minion",             # names a Minion's role
-	"diviner_yes": "minion",           # "one of these is a Minion"
+	"dowser_yes": "minion",           # "one of these is a Minion"
 	"chronicler": "minion",            # "one of these three was a Minion", and none of them the Demon (Michael, Dec 28)
 	"leaving_home_sighting": "either", # anyone might walk at night
-	"evil_unspecified": "either",      # Dowser, Magistrate, Hearthwitch: evil, not which kind
+	"evil_unspecified": "either",      # Magistrate, Hearthwitch: evil, not which kind
 	"gravedigger": "neither",
 }
 
@@ -39,7 +39,7 @@ const BLUFF_KINDS: Dictionary = {
 	"seer": "seer_yes",
 	"augur": "augur_hot",
 	"archivist": "archivist",
-	"diviner": "diviner_yes",
+	"dowser": "dowser_yes",
 	"chronicler": "chronicler",
 	"gravedigger": "gravedigger",
 }
@@ -272,9 +272,9 @@ static func called_as(w, id: String) -> String:
 				continue
 			if not e.get("shared", false) and not Evil._lie_committed(m, i):
 				continue
-			# A Diviner's "yes" calls a whole crowd: only of a pair does it say as much about each as a Seer's.
+			# A Dowser's "yes" calls a whole crowd: only of a pair does it say as much about each as a Seer's.
 			# A Chronicler's three are the same.
-			if _gift_of(e) in ["diviner", "chronicler"] and Gifts.implicated(e).size() > 2:
+			if _gift_of(e) in ["dowser", "chronicler"] and Gifts.implicated(e).size() > 2:
 				continue
 			match entry_frame_kind(e):
 				"minion":
@@ -291,7 +291,7 @@ static func was_demon(w, id: String) -> bool:
 	return id != "" and id in [str(w.demon_id), str(w.first_demon_id)]
 
 ## A plant that would clear the Demon frame (Michael, Dec 12): no evil plant does. Seer "no", a
-## Dowser's 0, a Clerk's or Archivist's word for them, anything the reading speaks for. A
+## Clerk's or Archivist's word for them, anything the reading speaks for. A
 ## Magistrate's parity reading clears them too when, by what evil knows of the other party, it
 ## puts them on the good side: "same side" beside a good soul, or "different teams" beside one of
 ## evil's own (Codex on #955: a good soul nominating the Demon frame is "different teams").
@@ -302,12 +302,12 @@ static func clears_demon_frame(w, e: Dictionary) -> bool:
 	var data: Dictionary = e.get("data", {})
 	# A Medium's relay of a reading clears whom the relayed reading would, read with its own day
 	# and data (Codex on #955: a relayed Augur Cold or Magistrate parity). Asked first, so a relayed
-	# Diviner's "no" is let off below as a direct one is (Codex on #1401).
+	# Dowser's "no" is let off below as a direct one is (Codex on #1401).
 	var it: Dictionary = data.get("item", {})
 	if str(e.get("role", "")) == "medium" and str(it.get("type", "")) == "reading" and it.get("entry", null) is Dictionary:
 		return clears_demon_frame(w, it["entry"])
-	# A Diviner's "no Minion" leaves any of them free to be the Demon, so it doesn't clear the Demon frame (Michael, Dec 24).
-	if d in Gifts.clears(e) and str(e.get("role", "")) != "diviner":
+	# A Dowser's "no Minion" leaves any of them free to be the Demon, so it doesn't clear the Demon frame (Michael, Dec 24).
+	if d in Gifts.clears(e) and str(e.get("role", "")) != "dowser":
 		return true
 	# None of a Chronicler's three was the Demon (Michael, Dec 28). In a scripted case the one frame is its "Minion".
 	if str(e.get("role", "")) == "chronicler" and d in data.get("trio", []) and d != frame(w, "minion"):

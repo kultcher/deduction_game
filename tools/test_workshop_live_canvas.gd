@@ -34,7 +34,7 @@ func _run() -> void:
 	var a = candidates[1]
 	var b = candidates[2]
 	var read = GameBoard.add_card(g, {"kind": "info", "source": source.id, "subject": [target.id, a.id, b.id], "role": "dowser",
-		"day": 1, "phase": 0, "data": {"group": [target.id, a.id, b.id], "count": 3}, "text": "Dowser read: three registrations."})
+		"day": 1, "phase": 0, "data": {"group": [target.id, a.id, b.id], "yes": true, "block": "market"}, "text": "Dowser read: three registrations."})
 	var trace = GameBoard.add_card(g, {"kind": "trace", "source": "player", "subject": [target.id], "day": 1, "phase": 0, "block": "market", "text": "Market soot from the scene."})
 	var rng: int = g.w.rng.state
 	var view = Live.view(g)

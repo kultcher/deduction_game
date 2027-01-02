@@ -29,7 +29,7 @@ func _init() -> void:
 	var g = _game()
 	var p: Array = g.w.npcs
 	var seer: int = _read(g, p[2], "seer", 1, {"pair": [p[3].id, p[4].id], "yes": true})
-	var dowser: int = _read(g, p[5], "dowser", 1, {"group": [p[4].id], "count": 0})
+	var dowser: int = _read(g, p[5], "confessor", 1, {"target": p[4].id, "good": true})
 	var both: Dictionary = _value(g, "evil", p[3].id, [seer, dowser])
 	var before_state: String = _state(g)
 	# 1. Cards the town hasn't heard: heard only through the case, at the player's credibility.
@@ -96,7 +96,7 @@ func _init() -> void:
 	check(absf(float(as_revision.get("after", -1.0)) - float(rev_without_original.get("after", -2.0))) < 1e-9, "and after, the revision replaces it: the same as if the original had never been put (%.4f / %.4f)" % [float(as_revision.get("after", -1.0)), float(rev_without_original.get("after", -2.0))])
 	# A case withdrawn in public: its argument is taken back, but the cards it brought stay
 	# with the town as the player's word (GamePresentation._keep_receipts; Codex on #326).
-	var third: int = _read(g, p[6], "dowser", 1, {"group": [p[1].id], "count": 0})
+	var third: int = _read(g, p[6], "confessor", 1, {"target": p[1].id, "good": true})
 	var tcase: Dictionary = _value(g, "good", p[1].id, [third])
 	var never: Dictionary = Connections.judge_for_profile(g, tcase)
 	var tnum: int = Live.file(g, tcase)
@@ -110,10 +110,11 @@ func _init() -> void:
 	# cards stay (Codex on #326).
 	var orig2: int = Live.file(g, tcase)
 	g.public_presentations[orig2] = int(g.w.day)
-	var held_orig: Dictionary = Connections.judge_for_profile(g, both)
+	var on_them: Dictionary = _value(g, "evil", p[1].id, [seer])   # read on the one the original speaks for
+	var held_orig: Dictionary = Connections.judge_for_profile(g, on_them)
 	var rev2: int = Live.file(g, _value(g, "good", p[1].id, [third, seer]), orig2)
 	g.board[rev2 - 1]["withdrawn"] = true
-	var after_rev_withdrawn: Dictionary = Connections.judge_for_profile(g, both)
+	var after_rev_withdrawn: Dictionary = Connections.judge_for_profile(g, on_them)
 	print("original #%d held: before %.4f; after its unput revision #%d is withdrawn: before %.4f" % [orig2, float(held_orig.get("before", -1.0)), rev2, float(after_rev_withdrawn.get("before", -1.0))])
 	check(absf(float(after_rev_withdrawn.get("before", -1.0)) - float(held_orig.get("before", -1.0))) > 1e-6, "withdrawing an unput revision takes back the heard original as well")
 	g.public_presentations.erase(orig2)
@@ -154,7 +155,7 @@ func _game():
 
 func _read(g, source, role: String, day: int, data: Dictionary) -> int:
 	var number: int = GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": role, "day": day,
-		"phase": 3 if role == "seer" else 0, "data": data, "text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
+		"phase": 3 if role in ["seer", "confessor"] else 0, "data": data, "text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
 	_texts[number] = g.board[number - 1].text
 	return number
 

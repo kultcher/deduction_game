@@ -272,10 +272,10 @@ class Roles:
 	}
 
 	const DOWSER = {
-		# A bluffing Dowser's count (sim/roles/dowser.gd generate_bluff_reading; triage 6).
-		"bluff_two_evil_prob": 0.35,  # a crowd of 4+ with no evil in it: 2 rather than 1
-		"bluff_pad_prob": 0.75,       # a crowd of 4+: the truth + 1 rather than the truth
-		"ally_hot_heat": 0.35,        # an ally this hot (Evil.public_heat) isn't exposed in a pair
+		# A bluffing Dowser's answer (sim/roles/dowser.gd generate_bluff_reading; triage 6).
+		"bluff_small_yes": 0.25,      # a crowd of 2 or 3 without the frame: "yes" (Michael, Dec 31)
+		"bluff_pad_prob": 0.75,       # a crowd of 4+, the frame there or not: "yes" (Michael, Dec 31: "no" about 1 in 4)
+		"ally_hot_heat": 0.35,        # a teammate this hot (Evil.public_heat) isn't pointed at in a crowd of 2 or 3; the Warden's bluff reads it too
 	}
 
 	# tuning-index: removal-candidate
@@ -1105,7 +1105,7 @@ class Reveal:
 	## more if it's been quiet.
 	const USUAL_DAY = {
 		"archivist": 0.75, "surveyor": 0.5, "gainsayer": 0.5, "clerk": 1.25, "monitor": 2.0, "rumormonger": 3.0,
-		"confessor": 3.0, "diviner": 3.0, "gravedigger": 3.0, "lamplighter": 3.0, "nightwatch": 3.0, "registrar": 3.0,
+		"confessor": 3.0, "dowser": 3.0, "gravedigger": 3.0, "lamplighter": 3.0, "nightwatch": 3.0, "registrar": 3.0,
 		"seer": 3.5, "augur": 3.5, "medium": 3.5, "warden": 4.0, "martyr": 6.0, "veteran": 6.0,
 		"chronicler": 3.0, "coroner": 3.0, "magistrate": 3.0, "psychologist": 3.0, "sexton": 3.0}
 	## Gifts that aren't volunteered before they've fired.
@@ -1550,7 +1550,7 @@ class Evil:
 	## Gifts that can point at the Demon or clear people get one shared bonus on top
 	## (Michael, Nov 20). The Night Watch is wanted as much as a Seer: "Match the Seer" (Michael, Dec 28, in place of Nov 29's 3.5, when it
 	## learned of everyone who passed).
-	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "diviner", "confessor", "nightwatch"]
+	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "confessor", "nightwatch"]
 	const KILL_IDENTIFIER_BONUS = 1.0
 	# A first-night gift already public, its knowledge already out: no more worth killing than
 	# anyone else (triage 3.4, Michael: prefer a random target). Was 1.0 (and its shared
@@ -2194,8 +2194,8 @@ class Workshop:
 	## a nomination's 0.4, about one disclosure tier). The rise is how far the case's cards,
 	## read by themselves, lift its subject for the average listener; times this, up to the
 	## cap, then the venue's share above. Measured Nov 14 on fresh 10-NPC games: a lone
-	## Dowser "1 of these 2" lifts its subject 6 to 8 points, a lone Seer "yes" on a pair 3,
-	## a Dowser "1 of these 3" about 1.
+	## Seer "yes" on a pair lifts its subject 3 points (the first Dowser's "1 of these 2" 6 to 8,
+	## and its "1 of these 3" about 1; that gift was replaced Dec 31).
 	const SUSPICIOUS_PRESSURE_CONNECTIONS_SCALE = 4.0
 	const SUSPICIOUS_PRESSURE_CONNECTIONS_CAP = 0.5
 

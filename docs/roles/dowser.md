@@ -1,215 +1,146 @@
 # Dowser
 
-**Being replaced by its rework, the [Diviner](diviner.md),** which takes the name and the place on the default script (Michael, Dec 31). Quill leads. This one is deleted, and this file with it. Until that's built, this is the Dowser in the game.
+**Status:** Michael's comments are in (Dec 31, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
-**Status:** Michael has read it and had no notes (Dec 22, 2026). Beadle has
-checked behaviour and evil's side, Quill the Storyteller and broken readings, and Lantern the judge.
-Written by Claude-Vicar.
+**It was the Diviner until Dec 31, 2026.** Michael made it on Dec 24 as a rework of the first Dowser, which counted the evil people in the crowd. After playing with it, Michael gave it the Dowser's name and place on the default script, and the first Dowser was deleted.
 
-- **Part 1 is how it should work:** Michael's rulings, dated.
-- **Part 2 is how it works today,** read from the code at `2b02ff08` (Dec 22).
-- **Part 3 is where the two differ.** Nothing there has been settled in either direction.
+- **Part 1 is how it should work:** Michael's rulings, dated. The sections marked *(proposed)* are mine.
+- **Part 2 is how it works today,** read from the code (Dec 31), with figures from 32 test games.
+- **Part 3 is where the two differ.**
 
 The rules every role shares are in [general_rules.md](general_rules.md).
 
 | | |
 |---|---|
 | **Side and kind** | Good; information, by day |
-| **In game** | "The first time each day the Dowser is out in public on a block with two or more others, learns how many of them are evil." |
+| **In game** | "The first time each day the Dowser is out in public on a block with two or more others, learns whether at least one of them is a Minion." |
 | **Walks at night** | No |
-| **Code** | `sim/roles/dowser.gd`; values in `Tuning.Roles.DOWSER` (its bluff only) |
+| **Code** | `sim/roles/dowser.gd` |
+| **On a script** | The Usual Sinners, the default |
 
 ---
 
 # Part 1. How it should work
 
-*Michael, Nov 21, unless another date is given.*
-
 ## The reading
 
-The first time each day the Dowser is out in public on a block where two or more others are also out, it
-learns how many of those people are evil. It's shared with the time it was taken.
+**The first time each day it's out in public with two or more others on its block,** it learns one thing about them: whether at least one is a Minion. Everyone sees who was there.
 
-- **A turned person** counts as evil.
-- **There's no Red Herring.**
-- **What the Dowser knows:** that a Marked good person can register as evil, but only if Marked is on the
-  script.
+- **The Demon doesn't count.** Nor does someone the Revenant turned. A Scion counts until it becomes the Demon.
+- **A Marked person can register as a Minion.**
+- **There's no count.** Two Minions read the same as one.
 
-## Reading "1 of A, B and C"
+**Why it was made** (Dec 24): the first Dowser's "0" cleared everybody outright, and a lucky count could find the whole team at once.
 
-- One of the three is evil.
-- Or a Marked good person among them registered as evil.
-- Or the Dowser was poisoned or is Delusional, and the true count differs.
+## Reading "a Minion among Edda, Jory and Lian" *(proposed)*
 
-**A "0" clears all three, hard.** It can only be wrong through poison or Delusion, or if a Marked person among
-them happened not to register, which still leaves them good. *This may be too strong in play. To watch.*
+- One or more of the three is a Minion.
+- Or a Marked person among them registered as one.
+- Or the Dowser was poisoned or is Delusional, or is an evil bluffer.
 
-## How a person named reads it
+**The smaller the crowd, the more it says.**
 
-**A, good and not Marked, in "1 of A, B and C":**
-1. B or C is evil.
-2. B or C is Marked and misregistered.
-3. The Dowser is poisoned or Delusional.
-4. The Dowser is an evil bluffer who made up the count.
-5. The Dowser is an evil bluffer who used a real gathering to frame A.
+## Reading "no Minion among them" *(proposed)*
 
-If A is Marked, A may have misregistered.
+- **None of them is a Minion.** Any of them could still be the Demon, so it's no reason to stop suspecting someone of that.
+- Or the Dowser was broken or is lying.
+
+## How a person named reads it *(proposed)*
+
+**A, good and not Marked, in a "yes":** it's one of the others, or the Dowser is wrong or lying. In a crowd of two, A knows exactly whom it means.
 
 ## Choosing whom to read
 
-It doesn't. The reading is wherever the Dowser's day takes it. It doesn't steer toward crowds, and the player
-can't ask it to look anywhere.
+It doesn't. The reading is wherever its day takes it, and the player can't ask it to look anywhere.
 
 ## Hiding and revealing
 
-Still cautious, but a little earlier than the Seer: around day 2 on average. *The overhaul of every role's
-timing (Dec 29; [reveal_timing.md](../design/reveal_timing.md)) leaves the Dowser out, since Michael expects it will probably go. Until then it keeps today's timing.*
+**When it reveals (Michael, Dec 29):** About day 3, sooner with several "yes" readings. See [reveal_timing.md](../design/reveal_timing.md).
 
-## With other readings
+## With other readings *(proposed)*
 
-*Strong, moderate and mild are Michael's intuition, to be checked against the real odds.*
+*The strengths are my guesses, to be checked against the real odds.*
 
 | Together | Suggests |
 |---|---|
-| The same person in several counts of 1 or more | **Moderately:** they're evil or Marked. |
-| The same person in several counts of 0 | **Strongly:** they're good. |
-| Another gift's evil, Minion or Demon reading on one of the group | **Moderately:** they are what it says, and the Dowser isn't poisoned or Delusional. |
-| Other signs that the group is good | A stronger clearing, and support for the Dowser not being Delusional. |
+| The same person in several "yes" crowds | **Moderately:** they're a Minion or Marked. |
+| The same person in several "no" crowds | **Strongly:** they aren't a Minion. They could be the Demon. |
+| "No Minion", and a Seer's "no" on the same person | **Strongly:** they're good, or Marked at worst. |
+| "No Minion", and somebody there is proven a Minion | **For certain:** the Dowser was broken or lying. |
+| "Yes" about two people, and one is proven good | **Strongly:** the other is a Minion or Marked. |
 
 ## When it's poisoned or Delusional
 
-A broken count is never the true one, except as a last resort to avoid the next rule (Dec 6–7). It's never a 0
-that clears evil's Demon frame, whatever the size of the group (Dec 12).
-
-What the Storyteller chooses, and why, is in [storyteller.md](../design/storyteller.md#dowser).
+**It's wrong three times in four** (Dec 24), whichever way the Storyteller leans, so nobody can simply turn it round.
 
 ## Evil's side
 
-**A bluffer stays close to the truth,** and the size of the crowd sets how much room it has (Nov 13):
-
-| Crowd | What it says |
-|---|---|
-| Two | 0 or 1, as needed. 1 to frame someone, unless that would expose a teammate the town already suspects. |
-| Three | 1 when two are really evil. Otherwise 1 to frame someone, else 0. |
-| Four or more | Usually one too many, sometimes the truth. |
-
-- **No evil bluff clears the Demon frame** (Dec 12).
-- **It can only bluff a crowd that was really there,** since everyone saw who was about.
+- **It reads a crowd everyone really saw,** so it can only choose its answer.
+- **It aims at evil's Minion frame.**
+- **"No Minion" doesn't clear the Demon frame,** so evil is free to say it.
+- **The bluff should sound like a real one** (Michael, Dec 31). It never says "yes" about two or three people when that would expose a teammate the town already suspects. Otherwise:
+  - about two or three with its frame there, it always says "yes" (Michael, Dec 31);
+  - about two or three without its frame, it says "yes" 1 time in 4 (Michael, Dec 31);
+  - about four or more, it says "no" about 1 time in 4, even with its frame there (Michael, Dec 31).
 
 ---
 
 # Part 2. How it works today
 
-## Making the reading
+It matches Part 1.
 
-`generate_reading`, checked at each part of the day until it has its reading:
+## What it learns
 
-1. The Dowser has to be away from home, with two or more others out on the same block. The player doesn't
-   count. The first night has no reading; it starts on day 1.
-2. **The whole crowd is read,** however large, not a chosen few.
-3. **Each evil person counts,** the turned included. A **Marked soul** counts 65% of the time, 80% when the
-   Storyteller leans evil, 50% when it leans good.
+**32 ten-person games, nobody playing, a Dowser always in town** (Dec 31). It got 79 readings, about 2.5 a game:
 
-**If the gift is broken,** the count is a wrong one (`mistaken_count`):
-- **When the Storyteller leans evil,** it's what a bluffer would say: one off the truth, and in a crowd of four
-  or more, only one *over* where that's possible. On Balanced this happens 65% of the time (`LEAN_SHARE`), and
-  the rest fall under "otherwise"; on Spiteful it's every time. Quill's example: with one evil in a crowd of
-  five, leaning evil on Balanced, it said 2 about 83% of the time.
-- **Otherwise** it's one of those half the time, and another wrong count the other half.
-- **It avoids counts higher than the number of living evil in town** when another wrong count is available.
-- **With evil's Demon frame in the crowd,** it's at least 1, even if that means telling the truth.
-- **The Mark plays no part.** A broken count is worked out from who is really evil.
+| Crowd | Readings | It said "a Minion" |
+|---|---:|---:|
+| Two | 29 | 55% |
+| Three | 27 | 51% |
+| Four or five | 19 | 68% |
+| Six or more | 4 | 3 of 4 |
 
-A Dowser poisoned at night has a broken reading the next day. The Storyteller's lean carries over too, so on
-Balanced a day 1 reading always falls under the evil lean, and from day 4 it's neutral
-([when it leans](general_rules.md#when-the-storyteller-leans)).
-
-## Claiming the gift
-
-The same shared timing as the [Seer](seer.md#claiming-the-gift): with middling traits and no pressure, about
-5% at the day 1 meeting, 35% on day 2 and 86% on day 3. Nothing is special to the Dowser.
-
-*Last measured Nov 21: a good Dowser claimed on day 2.3 on average, later than the Seer's 2.1. Probably because
-some days give it no crowd to read. It hasn't been measured since.*
-
-## How others take it
-
-- **A reading thought broken** [counts as saying nothing](general_rules.md#how-far-people-trust-what-they-learn).
-- **The judge** weighs which of the crowd could be evil in each possible town, with a Marked soul counting 65%
-  of the time.
-- **The smaller the crowd, the louder the count.** "1 of these 2" lifts a person by about 6 to 8 points of
-  suspicion. "1 of these 3" lifts them by about 1. (Measured Nov 14, so treat it as old:
-  much has changed since.)
-- **A "0" speaks for everyone in the crowd.** Unlike the Seer's "no", it clears them of being *any* kind of
-  evil. The Dowser keeps no separate list of cleared people, so its nominations follow its beliefs alone.
-- **A nominee named in a pair** points at the other, if they suspect them at least as much as the Dowser.
-- **In a bigger crowd,** they say "It isn't me, so look among the rest", and name the others when there are only
-  one or two.
-- **In the Workshop,** the player marks who in the crowd registered, and who registered because they're
-  Marked.
-- **Its self-doubt** works as for any gift: a reading that clashes with everything else can make it say its
-  gift may have been turned.
-- **Hinting at its gift,** a Dowser speaks of reading people.
+- **Crowds are usually small.** Seven in ten readings are about two or three people, so they say something.
+- **It nearly always gets a reading:** one on every day but one that it was alive to take it.
+- **It doesn't live long.** The Demon killed it in 19 of 32 games, and 15 were left by day 3.
+- **It claims early,** mostly on day 2.
 
 ## Evil and the Dowser
 
-**Killing it.** A public claim is worth 4.0 to the Demon, the same as a Seer's: 3.0 for an information gift and
-1.0 for one that can identify evil.
-A reading the Dowser has shared that points at evil doesn't add to that (Michael, Dec 22; #1300). Nor
-does one told to evil in private. A claim, or a reading, told to evil in private is worth the same 4.0 as a public claim
-(Michael, Dec 23).
+**Killing it.** A claim is worth 4.0, the same as a Seer's, though it can't find the Demon.
 
-**Sparing it.** Evil may leave a Dowser alive because:
-- the Dowser is evil's Demon frame, and a murder would all but prove them good;
-- it takes the Dowser for Delusional, after a shared count it knows is wrong with no other explanation. A
-  count that's too high doesn't prove it if someone in the crowd has claimed the Mark;
-- it's keeping the Dowser poisoned, under the same rules as for the [Seer](seer.md#evil-and-the-seer).
+**Poisoning it.** Evil knows its own team, so it can tell when a reading is wrong. It may keep a misled Dowser alive.
 
-**Poisoning it.** The same 4.0 for its claim applies, plus some luck.
+**Bluffing it.** About two or three people it says "yes" when its frame is there, and 1 time in 4 when it isn't. About four or more it says "yes" 3 times in 4, its frame there or not (Michael, Dec 31). It never says "yes" about two or three when that would expose a teammate the town already suspects.
 
-Accusing or voting against evil in public doesn't count for the Poisoner; that only draws the Demon's kill. If evil takes the Dowser for Delusional, it's poisoned only when nobody
-better is left (Michael, Dec 22; #1288).
+**How close that comes to a real one,** in the crowds evil people really stood in:
 
-**Bluffing it** (`generate_bluff_reading`). It has to meet the same conditions as a real Dowser, on the same
-crowd:
+| Crowd | A real one's "yes" | The old bluff's "yes" | The bluff's "yes" |
+|---|---:|---:|---:|
+| Two | 55% | 29% | 43% |
+| Three | 51% | 35% | 48% |
+| Four or more | 70% | 95% | 75% |
 
-| Crowd | What the bluffer says |
-|---|---|
-| Two | 1 if evil's frame is there, unless a teammate the town already suspects is too. Otherwise 0. |
-| Three | 1 if two or more are really evil, or evil's frame is there. Otherwise 0. |
-| Four or more | 75% of the time, one more than the truth; and when the truth is 0, 2 instead of 1 about a third of the time. Otherwise the truth. |
+*The bluff's figures are worked out for 421 crowds that evil people stood in, in about 35 ten-person games with nobody playing (Dec 31). They leave out evil's check on its own lies, which can change an answer.*
 
-- **Whom it frames** is whoever evil is pushing: the Minion frame until five are alive, then the Demon frame.
-- **Then it checks itself,** as a Seer bluffer does. It can change the count, tell a true one that costs its
-  team little, or hold it back.
-
-**Faking a dead Dowser.** An evil Medium can invent a late Dowser's count. If the Demon has been named, half the
-time it reads 0 around the Demon. Otherwise it reads 1 around evil's frame.
+**All three now sound closer to a real one.** Crowds of two still get "yes" a little too seldom.
 
 ## The values
 
-`sim/tuning.gd` is the source of truth. These are as of `2b02ff08`.
+`sim/tuning.gd` is the source of truth. 
 
 | Constant | Value | What it does |
 |---|---|---|
-| `DOWSER.bluff_pad_prob` | 0.75 | In a crowd of four or more, how often a bluffer adds one |
-| `DOWSER.bluff_two_evil_prob` | 0.35 | In such a crowd with no evil in it, how often it says 2 instead of 1 |
-| `DOWSER.ally_hot_heat` | 0.35 | How suspected a teammate must be before a bluffer won't frame the other half of the pair |
-| `Storyteller.LEAN_SHARE` | 0.65 | How often a broken count follows an evil lean on Balanced |
-| `Setup.MARKED_CHECK_CHANCE` | 0.65 | A Marked soul registering, for the judge and under a neutral lean |
-| `Storyteller.MARKED_CHECK_EVIL`, `MARKED_CHECK_GOOD` | 0.8, 0.5 | The same when the Storyteller leans |
-| `Storyteller.MISTAKEN_PLAUSIBLE_SHARE` | 0.5 | How often a broken count is a believable one, when the Storyteller doesn't lean evil |
-| `Evil.KILL_INFO_CLAIM`, `KILL_IDENTIFIER_BONUS` | 3.0, 1.0 | What its claim is worth to the Demon and Poisoner |
+| `DOWSER.bluff_small_yes` | 0.25 | With two or three, how often a bluffer says "yes" without its frame there |
+| `DOWSER.bluff_pad_prob` | 0.75 | With four or more, how often a bluffer says "yes", its frame there or not |
+| `DOWSER.ally_hot_heat` | 0.35 | How suspected a teammate must be before a bluffer won't point at a small crowd with them in it |
+| `Storyteller.SEER_BROKEN_WRONG` | 0.75 | How often a broken one is wrong |
+| `Evil.KILL_INFO_CLAIM`, `KILL_IDENTIFIER_BONUS` | 3.0, 1.0 | What its claim is worth to the Demon |
 
-**Tests:** it has no suite of its own. `test_roles_people`, `test_evil_play`, `test_group_defence` and
-`test_fabrication_check` cover parts of it.
+**Tests:** `test_dowser`, `test_dowser_bluff`, `test_dowser_judge`.
 
 ---
 
 # Part 3. Where they differ
 
-| | Should | Does today | Who |
-|---|---|---|---|
-| 1 | Reveal around day 2, a little before the Seer | Uses the shared timing, and measured later than the Seer in November. Deferred to the timing overhaul. | Michael |
-| 2 | A "0" may be too strong: to watch | Still a full clearing of everyone in the crowd. I found no measurement of it since November. | Michael |
-| 3 | Not ruled | A crowd has no upper limit, so a count can cover most of the town and say little. Nothing makes the Dowser prefer a small, sharp crowd. | Michael |
+*Michael agreed with the draft's suggestions on Dec 31, and they're built: the gift has the first Dowser's name and place, its bluff sounds more like a real one, and it comes out about day 3 (#1751). Nothing is left.*
