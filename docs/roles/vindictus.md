@@ -60,15 +60,15 @@ With a Vindictus on the script, and somebody hanged that day:
 - **It knows the night is dark when its own Minion was hanged.** Then it frames nobody with a sighting of that night, since being seen would clear them (Dec 29).
 - **It can still say who else was out,** or make up an alibi for its Demon.
 - **It never gives up a Minion on purpose** to bring the dark.
-- **A Changeling may wear its face that night** (Michael, Jan 1), so that it seems to have been seen. Not built yet: see [changeling.md](changeling.md).
+- **A Changeling may wear its face that night** (Michael, Jan 1), so that it seems to have been seen. Only when the Demon has publicly claimed a gift that walks (Michael, Jan 1). See [changeling.md](changeling.md).
 
 ---
 
 # Part 2. How it works today
 
-It matches Part 1, apart from the Changeling's face.
+It matches Part 1.
 
-**32 ten-person games, nobody playing, a Vindictus always the Demon** (Jan 1). The ordinary Demon's own 32 games are beside them.
+**32 ten-person games, nobody playing, a Vindictus always the Demon** (Jan 1, before the Changeling could wear its face). The ordinary Demon's own 32 games are beside them.
 
 | | Vindictus | Ordinary Demon |
 |---|---:|---:|
@@ -86,7 +86,7 @@ It matches Part 1, apart from the Changeling's face.
 
 # Part 3. Where they differ
 
-Only the Changeling's face is unbuilt, and it's tracked on the Changeling's page.
+**Nothing in Part 1 is unbuilt.**
 
 **Questions for Michael:**
 
