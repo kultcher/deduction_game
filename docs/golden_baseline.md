@@ -65,7 +65,14 @@ A speed-only PR doesn't have to be identical at `--tol 0`, so long as nobody's r
 (Michael, Jan 1; replaces Dec 20). The full rule is in CLAUDE.md under "Performance belongs to
 Argon". It then re-baselines like any other change, and its entry below says what moved.
 
-### Current baseline (Jan 2, the Diviner is the Dowser): `baseline_8425519`
+### Current baseline (Jan 2, a Medium says which night): `baseline_931efe4`
+
+`tools/golden/baseline_931efe4/` is a local Linux capture of `claude/quill-11604` at `931efe4` (main `5a889716f` merged in), captured twice and identical. Only words move: a Medium now says when the dead person's reading was from (playtest 11604). Nobody's suspicion, vote or fate changes, and no town has a Medium told something the town had heard.
+- **900 (7 NPCs):** on day 3 Odette says "on the first night, they learned that at least one of these two statements..." of Lian's reading.
+- **692 (10 NPCs):** Greta's own reading, of Nisha's, says "on the first night". Nobody hears it.
+- **42, 54875 and 98933** are identical.
+
+### Previous baseline (Jan 2, the Diviner is the Dowser): `baseline_8425519` (replaced Jan 2)
 
 `tools/golden/baseline_8425519/` is a local Linux capture of `claude/quill-dowser-swap` at `8425519` (the two voting changes below merged in), captured twice and identical. Captured twice again with #1803 and #1808 merged in, it's the same. The Dowser now says whether a Minion was in its crowd, where the old one counted the evil there, and it usually comes out later (#1771).
 It moves the four towns with a Dowser claimed or dealt; 692 (10 NPCs) has none and is identical.
@@ -75,7 +82,7 @@ It moves the four towns with a Dowser claimed or dealt; 692 (10 NPCs) has none a
   hanged: still running at day 4, where good won on day 3.
 - **98933 (10 NPCs):** Agnes, the Poisoner, bluffs the Dowser, and claims it before the town on day 2, not day 1. They say "a Minion" each day, always of a crowd without one. Isobel, who is good and in the first of those crowds, hangs on day 2, where nobody did. Edda, the Demon, still hangs on day 3, and good still wins.
 
-### Previous baseline (Jan 2, two voting changes together): `baseline_341fd17` (replaced Jan 2)
+### Earlier baseline (Jan 2, two voting changes together): `baseline_341fd17` (replaced Jan 2)
 
 `tools/golden/baseline_341fd17/` is a local Linux capture of `claude/beadle-evil-votes` at `341fd17` (#1809's head `a195d07e5` and #1810 merged in), captured twice and identical. Captured again with #1810's last fix, it's the same. It covers two PRs, which Michael agreed to merge together (Jan 1).
 - **Evil's votes no longer give it away for a doomed Minion (#1802),** captured alone against `baseline_ed29c19`: moves 54875 only.
