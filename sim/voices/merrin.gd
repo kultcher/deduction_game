@@ -473,6 +473,8 @@ const LINES = {
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}, out in that awful dark! But the {role} must walk it, so they say. It seems to fit!",
 	"question_seen_fits_all": "More than one abroad in that awful dark! Yet each of them claims a gift that must walk it. It seems to fit!",
+	"question_seen_none_fits": "All safe indoors! And it fits what they've told us.",
+	"question_seen_none_clash": "All indoors? But {subject} says they're the {role}! They should have been out in that awful dark!",
 	"question_seen_clash": "{subject}?! But they told us they were the {role}! What could call the {role} out into the dark?",
 	"question_seen_unclaimed": "{subject}! Out there! Oh, I don't know what to make of it yet, and I don't like not knowing!",
 	"question_reply_named_me": "Me?! Of all the souls in this town? You can't mean that!",

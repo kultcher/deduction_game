@@ -469,6 +469,8 @@ const LINES = {
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}? They did say they're the {role}, so... that fits, doesn't it? I think it fits.",
 	"question_seen_fits_all": "So everyone you saw had a reason to be out? By their own account, I mean. That... all fits, I think.",
+	"question_seen_none_fits": "Nobody went out? That... fits what they've told us, I think.",
+	"question_seen_none_clash": "Nobody? But {subject} said they're the {role}. Shouldn't they have been out?",
 	"question_seen_clash": "{subject}? But they said they're the {role}. Would the {role} be out at night? I don't think that fits.",
 	"question_seen_unclaimed": "{subject}? I don't know what to make of that yet. I'm sure I'll lie awake trying.",
 	"question_reply_named_me": "Me? I… I know how I must sound. But you can't mean that.",
