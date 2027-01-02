@@ -55,7 +55,6 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `NIGHT_SIGHTING_STREET_CHANCE` | `0.5` | Night sightings & crime scene traces | `sim/world_night.gd` |
 | `NIGHT_SIGHTING_WINDOW_CHANCE` | `0.15` |  | `sim/world_night.gd` |
 | `NIGHT_NEIGHBOUR_ALIBI_CHANCE` | `0.2` |  | `sim/world_night.gd` |
-| `MISLEADING_TRACE_CHANCE` | `0.4` | retired structured-trace era constant (kept for compatibility) | **Removal candidate:** no tracked call site in the audit |
 | `TRACE_TOKEN_PROB` | `0.67` |  | `sim/world_night.gd` |
 | `TRACE_CAST_BAND_LO` | `0.6` |  | `sim/world_night.gd` |
 | `TRACE_CAST_BAND_HI` | `0.85` |  | `sim/world_night.gd` |
@@ -140,13 +139,11 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SEER` | `{ "red_herring_defence_eff": -0.12, "focus_base": 0.3, "focus_insight_scale":...` |  | `sim/roles/changeling.gd`, `sim/roles/magistrate.gd`, `sim/roles/registrar.gd`, `sim/roles/seer.gd`, `sim/roles/sexton.gd` |
 | `WARDEN` | `{ "quiet_night_effect": -0.15, "quiet_night_claim_weight": 0.06, "pick_noise"...` |  | `sim/roles/warden.gd` |
 | `DOWSER` | `{ # A bluffing Dowser's answer (sim/roles/dowser.gd generate_bluff_reading; t...` |  | `sim/roles/dowser.gd`, `sim/roles/warden.gd` |
-| `HEARTHWITCH` | `{ }` |  | **Removal candidate:** no tracked call site in the audit |
 | `CLERK` | `{ # How much slower a careful Clerk is to claim before the town while it hasn...` |  | `sim/roles/clerk.gd`, `sim/world.gd` |
 | `GAINSAYER` | `{ # A Marked soul is named only when the Mark doesn't register as the Demon, ...` | The Gainsayer (docs/roles/gainsayer.md; Michael, Dec 24; experimental). | `sim/roles/gainsayer.gd` |
 | `ARCHIVIST` | `{ # A healthy Archivist's pair can hold the Marked when it registers evil # (...` |  | `sim/roles/archivist.gd`, `workshop/role_constraints.gd` |
 | `GRAVEDIGGER` | `{ "marked_evil_chance": Setup.GRAVEDIGGER_MARKED_EVIL_CHANCE, # A good Graved...` |  | `sim/roles/coroner.gd`, `sim/roles/gravedigger.gd`, `sim/world_meeting.gd` |
 | `NIGHTWATCH` | `{ "req_already_wondering": 0.3, }` |  | `sim/roles/nightwatch.gd` |
-| `RUMORMONGER` | `{ }` |  | **Removal candidate:** no tracked call site in the audit |
 | `MEDIUM` | `{ "relay_reading_scale": 0.6, "dead_suspicion_min": 0.35, }` |  | `sim/roles/medium.gd` |
 | `VETERAN` | `{ "quiet_night_effect": -0.06, "quiet_night_claim_weight": 0.025, "bluff_stop...` |  | `sim/roles/veteran.gd` |
 | `MARTYR` | `{ "trust_min": 0.45, "sure_start": 0.60, "sure_end": 0.40, "spent_gift": 0.1,...` | The Martyr's public declaration (docs/design/martyr_rework.md; Michael, Nov 22 and 28; thresholds approved by Michael Nov 29, via Seneschal; retuned Dec 1). At the meeting's end, once a hanging is decided, a good Martyr declares for the condemned when it trusts them at least trust_min and believes them good at least the bar: sure_start with the whole town, falling in a line to sure_end as the living fall to four. The bar rises by spent_gift for a condemned whose claimed gift was first-night-only, falls by it for an ongoing reader, and falls by a player-credibility bump when the player votes no (player_no_base at starting credibility 0.5, scaling linearly to player_no_max at 0.9, clamped at 0 below). Never for one of its top_suspects most suspected, once it thinks them suspect_from or more likely evil (Michael, Dec 10): early on, with suspicion spread thin, it stays open to anyone it trusts; late, a near tie rules out both. An evil NPC given the Martyr as its bluff settles once per nominee and day whether to declare for a good one, and votes no so it still can (Michael, Dec 31). One that stops to think (as evil checks its other lies) always means to for a frame, and otherwise only if the vote is close: just enough hands, or up to close_over more. With a claimed Gravedigger alive it goes ahead only bluff_gravedigger of the time at average_confidence (the cast's mean), rising by bluff_gravedigger_confidence per point of Confidence. A careless one means to bluff_chance of the time. | `sim/martyr_declare.gd` |
@@ -173,7 +170,6 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `MAX_SUSPICION` | `1.5` |  | `game/game_presentation.gd`, `game/influence_attribution.gd`, `game/workshop_presentation.gd`, `sim/mind.gd`, `sim/presentation_reply.gd` |
 | `HONESTY_K` | `0.8` | Credibility (honesty) discounting from evidence against a source (retired legacy aliases retained) | `game/game_screens.gd` |
 | `HONESTY_CAP` | `0.5` |  | `game/game_screens.gd` |
-| `NIGHT_DOUBT_CAP` | `0.9` |  | **Removal candidate:** no tracked call site in the audit |
 | `PUBLIC_CLAIM_HEARING_WEIGHT` | `0.5` | Role-claim & sighting ledger weights | `sim/mind_meeting.gd`, `sim/mind_shadow.gd`, `tools/measure_evidence.gd` |
 | `DEMON_VICTIM_CLAIM_BOOST` | `1.95` |  | `sim/mind_ledger.gd` |
 | `BELIEVED_ROLE_MIN_EFF` | `0.12` |  | `sim/mind_ledger.gd` |
@@ -303,7 +299,6 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SEED_CHANCE` | `0.35` |  | `sim/roles/coroner.gd`, `sim/social_seed.gd` |
 | `SEED_DEMON_BOOST` | `1.5` |  | `sim/social_seed.gd` |
 | `SEED_RELAY_CHANCE` | `0.4` |  | `sim/social_seed.gd` |
-| `SHARE_TRUST_BUMP` | `0.02` | superseded Oct 30 by GOSSIP_BOND | **Removal candidate:** no tracked call site in the audit |
 | `SHARE_READING_OPENNESS_SCALE` | `1.2` |  | `sim/social.gd` |
 | `SHARE_READING_BOND_FLOOR` | `0.3` |  | `sim/social.gd` |
 | `SHARE_READING_BOND_SLOPE` | `2.0` |  | `sim/social.gd` |
@@ -321,16 +316,6 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SHARE_SIGHTING_INDISCRETION_SCALE` | `0.8` |  | `sim/social.gd` |
 | `SHARE_SIGHTING_SCENE_BONUS` | `0.4` |  | `sim/social.gd` |
 | `SHARE_ALIBI_WEIGHT` | `0.22` |  | `sim/social.gd` |
-| `SHARE_ROLE_HINT_BOND_MIN` | `0.45` | was 0.55 (Nov 5: acquaintances, not only friends) | **Removal candidate:** no tracked call site in the audit |
-| `SHARE_ROLE_HINT_OPENNESS_SCALE` | `0.9` |  | **Removal candidate:** no tracked call site in the audit |
-| `SHARE_ROLE_HINT_BOND_OFFSET` | `0.15` |  | **Removal candidate:** no tracked call site in the audit |
-| `SHARE_ROLE_HINT_INDISCRETION_SCALE` | `0.35` | was 0.2 (Nov 8: 2-3 hints a game) | **Removal candidate:** no tracked call site in the audit |
-| `SHARE_ROLE_CLAIM_BOND_MIN` | `0.58` | was 0.68 (Nov 5) | **Removal candidate:** no tracked call site in the audit |
-| `SHARE_ROLE_CLAIM_PRESSURED_BOND_MIN` | `0.5` | was 0.55 (Nov 5) | **Removal candidate:** no tracked call site in the audit |
-| `SHARE_ROLE_CLAIM_PRESSURE_MIN` | `0.55` |  | **Removal candidate:** no tracked call site in the audit |
-| `SHARE_ROLE_CLAIM_SLOPE` | `1.8` |  | **Removal candidate:** no tracked call site in the audit |
-| `SHARE_ROLE_CLAIM_BOND_FLOOR` | `0.45` | was 0.55 (Nov 5) | **Removal candidate:** no tracked call site in the audit |
-| `SHARE_ROLE_CLAIM_MIN_WEIGHT` | `0.05` |  | **Removal candidate:** no tracked call site in the audit |
 | `SHARE_GIFT_TOPIC_BASE` | `0.3` | The gift topic in NPC talk (Social._gift_disclosure, Nov 8): how often it comes up, and the roll's spread (the Demonologist's version uses a daily mood of +-OPENNESS_JITTER). | `sim/social.gd` |
 | `SHARE_GIFT_TOPIC_OPENNESS` | `0.5` |  | `sim/social.gd` |
 | `SHARE_GIFT_TOPIC_INDISCRETION` | `0.2` |  | `sim/social.gd` |
@@ -452,7 +437,6 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `EARLY_HAND_MARGIN` | `0.15` | Raised hands at a vote, for the screen only (Michael, Dec 23; MindVote.early_hands and wafflers): how far past their bar someone must be, whichever way the player votes, to raise a hand before the count; how near it, on either side, someone wavers; and at most how many waver at one vote. | `sim/mind_vote.gd` |
 | `WAFFLE_MARGIN` | `0.15` |  | `sim/mind_vote.gd` |
 | `WAFFLERS_MAX` | `2` |  | `sim/mind_vote.gd` |
-| `ALLOW_UNANCHORED_PLAYER_NOMINATION` | `true` | Player nominations: with a filed case (anchored) or without (raw). A raw nomination still counts at the formal track-record weight (unchanged; revisit in M4's sweep). | **Removal candidate:** no tracked call site in the audit |
 | `VOLUNTEER_SIGHTING_BASE` | `1.2` |  | `sim/mind_meeting.gd` |
 | `PUBLIC_CLAIM_BASE` | `-0.35` |  | `sim/mind_meeting.gd` |
 | `PUBLIC_CLAIM_OPENNESS_SLOPE` | `1.2` |  | `sim/mind_meeting.gd`, `sim/mind_podium.gd` |
@@ -943,7 +927,6 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `CHALLENGE_GROUND_MIN_QUALITY` | `0.4` |  | `workshop/reading_challenges.gd` |
 | `PLAYER_JUDGEMENT_WEIGHT` | `0.5` | The player's judgement in a lie call that sets one teller's word against another's (Michael, Nov 19): the grounds' side of the clash counts as x (1 + PLAYER_JUDGEMENT_WEIGHT x (credibility + PLAYER_EXPERTISE)), at most WITNESS_QUALITY_MAX. About x1.3 from an average listener, x1.4 at credibility 0.7. Small on purpose: the town shouldn't simply take the player's word, but a wrong call can lead it astray. Not for an NPC's own defence, nor when the player's own word is among the grounds (that already counts at the player's credibility). | `workshop/reading_challenges.gd` |
 | `PLAYER_EXPERTISE` | `0.1` |  | `workshop/reading_challenges.gd` |
-| `CHALLENGE_SOURCE_PENALTY_SCALE` | `0.3` |  | **Removal candidate:** no tracked call site in the audit |
 | `CHALLENGE_BACKFIRE_SHIFT` | `0.25` | Premises step 3: a challenge backfires (and costs the presentation trust) when the rest of the evidence moves the reading's content this far toward certainly holding (CaseEval.shift of its share of worlds; the mirror of PRESENTATION_WRONG_AGREEMENT). The plan's "0.1 below the prior" can't be reached: the chance a reading is wrong can only fall to (1 - r) q / ((1 - r) q + r), about 0.09 below the prior at default trust. | `workshop/reading_challenges.gd` |
 | `CHALLENGE_POISONER_SCALE` | `0.12` | An accepted "the gift failed" challenge raises its Poisoner candidates by this share of its agreement, split among them. | `game/influence_attribution.gd`, `workshop/jury_consequences.gd` |
 | `BLUFF_WEIGHT` | `0.92` | Role constraints, movement & public/speech evidence (`workshop/*.gd`) | `workshop/case_eval_classes.gd`, `workshop/role_constraints.gd` |

@@ -176,12 +176,6 @@ func _marked_registers(w, reader, m) -> bool:
 	return w.registers_demon(m)
 
 
-## For evil's bluffs (Beadle's): the level a healthy Augur at `loc` in `phase` today would have
-## learned, by the same rules as the reading and the judge (true_level, Marked included).
-func plausible_level(w, n, phase: int, loc: String) -> String:
-	return str(true_level(w, n, w.day, phase, loc).level)
-
-
 func generate_reading(w, ag, ctx: Dictionary, _mind) -> Dictionary:
 	var C = content()
 	if not ctx.get("night_start", false) or w.day < min_gift_day or w.phase != C.NIGHT:

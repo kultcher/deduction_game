@@ -210,8 +210,3 @@ static func _single_world_score(view: Dictionary, listener: Dictionary, world: D
 		else:
 			score *= maxf(0.3 + (0.6 - suspicion) * 0.6 + (trust - 0.5) * 0.4, 0.05)
 	return _apply_factors(view, world, score, factors)
-
-static func world_score(view: Dictionary, world: Dictionary, ranks: Dictionary, factors: Array) -> float:
-	if world.is_empty():
-		return 0.0
-	return _apply_factors(view, world, ranks.get(TimeModel.key(view, world), 0.0), factors)

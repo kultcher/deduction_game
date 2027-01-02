@@ -10,6 +10,8 @@ dictionary or establish whether an out-of-tree consumer exists.
 
 ## Review before removal
 
+**Removed Jan 2, 2027** (the clean-up), all but `Roles.CLERK`, which is used now.
+
 These 18 entries had no tracked call site. No tuning declarations or values were
 removed. Confirm with the owning agent, especially where a knob was intentionally left
 as a compatibility sentinel or feature hold. The `# tuning-index: removal-candidate` comments in `sim/tuning.gd`

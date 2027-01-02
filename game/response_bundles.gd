@@ -20,7 +20,6 @@ const MAX_FULL = 3
 ## How many of them may turn to somebody else after answering a case that someone is good (Michael, Jan 1).
 const NAMES_MOST = 2
 const STANCE_RANK = {"accept": 2, "partial": 1, "reject": 0}
-const BAND_RANK = {"fell": 0, "still": 1, "rose": 2, "rose_lot": 3}
 ## Where someone stands on the case, in the order the strip shows them.
 const ROOM_KINDS = ["convinced", "already", "partly", "unconvinced"]
 ## The strip's lines in each voice (chime_already, chime_partly, chime_unconvinced, chime_other;

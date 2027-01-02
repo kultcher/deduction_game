@@ -447,23 +447,8 @@ func on_survive_attack(_w, _v) -> void:
 	pass
 
 
-## Hook called when the Sexton considers tolling the death knell in the evening.
-func try_knell(_w, _sx, _mind) -> bool:
-	return false
-
-
-## Whether `holder` substitutes for `target_id` at the gallows (`World.execute`).
-func can_substitute_execution(_w, _holder, _target_id: String) -> bool:
-	return false
-
-
 ## Execute gallows substitution when `holder` dies in `saved`'s place (`World._martyr_dies`).
 func on_substitute_execution(_w, _holder, _saved, _res: Dictionary, _mind) -> void:
-	pass
-
-
-## Hook called on a living Martyr when someone is executed without substitution (`World.execute`).
-func on_chosen_executed(_w, _holder, _executed_npc) -> void:
 	pass
 
 

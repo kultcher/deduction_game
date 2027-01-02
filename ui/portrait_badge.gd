@@ -99,9 +99,6 @@ func mourn(on: bool) -> void:
 		var gold = UITheme.tex("ui/ring_gold", 0.3)
 		ring.texture = UITheme.greyed(gold) if on else gold
 
-func get_grayscale() -> float:
-	return _grayscale
-
 func _draw() -> void:
 	var base_col: Color = C.npc_color(_id).darkened(0.35)
 	if _grayscale > 0.0:

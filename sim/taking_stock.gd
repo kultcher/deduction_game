@@ -17,7 +17,6 @@ const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const S = Tuning.TakingStock
 
-const BANDS = ["evil_sure", "evil", "unsure", "good", "good_sure"]
 const NUMBER_WORDS = ["none", "one", "two", "three", "four", "five", "six"]
 
 static func _mind():

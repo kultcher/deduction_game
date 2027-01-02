@@ -1483,19 +1483,6 @@ static func most_trusted_good(w, exclude: Array = []):
 			best = g
 	return best
 
-## The living good person under the most public heat (the likeliest to hang), or null.
-static func hottest_good(w, exclude: Array = []):
-	var best = null
-	var best_h: float = -1.0
-	for g in w.shuffled(w.living_good()):
-		if g.id in exclude:
-			continue
-		var h: float = public_heat(w, g)
-		if h > best_h:
-			best_h = h
-			best = g
-	return best
-
 ## True when evil believes the Sexton's bell holds right now: a Sexton told the town of
 ## a toll (`evil_plan.bell_believed`) whose window (that night and the day after) is open.
 ## Evil goes by what it was told, not by whether a broken gift made the bell work.

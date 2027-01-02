@@ -9,7 +9,7 @@
 ## is what the joint judgement weighs well: a Seer's "yes" on a pair, a "no" clearing one,
 ## a Gravedigger or Coroner naming a Minion's role. So the joint sum gives P(Demon | evil),
 ## and a caller wanting P(Demon) multiplies it by the NPC's own evil chance for that person
-## (demon_chance), so the two never tell different stories about who is evil.
+## (demon_chances_of_npc), so the two never tell different stories about who is evil.
 ##
 ## Lazy: nothing in play asks it yet, and asking costs one judgement, kept until the next
 ## refresh. Reads only.
@@ -132,11 +132,3 @@ static func evil_chances_of_npc(n) -> Dictionary:
 	if not n.has_meta(OwnGiftDoubt.META):
 		return {}
 	return n.get_meta(OwnGiftDoubt.META).get("posterior", {}).duplicate()
-
-## P(`pid` is the Demon) for the NPC, on its own evil chance for them: P(Demon | evil) from the
-## joint judgement times `evil_chance` (the NPC's belief, e.g. its suspicion's evil chance).
-static func demon_chance(n, pid: String, evil_chance: float) -> float:
-	var all: Dictionary = of_npc(n)
-	if not all.has(pid):
-		return 0.0
-	return clampf(float(all[pid].given_evil) * evil_chance, 0.0, 1.0)

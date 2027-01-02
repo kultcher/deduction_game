@@ -78,8 +78,6 @@ class Setup:
 	const NIGHT_SIGHTING_STREET_CHANCE = 0.5
 	const NIGHT_SIGHTING_WINDOW_CHANCE = 0.15
 	const NIGHT_NEIGHBOUR_ALIBI_CHANCE = 0.2
-	# tuning-index: removal-candidate
-	const MISLEADING_TRACE_CHANCE = 0.4  # retired structured-trace era constant (kept for compatibility)
 	const TRACE_TOKEN_PROB = 0.67
 	const TRACE_CAST_BAND_LO = 0.6
 	const TRACE_CAST_BAND_HI = 0.85
@@ -278,11 +276,6 @@ class Roles:
 		"ally_hot_heat": 0.35,        # a teammate this hot (Evil.public_heat) isn't pointed at in a crowd of 2 or 3; the Warden's bluff reads it too
 	}
 
-	# tuning-index: removal-candidate
-	const HEARTHWITCH = {
-	}
-
-	# tuning-index: removal-candidate
 	const CLERK = {
 		# How much slower a careful Clerk is to claim before the town while it hasn't yet had a word with the pair, when the gift it names is one
 		# that hides (Michael, Dec 26; docs/roles/clerk.md). At full care; a careless one isn't slowed. Value approved by Michael, Dec 29.
@@ -349,10 +342,6 @@ class Roles:
 
 	const NIGHTWATCH = {
 		"req_already_wondering": 0.3,
-	}
-
-	# tuning-index: removal-candidate
-	const RUMORMONGER = {
 	}
 
 	const MEDIUM = {
@@ -489,8 +478,6 @@ class Mind:
 	## Credibility (honesty) discounting from evidence against a source (retired legacy aliases retained)
 	const HONESTY_K = 0.8
 	const HONESTY_CAP = 0.5
-	# tuning-index: removal-candidate
-	const NIGHT_DOUBT_CAP = 0.9
 
 	## Role-claim & sighting ledger weights
 	const PUBLIC_CLAIM_HEARING_WEIGHT = 0.5
@@ -692,8 +679,6 @@ class Social:
 	const SEED_CHANCE = 0.35
 	const SEED_DEMON_BOOST = 1.5
 	const SEED_RELAY_CHANCE = 0.4
-	# tuning-index: removal-candidate
-	const SHARE_TRUST_BUMP = 0.02  # superseded Oct 30 by GOSSIP_BOND
 	const SHARE_READING_OPENNESS_SCALE = 1.2
 	const SHARE_READING_BOND_FLOOR = 0.3
 	const SHARE_READING_BOND_SLOPE = 2.0
@@ -717,28 +702,6 @@ class Social:
 	const SHARE_SIGHTING_INDISCRETION_SCALE = 0.8
 	const SHARE_SIGHTING_SCENE_BONUS = 0.4
 	const SHARE_ALIBI_WEIGHT = 0.22
-	## Peer role hints and claims (meeting plan M1). A hint names only the gift's family
-	## (HINT_PACKAGES); a claim names the role, even for gifts with no readings to share.
-	# tuning-index: removal-candidate
-	const SHARE_ROLE_HINT_BOND_MIN = 0.45  # was 0.55 (Nov 5: acquaintances, not only friends)
-	# tuning-index: removal-candidate
-	const SHARE_ROLE_HINT_OPENNESS_SCALE = 0.9
-	# tuning-index: removal-candidate
-	const SHARE_ROLE_HINT_BOND_OFFSET = 0.15
-	# tuning-index: removal-candidate
-	const SHARE_ROLE_HINT_INDISCRETION_SCALE = 0.35  # was 0.2 (Nov 8: 2-3 hints a game)
-	# tuning-index: removal-candidate
-	const SHARE_ROLE_CLAIM_BOND_MIN = 0.58  # was 0.68 (Nov 5)
-	# tuning-index: removal-candidate
-	const SHARE_ROLE_CLAIM_PRESSURED_BOND_MIN = 0.5  # was 0.55 (Nov 5)
-	# tuning-index: removal-candidate
-	const SHARE_ROLE_CLAIM_PRESSURE_MIN = 0.55
-	# tuning-index: removal-candidate
-	const SHARE_ROLE_CLAIM_SLOPE = 1.8
-	# tuning-index: removal-candidate
-	const SHARE_ROLE_CLAIM_BOND_FLOOR = 0.45  # was 0.55 (Nov 5)
-	# tuning-index: removal-candidate
-	const SHARE_ROLE_CLAIM_MIN_WEIGHT = 0.05
 	## The gift topic in NPC talk (Social._gift_disclosure, Nov 8): how often it comes up, and
 	## the roll's spread (the Demonologist's version uses a daily mood of +-OPENNESS_JITTER).
 	const SHARE_GIFT_TOPIC_BASE = 0.3
@@ -953,10 +916,6 @@ class Meeting:
 	const EARLY_HAND_MARGIN = 0.15
 	const WAFFLE_MARGIN = 0.15
 	const WAFFLERS_MAX = 2
-	## Player nominations: with a filed case (anchored) or without (raw). A raw nomination
-	## still counts at the formal track-record weight (unchanged; revisit in M4's sweep).
-	# tuning-index: removal-candidate
-	const ALLOW_UNANCHORED_PLAYER_NOMINATION = true
 	const VOLUNTEER_SIGHTING_BASE = 1.2
 	const PUBLIC_CLAIM_BASE = -0.35
 	const PUBLIC_CLAIM_OPENNESS_SLOPE = 1.2
@@ -1948,8 +1907,6 @@ class Workshop:
 	## among the grounds (that already counts at the player's credibility).
 	const PLAYER_JUDGEMENT_WEIGHT = 0.5
 	const PLAYER_EXPERTISE = 0.1
-	# tuning-index: removal-candidate
-	const CHALLENGE_SOURCE_PENALTY_SCALE = 0.3
 	## Premises step 3: a challenge backfires (and costs the presentation trust) when the rest
 	## of the evidence moves the reading's content this far toward certainly holding
 	## (CaseEval.shift of its share of worlds; the mirror of PRESENTATION_WRONG_AGREEMENT).

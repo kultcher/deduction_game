@@ -194,11 +194,3 @@ static func factors(view: Dictionary) -> Array:
 				"epoch": event.at if view.get("chronology", {}).has("curse") else view.get("alignment_epoch", ""), "origin": "public_evidence",
 				"key": key, "label": "Silenced at the meeting: " + person, "cards": []})
 	return result
-
-## Transitional native ledger uses the same finite odds update and the existing
-## alignment contribution coefficient. The shared owner retracts this entry.
-static func victim_effect(prior: float) -> float:
-	prior = clampf(prior, 0.02, 0.98)
-	var odds = prior / (1.0 - prior) * victim_ratio()
-	var posterior = odds / (1.0 + odds)
-	return 0.45 * (posterior - prior) / prior

@@ -286,9 +286,6 @@ func npc_with_role(r: String):
 			return n
 	return null
 
-func role_in_play(r: String) -> bool:
-	return npc_with_role(r) != null
-
 func phase_name() -> String:
 	return C.PHASES[phase]
 

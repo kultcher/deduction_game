@@ -225,10 +225,6 @@ func attack_outcome(v, protected: Dictionary) -> String:
 	return "killed"
 
 
-func _sexton_knell() -> bool:
-	var sx = living_with_role("sexton")
-	return C.role_def("sexton").try_knell(self, sx, Mind)
-
 ## The Veteran survives their one attack and learns the block the attacker came from (its home).
 func _veteran_survives(v) -> void:
 	C.role_def("veteran").on_survive_attack(self, v)
@@ -1037,9 +1033,6 @@ func _psych_read(subj) -> Dictionary:
 ## their cover story would have said.
 func _medium_item(m, dead, broken: bool) -> Dictionary:
 	return C.role_def("medium").medium_item(self, m, dead, broken, Mind)
-
-func _medium_text(dead, it: Dictionary) -> String:
-	return C.role_def("medium").medium_text(self, dead, it)
 
 # ---------------------------------------------------------------- day gifts
 

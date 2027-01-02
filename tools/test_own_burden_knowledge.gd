@@ -1,6 +1,6 @@
 ## A good listener knows its own burden unless it's hidden (Michael's design: only the
 ## Delusional is hidden from its holder; Seneschal on his behalf, Nov 21). Its worlds drop
-## the burdens it knows it doesn't hold (CaseEval._own_burden_dead, view.own_burden from
+## the burdens it knows it doesn't hold (CaseEval._own_burden_ok, view.own_burden from
 ## WorkshopBridge.own_burden), so a good NPC named with one other in a Seer's yes doesn't
 ## half-explain it as "maybe I'm Marked", and a known holder rules out every other burden.
 ##   godot --headless --path . --script res://tools/test_own_burden_knowledge.gd

@@ -254,8 +254,6 @@ static var core_verify: bool = false
 static var core_verify_stats: Dictionary = {"checked": 0, "member_diffs": 0, "lean_diffs": 0, "max_lean_diff": 0.0, "retested_items": 0, "total_candidates": 0, "diffs": []}
 static var _kept: Dictionary = {}
 
-static func reset_core_verify_stats() -> void:
-	core_verify_stats = {"checked": 0, "member_diffs": 0, "lean_diffs": 0, "max_lean_diff": 0.0, "retested_items": 0, "total_candidates": 0, "diffs": []}
 const KEPT_MAX: int = 6000
 const SOFT_EVENTS: Array = ["nomination", "meeting", "vote", "vote_yes", "accusation", "reading", "clear"]
 const SOFT_READERS: Array = ["magistrate"]

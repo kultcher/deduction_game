@@ -118,9 +118,6 @@ static func reliability(n, src: String, night: int, kind: String = "reading") ->
 		return clampf(1.0 - float(sd.get(src + ":*", 0.0)), 0.0, 1.0)
 	return 1.0
 
-static func night_reliability(n, src: String, night: int) -> float:
-	return _night_factor(n.workshop_state.get("source_doubt", {}), src, night, "reading")
-
 ## Take in a claim, evidence or an argument. Hearing the same thing again only raises its
 ## weight to the stronger hearing; it never stacks. `effects` is always empty in Phase 2c+:
 ## ledger entries hold receipts, metadata and hearing weights read by the shared model.

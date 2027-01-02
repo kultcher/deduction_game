@@ -354,17 +354,6 @@ static func same_block(table: Dictionary, a: String, b: String, day: int, phase:
 	return s
 
 
-## The chance someone was at any of `locs` in at least one of `phases` on `day`.
-static func at_any(table: Dictionary, pid: String, day: int, locs: Array, phases: Array = [0, 1, 2]) -> float:
-	var miss: float = 1.0
-	for p in phases:
-		var s: float = 0.0
-		for l in locs:
-			s += at(table, pid, day, int(p), l)
-		miss *= 1.0 - clampf(s, 0.0, 1.0)
-	return 1.0 - miss
-
-
 ## The chance a Breathstealer `m` was out on the victim's block in a phase, if `m` is the
 ## Breathstealer: where `m`'s ordinary day put them (schedule, known haunts, sightings, the
 ## watch record), against where the victim was. No assumption that a free person went hunting
