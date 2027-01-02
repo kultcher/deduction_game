@@ -71,6 +71,7 @@ needed; **[deferred]** = held for bigger design work.
 - [Performance (from BACKLOG_POLISH)](#performance-from-backlog_polish)
   1. Decouple 1-trace murder scenes from the joint movement factor
   2. Weigh a Lamplighter's count across every possible town
+  3. Solver speed plan: additive night roles, fewer repeated sums
 - [Formerly tabled](#formerly-tabled)
   1. NPC-to-NPC credibility
   2. Medium relays: later social consequences
@@ -505,6 +506,33 @@ needed; **[deferred]** = held for bigger design work.
     bluff. That takes two to three hours.
 
   Owners **Argon** (speed) and **Lantern** (beliefs). `[open]`
+
+- **Solver speed plan: additive night roles, fewer repeated sums** (Michael, Jan 1). **Waiting for Michael's go-ahead: start none of it until then.** It comes from an outside
+  review of the solver, Argon's assessment of that, and Seneschal's reading of the code. The timings are Argon's.
+
+  **The steps, in order:**
+  1. **Take fresh timings first.** Good townsfolk lying (#1800) may change what's slow.
+  2. **Small wins:**
+     - In `CaseEvalKernel.ComputeClassMovementScores`, skip classes with `dead == 1`. From reading the code it's safe, since their likelihood is zeroed later, in the leave-one-out path too.
+     - Reuse a `ScoreWorld` result for worlds that movement can't tell apart. The reuse key must include the Burden holders the factor reads (Unrequited, Ill-Omened, Marked),
+       and not only evil, Demon and converted. `ScoreWorld` was 9% of one ordinary town and 3.6% of a Maniac town, so that's the most this could save.
+     - The Monitor's O(N²) pass, and taking `Monitor.broken_chance` out of the shared cache key.
+  3. **Profile `channel_sum_product`,** which is 26% to 30% of games without a Maniac.
+  4. **The large rework:** move the Vindictus's hidden nights and the Maniac's home nights out of the GDScript branching (`_dark_mix`, `_home_variants_batch`) and into per-night
+     work in C#, with the factor trees kept in C# behind handles. The Vindictus alone first, then the Maniac.
+  5. **Later:** share compiled cases between listeners.
+
+  **Cautions:**
+  - **Nights aren't independent.** Invented sightings (contests), a broken Lamplighter, the Demon's type and the Maniac's bell each span nights. So the costs won't become purely additive, and a product over
+    nights isn't automatically exact.
+  - **Keep the rules in `_but_the_demon` and `dark_nights.gd`:** only the Demon is hidden (Michael, Dec 29), and the contest balance comes from the ordinary night, so evil lies as often on a dark night.
+  - **Hidden and home nights also affect** contests' `alt[2]` and the Warden's `guard_alt` (Argon).
+  - **Sharing between listeners mustn't let one person's private knowledge reach another's reasoning.** Lantern reviews that closely.
+  - **Reordering sums can cause rounding drift,** so the speed-change rule in `CLAUDE.md` applies.
+
+  **Not pursued:** replacing Connections with a small set of sampled theories for each person, or shrinking `WorldDomain` itself.
+
+  Owner **Argon**, with **Lantern** reviewing. `[open]`
 
 ## Formerly tabled
 
