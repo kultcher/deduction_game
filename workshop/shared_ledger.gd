@@ -10,6 +10,7 @@ extends "res://workshop/shared_ledger_evaluate.gd"
 ## The most anyone's word for their own stolen face is believed, however trusted: a belief of 1 marks the
 ## witness's own memory (LiveActivityBase.face_told).
 const TOLD_NEVER_CERTAIN = 0.999
+const Withdrawn = preload("res://workshop/withdrawn_claims.gd")
 
 static func reading(source: String, entry: Dictionary, via: String = "", anonymous: bool = false, hearing: String = "") -> Dictionary:
 	var card = {"kind": "info", "source": source, "role": entry.get("role", ""),
@@ -76,6 +77,22 @@ static func prepare(current: Dictionary, presentations: Dictionary, ledger: Dict
 	var _res: Dictionary = _prepare_impl(current, presentations, ledger, withdrawn, focus)
 	SolverBackend.end_stage(_st)
 	return _res
+
+## How well the listener heard a gift claimed in private (WithdrawnClaims.as_heard): 1.0 from the claimant, or from the player whom they told. Passed on
+## at the meeting by whoever was told (sim/two_gifts.gd), as far as that was heard; the player can't make more of it by showing it in a case.
+static func _told_of_gift(fact: Dictionary, paths: Array, ledger: Dictionary) -> float:
+	var best: float = 0.0
+	for path in paths:
+		if str(path).begins_with("claim:"):
+			var entry: Dictionary = ledger.get(str(path).trim_prefix("claim:"), {})
+			if str(entry.get("meta", {}).get("how", "")) != "passed_on":
+				return 1.0
+			best = maxf(best, clampf(float(entry.get("weight", 0.0)), 0.0, 1.0))
+		elif str(path).begins_with("case:") and str(fact.get("provenance", {}).get("via", "")) not in ["", str(fact.get("source", ""))]:
+			best = maxf(best, Tuning.Meeting.RELAY_WEIGHT * Tuning.Mind.HEARD_READING_WEIGHT)
+		else:
+			return 1.0
+	return best
 
 static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger: Dictionary, withdrawn: Dictionary = {}, focus: Array = []) -> Dictionary:
 	var input = current.duplicate(true)
@@ -346,6 +363,7 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 			adapted[card.id] = card
 		var seed_doubt: Dictionary = input.listener.get("source_doubt", input.listener.get("discounted", {}))
 		var prep_doubt: Dictionary = SourceDoubt.derive({"ready": true, "prepared": prepared, "input": input, "owned": owned, "owners": owners}, ledger, seed_doubt).full
+		Withdrawn.as_heard(prepared.view.cards, func(id): return _told_of_gift(facts.get(id, {}), owners.get(id, []), ledger))
 		var rumours: Dictionary = {}
 		for id in facts:
 			var card_ref: Dictionary = adapted.get(id, {})

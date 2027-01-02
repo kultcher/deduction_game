@@ -1,8 +1,8 @@
 # "That isn't what you told me" (Claude-Beadle, Jan 2)
 
 **Base:** main at 37810da9c.
-**Status:** my half is built. No PR yet: Lantern adds the scaling first, and the lines wait on Michael.
-**Next actor:** Lantern, on this branch (`claude/beadle-two-gifts`). Then I add the approved lines and open the PR.
+**Status:** both halves are built. No PR yet: the lines, and how much it moves the others, wait on Michael.
+**Next actor:** Beadle, to add the approved lines and open the PR.
 
 ## Why
 
@@ -17,6 +17,19 @@ Only with "Good townsfolk may lie" on.
 - **What the others make of it:** each sides with whichever of the two they trust more, or neither on a tie, as with a dead person's reading told two ways. Siding with whoever was told, they hold the private claim too, second-hand and dated when it was made. Somebody the claimant also told keeps their own. Nobody loses trust for having said it.
 - **Evil at the meeting** hears the real gift, as if it had been told. So saying it can cost a good liar their hiding.
 - **The player** gets a card of the private claim, heard through the speaker.
+
+## How much it moves them (Claude-Lantern)
+
+- **Whoever sides with the one who was told** suspects the claimant by part of what that person does, as far as they heard it (`WithdrawnClaims.as_heard`, `SharedLedger._told_of_gift`). No new number. Waiting for Michael.
+- **The player's card** counts the same as hearing it said, however it's shown.
+- **Measured** in `test_two_gifts`, on one town each way, by taking the cost of the two stories away and putting it back:
+
+| | The one who was told | Sides with them | Trusts the claimant more |
+|---|---|---|---|
+| Looks like hiding | up 3.7 points | up 0.6 | no change |
+| Otherwise | up 23.7 points | up 6.2 | no change |
+
+Beadle's 39.9% against 40.1% came from taking away the private claim, which leaves the cost: it's on the public one.
 
 ## New constants
 
@@ -34,7 +47,7 @@ None. "Trusts the claimant" is the trust it takes to vouch for somebody (`VOUCH_
 
 ## Tests
 
-`tools/test_two_gifts.gd`, 21 checks. 21 nearby suites pass too (relays, good lies, taking a claim back, confided gifts, voices, meetings).
+`tools/test_two_gifts.gd`, 35 checks, 14 of them on how much it moves people (Lantern). 21 nearby suites pass too (relays, good lies, taking a claim back, confided gifts, voices, meetings).
 
 ## Not measured
 

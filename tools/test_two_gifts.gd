@@ -2,6 +2,7 @@
 ## (sim/two_gifts.gd; docs/design/private_and_public_claims.md; Michael, Jan 1):
 ##   - a friend keeps quiet when it looks like hiding, and says so when it doesn't; someone who doesn't trust the claimant says so either way;
 ##   - evil told in private keeps quiet, and so does everyone with "Good townsfolk may lie" off; told only afterwards, there's nothing to say;
+##   - whoever sides with them suspects the claimant a little more, and less than the one who was told does (WithdrawnClaims.as_heard);
 ##   - the others side with the one they trust more, and hold the private claim second-hand, dated when it was made; whoever was told it too keeps their own.
 ## A real good Seer who lies to stay safe; the draw to lie, whom it had confided in, and who trusts whom are placed.
 ##   godot --headless --path . --script res://tools/test_two_gifts.gd
@@ -15,6 +16,8 @@ const Podium = preload("res://sim/mind_podium.gd")
 const Social = preload("res://sim/social.gd")
 const TwoGifts = preload("res://sim/two_gifts.gd")
 const Evil = preload("res://sim/evil.gd")
+const Ledger = preload("res://workshop/shared_ledger.gd")
+const Tuning = preload("res://sim/tuning.gd")
 
 var checks := 0
 var fails := 0
@@ -33,6 +36,7 @@ func _init() -> void:
 		_who_speaks()
 		_what_others_hold()
 		_same_meeting()
+		_how_much()
 	print("two gifts: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -157,3 +161,57 @@ func _same_meeting() -> void:
 	check(st["speakers"][2] == f.friend, "whoever was told moves up to speak next, though they've had their turn")
 	var turn: Dictionary = Meeting.testimony_step(w, st)
 	check(turn.who == f.friend.id and turn.facts.any(func(x): return x.get("passed_on", false)), "and says it then")
+
+## How much more each suspects the claimant (Lantern, Jan 2): the one who was told by Michael's figures, whoever sides with them by as much of that as they
+## heard it. `odds`: how much likelier of evil the two stories are, for each listener.
+func _how_much() -> void:
+	for hiding in [true, false]:
+		var f: Dictionary = _town(hiding, hiding)
+		var w = f.w
+		var who = f.s if hiding else f.evil
+		var was: String = "seer" if hiding else "martyr"
+		if not hiding:
+			# Placed: an evil soul told them the Martyr that afternoon, and claims the Seer.
+			w.phase = C.AFTERNOON
+			Social._deliver(w, who, f.friend, {"kind": "role_claim", "from": who.id, "about": who.id, "role": was, "key": "role:" + was, "text": "I'm the Martyr", "lie": true}, false)
+			w.phase = C.EVENING
+			Seeds.inject_claim(who, "seer", true)
+			w.public_claims.append({"day": w.day, "who": who.id, "role": "seer"})
+			for l in w.npcs:
+				if l != who and l.alive:
+					Mind.hear_claim(w, l, who.id, "seer", Tuning.Mind.PUBLIC_CLAIM_HEARING_WEIGHT, "public")
+		f.friend.npc_trust[who.id] = 0.3
+		for p in [[f.ls[1], 0.8, 0.4], [f.ls[2], 0.4, 0.8]]:
+			p[0].npc_trust[f.friend.id] = p[1]
+			p[0].npc_trust[who.id] = p[2]
+		var said: Array = _says(w, f.friend)
+		var full: float = Tuning.Workshop.WITHDRAWN_CLAIM_ODDS if hiding else Tuning.Workshop.GOOD_LIAR_ODDS
+		var heard: float = Tuning.Meeting.RELAY_WEIGHT * Tuning.Mind.HEARD_READING_WEIGHT
+		var label: String = "hiding" if hiding else "not hiding"
+		var told: Dictionary = _effect(f.g, f.friend, who)
+		var sided: Dictionary = _effect(f.g, f.ls[1], who)
+		var other: Dictionary = _effect(f.g, f.ls[2], who)
+		print("  %s: told %s; sides with them %s; trusts the claimant more %s" % [label, told, sided, other])
+		check(is_equal_approx(told.odds, full), "%s: the one who was told, in full" % label)
+		check(is_equal_approx(sided.odds, lerpf(1.0, full, heard)), "%s: whoever sides with them, as far as they heard it" % label)
+		check(other.odds < 0.0, "%s: whoever trusts the claimant more, not at all" % label)
+		check(sided.more > 0.0 and sided.more < told.more, "%s: so they suspect the claimant a little more (%.3f), and less than the one who was told (%.3f)" % [label, sided.more, told.more])
+		# The same card shown by the player in a case: no stronger than hearing it said.
+		var fact: Dictionary = Ledger.Evidence.normalize_card(said[1][0])
+		var eid: String = Mind.claim_eid(who.id, was)
+		check(fact.id == f.friend.ledger[eid].meta.workshop_card.id, "%s: the player's card is the same claim" % label)
+		check(is_equal_approx(Ledger._told_of_gift(fact, ["case:1"], f.ls[2].ledger), heard), "%s: shown in a case, it's still whoever was told's word" % label)
+		check(Ledger._told_of_gift(fact, ["claim:" + eid, "case:1"], f.friend.ledger) == 1.0, "%s: and the one who was told still has their own" % label)
+
+## What the two stories are worth to `l` against `who`, and how much more they suspect them for it: with the public claim's weight, and with none.
+func _effect(g, l, who) -> Dictionary:
+	var out: Dictionary = Seeds.cards_effect(g, l.id, [who.id], func(_c): return false)
+	var odds: float = -1.0
+	for c in g._workshop_plans[l.id + ":good"].prepared.view.cards:
+		if c.has("two_stories"):
+			odds = float(c.two_stories)
+	var plain: Dictionary = Seeds.cards_effect(g, l.id, [who.id], func(_c): return false, Callable(), func(view):
+		for c in view.cards:
+			if c.has("two_stories"):
+				c["two_stories"] = 1.0)
+	return {"odds": odds, "more": float(out.with[who.id]) - float(plain.with[who.id]), "now": float(out.with[who.id])}

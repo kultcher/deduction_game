@@ -73,6 +73,13 @@ static func confide(cards: Array, events: Array) -> void:
 				var was: String = str(told[0].role)
 				c["two_stories"] = Tuning.Workshop.WITHDRAWN_CLAIM_ODDS if SafetyLie.worth_hiding(was) and GoodLiars.safe(said) else Tuning.Workshop.GOOD_LIAR_ODDS
 
+## Someone who only heard of the private claim from whoever was told, and sides with them (sim/two_gifts.gd; Beadle, Jan 2), suspects the speaker less than
+## the one who was told does: to them it's one person's word. `heard.call(id)` is how well they heard that claim, 1.0 from the speaker's own mouth.
+static func as_heard(cards: Array, heard: Callable) -> void:
+	for c in cards:
+		if c.has("two_stories"):
+			c["two_stories"] = lerpf(1.0, float(c.two_stories), float(heard.call(str(c.hiding))))
+
 ## The public claims this listener knows were taken back, or knows for a friend's cover, left out.
 static func public_events(events: Array, cards: Array) -> Array:
 	var gone: Array = cards.filter(func(c): return str(c.kind) == KIND)

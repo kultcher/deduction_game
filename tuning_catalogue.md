@@ -177,7 +177,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PUBLIC_CLAIM_HEARING_WEIGHT` | `0.5` | Role-claim & sighting ledger weights | `sim/mind_meeting.gd`, `sim/mind_shadow.gd`, `tools/measure_evidence.gd` |
 | `DEMON_VICTIM_CLAIM_BOOST` | `1.95` |  | `sim/mind_ledger.gd` |
 | `BELIEVED_ROLE_MIN_EFF` | `0.12` |  | `sim/mind_ledger.gd` |
-| `HEARD_READING_WEIGHT` | `0.5` |  | `sim/mind_ledger.gd` |
+| `HEARD_READING_WEIGHT` | `0.5` |  | `sim/mind_ledger.gd`, `workshop/shared_ledger.gd` |
 | `RECONSIDER_TRUST_DELTA` | `0.1` | Reconsideration, gift requests, apologies & shadow self | `sim/mind.gd` |
 | `RECONSIDER_MIN_SHIFT` | `0.03` |  | `sim/mind_ledger.gd` |
 | `RECONSIDER_ENTRY_MIN_DELTA` | `0.02` |  | `sim/mind_ledger.gd` |
@@ -483,7 +483,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `ACCUSE_RESENTMENT_SLOPE` | `1.5` |  | `sim/mind_meeting.gd` |
 | `ACCUSE_PRESSURE_BASE` | `0.15` |  | `sim/mind_meeting.gd` |
 | `ACCUSE_PRESSURE_DECAY` | `0.5` |  | `sim/mind_meeting.gd` |
-| `RELAY_WEIGHT` | `0.3` | Anonymous reading relays | `sim/content.gd`, `sim/mind_meeting.gd`, `sim/relay_contest.gd`, `sim/two_gifts.gd`, `workshop/live_assessment.gd`, `workshop/live_assessment_cards.gd` |
+| `RELAY_WEIGHT` | `0.3` | Anonymous reading relays | `sim/content.gd`, `sim/mind_meeting.gd`, `sim/relay_contest.gd`, `sim/two_gifts.gd`, `workshop/live_assessment.gd`, `workshop/live_assessment_cards.gd`, `workshop/shared_ledger.gd` |
 | `LATE_RELAY_BASE` | `0.3` | Telling the town what a dead person privately told you (MindMeeting._late_relay). | `sim/mind_meeting.gd` |
 | `LATE_RELAY_TRUST_SLOPE` | `2.0` |  | `sim/mind_meeting.gd` |
 | `LATE_RELAY_OPENNESS_SLOPE` | `0.8` |  | `sim/mind_meeting.gd` |
