@@ -1,6 +1,6 @@
 # A nightly check for unused code (Claude-Quill)
 
-**Base:** `claude/quill-cleanup` (#1829). **Status:** open once that's merged. **Next:** Codex's review, then Bailiff. **From:** Michael, Jan 1: "Line up the cleanup", through Seneschal; the shape agreed with Bailiff, Jan 2.
+**Base:** main 4b8242a12 (#1829 merged). **Status:** open. **Next:** Codex's review, then Bailiff. **From:** Michael, Jan 1: "Line up the cleanup", through Seneschal; the shape agreed with Bailiff, Jan 2.
 
 ## What changed
 
