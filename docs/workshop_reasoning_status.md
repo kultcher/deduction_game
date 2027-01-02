@@ -8,7 +8,7 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A case's own push (section 2): 1 January 2027, against `12c42501`. Whom a badge lifts a clue for (section 2): 1 January 2027, against `5e64252a`. A silent Sexton (section 4): 1 January 2027, against `55f82854`. Readings heard only
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Good people's false claims (section 4): 1 January 2027, against `e1640979`. A case's own push (section 2): 1 January 2027, against `12c42501`. Whom a badge lifts a clue for (section 2): 1 January 2027, against `5e64252a`. A silent Sexton (section 4): 1 January 2027, against `55f82854`. Readings heard only
 second-hand (section 2): 24 December 2026, against `168bf0e7`. One premise to a tab (section 5):
 24 December 2026, against `main` with #1378 and #1383. Where cards ask their questions (section 3):
 24 December 2026, against `dc47cc2d`. The premise menu and "holds a Burden"
@@ -859,6 +859,12 @@ Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_e
   A lie that hurt or cleared someone counts for more, unless all its reading told this listener was what they already believed: it points at nobody, and they'd
   held everyone it clears at a 15% chance of evil or less, by their own judgement (`TakeBack.already_held`, `HOLDS_GOOD_BELOW`; Michael, Dec 29). The player's board and the Test always count it in full.
 
+- **A good person may have claimed a gift to stay safe** (`workshop/good_liars.gd`; Michael, Dec 24 and Jan 1), only with "Good townsfolk may lie" on. Where a claim of the Martyr, Sexton or Veteran
+  can't be true, a town in which its claimant is good is still allowed for, at a quarter of evil's weight, and what they said as its holder then says nothing. Not once they've stood by it through a later meeting
+  after a rival claim. Such a claim is no word on where they spend their nights. The Clerk, Rumormonger and Surveyor are treated alike once `SafetyLie.with_readings` is on, but at a tenth of evil's weight, and their
+  readings then carry a small honest doubt, like a poisoned gift's. What a Medium says a dead person was is never taken for that person's lie. Still assumed: a Confessor hiding behind another gift isn't
+  counted among who might have called someone out.
+
 ### Must be explicit
 
 - Private claims, readings, sightings, and profile facts: the listener must hold them, and
@@ -931,6 +937,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2027-01-01 (good liars, in the judge; "Good townsfolk may lie", off by default; Michael, Dec 24 and Jan 1):** A modest claim that couldn't be true made its claimant all but certainly
+  evil. → They may be good and lying, which people take evil to do 4 times as often, or 10 for the Clerk, Rumormonger and Surveyor (`GOOD_LIAR_ODDS`, `GOOD_LIAR_READING_ODDS`; Michael, Jan 1). Not once they've stood by it through a later
+  meeting after someone else claimed the same gift. A claimed Martyr, Sexton or Veteran is no longer taken to stay home at night. The Clerk, Rumormonger and Surveyor get the same once good
+  people may claim them (`SafetyLie.with_readings`, still off), and then a reading told as one of them carries a small extra doubt (`GOOD_LIAR_READING_DOUBT`, 5 in 100; Michael, Jan 1), also where a
+  Psychologist names it. Nothing changes with the switch off; golden doesn't move. `workshop/good_liars.gd`, `test_good_liars`.
 - **2027-01-02 (shown a Lookout that saw nobody go out; Michael, Jan 1):** They only said they'd bear it in mind. → If somebody living on that block publicly claims a gift that goes out every night, they say that person should
   have been out; if everything claimed there fits, they say so (`NpcQuestions._none_seen_reply`). With no gift claimed there, the answer is as before. Wording only: what the card does to beliefs hasn't changed. Golden
   doesn't move. `test_present_card`.
