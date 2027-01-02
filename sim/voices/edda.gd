@@ -136,7 +136,6 @@ const LINES = {
 	"gallows_confirm_role": "I told you plain as day, dear: I am the {role}.",
 	"gallows_parting_suspect": "Mind your backs when I'm gone, and watch {suspect}.",
 	"trace_fit_locations": "Half the parish troops through {places} between market days, dear. Turning up {item} doesn't bake a murder charge against me.",
-	"trace_fit_connection": "Sharing a lane or a cup of tea with {victim} doesn't make an old neighbor a killer.",
 	"trace_not_me": "Well now, that's none of my doing nor my habit.",
 	"trace_point_haunt": "If you're sniffing round {loc}, dear, ask after {target}; they're forever idling there.",
 	"trace_point_work": "{target} earns their keep at {loc}, which fits that scrap well enough.",

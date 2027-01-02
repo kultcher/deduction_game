@@ -3,14 +3,19 @@
 Slow suites (SLOW below) are skipped in a full run unless --include-slow is given;
 naming a suite explicitly always runs it. Run them before merging, and whenever a
 change touches tracing, logging, determinism or whole-game flow.
+
+--jobs N runs N suites side by side, each with a save folder (user://) and engine log of its own.
+CI uses it: a suite keeps about one core busy, and CI's machines have four (Michael, Jan 1).
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import shutil
 import os
 from pathlib import Path
 import re
 import subprocess
 import json
+import threading
 import time
 import signal
 
@@ -47,7 +52,8 @@ def stop_tree(proc):
     proc.wait(timeout=5)
 
 
-def run_suite(cmd, cwd, env, log, timeout, stall):
+def run_suite(cmd, cwd, env, log, timeout, stall, stop=None):
+    """`stop`: a threading.Event that ends the suite early, when the run is interrupted."""
     # Both streams go directly to disk. No pipe EOF wait if a descendant inherits them.
     with log.open("wb") as output, log.open("rb") as reader:
         proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=output, stderr=subprocess.STDOUT,
@@ -70,6 +76,8 @@ def run_suite(cmd, cwd, env, log, timeout, stall):
                 elif script_error and stall and now - last >= stall:
                     stop_status = "script_error"
                     reason = "output stalled after SCRIPT ERROR"
+                elif stop is not None and stop.is_set():
+                    reason = "run interrupted"
                 if reason:
                     break
                 if len(chunk) < 65536:
@@ -107,8 +115,11 @@ def main():
                         help="seconds of silence after SCRIPT ERROR before termination (0 disables)")
     parser.add_argument("--include-slow", action="store_true", help="also run the slow suites in a full run")
     parser.add_argument("--timings", type=Path, help="also write per-suite seconds and results as JSON here")
+    parser.add_argument("--jobs", type=int, default=1, help="suites to run at once, started in the order given")
     parser.add_argument("tests", nargs="*")
     args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("--jobs must be at least 1")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     user_data = output / "userdata"
@@ -134,28 +145,54 @@ def main():
                 return True
     failed = []
     timings = {}
-    for suite in suites:
-        cmd = [str(args.godot.resolve()), "--headless", "--path", str(project), "--log-file", str(output / "engine.log"), "--script", "res://tools/" + suite.name]
+    stop = threading.Event()
+    lock = threading.Lock()   # timings, failed and what's printed are shared between the jobs
+
+    def run_one(suite):
+        if stop.is_set():
+            return
+        suite_env, engine_log = env, output / "engine.log"
+        if args.jobs > 1:
+            # Side by side, one suite's settings, archive and logs mustn't show up in another's.
+            own = user_data / suite.stem
+            shutil.rmtree(own, ignore_errors=True)
+            own.mkdir(parents=True)
+            suite_env = {**env, "APPDATA": str(own), "XDG_DATA_HOME": str(own)}
+            engine_log = own / "engine.log"
+        cmd = [str(args.godot.resolve()), "--headless", "--path", str(project), "--log-file", str(engine_log), "--script", "res://tools/" + suite.name]
         started = time.monotonic()
         record = {"status": "running", "passed": None, "shard": env.get("CI_SHARD"),
                   "commit": env.get("GITHUB_SHA")}
-        timings[suite.stem] = record
-        print(f"START {suite.stem}", flush=True)
-        checkpoint(args.timings, timings)
+        with lock:
+            timings[suite.stem] = record
+            print(f"START {suite.stem}", flush=True)
+            checkpoint(args.timings, timings)
         log = output / (suite.stem + ".txt")
         try:
-            status, code = run_suite(cmd, project, env, log, args.timeout, args.script_stall)
+            status, code = run_suite(cmd, project, suite_env, log, args.timeout, args.script_stall, stop)
         except (OSError, subprocess.TimeoutExpired) as exc:
             with log.open("a", encoding="utf-8") as out:
                 print(f"Runner error: {exc}", file=out)
             status, code = "infrastructure", None
         seconds = time.monotonic() - started
-        record.update(status=status, passed=status == "pass", exit_code=code, seconds=round(seconds, 1))
-        checkpoint(args.timings, timings)
         label = status.upper() if status in ("pass", "timeout") else f"FAIL ({status})"
-        print(f"{label} {suite.stem} ({seconds:.1f}s)", flush=True)
-        if status != "pass":
-            failed.append(suite.stem)
+        with lock:
+            record.update(status=status, passed=status == "pass", exit_code=code, seconds=round(seconds, 1))
+            checkpoint(args.timings, timings)
+            print(f"{label} {suite.stem} ({seconds:.1f}s)", flush=True)
+            if status != "pass":
+                failed.append(suite.stem)
+
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        jobs = [pool.submit(run_one, suite) for suite in suites]
+        try:
+            for job in jobs:
+                job.result()   # an error in the runner itself stops the run, rather than passing a suite that never ran
+        except BaseException:
+            # Ctrl-C lands here, not in the jobs: end the suites that are playing and start no more (Codex on #1797).
+            stop.set()
+            raise
+    failed.sort(key=[suite.stem for suite in suites].index)
     print(f"{len(suites) - len(failed)}/{len(suites)} suites passed; failures: {', '.join(failed) or 'none'}", flush=True)
     checkpoint(args.timings, timings)
     if skipped:

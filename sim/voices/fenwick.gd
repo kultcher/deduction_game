@@ -155,7 +155,6 @@ const LINES = {
 	"gallows_confirm_role": "I leave the stage as I lived upon it: I am the {role}!",
 	"gallows_parting_suspect": "When the curtain falls on me, look to {suspect}!",
 	"trace_fit_locations": "Half our cast parades through {places} every week! Finding {item} doesn't give me the leading role in a murder.",
-	"trace_fit_connection": "Sharing scenes or civil acquaintance with {victim} hardly casts me as the villain!",
 	"trace_not_me": "Ah, a clue from someone else's wardrobe entirely!",
 	"trace_point_haunt": "Should your search lead to {loc}, cast your eye toward {target}, a regular fixture there off-duty.",
 	"trace_point_work": "{target} plies their trade at {loc}; the prop fits their hand as well as any!",

@@ -136,7 +136,6 @@ const LINES = {
 	"gallows_confirm_role": "As I told you before you fitted the rope, I am the {role}.",
 	"gallows_parting_suspect": "If you'd like to catch the actual killer tomorrow, put your coin on {suspect}.",
 	"trace_fit_locations": "Half the parish passes through {places} in a week. If {item} is all it takes to hang a man, you'll need more rope.",
-	"trace_fit_connection": "Doing business or trading pleasantries with {victim} hardly puts blood on my sleeve.",
 	"trace_not_me": "Not my line of goods, and not my usual circuit.",
 	"trace_point_haunt": "If {loc} interests you, so should {target}. They spend a good many of their free hours there.",
 	"trace_point_work": "{target} works at {loc}. I mention it only in passing, of course.",

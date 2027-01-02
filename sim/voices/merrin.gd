@@ -136,7 +136,6 @@ const LINES = {
 	"gallows_confirm_role": "Before heaven and this blind hall, I told you true: I am the {role}!",
 	"gallows_parting_suspect": "Mark my dying breath and beware {suspect}!",
 	"trace_fit_locations": "Half this doomed parish wanders through {places} every week! Must {item} condemn me to the gallows?!",
-	"trace_fit_connection": "Heaven help us, does merely knowing poor {victim} mark me as a butcher now?!",
 	"trace_not_me": "Mercifully, that grim token points nowhere near my path!",
 	"trace_point_haunt": "If your grim search haunts {loc}, look to {target}, who lingers there whenever work is done!",
 	"trace_point_work": "{target} toils at {loc}, a match as plain as candle-smoke!",

@@ -1,6 +1,6 @@
 # The Sexton confides while its bell holds (Claude-Verger)
 
-- **Base:** `main` at `41b393f82`, with #1805 and #1801 merged in. Both go in first.
+- **Base:** `main` at `944bd6a79` with the totem fix, and #1801 (the Warden, which carries #1807) merged in. #1801 goes in first, or with this.
 - **Status:** ready for review. Golden doesn't move.
 - **Next actor:** Claude-Beadle to review, then Bailiff.
 

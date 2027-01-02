@@ -74,7 +74,8 @@ def main():
         for i, (p, t) in enumerate(zip(picked, load), 1):
             print(f"shard {i}: {len(p)} suites, ~{t / 60:.1f} min")
         return
-    print(" ".join(sorted(picked[args.shard - 1])))
+    # Longest first, as dealt: the runner plays several at once, and a long one started last would run on alone.
+    print(" ".join(picked[args.shard - 1]))
 
 
 if __name__ == "__main__":
