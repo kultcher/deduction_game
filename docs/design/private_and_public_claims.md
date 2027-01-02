@@ -1,6 +1,6 @@
 # Claiming one thing in private and another in public (Claude-Vicar, Jan 1, 2027)
 
-**Status: [the small fix](#the-smallest-useful-fix) is decided** (Michael, Jan 1: "Yes to the small fix, put the rest on the backlog"). The judge's part is built (Lantern, Jan 2), with "Good townsfolk may lie" on: where it looks like hiding, whoever was told goes from 33% to 38%, and otherwise to about 67% (Michael, Jan 1). With it off, evil won't do it at all (Michael, Jan 1; Beadle closes it). Saying so at the meeting isn't built yet. The rest is a proposal, on the backlog.
+**Status: [the small fix](#the-smallest-useful-fix) is decided** (Michael, Jan 1: "Yes to the small fix, put the rest on the backlog"). The judge's part is built (Lantern, Jan 2), with "Good townsfolk may lie" on: where it looks like hiding, whoever was told goes from 33% to 38%, and otherwise to about 67% (Michael, Jan 1). With it off, evil won't do it at all (Michael, Jan 1; Beadle closes it). Saying so at the meeting is built too (Beadle, Jan 2), waiting for Michael's yes on the lines. The rest is a proposal, on the backlog.
 
 **What Michael asked for** (Jan 1; playtest 79944, note 5): "if someone has only claimed privately, and then they later claim something different publicly, that should cause a reaction. We can work out the details if we don't already have this in place."
 

@@ -433,7 +433,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PROTECT_VALUE_OTHER` | `0.4` |  | `sim/role_def.gd` |
 | `PROTECT_VALUE_UNKNOWN` | `0.4` |  | `sim/mind_support.gd` |
 | `PROTECT_VALUE_HORIZON_DAYS` | `6` |  | `sim/role_def.gd` |
-| `VOUCH_MIN_TRUST` | `0.6` | A friend vouching for a gift the nominee confided before today (M1's peer gossip). | `sim/mind_support.gd` |
+| `VOUCH_MIN_TRUST` | `0.6` | A friend vouching for a gift the nominee confided before today (M1's peer gossip). | `sim/mind_support.gd`, `sim/two_gifts.gd` |
 | `VOUCH_MAX_SUSP` | `0.25` |  | `sim/mind_support.gd`, `sim/roles/coroner.gd` |
 | `VOUCH_BASE` | `-0.4` |  | `sim/mind_support.gd` |
 | `VIBES_TRUST_MIN` | `0.55` | Plain liking or distrust, said aloud; a small social nudge, not evidence. Dec 10 (playtest 73881: 2 speeches in 46 offers; Michael asked for more without spam): trust was 0.62, so mostly close friends qualified; base was -0.9, so most of them stayed quiet anyway. | `sim/mind_support.gd` |
@@ -483,7 +483,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `ACCUSE_RESENTMENT_SLOPE` | `1.5` |  | `sim/mind_meeting.gd` |
 | `ACCUSE_PRESSURE_BASE` | `0.15` |  | `sim/mind_meeting.gd` |
 | `ACCUSE_PRESSURE_DECAY` | `0.5` |  | `sim/mind_meeting.gd` |
-| `RELAY_WEIGHT` | `0.3` | Anonymous reading relays | `sim/content.gd`, `sim/mind_meeting.gd`, `sim/relay_contest.gd`, `workshop/live_assessment.gd`, `workshop/live_assessment_cards.gd` |
+| `RELAY_WEIGHT` | `0.3` | Anonymous reading relays | `sim/content.gd`, `sim/mind_meeting.gd`, `sim/relay_contest.gd`, `sim/two_gifts.gd`, `workshop/live_assessment.gd`, `workshop/live_assessment_cards.gd` |
 | `LATE_RELAY_BASE` | `0.3` | Telling the town what a dead person privately told you (MindMeeting._late_relay). | `sim/mind_meeting.gd` |
 | `LATE_RELAY_TRUST_SLOPE` | `2.0` |  | `sim/mind_meeting.gd` |
 | `LATE_RELAY_OPENNESS_SLOPE` | `0.8` |  | `sim/mind_meeting.gd` |

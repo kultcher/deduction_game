@@ -8,6 +8,7 @@
 extends "res://sim/mind_meeting_base.gd"
 
 const RevealTiming = preload("res://sim/reveal_timing.gd")
+const TwoGifts = preload("res://sim/two_gifts.gd")
 const TakeBack = preload("res://sim/take_back.gd")
 const CaughtOut = preload("res://sim/caught_out.gd")
 const PlayerWords = preload("res://sim/player_words.gd")
@@ -113,6 +114,7 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		# Pressing a suspected public claimant for the reading its gift owes (withheld readings).
 		MindWithheld.meeting_press(w, n, lines, facts)
 		_late_relay(w, n, lines, facts)
+		TwoGifts.say(w, n, lines, facts)   # "that isn't what you told me" (Michael, Jan 1)
 		_volunteer_night_sightings(w, n, lines, facts)
 		load("res://sim/own_face.gd").tell_town(w, n, lines, facts)
 		load("res://sim/gainsayer_callout.gd").after(w, lines, facts)
@@ -216,6 +218,8 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 		elif l.id in named:
 			trigger = 2
 			subject = l.id
+		elif not claimed.is_empty() and TwoGifts.would_say(w, l, s):
+			trigger = 2   # told another gift in private, it says so there and then (Michael, Jan 1)
 		elif not st.get("bears", {}).has(l.id) and not l.protect_lock and load("res://sim/burden_relevance.gd").bears(w, l):
 			trigger = 2   # what was just said bears on a Burden reading it's keeping: it speaks up there and then (Michael, Dec 31)
 			st.get_or_add("bears", {})[l.id] = true
