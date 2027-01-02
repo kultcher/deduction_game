@@ -26,7 +26,7 @@ All in `Tuning.Evil`. Michael approved the changes and the first three values (J
 | Constant | Value | In the game |
 |---|---:|---|
 | `RECORD_SWITCH_TRUSTED`, `RECORD_SWITCH_MIDDLING`, `RECORD_SWITCH_SUSPECTED` | 0.8, 0.5, 0.2 | How often evil changes a spoiled bluff, by how the town sees the one claiming the other gift |
-| `RECORD_TRUSTED_BELOW`, `RECORD_SUSPECTED_FROM` | 0.25, 0.5 | By what the town has said against them: trusted until the first accusation, suspected from about the third, or sooner with a nomination |
+| `RECORD_TRUSTED_BELOW`, `RECORD_SUSPECTED_FROM` | 0.25, 0.5 | By what the town has said against them: trusted until the first accusation, suspected from the third, or from two nominations. Older talk counts for a little less each day |
 
 ## Small calls made on Michael's behalf
 
