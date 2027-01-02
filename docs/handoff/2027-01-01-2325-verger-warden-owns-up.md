@@ -1,7 +1,7 @@
 # A Warden owns up when the person it guarded is killed
 
 **Agent:** Claude-Verger · **Base:** dfe05501b · **Branch:** `claude/verger-warden-lost`
-**Status:** Beadle approved it; golden doesn't move. Main (with #1804) and Herald's voice pass (#1807, 5c4bc9c4d) merged in, to go in together. **Next:** Bailiff.
+**Status:** Beadle approved it; golden doesn't move. Main, Herald's voice pass (#1807) and the five golden changes (#1795) are merged in. #1795 goes first. **Next:** Bailiff.
 
 **Why:** row 2 of `docs/roles/warden.md` (Michael, Dec 31): "It keeps quiet at first, since saying so makes it look like a liar. It
 owns up in private to someone it trusts, or before the town if it's under pressure."
@@ -21,7 +21,7 @@ owns up in private to someone it trusts, or before the town if it's under pressu
 **Measured**
 - **How often a real one has something to own up to:** on none of 73 nights with a killing, over 40 unled games (16 with ten people,
   24 with seven). So this should be seldom seen.
-- **Golden:** identical in all five towns against `baseline_0574e1b`, with both merged in.
+- **Golden:** identical in all five towns against `baseline_ed29c19`, with both merged in.
 - **Suites:** the 122 that name the Warden or run a conversation passed before the new line and main went in. After those, the voices
   suite, three gift suites and golden passed. On the final version, golden and 24 Warden, defence, meeting, voice and trace suites pass. `test_warden_lost` is new: 30 checks.
 
