@@ -107,8 +107,14 @@ static func _town_told(g, facts: Array, speaker = null) -> void:
 			Social.deliver_public_sighting(g.w, who, fact)
 
 
+const SILENCE = "There's a moment of uneasy silence…"   # (Michael, Jan 1)
+
 static func _testimony_turn(g) -> void:
 	var t: Dictionary = Mind.testimony_step(g.w, g._testimony)
+	if g._testimony.get("second_pass", false) and not g._testimony.get("silence_told", false):
+		# Nobody had much to say, and the speaking order is about to run again: the silence is shown (Michael, Jan 1; playtest 79944).
+		g._testimony["silence_told"] = true
+		g._ev({"k": "narration", "text": SILENCE, "aside": true})
 	if not t.get("lines", []).is_empty():
 		g._testimony["spoken"] += 1
 		# Board cards are player knowledge. Give listeners the spoken report before

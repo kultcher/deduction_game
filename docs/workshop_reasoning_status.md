@@ -704,7 +704,8 @@ not NPC memory of the answer as a fact.
   many of that night's living haven't claimed another gift, down to none. That takes good people's
   claims as true: "we may need to revisit this when we add good NPCs that can lie"
   (`mark_confessor_open` and `summon_share` in `workshop/live_activity_base.gd`).
-  A Confessor holds no sighting of the person it called that night, since it met them. Once it has told of
+  A Confessor holds no sighting of the person it called that night, since it met them, and none of anybody on a
+  night it forgets who came (Michael, Jan 1; playtest 79944). Once it has told of
   calling someone, a sighting of them that night from the same Confessor is that summons, never a lie about
   them (`SourceDoubt.innocent_share_of_claim`, and `LieGuilt.told_summons` for trust, which needs the claim
   public and the reading shared; playtest 84166).
@@ -915,6 +916,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2027-01-02 (shown a Lookout that saw nobody go out; Michael, Jan 1):** They only said they'd bear it in mind. → If somebody living on that block publicly claims a gift that goes out every night, they say that person should
+  have been out; if everything claimed there fits, they say so (`NpcQuestions._none_seen_reply`). With no gift claimed there, the answer is as before. Wording only: what the card does to beliefs hasn't changed. Golden
+  doesn't move. `test_present_card`.
+- **2027-01-01 (shown a Lookout where everyone seen claims a night gift; Michael, Jan 1):** The answer named only one of them. → With two or more seen, and a claimed gift that explains every one, one line answers for
+  the lot (`NpcQuestions.seen_reply`, `question_seen_fits_all`). Wording only: what the card does to beliefs hasn't changed. Golden doesn't move. `test_present_card`.
 - **2027-01-01 (shown a Lookout on its own; Michael, Jan 1; playtest 54238):** The answer was a line about "your case", though you'd made none. → They say whether someone you saw out fits the gift
   they've claimed, clashes with it, or has claimed nothing (`NpcQuestions.seen_reply`), from public claims only. Wording only: what the card does to beliefs hasn't changed. Golden doesn't move.
   `test_present_card`.

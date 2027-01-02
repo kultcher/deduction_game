@@ -405,10 +405,10 @@ static func _search(g) -> void:
 		var mat: String = C.BLOCKS[tt["material"]]["trace"]
 		# Once the Revenant is dead there's no spirit left to move on (playtest triage 1.4).
 		var rv_alive: bool = g.w.by_id.has(tt.get("owner", "")) and g.w.by_id[tt["owner"]].alive
-		g._narr("Wedged out of sight at %s you find a crude totem of bone and twine, caked with %s. It reeks of the grave. You burn it.%s" % [g.w.loc_name(l), mat, " The Revenant's spirit will seek a new hiding place." if rv_alive else ""])
-		g._headline("totem", "A Revenant's totem is burned", "Its spirit will seek a new hiding place." if rv_alive else "Its maker is already dead.")
+		g._narr("Wedged out of sight at %s you find a crude totem of bone and twine, caked with %s. It reeks of the grave. You burn it.%s" % [g.w.loc_name(l), mat, " The Revenant will hide another." if rv_alive else ""])
+		g._headline("totem", "A Revenant's totem is burned", "The Revenant will hide another." if rv_alive else "Its maker is already dead.")
 		GameBoard._facts(g, [{"kind": "totem", "subject": [], "block": tt["material"], "loc": l, "source": "evidence", "day": g.w.day, "phase": g.w.phase,
-			"text": "A Revenant's totem, hidden at %s and found on day %d, caked with %s (from %s).%s" % [g.w.loc_name(l), g.w.day, mat, C.block_name(tt["material"]), " The Revenant's spirit will seek a new hiding place." if rv_alive else ""]}])
+			"text": "A Revenant's totem, hidden at %s and found on day %d, caked with %s (from %s).%s" % [g.w.loc_name(l), g.w.day, mat, C.block_name(tt["material"]), " The Revenant will hide another." if rv_alive else ""]}])
 		if tt.get("freed", "") != "":
 			g._narr("As it burns, you feel the curse on the town lift. Whoever it turned is themselves again.")
 			GameBoard._facts(g, [{"kind": "curse_lifted", "subject": [], "source": "player", "day": g.w.day, "phase": g.w.phase,

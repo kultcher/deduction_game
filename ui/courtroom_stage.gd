@@ -28,6 +28,7 @@ const Renderer = preload("res://ui/rich_text_renderer.gd")
 const FormattedLabel = preload("res://ui/formatted_text_label.gd")
 const PortraitBadge = preload("res://ui/portrait_badge.gd")
 const PuppetPortrait = preload("res://ui/puppet_portrait.gd")
+const HintCaption = preload("res://ui/hint_caption.gd")
 const DayView = preload("res://ui/day_conversation_view.gd")
 
 const REVEAL_PER_SECOND = 90.0
@@ -86,6 +87,15 @@ var room_grid: GridContainer   # the strip in a narrow view: two columns, each l
 var room: Dictionary = {}      # what the strip is showing: {heading, people}
 var bubble: PanelContainer
 var controls: HFlowContainer
+
+const ASIDE = "aside"   # the speaker of a window nobody speaks in: a line of narration, with no portrait or name
+
+## Card number -> card, and the case's script, for the caption under a reading (ui/hint_caption.gd).
+var card_info: Callable
+var case_script: Callable
+
+func _caption_for(log: Array) -> String:
+	return HintCaption.for_numbers(log.filter(func(e): return e.get("k", "") == "card").map(func(e): return int(e.get("n", 0))), card_info, case_script.call() if case_script.is_valid() else null)
 
 var queue: Array = []          # {speaker, name, text, expression, log}; log-only entries have speaker ""
 var current: Dictionary = {}
@@ -297,6 +307,8 @@ func push(events: Array) -> int:
 		var k: String = str(e.get("k", ""))
 		if k == "card" and not last.is_empty() and chunk.is_empty():
 			last.log.append(e)
+			if _caption_for([e]) != "":
+				last.said += 2   # its caption needs the room
 			continue
 		# A bundled answer is said through its representative's row: the log keeps it, the
 		# stage doesn't bring it forward.
@@ -305,6 +317,11 @@ func push(events: Array) -> int:
 			continue
 		chunk.append(e)
 		last = {}
+		if k == "narration" and e.get("aside", false):
+			queue.append({"speaker": ASIDE, "name": "", "text": str(e.get("text", "")), "expression": "neutral", "log": chunk, "said": 1})
+			added += 1
+			chunk = []
+			continue
 		if k != "speech":
 			continue
 		var id: String = str(e.get("speaker", ""))
@@ -444,8 +461,8 @@ func _fit_pill() -> void:
 		tall -= 26.0
 		style.content_margin_top -= 26.0
 	status_pill.visible_ratio = 0.0 if tight else 1.0
-	speaker_label.visible = not tight
-	name_rule.visible = not tight
+	speaker_label.visible = not tight and str(current.get("speaker", "")) != ASIDE
+	name_rule.visible = speaker_label.visible
 	var votes_h: float = 0.0
 	if votes_line.text != "":
 		votes_h = votes_line.get_theme_font("font").get_multiline_string_size(votes_line.text, HORIZONTAL_ALIGNMENT_CENTER, wide - 24.0, 14).y + 8.0
@@ -515,6 +532,8 @@ func _next() -> void:
 	if puppet_host != null:
 		puppet_host.set_mood(expr)
 		puppet_host.on_line()
+	elif id == ASIDE:
+		_set_portrait(null, true)
 	else:
 		_set_portrait(VNPortraits.texture(id, expr), prev_speaker != id)
 		_bring_puppet()
@@ -522,10 +541,23 @@ func _next() -> void:
 	speaker_label.text = current.name
 	if status_for.is_valid():
 		set_status(status_for.call(id))
+	_fit_pill()
 	speaker_label.add_theme_color_override("font_color", UITheme.ink_of(C.npc_color(id)))
 	speech.reset_hover()
 	speech.clear()
+	if id == ASIDE:
+		speech.push_paragraph(HORIZONTAL_ALIGNMENT_CENTER)
+		speech.push_italics()
 	renderer.append_to(speech, formatter.format_text(current.text, {"surface": "paper", "speaker_id": id, "font_size": 20, "icon_size": 20}))
+	var cap: String = _caption_for(current.log)
+	if cap != "":
+		speech.add_text("\n")
+		speech.push_italics()
+		renderer.append_to(speech, formatter.format_text(cap, {"surface": "paper", "font_size": 15, "icon_size": 15, "base_color": Color("7d7468")}))
+		speech.pop()
+	if id == ASIDE:
+		speech.pop()
+		speech.pop()
 	_reveal_total = speech.get_total_character_count()
 	_reveal_position = 0.0
 	speech.visible_characters = 0

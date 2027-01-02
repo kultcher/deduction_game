@@ -577,6 +577,7 @@ static func _public_sighting_allowed(w, n, b: Dictionary, ignore_beloved: bool =
 	# (Except the made-up one that backs its Demon's walking claim; Michael, Dec 22.)
 	if n.is_evil() and Evil.is_teammate(w, n, b.who) and not b.get("backs", false): return false
 	if not ignore_beloved and Burdens.withholds_info_on_beloved(w, n, [str(b.who)], "a sighting"): return false
+	if C.role_def("confessor").saw_nobody(n, int(b.day)): return false   # evil that says it forgot who confessed that night (Michael, Jan 1)
 	var pre_def = C.role_def(n.claimed_role)
 	if pre_def != null:
 		var pre_gate: int = pre_def.check_public_sighting_pregate(w, n, b, _mind())
@@ -1063,7 +1064,9 @@ static func _info_intent(w, n, e: Dictionary, audience: String = "player") -> Di
 		when = ("This " + C.PHASES[e["phase"]].to_lower()) if e["day"] == w.day else "On %s, in the %s" % [C.spoken_day(int(e["day"])), C.PHASES[e["phase"]].to_lower()]
 	elif body.ends_with(" " + spoken) and not _possessive_night(body, spoken):
 		body = body.substr(0, body.length() - spoken.length() - 1) # the lead already says when
-	return {"kind": "report", "statement": "%s, %s." % [when, body], "event_id": info_eid(n.id, e)}
+	if str(e.get("role", "")) == "confessor":
+		body = C.role_def("confessor").without_night(body)
+	return {"kind": "report", "statement": "%s, %s." % [when, Dialogue._continue_after(when + ",", body)], "event_id": info_eid(n.id, e)}
 
 ## Whether the reading's closing "last night" is someone's own ("home on their last night", the
 ## Medium's): not the night it happened, so the lead's "Last night" doesn't replace it. Stripping

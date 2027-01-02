@@ -222,6 +222,8 @@ static func _compose(id: String, intent: Dictionary, context: Dictionary, memory
 		return result
 	if kind == "doubted" and context.get("visual", false) and Voices.VOICES[id].has("doubted_visual"):
 		cue = "doubted_visual"
+	elif kind == "friend" and context.get("bond_first", false) and Voices.VOICES[id].has("friend_suspected"):
+		cue = "friend_suspected"   # an opening that leads into the fear, for a voice whose usual ones don't (Michael, Jan 1)
 	var count_key = audience + ":" + cue
 	var choices: Array = Voices.VOICES[id][cue]
 	var extra: String = choices[int(counts.get(count_key, 0)) % choices.size()]
@@ -235,7 +237,8 @@ static func _compose(id: String, intent: Dictionary, context: Dictionary, memory
 			rendered_form = rendered_form.replace("last night", when_label)
 		chunks = [rendered_form]
 	elif kind in ["friend", "rival"]:
-		chunks = [statement, extra]
+		# They own to the friendship first, then say what they fear (Michael, Jan 1; playtest 79944, Isobel on Constance).
+		chunks = [extra, statement] if kind == "friend" and context.get("bond_first", false) else [statement, extra]
 	elif kind == "report" and intent.get("own_line", false) and not repeated:
 		chunks = [spoken]   # written whole in this voice, opening and all (the Gainsayer's)
 	# Confidentiality must be requested explicitly and only in private conversation.

@@ -577,7 +577,7 @@ static func plan_daily_frame(w) -> void:
 		if not m.alive or m.silenced or m.id == sg_id:
 			continue
 		# Someone the town would still believe tells it, unless they're cornered (Michael, Dec 29).
-		if not InventedSightings.could_plant(w, m):
+		if not InventedSightings.could_plant(w, m) or C.role_def("confessor").saw_nobody(m, nd):
 			continue
 		var key: String = "%s:%d" % [m.id, nd]
 		if plan.get("fake_sightings", {}).has(key):
@@ -3391,6 +3391,9 @@ static func has_shared_window_sighting(w, n) -> bool:
 static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String = "window", asked: bool = false):
 	# A night its Demon was hidden, it frames nobody by a sighting (knows_dark). It can still repeat its own made-up watch.
 	if knows_dark(w, nd) and _own_fake_watch(n, nd).is_empty():
+		return null
+	# Nor on one its made-up Confessor forgot: a real one sees nobody that night (Michael, Jan 1; playtest 79944).
+	if C.role_def("confessor").saw_nobody(n, nd):
 		return null
 	var planter_id: String = str(w.evil_plan.get("daily_planter", ""))
 	if vantage == "":

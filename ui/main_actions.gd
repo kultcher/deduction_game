@@ -44,7 +44,7 @@ static func approach(m, w) -> void:
 				if psid != "" and w.by_id.has(psid):
 					var psus = w.by_id[psid]
 					lookout_lbl = "a lookout on %s (%s) tonight" % [psus.name, C.block_name(psus.home_block)]
-			FreeTag.mark(m._button(m.actions, "Promise it: %s" % ("your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if pk == "ward" else lookout_lbl), func(): m._run("yes")))
+			FreeTag.mark(m._button(m.actions, "Promise it: %s" % ("your ward on their door (%s)" % Pickers.ward_remaining(m) if pk == "ward" else lookout_lbl), func(): m._run("yes")))
 			m._button(m.actions, "Say no", func(): m._run("no"))
 		"divulge":
 			m._button(m.actions, "Keep talking (uses this phase)", func(): m._run("accept"))
@@ -460,7 +460,7 @@ static func talk(m, w) -> void:
 			var blk_lbl: String = C.block_name(str(rq.get("block", "")) if str(rq.get("block", "")) != "" else n.home_block)
 			var vigil_ask: String = "Promise a lookout on %s (%s) tonight" % [m.g.w.by_id[sid].name, blk_lbl] if sid != "" and m.g.w.by_id.has(sid) else "Promise a lookout on %s tonight" % blk_lbl
 			var ask: String = "Promise to keep it quiet" if rq["kind"] == "confidence" else (
-				"Promise your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if rq.get("what", "") == "ward" else vigil_ask)
+				"Promise your ward on their door (%s)" % Pickers.ward_remaining(m) if rq.get("what", "") == "ward" else vigil_ask)
 			FreeTag.mark(m._button(m.actions, ask, func(): m._run("yes"), C.npc_color(n.id)))
 			FreeTag.mark(m._button(m.actions, "Say no", func(): m._run("no")))
 		if not end_request:
