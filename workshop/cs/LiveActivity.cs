@@ -1784,7 +1784,27 @@ internal static class LiveActivityKernel
         int curseFrom,
         int curseUntil,
         int[] cardInts,
-        double[] cardDoubles)
+        double[] cardDoubles) =>
+        ComputeAllProfilesForMask(
+            includeConverted, personHomes, personDeathBeforeNight, demonAttackEvents,
+            hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, -1);
+
+    /// <summary>
+    /// Computes (good, minion, demon, [converted]) likelihoods for people whose bit is set in
+    /// <paramref name="personMask"/> (-1 = all people). Unselected slots stay 0.
+    /// Builds nightPrep identically to ComputeAllProfiles so NightEnvCache hits bit-for-bit.
+    /// </summary>
+    public static double[] ComputeAllProfilesForMask(
+        bool includeConverted,
+        int[] personHomes,
+        int[] personDeathBeforeNight,
+        int[] demonAttackEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        int[] cardInts,
+        double[] cardDoubles,
+        int personMask)
     {
         int nPeople = personHomes.Length;
         int stride = includeConverted ? 4 : 3;
@@ -1840,15 +1860,49 @@ internal static class LiveActivityKernel
             }
         }
 
-        if (nPeople >= 4 && relevantIndices.Count >= 8)
+        if (personMask == -1)
         {
-            System.Threading.Tasks.Parallel.For(0, nPeople, EvalPerson);
+            if (nPeople >= 4 && relevantIndices.Count >= 8)
+            {
+                System.Threading.Tasks.Parallel.For(0, nPeople, EvalPerson);
+            }
+            else
+            {
+                for (int p = 0; p < nPeople; p++)
+                {
+                    EvalPerson(p);
+                }
+            }
         }
         else
         {
+            int active = 0;
             for (int p = 0; p < nPeople; p++)
             {
-                EvalPerson(p);
+                if ((personMask & (1 << p)) != 0)
+                {
+                    active++;
+                }
+            }
+            if (active >= 4 && relevantIndices.Count >= 8)
+            {
+                System.Threading.Tasks.Parallel.For(0, nPeople, p =>
+                {
+                    if ((personMask & (1 << p)) != 0)
+                    {
+                        EvalPerson(p);
+                    }
+                });
+            }
+            else
+            {
+                for (int p = 0; p < nPeople; p++)
+                {
+                    if ((personMask & (1 << p)) != 0)
+                    {
+                        EvalPerson(p);
+                    }
+                }
             }
         }
 
@@ -1858,8 +1912,11 @@ internal static class LiveActivityKernel
             long totMisses = 0;
             for (int p = 0; p < statPeople; p++)
             {
-                totHits += _sliceStatBuf[p * 16];
-                totMisses += _sliceStatBuf[p * 16 + 1];
+                if (personMask == -1 || (personMask & (1 << p)) != 0)
+                {
+                    totHits += _sliceStatBuf[p * 16];
+                    totMisses += _sliceStatBuf[p * 16 + 1];
+                }
             }
             SolverContext.AddNightSliceStats(totHits, totMisses);
         }
@@ -1884,7 +1941,19 @@ internal static class LiveActivityKernel
         int[] personDeathBeforeNight,
         int[] demonAttackEvents,
         int[] cardInts,
-        double[] cardDoubles)
+        double[] cardDoubles) =>
+        ComputeUnrequitedProfilesForMask(
+            visitChance, personHomes, personDeathBeforeNight, demonAttackEvents, cardInts, cardDoubles, -1);
+
+    /// <summary>Same as ComputeUnrequitedProfiles, evaluating only people whose bit is set in <paramref name="personMask"/> (-1 = all).</summary>
+    public static double[] ComputeUnrequitedProfilesForMask(
+        double visitChance,
+        int[] personHomes,
+        int[] personDeathBeforeNight,
+        int[] demonAttackEvents,
+        int[] cardInts,
+        double[] cardDoubles,
+        int personMask)
     {
         int nPeople = personHomes.Length;
         double[] outBuf = new double[nPeople];
@@ -1907,6 +1976,10 @@ internal static class LiveActivityKernel
         var reportsByNight = BuildReportsByNight(nights, relevantIndices, cardInts);
         for (int p = 0; p < nPeople; p++)
         {
+            if (personMask != -1 && (personMask & (1 << p)) == 0)
+            {
+                continue;
+            }
             _unrequitedWorld = true;
             try
             {
@@ -5849,6 +5922,86 @@ internal static class LiveActivityKernel
         return guardEvs;
     }
 
+    /// <summary>Whether any card is an alibi or a refusal without an out-rate of its own (cardMeta bit 4).</summary>
+    private static bool HasDynamicOutRate(int[] cardMeta, int baseCardCount)
+    {
+        for (int c = 0; c < baseCardCount; c++)
+        {
+            if ((cardMeta[c] & 4) != 0)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Shared helper for selecting, filtering, and recomputing face/own-home fields for one
+    /// pre- or post-execution Scion-split side (Lantern on #1803).
+    /// </summary>
+    private static PackedCardsBuf BuildScionSideBuf(
+        int execDay,
+        bool isPre,
+        int[] cardNights,
+        int[] cardMeta,
+        int baseCardCount,
+        int summonCount,
+        int[] baseInts,
+        double[] baseDoubles,
+        int[] personDeaths,
+        bool needFaceCheck,
+        bool hasDynamicOutRate,
+        double faceShare,
+        int faceEnds,
+        double faceAfterEnd,
+        int innocentsMask,
+        int[] faceIdleByRole,
+        double nwErr,
+        double goodOwnAlibiOut,
+        double stayHomeAlibiOut,
+        double[] baseCardReportErrs,
+        int[] keepBuf)
+    {
+        int k = 0;
+        bool removedFace = false;
+        bool removedRole = false;
+        for (int c = 0; c < baseCardCount; c++)
+        {
+            int ng = cardNights[c];
+            bool keep = ng < 0 || (isPre ? ng < execDay : ng >= execDay);
+            if (!keep)
+            {
+                int meta = cardMeta[c];
+                if (needFaceCheck && (meta & 1) != 0)
+                {
+                    removedFace = true;
+                }
+                if (hasDynamicOutRate && (meta & 2) != 0)
+                {
+                    removedRole = true;
+                }
+                continue;
+            }
+            if (baseInts[c * CardStride] == 0 && (baseInts[c * CardStride + 1] & (FlagHasRelaySource | FlagHasHearingWeight)) == 0)
+            {
+                continue;
+            }
+            keepBuf[k++] = c;
+        }
+        int[] kept = new int[k];
+        Array.Copy(keepBuf, 0, kept, 0, k);
+        PackedCardsBuf sideBuf = FilterPackedCards(baseInts, baseDoubles, baseCardCount, summonCount, kept);
+        if (removedFace)
+        {
+            RecomputeFaceFields(sideBuf, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
+        }
+        if (removedRole)
+        {
+            RecomputeOwnHomeOutRates(sideBuf, cardMeta, kept, goodOwnAlibiOut, stayHomeAlibiOut);
+        }
+        return sideBuf;
+    }
+
     /// <summary>
     /// Batched Scion succession split evaluation over uncompacted base cards.
     /// For each execution day d in execDays, builds side 2*d (pre: night &lt; 0 || night &lt; execDay)
@@ -5904,15 +6057,7 @@ internal static class LiveActivityKernel
         double[] result = new double[profLen + guardLen + sceneLen];
 
         bool needFaceCheck = faceShare > 0.0;
-        bool hasDynamicOutRate = false;
-        for (int c = 0; c < baseCardCount; c++)
-        {
-            if ((cardMeta[c] & 4) != 0)
-            {
-                hasDynamicOutRate = true;
-                break;
-            }
-        }
+        bool hasDynamicOutRate = HasDynamicOutRate(cardMeta, baseCardCount);
 
         var keepBuf = new int[baseCardCount];
         var sideBufs = new PackedCardsBuf[sCount];
@@ -5920,43 +6065,11 @@ internal static class LiveActivityKernel
         {
             int execDay = execDays[s >> 1];
             bool isPre = (s & 1) == 0;
-            int k = 0;
-            bool removedFace = false;
-            bool removedRole = false;
-            for (int c = 0; c < baseCardCount; c++)
-            {
-                int ng = cardNights[c];
-                bool keep = ng < 0 || (isPre ? ng < execDay : ng >= execDay);
-                if (!keep)
-                {
-                    int meta = cardMeta[c];
-                    if (needFaceCheck && (meta & 1) != 0)
-                    {
-                        removedFace = true;
-                    }
-                    if (hasDynamicOutRate && (meta & 2) != 0)
-                    {
-                        removedRole = true;
-                    }
-                    continue;
-                }
-                if (baseInts[c * CardStride] == 0 && (baseInts[c * CardStride + 1] & (FlagHasRelaySource | FlagHasHearingWeight)) == 0)
-                {
-                    continue;
-                }
-                keepBuf[k++] = c;
-            }
-            int[] kept = new int[k];
-            Array.Copy(keepBuf, 0, kept, 0, k);
-            PackedCardsBuf sideBuf = FilterPackedCards(baseInts, baseDoubles, baseCardCount, summonCount, kept);
-            if (removedFace)
-            {
-                RecomputeFaceFields(sideBuf, personDeaths, faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, nwErr, baseCardReportErrs, kept);
-            }
-            if (removedRole)
-            {
-                RecomputeOwnHomeOutRates(sideBuf, cardMeta, kept, goodOwnAlibiOut, stayHomeAlibiOut);
-            }
+            PackedCardsBuf sideBuf = BuildScionSideBuf(
+                execDay, isPre, cardNights, cardMeta, baseCardCount, summonCount,
+                baseInts, baseDoubles, personDeaths, needFaceCheck, hasDynamicOutRate,
+                faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole,
+                nwErr, goodOwnAlibiOut, stayHomeAlibiOut, baseCardReportErrs, keepBuf);
             sideBufs[s] = sideBuf;
 
             double[] prof = ProfilesCached(false, personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil, sideBuf);
@@ -5989,6 +6102,67 @@ internal static class LiveActivityKernel
             Array.Copy(rawC, 0, result, sceneBase + q * n * cStride, n * cStride);
         }
 
+        return result;
+    }
+
+    /// <summary>
+    /// Computes Scion-split side profiles (stride 3, walking demon) only for the requested
+    /// dirty (execDay, isPre) sides and only for people whose bit is set in <paramref name="personMask"/>.
+    /// Hits SolverContext's full-profile cache when already present; never stores partial masked arrays.
+    /// </summary>
+    public static double[] ComputeScionSplitProfilesForMask(
+        int[] personHomes,
+        int[] personDeaths,
+        int[] demonEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        double nwErr,
+        double goodOwnAlibiOut,
+        double stayHomeAlibiOut,
+        double faceShare,
+        int faceEnds,
+        double faceAfterEnd,
+        int innocentsMask,
+        int[] faceIdleByRole,
+        double[] baseCardReportErrs,
+        int[] cardMeta,
+        int[] cardNights,
+        int baseCardCount,
+        int summonCount,
+        int[] baseInts,
+        double[] baseDoubles,
+        int[] sideExecDays,
+        int[] sideIsPre,
+        int personMask)
+    {
+        int n = personHomes.Length;
+        int sCount = sideExecDays.Length;
+        double[] result = new double[sCount * n * 3];
+        if (sCount == 0 || personMask == 0)
+        {
+            return result;
+        }
+        bool needFaceCheck = faceShare > 0.0;
+        bool hasDynamicOutRate = HasDynamicOutRate(cardMeta, baseCardCount);
+        var keepBuf = new int[baseCardCount];
+        for (int s = 0; s < sCount; s++)
+        {
+            int execDay = sideExecDays[s];
+            bool isPre = sideIsPre[s] != 0;
+            PackedCardsBuf sideBuf = BuildScionSideBuf(
+                execDay, isPre, cardNights, cardMeta, baseCardCount, summonCount,
+                baseInts, baseDoubles, personDeaths, needFaceCheck, hasDynamicOutRate,
+                faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole,
+                nwErr, goodOwnAlibiOut, stayHomeAlibiOut, baseCardReportErrs, keepBuf);
+            var key = new SolverContext.ProfileCacheKey(
+                false, personHomes, personDeaths, demonEvents,
+                hasCurse, curseFrom, curseUntil, sideBuf.Ints, sideBuf.Doubles);
+            double[] prof = SolverContext.TryGetLiveProfiles(in key, out double[] cached)
+                ? cached
+                : ComputeAllProfilesForMask(false, personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil, sideBuf.Ints, sideBuf.Doubles, personMask);
+            Array.Copy(prof, 0, result, s * n * 3, n * 3);
+        }
         return result;
     }
 }

@@ -85,6 +85,8 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 			rescue = Tuning.Meeting.EVIL_VOTE_RESCUE_MINION
 		var mate_pivot: float = 1.0 if pivot >= 1.0 else (Tuning.Meeting.EVIL_VOTE_LANDSLIDE_PIVOT if landslide else Tuning.Meeting.EVIL_VOTE_NONPIVOTAL_TEAMMATE)
 		var stakes: float = _evil_vote_stakes(w, v, nominee, evil_yes, pivot, mate_pivot, rescue)
+		if Evil.is_teammate(w, v, nominee) and not evil_yes:
+			stakes = Evil.worth_saving(w, v, nominee, stakes, have, _cast_before(w, v, nominee), _would_block(w, have))
 		var detail = "%s on %s (good self: %s)" % ["YES" if evil_yes else "no", nominee, "yes" if sh_yes else "no"]
 		return evil_yes if evil_override(w, v, "vote", stakes, 0.6, detail) else sh_yes
 	if refresh:
@@ -473,7 +475,9 @@ static func early_hands(w) -> Array:
 			elif m >= Tuning.Meeting.EARLY_HAND_MARGIN:
 				found.append([m, i, id]))
 	found.sort_custom(func(a, b): return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
-	return found.map(func(f): return f[2])
+	# Nobody who may yet take it down for tactics: tactical voters count on a raised hand (docs/design/voting.md, section 6; Michael, Jan 1).
+	var ids: Array = found.map(func(f): return f[2])
+	return ids if scripted != null else ids.filter(func(id): return id == by or load("res://sim/tactical_vote.gd").rather(w, w.by_id[id], nominee, by).is_empty())
 
 
 static func _scripted_case():
@@ -579,7 +583,22 @@ static func _evil_means_to_hang(w, v, nominee: String, good_yes: bool) -> bool:
 	var evil_yes: bool = _with_draws(w, 1.0, func(): return Evil.evil_vote(w, v, nominee, 0, false))
 	if evil_yes == good_yes:
 		return good_yes
-	return evil_yes if evil_override(w, v, "vote", _evil_vote_stakes(w, v, nominee, evil_yes, 1.0, 1.0, 0.0), 0.6, "what it means to do") else good_yes
+	var stakes: float = _evil_vote_stakes(w, v, nominee, evil_yes, 1.0, 1.0, 0.0)
+	if Evil.is_teammate(w, v, nominee) and not evil_yes:
+		stakes = Evil.worth_saving(w, v, nominee, stakes)   # so that what it says fits how it will vote
+	return evil_yes if evil_override(w, v, "vote", stakes, 0.6, "what it means to do") else good_yes
+
+
+## How many votes are in when it comes to `v`: everyone counted before them, and the player's, which is declared first wherever their seat is (Codex on #1802).
+static func _cast_before(w, v, nominee: String) -> int:
+	var order: Array = w.vote_order(nominee)
+	var at: int = order.find(v.id)
+	return order.slice(0, at).filter(func(id): return id != "player").size() + 1 if at >= 0 else 0
+
+
+## Whether `count` votes put a nominee on the block. Level with whoever is there, nobody hangs (World.vote_pending; Codex on #1802).
+static func _would_block(w, count: int) -> bool:
+	return count >= w.vote_threshold() and count > int(w.meeting.get("block_count", 0))
 
 
 ## `f` with every decision draw fixed at `draw`, and only for `f`: the next voter is looked at with the
@@ -724,12 +743,19 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 	var t = w.by_id[nominee]
 	var parts_map: Dictionary = res.get("voter_parts", {})
 	var picked: Array = []
+	# Someone who dropped out says why before anyone else speaks, so the others have what room is left (docs/design/voting.md, sections 10 and 11).
+	if not res.get("dropped", {}).is_empty() or not res.get("filled", {}).is_empty():
+		out.append_array(load("res://sim/tactical_vote.gd").lines(w, res, Tuning.Meeting.TACTICAL_VOTE_SPEAKERS))
+		if out.size() >= Tuning.Meeting.MAX_VOTE_RESISTANCE_SPEAKERS:
+			return out
+		picked.append_array(res.get("dropped", {}).keys())
 	for vid in res.get("no", []):
 		if picked.size() >= Tuning.Meeting.MAX_VOTE_RESISTANCE_SPEAKERS:
 			break
 		# Nor whoever is on the block (playtest 51795: the Demon on the block spoke up for the
 		# counter-nominee): its "no" speaks for itself.
-		if vid == nominee or vid == str(res.get("prev_block", "")) or not w.by_id.has(vid):
+		# Nor whoever dropped out, who has said why, or had no room to (Codex on #1810).
+		if vid == nominee or vid == str(res.get("prev_block", "")) or not w.by_id.has(vid) or res.get("dropped", {}).has(vid):
 			continue
 		var v = w.by_id[vid]
 		if v.silenced or not v.alive:
