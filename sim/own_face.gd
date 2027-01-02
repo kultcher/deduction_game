@@ -164,7 +164,7 @@ static func _consider_fake(w, n) -> void:
 ## seen this from. Returns whether it told.
 static func answer(w, n, nd: int, vantage: String, refused: bool, lines: Array, facts: Array) -> bool:
 	var b: Dictionary = of_night(n, nd)
-	if b.is_empty() or (vantage != "" and str(b["block"]) != vantage) or (refused and str(b["block"]) != n.home_block):
+	if b.is_empty() or C.role_def("confessor").saw_nobody(n, nd) or (vantage != "" and str(b["block"]) != vantage) or (refused and str(b["block"]) != n.home_block):
 		return false
 	if _on_watch(b) and not n.info_log.any(func(e): return not of_reading(w, n, e).is_empty() and int(e.day) == nd and _mind().reading_disclosed(n, e)):
 		return false   # its report for that night, which it hasn't told

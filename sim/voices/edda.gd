@@ -136,7 +136,6 @@ const LINES = {
 	"gallows_confirm_role": "I told you plain as day, dear: I am the {role}.",
 	"gallows_parting_suspect": "Mind your backs when I'm gone, and watch {suspect}.",
 	"trace_fit_locations": "Half the parish troops through {places} between market days, dear. Turning up {item} doesn't bake a murder charge against me.",
-	"trace_fit_connection": "Sharing a lane or a cup of tea with {victim} doesn't make an old neighbor a killer.",
 	"trace_not_me": "Well now, that's none of my doing nor my habit.",
 	"trace_point_haunt": "If you're sniffing round {loc}, dear, ask after {target}; they're forever idling there.",
 	"trace_point_work": "{target} earns their keep at {loc}, which fits that scrap well enough.",
@@ -332,6 +331,8 @@ const LINES = {
 	"defence_red_herring": "Bless {source}'s eyes, the Seer's gift always catches a crooked glare off one honest neighbour, and clearly that's me: the Red Herring!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "One doorstep a night gets my watch, dear: {doors}.",
 	"warden_saves_claim": "Not a soul perished the nights I stood over {saves}; I reckon the Demon tried that latch and my watch sent it packing.",
+	"warden_loss_town": "I've been sitting on something. I guarded {lost}, and they were killed for all that. Why it did no good, I couldn't tell you.",
+	"sexton_confide_bell": "I rang the church bell last night. If it held, the Minions' gifts are stopped till nightfall. If there's a hanging to be done, get it done today.",
 	"meeting_relay_reading": "Word found its way to me from the {role}, neighbors: {reading}.",
 	"gossip_reading_anon": "Word's come round of what a {role} learned: {reading}.",
 	"gossip_sighting_anon": "I heard {who} was out on {block} {when}.",
@@ -468,6 +469,9 @@ const LINES = {
 	"question_reply_killed": "{name}, was it? Out on the very night it happened. Poor soul. I'm obliged to you for telling me.",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}, was it? Well, the {role} would be out and about. Seems to match up.",
+	"question_seen_fits_all": "Well, by their own word, that's night work for every one of them. Seems to match up.",
+	"question_seen_none_fits": "All home in bed, then. Matches what they've said.",
+	"question_seen_none_clash": "All home? {subject} calls themselves the {role}. That's no work for staying in.",
 	"question_seen_clash": "{subject}? Now, that's odd. They say they're the {role}, and that's no night work.",
 	"question_seen_unclaimed": "{subject}, was it? Not sure what to make of that yet, with them keeping so quiet about themselves.",
 	"question_reply_named_me": "Me? You'll want to look again.",

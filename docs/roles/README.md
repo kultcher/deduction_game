@@ -38,6 +38,9 @@ Start with [general_rules.md](general_rules.md), which every role builds on.
 | [Sexton](sexton.md) | Michael's comments are in (Dec 31); unchecked by the leads |
 | [Veteran](veteran.md) | Michael's comments are in (Dec 31); unchecked by the leads |
 | [Changeling](changeling.md) | Michael's comments are in (Jan 1); unchecked by the leads |
+| [Revenant](revenant.md) | Michael's comments are in (Jan 1); unchecked by the leads |
+| [Scion](scion.md) | Michael's comments are in (Jan 1); unchecked by the leads |
+| [Demon](demon.md) | Michael's comments are in (Jan 1); unchecked by the leads |
 
 **When each role reveals its gift** is in [reveal_timing.md](../design/reveal_timing.md) (Michael, Dec 29).
 

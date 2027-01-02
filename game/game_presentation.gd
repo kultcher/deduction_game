@@ -174,6 +174,7 @@ static func _workshop_retract(g, number: int, listener_id: String, clear_now: bo
 	var real = g.w.by_id.get(listener_id)
 	if real == null:
 		return
+	load("res://sim/evil.gd").forget_case(real, number)   # taken back, or replaced: it no longer speaks against anyone
 	var n = real.shadow if real.is_evil() else real
 	if n == null:
 		return
@@ -683,6 +684,7 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 		var said_vote: String = ""
 		if not r.get("lines", []).is_empty() and r.lines[0] is Dictionary:
 			said_vote = str(r.lines[0].get("vote_reply", ""))
+		var turned_on: String = "" if bool(r.get("masked", false)) else moved_on(g.w, n, mind, before_all, target, WP.belief_toward(kind, before, after))
 		answers.append({"id": n.id, "name": n.name, "lines": r.get("lines", []), "facts": r.get("facts", []), "vote_reply": said_vote,
 			"agreement": float(r.get("agreement", 0.0)), "stance": str(r.get("dialogue", {}).get("stance", "")),
 			# Movement toward the case's claim: a clearing case (good, Marked) is persuasive when
@@ -690,7 +692,7 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 			"delta": WP.belief_toward(kind, before, after), "held": standing.held, "holds": standing.holds,
 			"trust": float(n.trust), "seat": seat,
 			# Who the case moved them on more than its subject, for them to say so (Michael, Dec 29).
-			"moved_on": "" if bool(r.get("masked", false)) else moved_on(g.w, n, mind, before_all, target, WP.belief_toward(kind, before, after)),
+			"moved_on": turned_on, "moved_by": WP.bounded_suspicion(mind, turned_on, 0.0) - float(before_all.get(turned_on, 0.0)) if turned_on != "" else 0.0,
 			# Whether the case changed how they'd vote on its subject (Michael, Dec 18: changed
 			# minds speak first among the town's answers).
 			"vote_changed": vote_before != null and vote_after != null and vote_before != vote_after})

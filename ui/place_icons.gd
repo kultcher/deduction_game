@@ -46,6 +46,8 @@ static func draw_slots(ci: CanvasItem, font: Font, origin: Vector2, side: float,
 	for s in slot_list:
 		var r := Rect2(Vector2(x, origin.y), Vector2(side, side))
 		var t = icon(s.loc) if s.known else null
+		if dim:
+			t = UITheme.greyed(t)   # the dead lose their colour (Michael, Jan 1)
 		if t != null:
 			var ts := Vector2(t.get_width(), t.get_height())
 			var k: float = minf(side / ts.x, side / ts.y)

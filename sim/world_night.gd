@@ -557,9 +557,10 @@ func _night_sightings() -> void:
 					p_saw = Tuning.Setup.NIGHT_SIGHTING_WINDOW_CHANCE
 			if where == "":
 				continue
+			var forgetful: bool = o.role == "confessor" and C.role_def("confessor").saw_nobody(o, day)
 			if night_face_of(wn.id, where) == o.id:
 				# On its watch, whether it meets its own face is the gift's to say, as that night's one report (Michael, Dec 28).
-				if o.role == "nightwatch" and o.out_last_night:
+				if forgetful or (o.role == "nightwatch" and o.out_last_night):
 					continue
 				# As likely as any glimpse, on a draw of its own, so nobody else's night moves with it.
 				var fr := RandomNumberGenerator.new()
@@ -574,7 +575,8 @@ func _night_sightings() -> void:
 				# The Confessor meets the one it calls; it doesn't glimpse them besides. Told as a sighting, the
 				# summons looked like a lie to the one it named (playtest 84166). A Changeling in their face there
 				# looks no different to it: it called them, and there they are.
-				if o.role == "confessor" and str(o.confessor_last) == shown.id and shown.summoned_nights.has(day):
+				# One that forgot who came saw nobody at all that night (Michael, Jan 1; playtest 79944).
+				if forgetful or (o.role == "confessor" and str(o.confessor_last) == shown.id and shown.summoned_nights.has(day)):
 					continue
 				# From home you see the street from your window; out, you see them in passing.
 				var how = "street" if o.out_last_night else "window"

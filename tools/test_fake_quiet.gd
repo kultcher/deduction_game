@@ -80,7 +80,8 @@ func _case(role: String, by_demon: bool) -> void:
 	var tag: String = "%s bluff%s" % [C.role_name(role), ", the Demon's own" if by_demon else ""]
 	# A Demon bluffing the Warden needs a good person it isn't framing on the dead one's block: about 1 deal in 50, so its search starts nearer one.
 	var from: int = Seeds.SEEDS_FROM + (90 if role == "warden" and by_demon else 0)
-	var found: Dictionary = _find(role, by_demon, func(w, _m): return _could_be_augur(w, w.demon()), null, from)
+	# A Poisoner bluffing the Warden may have to give the fake up, by whom it poisons: _poisoner covers that.
+	var found: Dictionary = _find(role, by_demon, func(w, m): return _could_be_augur(w, w.demon()) and not (role == "warden" and m.role == "poisoner"), null, from)
 	check(not found.is_empty(), "%s: a deal for it (setup only)" % tag)
 	if found.is_empty():
 		return
@@ -163,12 +164,15 @@ func _poisoner() -> void:
 	if first == "":
 		return
 	var block: String = w.by_id[first].home_block
-	# Injected: the Poisoner's target lives on the dead soul's block.
-	# Someone evil isn't framing, so there's a save to claim there (Michael, Dec 31).
-	var target: String = w.living_good().slice(1).filter(func(l): return not EvilFrames.is_frame(w, l.id))[0].id
+	# Injected: of the good people evil isn't framing (so there's a save to claim there; Michael, Dec 31), the last lives on the dead
+	# soul's block, as the Poisoner's target, and the first on a block that's neither that one nor the Poisoner's.
+	var unframed: Array = w.living_good().filter(func(l): return not EvilFrames.is_frame(w, l.id))
+	check(unframed.size() >= 2, "Poisoner: (setup) two good people evil isn't framing")
+	var target: String = unframed[-1].id
 	w.by_id[target].home_block = block
-	var elsewhere: Array = w.living_good().filter(func(l): return not l.home_block in [block, m.home_block] and not EvilFrames.is_frame(w, l.id))
-	check(not elsewhere.is_empty() and goes.call(elsewhere[0].id) != "", "Poisoner: out on another block, it still can")
+	unframed[0].home_block = C.BLOCKS.keys().filter(func(b): return not b in [block, m.home_block])[0]
+	var elsewhere: Array = [unframed[0]]
+	check(goes.call(elsewhere[0].id) != "", "Poisoner: out on another block, it still can")
 	# Injected: a dead soul on another block, so the Demon has somewhere else to go. It may be dead already.
 	var other = elsewhere[0]
 	other.alive = false

@@ -155,7 +155,6 @@ const LINES = {
 	"gallows_confirm_role": "I leave the stage as I lived upon it: I am the {role}!",
 	"gallows_parting_suspect": "When the curtain falls on me, look to {suspect}!",
 	"trace_fit_locations": "Half our cast parades through {places} every week! Finding {item} doesn't give me the leading role in a murder.",
-	"trace_fit_connection": "Sharing scenes or civil acquaintance with {victim} hardly casts me as the villain!",
 	"trace_not_me": "Ah, a clue from someone else's wardrobe entirely!",
 	"trace_point_haunt": "Should your search lead to {loc}, cast your eye toward {target}, a regular fixture there off-duty.",
 	"trace_point_work": "{target} plies their trade at {loc}; the prop fits their hand as well as any!",
@@ -352,6 +351,8 @@ const LINES = {
 	"defence_red_herring": "Alas, every Seer suffers one tragic blind spot, and {source}'s visions keep snagging on innocent me! I am the Red Herring of this tale!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Each night I station my watch before a single door: {doors}.",
 	"warden_saves_claim": "Dawn broke bloodless when I guarded {saves}! I am certain the Demon came prowling and my vigil turned the beast away!",
+	"warden_loss_town": "There's a sad chapter I left out, friends. I guarded {lost}, and they were killed all the same. Why my watch failed, I cannot tell you.",
+	"sexton_confide_bell": "Last night, I rang the church bell! If it held, the Minions' gifts are silenced until nightfall. If we mean to have a hanging, today is our cue.",
 	"meeting_relay_reading": "Hark, neighbors, a dispatch reached me from our {role}: {reading}!",
 	"gossip_reading_anon": "A little tale reached my ears of a {role}'s reading, no less: {reading}.",
 	"gossip_sighting_anon": "Rumour has it {who} was out on {block} {when}.",
@@ -487,6 +488,9 @@ const LINES = {
 	"question_reply_killed": "Ah. {name}, on their last night. There's a story in that, and I don't like how it ends.",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}, you say? The {role} walks at night, so it seems they're playing the part they claimed!",
+	"question_seen_fits_all": "Quite a company out at night, and each of them playing the part they claimed! It seems to fit.",
+	"question_seen_none_fits": "An empty stage! And that fits the parts they've claimed.",
+	"question_seen_none_clash": "An empty stage? But {subject} claims the part of the {role}! They've missed their entrance.",
 	"question_seen_clash": "{subject}? But they've cast themselves as the {role}, my friend, and the {role} has no scene at night!",
 	"question_seen_unclaimed": "{subject}, out at night! I can't tell what sort of story that is yet, my friend.",
 	"question_reply_named_me": "Me? You wound me! You can't mean it.",

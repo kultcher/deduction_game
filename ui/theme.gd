@@ -154,6 +154,11 @@ static func set_density(screen_scale: float) -> void:
 		if img != null:
 			_fill(t, img, made[2], made[3])
 	_shrunk = alive
+	# The grey copies are made again from the new pixels when next drawn.
+	_grey_cache.clear()
+	for key in _nine_cache.keys():
+		if str(key).begins_with("grey|"):
+			_nine_cache.erase(key)
 
 ## Puts `img` in `t` at `scale` (and inside `box`), at this screen's density.
 static func _fill(t: ImageTexture, img: Image, scale: float, box: Vector2i) -> void:
@@ -204,6 +209,48 @@ static func nine(rel: String, height: float, margins: Array, content: Array = []
 	if _nine_cache.has(ck):
 		return _nine_cache[ck]
 	var sb = _make_nine(rel, height, margins, content)
+	_remember(_nine_cache, ck, sb, NINE_CACHE_MAX)
+	return sb
+
+## `t` with its colour gone, for the dead (Michael, Jan 1; playtest 79944), or null for null.
+static var _grey_cache: Dictionary = {}
+static func greyed(t: Texture2D) -> Texture2D:
+	if t == null:
+		return null
+	var key: int = t.get_instance_id()
+	if _grey_cache.has(key) and _grey_cache[key][0].get_ref() == t:
+		return _grey_cache[key][1]
+	var img: Image = t.get_image()
+	if img == null:
+		return t
+	img = img.duplicate()   # with no display, get_image hands back the texture's own
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	img.adjust_bcs(1.0, 1.0, 0.0)
+	var out := ImageTexture.create_from_image(img)
+	out.set_size_override(Vector2i(t.get_size()))   # it may hold more pixels than it's shown at (_fill; Codex on #1791)
+	_remember(_grey_cache, key, [weakref(t), out], TEX_CACHE_MAX)
+	return out
+
+static func grey_color(c: Color) -> Color:
+	var l: float = c.get_luminance()
+	return Color(l, l, l, c.a)
+
+## nine(), with its colour gone.
+static func grey_nine(rel: String, height: float, margins: Array):
+	var ck := "grey|%s|%s|%s" % [rel, height, str(margins)]
+	if _nine_cache.has(ck):
+		return _nine_cache[ck]
+	var sb = nine(rel, height, margins)
+	if sb == null:
+		return null
+	sb = sb.duplicate()
+	if sb is StyleBoxTexture:
+		sb.texture = greyed(sb.texture)
+	elif sb is StyleBoxFlat:
+		sb.bg_color = grey_color(sb.bg_color)
+		sb.border_color = grey_color(sb.border_color)
 	_remember(_nine_cache, ck, sb, NINE_CACHE_MAX)
 	return sb
 
