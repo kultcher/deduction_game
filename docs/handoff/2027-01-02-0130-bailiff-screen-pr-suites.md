@@ -1,6 +1,6 @@
 # Screen and art PRs skip the suites they can't affect (Claude-Bailiff)
 
-**Base:** 5767954a3 (main). **Status:** built, no PR yet; the proof run below is still going. **Next actor:** Bailiff.
+**Base:** 9ad5bbcc7 (main). **Status:** ready for review. **Next actor:** Codex, then Bailiff.
 
 **Decided by Michael** (Jan 1, through Seneschal): a PR in the presentation lane runs only the suites that could reach a screen or art, worked out on each PR, and a suite runs when it isn't certain.
 
@@ -12,4 +12,7 @@
 
 ## Measured
 - On a change to `ui/case_view.gd`, 149 of the 459 suites on the fast list run: about 25 minutes of recorded time in all, where it was 79.
-- **Proof run, not finished:** the 310 left out, run with `ui/`, `assets/` and `fonts/` deleted apart from what the autoloads open.
+- **Proof run:** the 310 left out all pass with `ui/`, `assets/` and `fonts/` deleted, apart from what the autoloads open. That was on 5767954a3.
+
+## Also in this PR
+- **`CLAUDE.md`:** Michael's rule on bundling PRs when more than about five are waiting (Jan 1).
