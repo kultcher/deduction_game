@@ -32,6 +32,8 @@ func check(ok: bool, label: String) -> void:
 		fails += 1
 
 
+## The same in everything that's scored. Left out: a mix's cache key, which covers a balance that's since been overwritten, and the old Maniac
+## variants neither `hunter` nor `home` points to, which may keep a skipped balance (_but_the_demon).
 func _bit_eq(a, b) -> bool:
 	if typeof(a) != typeof(b):
 		if (a is int or a is float) and (b is int or b is float):
@@ -42,9 +44,20 @@ func _bit_eq(a, b) -> bool:
 	if a is Dictionary:
 		if a.size() != b.size():
 			return false
+		var maniac: bool = a.has("variants") and a.has("hunter") and a.has("home")
 		for k in a:
-			if not b.has(k) or not _bit_eq(a[k], b[k]):
+			if not b.has(k):
 				return false
+			if str(k) in ["key", "_handle_key"] or (maniac and str(k) == "variants"):
+				continue
+			if not _bit_eq(a[k], b[k]):
+				return false
+		if maniac:
+			if a.variants.size() != b.variants.size():
+				return false
+			for i in Array(a.hunter) + a.home.reduce(func(all, at): return all + Array(at), []):
+				if int(i) >= 0 and not _bit_eq(a.variants[int(i)], b.variants[int(i)]):
+					return false
 		return true
 	if a is Array:
 		if a.size() != b.size():
@@ -98,6 +111,14 @@ func _play_to_day(seed_v: int, npcs: int, script_def, target_day: int, verify_ca
 	var wrong: int = int(Connections.cache_stats.wrong)
 	Connections.cache_verify = false
 	return {"g": g, "sus": sus, "wrong": wrong}
+
+
+## The player's board as the judge reads it: with the script, which Canvas.view leaves out. Without it no night is ever weighed as dark
+## (DarkNights.share), and no Maniac is thought of.
+func _judges_view(g) -> Dictionary:
+	var v: Dictionary = Canvas.view(g)
+	var s = g.w.case_script
+	return v.merged({"script_town": s.town.duplicate(), "script_minions": s.minions.duplicate(), "script_demons": s.demons.duplicate()}, true)
 
 
 func _compare_factors(view: Dictionary, cards: Array, label: String) -> void:
@@ -171,6 +192,14 @@ func _add_count_fixture_cards(g, lamp_id: String, other_id: String, nw_id: Strin
 		GameBoard.add_card(g, {"kind": "info", "source": nw_id, "role": "nightwatch", "day": 2, "phase": C.NIGHT, "data": {"block": g.w.by_id[other_id].home_block, "seen": [other_id]}, "text": "NW: night 2 (pr1)"})
 
 
+## A night counts as possibly dark only if somebody was seen or watched for on it (DarkNights.to_weigh), and a sighting is what makes a contest,
+## whose balance is what's skipped. Someone evil tells these, as evil may make one up.
+func _add_sightings(g, whom: String, near: String, nights: Array) -> void:
+	var teller: String = str(g.w.npcs.filter(func(p): return p.is_evil() and str(p.id) != whom)[0].id)
+	for d in nights:
+		GameBoard.add_card(g, {"kind": "sighting", "subject": [whom], "source": teller, "block": g.w.by_id[near].home_block, "day": d, "phase": C.NIGHT, "text": "S: night %d (pr1)" % d})
+
+
 func _init() -> void:
 	_test_all_leaves_have_contests_guard()
 
@@ -182,13 +211,13 @@ func _init() -> void:
 		for p in g0.w.npcs:
 			if p.alignment == "good" and p.role == "lamplighter":
 				lid = str(p.id)
-			elif mid == "":
-				mid = str(p.id)
+			elif p.alignment == "good" and p.role == "monitor":
+				mid = str(p.id)   # a real one, as it's given a Monitor's reading (Codex on #1803)
 			elif oid == "":
 				oid = str(p.id)
 		return {"lamp": lid, "mon": mid, "other": oid} if lid != "" and mid != "" and oid != "" else {},
 		10, FixtureSeeds.SEEDS_FROM, 120, _new_sinners)
-	check(not f_lamp.is_empty(), "FixtureSeeds found New Sinners deal with real good Lamplighter")
+	check(not f_lamp.is_empty(), "FixtureSeeds found New Sinners deal with a real good Lamplighter and a real Monitor")
 	if not f_lamp.is_empty():
 		var lamp_seed: int = int(f_lamp.seed)
 		LiveActivity.leaf_reuse_enabled = true
@@ -203,17 +232,21 @@ func _init() -> void:
 		var mon_id: String = str(f_lamp.mon)
 		var other_id: String = str(f_lamp.other)
 		_add_count_fixture_cards(g, lamp_id, other_id, "", mon_id)
-		var v_lamp: Dictionary = Canvas.view(g)
+		_add_sightings(g, other_id, lamp_id, [2])
+		var v_lamp: Dictionary = _judges_view(g)
 		var listener: Dictionary = {"id": other_id}
 		var tagged: Array = CaseEval._list_broken(v_lamp, v_lamp.cards, listener)
 		# Guarantee dark=1 runs even if the passive game hasn't hanged yet (same view, real cast).
 		if not v_lamp.get("timeline", {}).get("executions", {}).has("2"):
 			var tl: Dictionary = v_lamp.get("timeline", {}).duplicate(true)
 			var ex: Dictionary = tl.get("executions", {})
-			ex["2"] = [other_id]
+			ex["2"] = [str(g.w.npcs.filter(func(p): return not p.is_evil() and not str(p.id) in [lamp_id, mon_id, other_id])[0].id)]
 			tl["executions"] = ex
 			v_lamp["timeline"] = tl
 		_test_immutability(v_lamp, tagged)
+		Caches.clear_all()
+		var dark: Dictionary = LiveActivity._factors_cs(v_lamp, tagged, tagged)[0].get("dark_mix", {}).get("alt", {})
+		check(dark.has("contests") and dark.has("list_mix"), "seed %d weighs a dark night, with a contest and a count under it" % lamp_seed)
 		_compare_factors(v_lamp, tagged, "seed %d (2 mixed + 1 spare + Vindictus + Scion + Monitor)" % lamp_seed)
 
 		# Same-night searched crime scene fallback (forces scene_tables recompute instead of reuse).
@@ -260,7 +293,7 @@ func _init() -> void:
 		var nw2: String = str(f_nw.nw)
 		var o2: String = str(f_nw.other)
 		_add_count_fixture_cards(g2, l2, o2, nw2, "")
-		var v_nw: Dictionary = Canvas.view(g2)
+		var v_nw: Dictionary = _judges_view(g2)
 		var c_nw: Array = CaseEval._list_broken(v_nw, v_nw.cards, {"id": o2})
 		for c in c_nw:
 			if str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "nightwatch" and not bool(c.get("quoted", false)):
@@ -272,15 +305,15 @@ func _init() -> void:
 	var f_man: Dictionary = FixtureSeeds.search_deal(func(g0):
 		var lid := ""
 		var man_id := ""
-		var oid := ""
+		var others: Array = []
 		for p in g0.w.npcs:
 			if p.alignment == "good" and p.role == "lamplighter":
 				lid = str(p.id)
 			elif p.role == "maniac":
 				man_id = str(p.id)
-			elif oid == "":
-				oid = str(p.id)
-		return {"lamp": lid, "maniac": man_id, "other": oid} if lid != "" and man_id != "" and oid != "" else {},
+			else:
+				others.append(str(p.id))
+		return {"lamp": lid, "maniac": man_id, "others": others} if lid != "" and man_id != "" else {},
 		10, FixtureSeeds.SEEDS_FROM, 120, _new_sinners_maniac)
 	check(not f_man.is_empty(), "FixtureSeeds found Maniac + Vindictus deal with real good Lamplighter")
 	if not f_man.is_empty():
@@ -294,19 +327,24 @@ func _init() -> void:
 
 		var g3 = p_man.g
 		var l3: String = str(f_man.lamp)
-		var o3: String = str(f_man.other)
+		var hanged: Array = f_man.others.slice(0, 2)
+		var o3: String = str(f_man.others[2])
 		_add_count_fixture_cards(g3, l3, o3, "", "")
-		var v_man: Dictionary = Canvas.view(g3)
+		_add_sightings(g3, o3, l3, [1, 2])
+		var v_man: Dictionary = _judges_view(g3)
 		var tl_m: Dictionary = v_man.get("timeline", {}).duplicate(true)
 		var ex_m: Dictionary = tl_m.get("executions", {})
-		# Guarantee two dark nights to cover both single-dark and two-dark _but_the_demon with Maniac.
-		if not ex_m.has("1"):
-			ex_m["1"] = [o3]
-		if not ex_m.has("2"):
-			ex_m["2"] = [o3]
+		# Two hangings, for two possibly dark nights: injected, as a passive game may not have had both.
+		for d in 2:
+			if not ex_m.has(str(d + 1)):
+				ex_m[str(d + 1)] = [hanged[d]]
 		tl_m["executions"] = ex_m
 		v_man["timeline"] = tl_m
 		var c_man: Array = CaseEval._list_broken(v_man, v_man.cards, {"id": o3})
+		Caches.clear_all()
+		var two: Dictionary = LiveActivity._factors_cs(v_man, c_man, c_man)[0].get("dark_mix", {}).get("alt", {})
+		check(two.has("dark_mix") and two.dark_mix.alt.has("contests") and two.dark_mix.alt.has("maniac") and two.dark_mix.alt.has("list_mix"),
+			"the Maniac town weighs two dark nights, with a contest and a count under them")
 		_compare_factors(v_man, c_man, "seed %d (Maniac + Vindictus + Lamplighter counts + 2 dark nights)" % man_seed)
 
 	LiveActivity.leaf_reuse_enabled = true

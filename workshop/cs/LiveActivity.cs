@@ -5922,21 +5922,7 @@ internal static class LiveActivityKernel
         return guardEvs;
     }
 
-    /// <summary>
-    /// Batched Scion succession split evaluation over uncompacted base cards.
-    /// For each execution day d in execDays, builds side 2*d (pre: night &lt; 0 || night &lt; execDay)
-    /// and side 2*d+1 (post: night &lt; 0 || night &gt;= execDay), recomputes face/out-rate fields if
-    /// needed, evaluates profiles (stride 3, walking demon), optional guard_alt demon columns, and
-    /// requested scene crossings.
-    /// Returned flat buffer layout:
-    ///   [0 .. S*n*3 - 1]: side profiles (S = 2 * execDays.Length)
-    ///   [.. + S*gSubs*n]: guard demon columns per side
-    ///   [.. + Q*n*cStride]: scene crossings (cStride = hasCurse ? 3 : 2, Q = sceneQueries.Length / 3)
-    /// </summary>
-    /// <summary>
-    /// Shared helper for selecting, filtering, and recomputing face/own-home fields for one
-    /// pre- or post-execution Scion-split side (Lantern on #1803).
-    /// </summary>
+    /// <summary>Whether any card is an alibi or a refusal without an out-rate of its own (cardMeta bit 4).</summary>
     private static bool HasDynamicOutRate(int[] cardMeta, int baseCardCount)
     {
         for (int c = 0; c < baseCardCount; c++)
@@ -5949,6 +5935,10 @@ internal static class LiveActivityKernel
         return false;
     }
 
+    /// <summary>
+    /// Shared helper for selecting, filtering, and recomputing face/own-home fields for one
+    /// pre- or post-execution Scion-split side (Lantern on #1803).
+    /// </summary>
     private static PackedCardsBuf BuildScionSideBuf(
         int execDay,
         bool isPre,
@@ -6012,6 +6002,17 @@ internal static class LiveActivityKernel
         return sideBuf;
     }
 
+    /// <summary>
+    /// Batched Scion succession split evaluation over uncompacted base cards.
+    /// For each execution day d in execDays, builds side 2*d (pre: night &lt; 0 || night &lt; execDay)
+    /// and side 2*d+1 (post: night &lt; 0 || night &gt;= execDay), recomputes face/out-rate fields if
+    /// needed, evaluates profiles (stride 3, walking demon), optional guard_alt demon columns, and
+    /// requested scene crossings.
+    /// Returned flat buffer layout:
+    ///   [0 .. S*n*3 - 1]: side profiles (S = 2 * execDays.Length)
+    ///   [.. + S*gSubs*n]: guard demon columns per side
+    ///   [.. + Q*n*cStride]: scene crossings (cStride = hasCurse ? 3 : 2, Q = sceneQueries.Length / 3)
+    /// </summary>
     public static double[] ComputeScionSplitsBatch(
         int[] personHomes,
         int[] personDeaths,

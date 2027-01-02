@@ -83,6 +83,15 @@ This is **PR 1** of the exact (zero-drift) speedups for repeated Lamplighter `_l
 
 Both parts stay: leaf reuse produces ~75% of the Maniac gain (`factors_profiles` pack `15.55s -> 3.69s` = `-11.86s`, plus `-4.67s` inside `live_activity`), and the `dark=1` balance skip produces the remaining ~25% (`-5.2s` normalized) with minimal code.
 
+## Test fix (Claude-Lantern, asked by Michael through Seneschal)
+
+- **Codex's finding:** the Monitor's reading now goes to a real Monitor, found by the setup search.
+- **Neither town had weighed a dark night.** The test read the player's board, which doesn't carry the script, so no Demon was ever taken to hide one, and no Maniac was thought of. The board now
+  gets the script, each town gets a sighting told by someone evil, and the test checks that the dark nights, a contest and a count are really there: one dark night in the first town, two in the Maniac's.
+- **With that, reuse on and off still agree** in everything that's scored. The comparison leaves out cache keys and the old Maniac variants nothing points to.
+- **Comments only, in `LiveActivity.cs`:** the summary of `ComputeScionSplitsBatch` is back on it. No game code changed.
+- `test_list_mix_leaf_reuse`: 27 checks pass. Nothing else was rerun for this.
+
 ## Follow-up notes (not in this PR)
 
 - Holding PRs 2+ until #1803 merges.
