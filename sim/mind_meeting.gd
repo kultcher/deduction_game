@@ -837,6 +837,10 @@ static func switch_taken_bluff(w, n) -> bool:
 		return false
 	if n.info_log.any(func(e): return e.get("fake", false) and e.get("role", "") == bluff and e.get("shared", false)):
 		return false
+	# Nor once it has told one of the townsfolk of a gift in private, while they never lie about theirs either: "with good townsfolk lying off, we should also
+	# prevent evil townsfolk from making that play to keep parity" (Michael, Jan 1, through Seneschal). It's left with a rival, and may keep quiet.
+	if not w.good_lies and w.npcs.any(func(o): return o != n and not Evil.is_teammate(w, n, o.id) and str(o.known_claims.get(n.id, {}).get("role", "")) != ""):
+		return false
 	var used: Array = w.evil_plan["bluffs"].values()
 	var told_window: bool = Evil.has_shared_window_sighting(w, n)
 	var spares: Array = w.bluffs.filter(func(r): return r not in used and rival_claimants(w, n, r).is_empty() and not (r == "monitor" and told_window) \

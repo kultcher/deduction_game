@@ -92,6 +92,17 @@ func _switch() -> void:
 	e.info_log.append({"role": bluff, "day": 1, "fake": true, "shared": true, "data": {}, "text": "told"})
 	_check(not MindMeeting.switch_taken_bluff(w, e), "a fake reading of the bluff already told: no switch")
 	e.info_log = e.info_log.filter(func(x): return not x.get("fake", false))
+	# One gift in private and another in public (Michael, Jan 1): not while the townsfolk never lie about theirs.
+	var friend = w.living_good()[1]
+	var held: Dictionary = friend.known_claims.duplicate(true)
+	friend.known_claims[e.id] = {"role": bluff, "readings": [], "via": e.id}
+	w.good_lies = false
+	_check(not MindMeeting.switch_taken_bluff(w, e) and str(w.evil_plan.bluffs[e.id]) == bluff, "a townsperson told of it in private: no switch")
+	w.good_lies = true
+	_check(MindMeeting.switch_taken_bluff(w, e), "with good townsfolk lying too, it may")
+	w.good_lies = false
+	w.evil_plan.bluffs[e.id] = bluff
+	friend.known_claims = held
 	_check(MindMeeting.switch_taken_bluff(w, e), "its planned bluff claimed first: it switches")
 	var now: String = str(w.evil_plan.bluffs[e.id])
 	_check(now != bluff and now in w.bluffs and w.evil_plan.bluffs.values().count(now) == 1, "to a spare from the bluff list no teammate uses (%s -> %s)" % [bluff, now])
