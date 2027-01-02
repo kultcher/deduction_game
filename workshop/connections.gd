@@ -692,7 +692,10 @@ static func _mix_key_inner(view: Dictionary, listener: Dictionary, cards: Array)
 	# judged ones, so it is keyed itself (Argon on #507).
 	var burden: int = 0
 	if cards.any(func(c): return Solver.Roles.burden_code(c) > 0):
-		burden = hash([Solver.Roles.burden_claim_factors(view, cards), Solver.Roles.missed_triggers(view, cards)])
+		# Less a claimed Sexton's silence, which burden_claim_factors also lists: _with_sexton_silence keys that, here and in the fast key. Hashed in both
+		# places here, it made cache_verify call the two keys different (#1817; no judgement was wrong).
+		var silence: Array = Solver.Roles.sexton_silence_factors(view, cards)
+		burden = hash([Solver.Roles.burden_claim_factors(view, cards).filter(func(f): return f not in silence), Solver.Roles.missed_triggers(view, cards)])
 	if not cards.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) in ["nightwatch", "lamplighter", "monitor"] or Maniac.doubted(view, c)):
 		return burden
 	var mixed: Array = []
