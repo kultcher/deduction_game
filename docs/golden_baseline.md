@@ -70,7 +70,7 @@ to Argon".
 
 ### Current baseline (Jan 2, two voting changes together): `baseline_341fd17`
 
-`tools/golden/baseline_341fd17/` is a local Linux capture of `claude/beadle-evil-votes` at `341fd17` (#1809's head `a195d07e5` and #1810 merged in), captured twice and identical. It covers two PRs, which Michael agreed to merge together (Jan 1).
+`tools/golden/baseline_341fd17/` is a local Linux capture of `claude/beadle-evil-votes` at `341fd17` (#1809's head `a195d07e5` and #1810 merged in), captured twice and identical. Captured again with #1810's last fix, it's the same. It covers two PRs, which Michael agreed to merge together (Jan 1).
 - **Evil's votes no longer give it away for a doomed Minion (#1802),** captured alone against `baseline_ed29c19`: moves 54875 only.
   - **54875 (10 NPCs):** on day 2 Isobel, the Changeling, hangs, as before. Jory, the Demon, used to stay quiet and cast the only other no. Now they speak against Isobel and vote yes, so it's 8 votes, not 7. On day 3 Constance nominates Agnes, not Jory. Agnes and Jory then tie
     at 4, so nobody hangs, where Jory did and good won. Still running at day 4.
