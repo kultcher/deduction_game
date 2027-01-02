@@ -15,6 +15,8 @@ const WP = preload("res://game/workshop_presentation.gd")
 const SweepTaps = preload("res://tools/sweep_taps.gd")
 const ValueTally = preload("res://sim/value_tally.gd")
 
+const SafetyLie = preload("res://sim/safety_lie.gd")
+
 const SCHEMA = "sweep_v1"
 
 static func _tags(id: String) -> Array:
@@ -28,6 +30,29 @@ static func start_role(w, n) -> String:
 	if C.is_demon(n.role) and n.id != w.first_demon_id and n.id in w.initial_minion_ids:
 		return "scion"
 	return n.role
+
+## "Good townsfolk may lie" in this game (docs/balance_sweep.md). `claims`: for each gift a good person may hide behind, the claims of it
+## before the town that were false, by whether the claimer was good or evil, and those that were true. Then the good liars (who claimed one
+## to stay safe), and how many of them told the town a made-up reading; took the lie back; were hanged; and were killed at night.
+static func good_lies(w) -> Dictionary:
+	var out := {"claims": {}, "liars": 0, "made_up_told": 0, "took_back": 0, "hanged": 0, "killed_at_night": 0}
+	var liars: Array = w.dlog.entries.filter(func(e): return e["type"] == "safety_lie").map(func(e): return str(e["actor"]))
+	var back: Array = w.dlog.entries.filter(func(e): return e["type"] == "claim_withdrawn" and not e["data"].get("lie", false)).map(func(e): return str(e["actor"]))
+	for pc in w.public_claims:
+		var gift: String = str(pc.role)
+		if gift in SafetyLie.MODEST + SafetyLie.WITH_READING:
+			var n = w.by_id[pc.who]
+			var row: Dictionary = out.claims.get_or_add(gift, {"good": 0, "evil": 0, "true": 0})
+			# One turned evil keeps claiming its own gift, which is true. Evil from the start never holds one.
+			row["evil" if n.id in w.initial_evil_ids else "true" if n.role == gift else "good"] += 1
+	for n in w.npcs:
+		if n.id in liars:
+			out.liars += 1
+			out.made_up_told += int(n.info_log.any(func(e): return SafetyLie.is_made_up(e) and e.get("shared", false)))
+			out.took_back += int(n.id in back)
+			out.hanged += int(n.death_cause == "executed")
+			out.killed_at_night += int(n.death_cause == "demon")
+	return out
 
 static func build(g, ctx: Dictionary) -> Dictionary:
 	var w = g.w
@@ -241,6 +266,8 @@ static func build(g, ctx: Dictionary) -> Dictionary:
 	# ---- where rapport, credibility and NPC trust came from (sim/value_tally.gd; Michael, Dec 20):
 	# kind -> source -> [times, sum of changes, sum of absolute changes], this game only.
 	rec["value_sources"] = ValueTally.rows.duplicate(true) if ValueTally.on else {}
+	if w.good_lies:  # only then, so a record with the switch off is what it always was
+		rec["good_lies"] = good_lies(w)
 	# ---- health
 	rec["wall_s"] = ctx.get("wall_s", 0.0)
 	rec["guard"] = ctx.get("guard", 0)
