@@ -25,7 +25,7 @@ It's `worth_saving` in `sim/evil.gd`, with `case_talk` for the player's cases.
 
 ## New constants
 
-All in `Tuning.Evil`. All but `PLAYER_CASE_TALK` have the trial's values (Michael, Jan 1, "Build it as tried"). For scale, a Minion is worth 1.0 to save and the Demon 2.0.
+All in `Tuning.Evil`. Michael approved all of them on Jan 1: the trial's values ("Build it as tried"), and `PLAYER_CASE_TALK` with the finished version ("Approve voting fix"). For scale, a Minion is worth 1.0 to save and the Demon 2.0.
 
 | Constant | Value | In the game |
 |---|---:|---|
@@ -33,7 +33,7 @@ All in `Tuning.Evil`. All but `PLAYER_CASE_TALK` have the trial's values (Michae
 | `ODD_VOTE_CASE_SHARE` | 0.5 | Half of that comes from the town's case, half from how many have already voted yes |
 | `DOOMED_MATE_LOSS` | 0.5 | A Minion sure to hang is worth half as much to save |
 | `DOOMED_DEMON_SHARE` | 0.5 | The Demon loses only half as much of its worth, so a quarter at most |
-| `PLAYER_CASE_TALK` | 2.0 | **Waiting for Michael.** How much a case before the town counts for: one that moves evil's good self 15 points, "a lot" on the strip, is worth two or three accusations, and about 35 points is as strong as the town's case gets |
+| `PLAYER_CASE_TALK` | 2.0 | How much a case before the town counts for: one that moves evil's good self 15 points, "a lot" on the strip, is worth two or three accusations, and about 35 points is as strong as the town's case gets |
 | `MATE_CASE_FROM`, `MATE_CASE_FULL` | 0.1, 0.7 | One accusation barely starts to count; about six, or three nominations and an accusation, count in full |
 
 ## Measured
