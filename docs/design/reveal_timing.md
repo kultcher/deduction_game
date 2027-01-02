@@ -28,7 +28,7 @@
 **With the player** (Michael, Dec 31):
 - **Telling the player their gift ends the need to confide,** as telling a neighbour does. A hint doesn't.
 - **The need counts with the player too,** when they ask outright what someone's gift is. It brings a person as far as naming the gift, never to their readings. Michael approved it on the figures (Dec 31).
-- **"A high-priority role should lean toward asking the player for secrecy."** Someone ready to name a gift the Demon wants may ask for a promise first: most with a Seer's or another that names people, less with a middling one, never with a spent one. Pressure wears it away.
+- **"A high-priority role should lean toward asking the player for secrecy."** Someone ready to name a gift the Demon wants may ask for a promise first: most with a Seer's or another that names people, less with a middling one, never with a spent one. Pressure wears it away. Somebody holding a reading they'd come out before the town for doesn't ask, and doesn't keep that reading from the Demonologist for fear once they've named their gift (Michael, playtest 11604, Jan 2).
 
 **Evil keeps to the timing of the gift it's bluffing** (Michael agreed, Dec 29), made-up key readings included. Otherwise a claim that comes too early or too late would give it away. It already uses the bluffed gift's timing today.
 

@@ -359,7 +359,7 @@ static func _lies(g) -> String:
 	for e in g.w.dlog.entries:
 		var topic: String = e["data"].get("topic", "")
 		if e["type"] == "think" and topic == "lie":
-			out.append("  D%d %-9s %-12s %s" % [e["day"], e["phase"], g.w.by_id[e["actor"]].name, e["reason"]])
+			out.append("  D%d %-9s %-12s %s" % [e["day"], "Meeting" if str(e.get("venue", "")) == "meeting" else e["phase"], g.w.by_id[e["actor"]].name, e["reason"]])   # (Michael, playtest 11604)
 		elif e["type"] == "info" and not e["data"].get("true", true):
 			out.append("  %-3s %-9s %-12s false reading: %s (%s)" % [_reading_when(e), "", g.w.by_id[e["actor"]].name, e["data"]["text"], World.false_reading_reason(e["data"])])
 		elif e["type"] == "fake_info":

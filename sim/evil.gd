@@ -3508,7 +3508,7 @@ static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String
 		var held_key: String = "street_held:" + key
 		if not w.evil_plan.has(held_key):
 			w.evil_plan[held_key] = true
-			w.dlog.think(n.id, "lie", "Holds back its made-up sighting of %s on %s %s: seen while out, and it has claimed no gift that takes it out at night." % [w.by_id[r["who"]].name if w.by_id.has(r["who"]) else r["who"], C.block_name(r["block"]), C.spoken_when(nd, -1)], {"held": true})
+			w.dlog.think(n.id, "lie", "Holds back a made-up sighting of %s on %s %s: %s would have had to be out to see it, and hasn't told the town or the Demonologist of a gift that explains that." % [w.by_id[r["who"]].name if w.by_id.has(r["who"]) else r["who"], C.block_name(r["block"]), C.spoken_when(nd, -1), n.name], {"held": true})
 		return null
 	# Is it worth telling, as things stand now? (Michael, Dec 29) What it has told the Demonologist it stands by when asked again, there or at the
 	# podium, rather than say now that it saw nobody (Bailiff's review, Dec 30). Talking to a neighbour it weighs it as ever (Codex on #1706).

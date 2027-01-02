@@ -1479,7 +1479,8 @@ One question, four tiers, from Privacy, rapport, pressure and the day:
   may instead ask for your ward, or a Lookout on someone they suspect, in exchange for their
   gift (with no one to name, they ask nothing; a walking evil asks for the ward), but not once they've
   told you their role; having offered that deal, they hold back a public claim that day
-  unless nominated, pressed hard or four or fewer are alive.
+  unless nominated, pressed hard or four or fewer are alive. Fear doesn't keep back a reading they'd
+  come out before the town for, once they've named their gift (Michael, playtest 11604, Jan 2).
 - **Public claims** have their own roll at each meeting (Privacy, day, pressure, gift
   kind; strongly up with four or fewer alive). Going public shares every unshared reading,
   and from then on they tell you their readings too unless they badly distrust you.

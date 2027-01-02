@@ -10,12 +10,14 @@
 ##   target  npc id or ""
 ##   data    free-form dictionary
 ##   reason  human-readable explanation (the "why")
+##   venue   "meeting" while the evening's meeting is open; absent otherwise
 extends RefCounted
 
 var entries: Array = []
 var _seq = 0
 var day = 0
 var phase = "Setup"
+var in_meeting: bool = false   # the evening's meeting is open (World.begin_meeting, end_meeting)
 var live_feed = null
 
 var echo = false  # print each entry to stdout as it is logged
@@ -105,6 +107,8 @@ func add(type: String, actor: String = "", target: String = "", data: Dictionary
 	_seq += 1
 	var e = {"seq": _seq, "day": day, "phase": phase, "type": type,
 		"actor": actor, "target": target, "data": data.duplicate(true), "reason": reason}
+	if in_meeting:
+		e["venue"] = "meeting"
 	entries.append(e)
 	trace_event(type, actor, target, data, reason)
 	if echo:

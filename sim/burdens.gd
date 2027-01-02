@@ -50,6 +50,13 @@ static func known_claimants(w, n, kind: String) -> Array:
 			out.append(owner)
 	return out
 
+## Whether `n` is only now answering a claim to `kind` that `id` made at an earlier meeting, having kept quiet about it: not a direct reply, so it's worded
+## differently (Michael, playtest 11604). Ask before recording n's own claim. Only the Marked answers need it (Herald, Jan 2).
+static func late_answer(w, n, id: String, kind: String) -> bool:
+	var said: int = int(w.burden_claim_days.get("%s:%s" % [kind, id], -1))
+	return said >= 0 and said < int(w.day) and not n.dialogue_memory.get("burden_counterclaimed", false) \
+		and int(w.burden_claim_days.get("%s:%s" % [kind, n.id], -1)) < said
+
 static func any_public_claim(w) -> bool:
 	for k in w.burden_claims:
 		if str(k).ends_with(":public") and not w.burden_claims[k].is_empty():
@@ -103,10 +110,12 @@ static func claim(w, n, kind: String, public: bool, why: String, audience: Strin
 		if not w.burden_claims.has(k):
 			w.burden_claims[k] = []
 	var rival: Array = known_claimants(w, n, kind).filter(func(id): return id != n.id)
+	var late: bool = not rival.is_empty() and late_answer(w, n, str(rival[0]), kind)
 	if not n.id in w.burden_claims[kind]:
 		w.burden_claims[kind].append(n.id)
 	if public and not n.id in w.burden_claims[kind + ":public"]:
 		w.burden_claims[kind + ":public"].append(n.id)
+		w.burden_claim_days["%s:%s" % [kind, n.id]] = w.day
 	if public and not n.is_evil():
 		n.secret_known = true
 		n.secret_public = true
@@ -128,7 +137,10 @@ static func claim(w, n, kind: String, public: bool, why: String, audience: Strin
 	elif not rival.is_empty() and not n.is_evil():
 		# The real holder answers a claim already made: one of them is lying.
 		var r = w.by_id[rival[0]]
-		line = _mind().say_voiced(n, "burden_marked_counterclaim", "%s isn't Marked. I am: I've been Marked since birth." % r.name, {"rival": r.name, "claimant": r.name})
+		if late:
+			line = _mind().say_voiced(n, "burden_marked_counterclaim_later", "%s has said they're Marked. They aren't. I am: I've been Marked since birth." % r.name, {"rival": r.name, "claimant": r.name})
+		else:
+			line = _mind().say_voiced(n, "burden_marked_counterclaim", "%s isn't Marked. I am: I've been Marked since birth." % r.name, {"rival": r.name, "claimant": r.name})
 		text = "%s says they, not %s, are Marked: a gift may read them as evil." % [n.name, r.name]
 	else:
 		line = _mind().say_voiced(n, "burden_marked_public" if public else "burden_marked_private", "I've been Marked since birth. A gift may read me as evil, but I am not.")
@@ -198,8 +210,9 @@ static func counterclaim(w, n) -> Dictionary:
 		return {}
 	if kind == "unrequited":
 		return _unrequited_counterclaim(w, n, others)
+	var res: Dictionary = claim(w, n, kind, true, "someone else claimed my burden")
 	n.dialogue_memory["burden_counterclaimed"] = true
-	return claim(w, n, kind, true, "someone else claimed my burden")
+	return res
 
 static func _unrequited_counterclaim(w, n, others: Array) -> Dictionary:
 	var b = w.by_id.get(str(n.beloved))
