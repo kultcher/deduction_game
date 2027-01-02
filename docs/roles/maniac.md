@@ -1,12 +1,12 @@
 # Maniac
 
-**Status:** draft for Michael (Jan 1, 2027). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Jan 1, 2027). Not checked by the leads yet. Written by Claude-Vicar.
 
 **It's experimental.** It was the Brute until Dec 24. Michael: "Scion covers for a Demon who gets caught early, Maniac covers the Demon early by looking like the Demon."
 
 - **Part 1 is how it should work:** Michael's rulings, dated. The sections marked *(proposed)* are mine.
 - **Part 2 is how it works today,** read from the code (Jan 1), with figures from 32 test games.
-- **Part 3 is where the two differ,** with my question.
+- **Part 3 is where the two differ:** nowhere, for now.
 
 The rules every role shares are in [general_rules.md](general_rules.md). How people reason about it is in [maniac_judge.md](../design/maniac_judge.md), and its traces are in [maniac_traces.md](../design/maniac_traces.md).
 
@@ -75,7 +75,7 @@ The rules every role shares are in [general_rules.md](general_rules.md). How peo
 
 # Part 2. How it works today
 
-It matches Part 1, apart from what Part 3 asks.
+It matches Part 1.
 
 ## Does it cover for the Demon?
 
@@ -109,6 +109,4 @@ It matches Part 1, apart from what Part 3 asks.
 
 **Nothing in Part 1 is unbuilt.**
 
-**Question for Michael:**
-
-1. **Are you happy to leave it as it is, and experimental?** It does the job you gave it: the town chases the Maniac first, and the Demon hangs about a day later. *I'd leave it. Whether it joins the default script is a question for after you've played with it more.*
+**It stays as it is, and experimental** (Michael, Jan 1). It does the job Michael gave it: the town chases the Maniac first, and the Demon hangs about a day later.
