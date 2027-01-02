@@ -528,6 +528,9 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 			continue
 		if b["kind"] == "saw" and Burdens.withholds_info_on_beloved(w, n, [str(b["who"])], "a sighting"):
 			continue
+		if n.is_evil() and C.role_def("confessor").saw_nobody(n, nd):
+			w.dlog.think(n.id, "omit", "Leaves out seeing %s: it says it forgot who confessed to it that night." % b["who"])
+			continue
 		if vantage != "" and b["block"] != vantage:
 			# Seen from somewhere they say they weren't: telling it would give the lie away.
 			# Most keep quiet; a rattled few let it slip.

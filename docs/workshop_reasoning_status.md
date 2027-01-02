@@ -704,7 +704,8 @@ not NPC memory of the answer as a fact.
   many of that night's living haven't claimed another gift, down to none. That takes good people's
   claims as true: "we may need to revisit this when we add good NPCs that can lie"
   (`mark_confessor_open` and `summon_share` in `workshop/live_activity_base.gd`).
-  A Confessor holds no sighting of the person it called that night, since it met them. Once it has told of
+  A Confessor holds no sighting of the person it called that night, since it met them, and none of anybody on a
+  night it forgets who came (Michael, Jan 1; playtest 79944). Once it has told of
   calling someone, a sighting of them that night from the same Confessor is that summons, never a lie about
   them (`SourceDoubt.innocent_share_of_claim`, and `LieGuilt.told_summons` for trust, which needs the claim
   public and the reading shared; playtest 84166).
