@@ -52,6 +52,11 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 		tier = 1  # every family the gift is in has only it on this script: a hint would name it
 	if tier >= 4 and load("res://sim/scripted_case.gd").holds_readings(w, n):
 		tier = 3  # a scripted case keeps its readings back for now (the tutorial's Seer)
+	# Ready to name its gift, and with a reading it would come out before the town for, it doesn't keep that from the Demonologist for fear (Michael, playtest
+	# 11604: a Clerk did, and told everyone minutes later). By the gift it bluffs, for evil, so it's no tell.
+	elif tier == 3 and lie == "" and not withholding and _dialogue()._afraid(w, n) and load("res://sim/reveal_timing.gd").key_reading(w, n, role) > 0.0:
+		tier = 4
+		w.dlog.think(n.id, "disclosure", "It would come out before the town for what its gift has shown it, so fear doesn't keep that from the Demonologist.", {"tier": 4, "key_reading": true})
 	# Caught out at night with a gift that stays home for its bluff (Michael, Dec 27; playtest 70821, Kiran): it thinks of
 	# one that explains the night, or keeps quiet. Not when it's giving an answer it promised, or came to tell a reading.
 	var kept_quiet: bool = false

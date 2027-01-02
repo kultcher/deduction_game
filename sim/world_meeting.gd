@@ -24,6 +24,7 @@ func open_meeting() -> void:
 	defer_beliefs = true
 	executed_today = ""
 	meeting = {"block": "", "block_count": 0, "nominated": [], "nominators": [], "results": [], "pending": {}}
+	dlog.in_meeting = true
 	meeting["accusations"] = []
 	meeting["silenced"] = []
 	for n in living():
@@ -209,12 +210,14 @@ func end_meeting(last_words: Callable = Callable()) -> String:
 	var b: String = meeting["block"]
 	if b == "":
 		dlog.add("no_execution", "world", "", {}, "Nobody is on the block when the meeting closes.")
+		dlog.in_meeting = false
 		return ""
 	var res = {}
 	for r in meeting["results"]:
 		if r["nominee"] == b:
 			res = r
 	execute(b, res, last_words)
+	dlog.in_meeting = false
 	return b
 
 func execute(id: String, res: Dictionary, last_words: Callable = Callable()) -> void:

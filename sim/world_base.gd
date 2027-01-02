@@ -101,6 +101,7 @@ var initial_evil_ids: Array = []    # Initial evil ids dealt at case start (unaf
 var initial_secret_holders: Array = [] # Good townsfolk dealt a secret modifier at case start
 var burden_holder_id: String = ""       # the burden's holder ("" if none); secret_mod stays the source of truth
 var burden_claims: Dictionary = {}  # burden kind -> who has claimed it, in order (burdens prototype)
+var burden_claim_days: Dictionary = {}   # "kind:id" -> the day they claimed it before the town (Burdens.late_answer)
 var omen_restated: Dictionary = {} # id -> day it restated Ill-Omened as the nominee (burdens prototype)
 var omen_unclaimed: Dictionary = {} # id -> day it was first nominated, able to speak, without claiming Ill-Omened
 var breath_marks: Dictionary = {}   # night -> id a delayed Demon (Breathstealer) marked that night
