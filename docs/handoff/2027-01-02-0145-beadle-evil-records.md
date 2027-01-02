@@ -62,7 +62,7 @@ Seven-person games, and the four changes one by one.
 
 - `test_heard_records` (new): 44 checks. It takes about two minutes, so it runs on main and the nightly run.
 - `test_double_claim_response`: 2 new checks for the private claim.
-- The 67 suites that touch evil's bluffs, readings and frames pass.  On the old base. After the merge, 44 of those nearest the change passed again before this was opened, and CI runs the rest.
+- More than 100 suites that touch evil's bluffs, readings and targets pass on #1802. The four nearest the change pass again on today's main.
 
 ## Golden
 
