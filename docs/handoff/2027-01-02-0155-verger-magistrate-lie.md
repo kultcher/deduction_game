@@ -21,7 +21,7 @@ good person's lie (Lantern's #1800).
 ## Measured
 
 - **Golden:** identical to `baseline_0574e1b` in all five towns.
-- **Suites:** 65 of 65 that touch what changed, left out `test_fake_quiet` (slow). `test_safety_reading` covers the Magistrate (61 checks). One older expectation in it was corrected, because an ongoing gift offers the player a different menu.
+- **Suites:** 65 of 65 that touch what changed, leaving out `test_fake_quiet` (slow). `test_safety_reading` covers the Magistrate (61 checks). One older expectation in it was corrected, because an ongoing gift offers the player a different menu.
 - With Lantern's #1800 merged in locally, its `test_good_liars` passes (24 of 24).
 
 ## Not measured
