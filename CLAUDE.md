@@ -131,7 +131,9 @@ resolves `--godot` against the working directory, so a bare `godot` fails every 
   be identical), commit the capture as `tools/golden/baseline_<sha7>/`, set `BASELINE` in
   `ci.yml`, and update "Current baseline" in `docs/golden_baseline.md` (what diverged and
   each seed's outcome). Delete the baseline folder the new one replaces, in the same PR
-  (Michael, Dec 7). Golden-moving PRs merge one at a time. If a change shouldn't move
+  (Michael, Dec 7). Golden-moving PRs merge one at a time, unless they're bundled: when more than about five PRs are waiting to
+  merge, Bailiff looks for ones to bundle (Michael, Jan 1). A bundle shares one baseline and one complete run. Each PR in it keeps its own
+  review, its own golden capture and its list of towns that moved. If a change shouldn't move
   golden and does, that's a bug to explain before merging.
 - **Codex reviews every PR when it opens.** Answer each finding on its thread, fix or
   explain, resolve it, then comment `@codex review` (the one `@` mention allowed in
