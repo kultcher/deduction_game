@@ -11,6 +11,8 @@ const Gifts = preload("res://sim/gifts.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Chronology = preload("res://workshop/chronology.gd")
 const KIND = "claim_withdrawn"
+const SafetyLie = preload("res://sim/safety_lie.gd")
+const GoodLiars = preload("res://workshop/good_liars.gd")
 
 ## A receipt of one, as the judge's card, or {} if it doesn't hold together.
 static func card(e: Dictionary, ids: Array) -> Dictionary:
@@ -47,6 +49,9 @@ static func taken_back(view: Dictionary, who: String, role: String, claim: Dicti
 ## claims of which one must be a lie (Beadle, Dec 25; good_lies.md, section 9): the public claim is quoted, in place, and the private one stands.
 ## How far they believe that one is as it was. `events`: the public claims. If the public one is later taken back for the gift they were told of,
 ## it's no news to them ("known": factors).
+## They suspect the speaker more for it ("two_stories": how much likelier it is of evil; Michael, Jan 1; docs/design/private_and_public_claims.md). Where it
+## looks like hiding, a gift the Demon wants kept behind a modest one, as much as owning up to a modest lie costs: 33% suspected to 38%. Otherwise
+## as much as any false claim: to 67%. That covers a public gift that explains a night they'd been seen out, as none of the modest ones walks.
 static func confide(cards: Array, events: Array) -> void:
 	var first := func(who: String, role: String, before: int) -> bool:
 		return cards.any(func(c): return str(c.get("kind", "")) == "claim" and str(c.get("source", "")) == who and str(c.get("role", "")) == role \
@@ -65,6 +70,8 @@ static func confide(cards: Array, events: Array) -> void:
 			if str(c.get("kind", "")) == "claim" and str(c.get("source", "")) == who and str(c.get("role", "")) == said and Chronology.tick(c.observed_at) >= at:
 				c["quoted"] = true
 				c["hiding"] = told[0].id
+				var was: String = str(told[0].role)
+				c["two_stories"] = Tuning.Workshop.WITHDRAWN_CLAIM_ODDS if SafetyLie.worth_hiding(was) and GoodLiars.safe(said) else Tuning.Workshop.GOOD_LIAR_ODDS
 
 ## The public claims this listener knows were taken back, or knows for a friend's cover, left out.
 static func public_events(events: Array, cards: Array) -> Array:
@@ -73,10 +80,14 @@ static func public_events(events: Array, cards: Array) -> Array:
 	return events.filter(func(e): return not cover.any(func(c): return str(c.source) == str(e.get("by", "")) and str(c.role) == str(e.get("data", {}).get("role", "")))).filter(func(e): return not gone.any(func(w): return str(w.source) == str(e.get("by", "")) and str(w.data.was) == str(e.get("data", {}).get("role", "")) \
 		and Chronology.tick(e.get("at", {})) <= Chronology.tick(w.observed_at)))
 
-## How much worse each person looks for having taken a claim back: one factor a card, on who said it.
+## How much worse each person looks for having taken a claim back, or for claiming before the town another gift than they'd told this listener: one factor
+## a card, on who said it.
 static func factors(cards: Array) -> Array:
 	var out: Array = []
 	for w in cards:
+		if w.has("two_stories"):
+			out.append({"target": str(w.source), "log2_ratio": log(float(w.two_stories)) / log(2.0), "label": "Told me of another gift: " + str(w.source), "origin": "speech_evidence", "cards": [w.id]})
+			continue
 		if str(w.get("kind", "")) != KIND or w.get("quoted", false) or w.data.get("known", false):
 			continue
 		var odds: float = Tuning.Workshop.WITHDRAWN_CLAIM_ODDS

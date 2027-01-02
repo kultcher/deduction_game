@@ -1,6 +1,7 @@
 ## A friend who was told the truth in private, and then hears a safer gift claimed before the town (workshop/withdrawn_claims.gd, confide;
 ## docs/design/good_lies.md, section 9; Beadle, Dec 25):
-##   - they take the public claim for hiding, and go on believing what they were told;
+##   - they take the public claim for hiding, and go on believing what they were told, but suspect them a little more (Michael, Jan 1);
+##   - where it doesn't look like hiding, they suspect them as for any false claim;
 ##   - anyone who heard both in public, or only the public one, goes on as before; so does everyone with the switch off;
 ##   - when it's taken back for the gift they knew of, they don't think worse of the teller, and someone who didn't know does.
 ## A real good Seer who lies to stay safe (sim/safety_lie.gd); the draw to lie, and whom it had confided in, are placed.
@@ -57,6 +58,21 @@ func _cards() -> void:
 	var other: Array = [_c("told", "claim", "seer", 1, "afternoon"), _c("cover", "claim", "martyr", 2), _c("w", Withdrawn.KIND, "", 3, "evening", {"was": "martyr", "now": "dowser"})]
 	quoted.call(other, said.call("dowser", 3))
 	check(Withdrawn.factors(other).size() == 1, "taken back for some third gift, it is")
+	# How much worse it looks (docs/design/private_and_public_claims.md; Michael, Jan 1).
+	var odds := func(first: String, then: String, more: Array = []) -> float:
+		var cards: Array = [_c("told", "claim", first, 1, "afternoon"), _c("cover", "claim", then, 2)] + more
+		Withdrawn.confide(cards, said.call(then, 2))
+		var fs: Array = Withdrawn.factors(cards)
+		return pow(2.0, float(fs[0].log2_ratio)) if fs.size() == 1 and fs[0].target == "x" and fs[0].cards == ["cover"] else -1.0
+	var W = Withdrawn.Tuning.Workshop
+	check(is_equal_approx(odds.call("seer", "martyr"), W.WITHDRAWN_CLAIM_ODDS), "the Seer behind the Martyr looks like hiding: as much as owning up to a modest lie")
+	check(is_equal_approx(odds.call("martyr", "seer"), W.GOOD_LIAR_ODDS) and is_equal_approx(odds.call("seer", "dowser"), W.GOOD_LIAR_ODDS), "the other way round, or between two such gifts, it's any false claim")
+	check(is_equal_approx(odds.call("seer", "clerk"), W.GOOD_LIAR_ODDS), "and so is the Clerk, until good people may hide behind it")
+	Withdrawn.SafetyLie.with_readings = true
+	check(is_equal_approx(odds.call("seer", "clerk"), W.WITHDRAWN_CLAIM_ODDS), "once they may, it looks like hiding too")
+	Withdrawn.SafetyLie.with_readings = false
+	check((Withdrawn.SafetyLie.MODEST + Withdrawn.SafetyLie.WITH_READING).all(func(r): return not C.role_def(r).night_walk), "no gift good people hide behind walks, so one that explains a night out never looks like hiding")
+	check(odds.call("seer", "seer") < 0.0, "told the same gift twice, there's nothing to notice")
 
 
 func _town(on: bool) -> void:
@@ -94,7 +110,7 @@ func _town(on: bool) -> void:
 		check(case_.posterior > 0.99, "with the judge not told of the switch, two gifts from one person are a certain lie, as before")
 		return
 	check(case_.posterior < 0.5, "put together in one case, the two claims don't convict them")
-	check(is_equal_approx(friend.with[f.s.id], friend.without[f.s.id]), "the friend makes nothing of it")
+	check(friend.with[f.s.id] > friend.without[f.s.id] + 0.01 and friend.with[f.s.id] < friend.without[f.s.id] + 0.08, "the friend suspects them a little more")
 	check(town.with[f.s.id] < 0.99, "nor does it look like a lie to anyone else")
 	# Its secret comes out.
 	TakeBack.take_back(w, f.s, "seer", "test", [], [])
