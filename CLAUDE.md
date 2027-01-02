@@ -91,8 +91,9 @@ python3 tools/tuning_index.py                                     # after editin
 
 CI on a PR picks a lane from the files it changes (Michael, Dec 1; details in `.github/workflows/ci.yml`):
 - **docs:** only `.md` files. Classification runs; suites and golden are skipped.
-- **presentation:** only `ui/`, `assets/`, `fonts/`, `addons/`, `.md`, `tools/test_*.gd` and their `.uid` files, and `tools/ci_fast_suites.txt`. The fast
-  list runs, and golden is skipped.
+- **presentation:** only `ui/`, `assets/`, `fonts/`, `addons/`, `.md`, `tools/test_*.gd` and their `.uid` files, and `tools/ci_fast_suites.txt`. The suites on the
+  fast list that could reach a screen or art run (`tools/ci_ui_suites.py` works it out on each PR, and keeps any it isn't sure of; Michael,
+  Jan 1), and golden is skipped.
 - **code:** anything else. The fast list and golden run.
 - **belief:** anything under `sim/`, `workshop/` or `game/`. The fast list, the slow list and
   golden run.
