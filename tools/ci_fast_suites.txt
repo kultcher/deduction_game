@@ -136,6 +136,7 @@ test_gainsayer_town
 test_gainsayer_voiced
 test_gift_doubt
 test_gift_doubt_good
+test_good_liars
 test_good_lies_switch
 test_gossip_offer
 test_gossip_tiers
@@ -377,6 +378,7 @@ test_storyteller_self_proving
 test_storyteller_steward_dec7
 test_street_sighting_claimed
 test_symmetric_vote
+test_tactical_votes
 test_take_back
 test_taken_back_cards
 test_term_defs

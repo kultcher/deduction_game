@@ -186,7 +186,13 @@ when someone else claims it, four or fewer are left, or they hold a reading the 
 
 **More gifts to hide behind** (Michael, Dec 29; built, switched off). The Clerk, the Rumormonger and the Surveyor, whose reading is spent by the first day. They keep it back at first. Asked for it before the town, called on or in private, they make up one
 that says only what they already believe, about people they hold at 15% or less, and keep to it; with none to be had, they go on keeping it back. It waits for the judge to allow that a claim of one may be a good person's lie (`SafetyLie.with_readings`), and
-for the new [reveal timing](reveal_timing.md). The Magistrate, the Psychologist and the Monitor come after.
+for the new [reveal timing](reveal_timing.md).
+
+**The Magistrate** (Michael, Jan 1; built, switched off with the rest). A real one learns something after every meeting where a nomination counts, and everyone saw that nomination. So someone hiding behind it keeps those readings back until asked, then says "shared an
+alignment" about each pair it believes in and goes on keeping back the rest. It never says "did not share", since that points at someone. A Lamplighter, Psychologist or Monitor never claims it, since the Demon wants a Magistrate just as much. The Monitor is left out (Michael, Jan 1).
+
+**The Psychologist** (Michael, Jan 1; built, switched off with the rest). Claiming it, they add that nothing has come of it yet. Pressed for a reading, they say that nothing they heard was false, and only of a day when they believe in everyone who told them anything. They
+keep back any other day they heard enough to be told of. They never give a pair of statements, since that accuses somebody. A Lamplighter, Magistrate or Monitor never claims it, for the same reason as above.
 
 **A claimed Martyr has a job.** When someone good is about to hang, the town may ask why the Martyr doesn't step in. That's a fair way for the
 player to catch the lie.
@@ -267,14 +273,46 @@ step 2 is in.
 - **A new number for Michael, later:** how often a false claim comes from someone good. It should match what the game really does. As a guess, with a safety
   lie in one game in three, it's about one false claim in ten.
 
-**What else assumes good people never claim a false gift (Lantern):**
-- **Night movement.** Someone hiding a walking gift behind one that stays home looks nearly certain to be lying once they're seen out.
-- **Quiet nights.** Every living Veteran claimant counts as a full explanation for one.
-- **Burdens.** Someone good is taken not to hold a Burden that their claimed gift never comes with.
-- **Readings of someone's gift,** such as a Gravedigger's, a Coroner's or a Medium's. If one clashes with a dead person's claim, one of them looks like a liar.
-- **The Confessor's excuse** counts who hasn't claimed yet.
-- **Whoever really holds the gift** is certain the other claimant is evil. This matters most, since good liars will sometimes take a gift someone good holds.
-- **Not checked yet:** the Psychologist, the Registrar and the Town Hall record.
+**As built (Lantern, Dec 26 and Jan 1; `workshop/good_liars.gd`), only with the switch on:**
+- **Where a claimed Martyr, Sexton or Veteran can't be true,** a town where they're good isn't ruled out: they lied. One liar at a time. Nothing changes where the claim can be true.
+- **The Clerk, Rumormonger and Surveyor** are allowed for in the same way, once good people may claim them (`SafetyLie.with_readings`).
+- **Someone who stands by it** through a whole later meeting, after another claimed the same gift, gets no such allowance. A meeting they were silenced at doesn't count (Beadle).
+- **A claim of one of these gifts no longer says they stay home at night.**
+- **How much likelier evil is than someone good to have told the lie** (Michael, Jan 1): 4 times for the Martyr, Sexton and Veteran, and 10 for the Clerk, Rumormonger and Surveyor. What the real Martyr makes of someone
+  else claiming the Martyr, from 44% beforehand:
+
+  | Evil is likelier by | Switch off | 10 times | 4 times | 2.5 times | 1.5 times |
+  |---|---|---|---|---|---|
+  | Suspicion | over 99% | 88% | 75% | 66% | 54% |
+
+- **Their readings** get a small extra doubt, as a gift that may have been poisoned does: 5 in 100 (Michael, Jan 1). Without it, a good liar whose made-up reading turns out wrong looks
+  nearly certain to be evil in a town with no Poisoner or Delusion.
+
+**How often it really happens** (Jan 1; nobody playing; the switch on and all six gifts allowed; 100 games, 60 of seven people and 40 of ten):
+
+| False claims of | By someone good | By evil | Evil is likelier by, for each person |
+|---|---|---|---|
+| The Martyr, Sexton or Veteran | 14 | 4 | about the same, if anything less likely |
+| The Clerk, Rumormonger or Surveyor | 7 | 43 | about 15 times |
+
+Evil hardly ever claims the first three and often claims the others, hence the two values. People wouldn't know how rarely evil claims the first three, so that stays at 4. These are small counts.
+None of the 7 good people had told a made-up reading by the end: they kept it back. A player who asks would hear more of them.
+
+**What it costs in time** (Jan 1): nothing with the switch off. With it on and all six gifts allowed, thinking everything through from scratch took 18 to 42% longer from day 3 on in three
+of four ten-person towns, and up to 6% longer in the fourth. The judge goes over the town again for each person who has claimed one of the gifts. Recheck only the towns a claim rules out before players get the switch
+(speed work, so Argon's, once Michael says so).
+
+**What else assumes good people never claim a false gift (Lantern; checked Jan 1):**
+
+| Where | Now |
+|---|---|
+| Night movement: someone hiding a walking gift behind one that stays home | Done |
+| Whoever really holds the gift, certain the other claimant is evil | Done |
+| Readings of someone's gift (a Gravedigger's, a Coroner's, a Medium's, a Registrar's) that clash with a claim | Covered by the same rule. Tested with a Registrar's answer only |
+| A Burden that the claimed gift never comes with, and the Town Hall record | Should be covered by the same rule. Not tested |
+| The Psychologist: a good person's reading was taken as true but for poison or Delusion | Done, by the small extra doubt |
+| Quiet nights: every living Veteran claimant counts as a full explanation | Left alone. It already counts an evil claimant in full (Michael, Dec 22) |
+| The Confessor's excuse counts who hasn't claimed yet, so a Confessor hiding behind another gift is missed | Open, small. Michael expected to come back to it (Dec 21) |
 
 ## 12. The on/off switch
 
@@ -319,7 +357,7 @@ drafting. Draft name: **"Good townsfolk may lie"**, off or on.
 
 10. **What evil changes its claim to:** its safe spare, then a guess at an unclaimed role, then rarely a double claim (Dec 25; section 4).
 
-**Still to approve:** the new numbers. The main one is how often a false claim comes from someone good (section 11).
+**The judge's numbers** are approved (Jan 1; section 11). Bait's is still to come.
 
 ## 14. Decided since (through Seneschal)
 

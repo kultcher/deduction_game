@@ -170,7 +170,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PARANOIA_COMPOSURE_DAMP` | `0.6` |  | `sim/mind.gd` |
 | `CONFIDENCE_SCALE_BASE` | `1.4` |  | `sim/mind.gd` |
 | `CONFIDENCE_SCALE_SLOPE` | `0.8` |  | `sim/mind.gd` |
-| `MAX_SUSPICION` | `1.5` |  | `game/game_presentation.gd`, `game/influence_attribution.gd`, `game/workshop_presentation.gd`, `sim/mind.gd` |
+| `MAX_SUSPICION` | `1.5` |  | `game/game_presentation.gd`, `game/influence_attribution.gd`, `game/workshop_presentation.gd`, `sim/mind.gd`, `sim/presentation_reply.gd` |
 | `HONESTY_K` | `0.8` | Credibility (honesty) discounting from evidence against a source (retired legacy aliases retained) | `game/game_screens.gd` |
 | `HONESTY_CAP` | `0.5` |  | `game/game_screens.gd` |
 | `NIGHT_DOUBT_CAP` | `0.9` |  | **Removal candidate:** no tracked call site in the audit |
@@ -445,6 +445,10 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `LATE_RELAY_TELLER_MARK` | `0.02` | Vote resistance lines (Step 6, M2d): after the tally, at most this many voters say why. Someone who accepted the Demonologist's case and still voted no explains; failing that, the voter who swung a close count. A "short of rope" no needs a close margin. | `sim/mind_meeting.gd` |
 | `MAX_VOTE_RESISTANCE_SPEAKERS` | `2` |  | `sim/mind_vote.gd` |
 | `VOTE_RESISTANCE_CLOSE_MARGIN` | `0.35` |  | `sim/mind_support.gd`, `sim/mind_vote.gd` |
+| `TACTICAL_GAP_SHARP` | `0.05` | Voting tactically (sim/tactical_vote.gd): how much more someone must suspect a person who can still be nominated today than the one on trial before they take their hand down, by Insight (Michael, Dec 23: about 5 points for the sharp, 10 for the average, 20 for the dull); and how many of them may speak. | `sim/tactical_vote.gd` |
+| `TACTICAL_GAP_AVERAGE` | `0.10` |  | `sim/tactical_vote.gd` |
+| `TACTICAL_GAP_DULL` | `0.20` |  | `sim/tactical_vote.gd` |
+| `TACTICAL_VOTE_SPEAKERS` | `3` |  | `sim/mind_vote.gd` |
 | `EARLY_HAND_MARGIN` | `0.15` | Raised hands at a vote, for the screen only (Michael, Dec 23; MindVote.early_hands and wafflers): how far past their bar someone must be, whichever way the player votes, to raise a hand before the count; how near it, on either side, someone wavers; and at most how many waver at one vote. | `sim/mind_vote.gd` |
 | `WAFFLE_MARGIN` | `0.15` |  | `sim/mind_vote.gd` |
 | `WAFFLERS_MAX` | `2` |  | `sim/mind_vote.gd` |
@@ -733,6 +737,13 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `TEAMMATE_VALUE_SCION_ACTIVE` | `1.45` |  | `sim/evil.gd` |
 | `TEAMMATE_VALUE_MINION` | `1.0` |  | `sim/evil.gd` |
 | `TEAMMATE_VALUE_REVENANT_CURSE` | `0.25` | a Revenant with its curse ready: let it hang | `sim/evil.gd` |
+| `ODD_VOTE_COST` | `0.35` | Saving a teammate by voting no, or turning down a case against them, costs evil more the odder it looks, and gains it less the surer they are to hang (Evil.worth_saving; Michael, Jan 1, "Build it as tried"; playtest 79944). The most an odd vote costs, against a Minion's worth of 1.0 and a Demon's of 2.0: | `sim/evil.gd` |
+| `ODD_VOTE_CASE_SHARE` | `0.5` | How much of that comes from the town's case against the teammate; the rest from how many of the votes so far are yes. | `sim/evil.gd` |
+| `DOOMED_MATE_LOSS` | `0.5` | How much of a Minion's worth goes when it will hang anyway, and the share of that loss a Demon takes. | `sim/evil.gd` |
+| `DOOMED_DEMON_SHARE` | `0.5` |  | `sim/evil.gd` |
+| `MATE_CASE_FROM` | `0.1` | The talk against a teammate (0.12 for an accusation, 0.2 for a nomination) where the town's case starts to count, and where it's as strong as it gets. | `sim/evil.gd` |
+| `MATE_CASE_FULL` | `0.7` |  | `sim/evil.gd` |
+| `PLAYER_CASE_TALK` | `2.0` | What a case the player puts to the town counts for as talk against the teammate, for how far it moved evil's good self (Evil.case_talk; Michael asked for it on #1802 and approved the value, Jan 1): 2.0 makes 15 points of suspicion, "a lot" on the strip, as strong as two or three accusations, and about 35 as strong as it gets. | `sim/evil.gd` |
 | `PUBLIC_HOSTILITY_VOTE_WEIGHT` | `0.5` |  | `sim/evil.gd` |
 | `PUBLIC_HOSTILITY_CAP` | `2.5` |  | `sim/evil.gd` |
 | `INTEL_THREAT_CAP` | `3.0` |  | `sim/evil.gd` |
@@ -930,7 +941,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `CHALLENGE_SOURCE_PENALTY_SCALE` | `0.3` |  | **Removal candidate:** no tracked call site in the audit |
 | `CHALLENGE_BACKFIRE_SHIFT` | `0.25` | Premises step 3: a challenge backfires (and costs the presentation trust) when the rest of the evidence moves the reading's content this far toward certainly holding (CaseEval.shift of its share of worlds; the mirror of PRESENTATION_WRONG_AGREEMENT). The plan's "0.1 below the prior" can't be reached: the chance a reading is wrong can only fall to (1 - r) q / ((1 - r) q + r), about 0.09 below the prior at default trust. | `workshop/reading_challenges.gd` |
 | `CHALLENGE_POISONER_SCALE` | `0.12` | An accepted "the gift failed" challenge raises its Poisoner candidates by this share of its agreement, split among them. | `game/influence_attribution.gd`, `workshop/jury_consequences.gd` |
-| `BLUFF_WEIGHT` | `0.92` | Role constraints, movement & public/speech evidence (`workshop/*.gd`) | `workshop/role_constraints.gd` |
+| `BLUFF_WEIGHT` | `0.92` | Role constraints, movement & public/speech evidence (`workshop/*.gd`) | `workshop/case_eval_classes.gd`, `workshop/role_constraints.gd` |
 | `REVENANT_NON_CURSE_WEIGHT` | `0.05` | Soft likelihood weight when a world assigns the Revenant role to someone who was executed without triggering a Revenant curse. Not 0.0 because a Sexton's bell, a broken totem, or an evil-only vote can suppress a real Revenant's curse. | `workshop/role_constraints.gd` |
 | `BURDEN_BLUFF_REACTIVE` | `0.11` | A claimed burden (burdens prototype; Michael, Nov 21): how much likelier an evil player is to make the claim than a real holder, by whether it answers an evil reading of them (`RoleConstraints.burden_claim_factors`): a convenient excuse right after an accusation is a little suspicious, set by feel (Michael, Nov 30: what a person would reason, not the game's own rates). Unprompted: below zero means the deal's own share (the chance a good claimant holds that burden), which leaves an unprompted claim neutral (Michael). | `workshop/role_constraints.gd` |
 | `BURDEN_BLUFF_UNPROMPTED` | `-1.0` |  | `workshop/role_constraints.gd` |
@@ -958,6 +969,9 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `WITHDRAWN_HARM_ODDS` | `3.2` | Times this where a reading told under the old gift pointed at someone, or cleared them, unless it told the listener nothing new: 33% to 67%. 2.0 -> 3.2 with the value above, so that a lie that did harm costs what it did (Michael, Dec 29). | `workshop/withdrawn_claims.gd` |
 | `WITHDRAWN_EXCUSE_ODDS` | `1.5` | Times this where the new gift explains a night they'd been seen out and the old one didn't: 33% to 48%, or 75% with harm too. | `workshop/withdrawn_claims.gd` |
 | `HOLDS_GOOD_BELOW` | `0.15` | Someone already believes a person good at this chance of evil or less, about half of where people start, so a reading that clears that person tells them nothing new (TakeBack.already_held; Michael, Dec 29: "Use 15%"). It's the chance their judgement gives, not NPC.suspicion, which votes go by and which runs far lower: 86% of pairs are at 15% or less on that on day 1, evil ones among them, against 4% on this. | `sim/take_back.gd` |
+| `GOOD_LIAR_ODDS` | `4.0` | Only with "Good townsfolk may lie" on: how much likelier evil is than someone good to have falsely claimed the Martyr, Sexton or Veteran. Michael, Jan 1: "Yes". The real Martyr, hearing someone else claim the Martyr, goes from 44% to about 75%, not over 99%. | `workshop/good_liars.gd`, `workshop/withdrawn_claims.gd` |
+| `GOOD_LIAR_READING_ODDS` | `10.0` | The same for a gift with a reading that good people hide behind (SafetyLie.WITH_READING), which evil claims far more often: 43 times to good people's 7 in 100 games with nobody playing. About 88% in place of 75%. Michael approved it for the Clerk, Rumormonger and Surveyor (Jan 1). For the Magistrate and the Psychologist, as they join that list, this and the doubt below are provisional until counted (Seneschal, Jan 1). | `workshop/good_liars.gd` |
+| `GOOD_LIAR_READING_DOUBT` | `0.05` | The chance that a good person who tells one of those gifts' readings made it up. About 5 in 100 of good people's claims of them were lies in the same games, and fewer of the readings they told (Michael, Jan 1). | `workshop/good_liars.gd` |
 | `CONCLUSION_COEFFS` | `{ "evil": 0.45, "demon": 0.45, "good": -0.4, "marked": -0.1, "suspicious": 0....` | Consequence & Jury conclusion weights and stance thresholds | `workshop/jury_target.gd` |
 | `STANCE_ACCEPT` | `0.6` |  | `workshop/consequences.gd`, `workshop/jury_target.gd` |
 | `STANCE_PARTIAL` | `0.35` |  | `workshop/consequences.gd`, `workshop/jury_target.gd` |

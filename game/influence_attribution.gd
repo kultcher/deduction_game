@@ -259,6 +259,10 @@ static func recount(ballots: Array) -> String:
 		for row in b.comparisons.values():
 			if row.known and row.changed:
 				count += 1 if row.without else -1
+		# Those who dropped out with enough without them would have made up the number (sim/tactical_vote.gd).
+		var need: int = maxi(int(b.threshold), high + 1)
+		if count < need:
+			count = mini(need, count + b.get("dropped", []).size())
 		if count >= b.threshold and count >= high:
 			block = b.nominee if count > high else ""
 			high = count

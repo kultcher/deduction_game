@@ -8,7 +8,7 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. A case's own push (section 2): 1 January 2027, against `12c42501`. Whom a badge lifts a clue for (section 2): 1 January 2027, against `5e64252a`. A silent Sexton (section 4): 1 January 2027, against `55f82854`. Readings heard only
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Good people's false claims (section 4): 1 January 2027, against `e1640979`. A case's own push (section 2): 1 January 2027, against `12c42501`. Whom a badge lifts a clue for (section 2): 1 January 2027, against `5e64252a`. A silent Sexton (section 4): 1 January 2027, against `55f82854`. Readings heard only
 second-hand (section 2): 24 December 2026, against `168bf0e7`. One premise to a tab (section 5):
 24 December 2026, against `main` with #1378 and #1383. Where cards ask their questions (section 3):
 24 December 2026, against `dc47cc2d`. The premise menu and "holds a Burden"
@@ -34,7 +34,7 @@ the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sectio
 2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
 you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Sightings told before the town (section 2): 27 December 2026, against `ba5594d9`. Which sightings a nominee can answer (section 2, memory): 28 December 2026, against `63966769`.
 Owning up to a night out (section 4): 27 December 2026, against `ba5594d9`. A reading evil said it was
-holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. Burdens told before the town (section 2): 28 December 2026, against `d4dc27da7`. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`. The living Demon (section 4): 29 December 2026, against `5035e3dcb`. A claim kept beside a reading, and how a Medium declares the gift (sections 2 and 4): 1 January 2027, against `c14b78b01`.
+holding back (section 2, memory): 28 December 2026, against `2862f255` with #1596. Burdens told before the town (section 2): 28 December 2026, against `d4dc27da7`. A Lying call on a Coroner's early choice (section 3): 28 December 2026, against `6501972f8`. The living Demon (section 4): 29 December 2026, against `5035e3dcb`. A claim kept beside a reading, and how a Medium declares the gift (sections 2 and 4): 1 January 2027, against `c14b78b01`. How far the player's cases moved evil's good self (section 2, memory): 2 January 2027, against `243d85fcf`.
 
 ## Keeping this current
 
@@ -399,6 +399,10 @@ Recency is attention-only (`sim/recency.gd`):
   case and what its good self thought then. Put to it again, it stands by that answer unless its good self has come to think
   something else. A half-agreement forced by what it has said aloud lasts for that meeting and isn't remembered. It used to
   half-agree every time. Its answers only: no good mind's beliefs change.
+- **How far the player's cases moved evil's good self** (`dialogue_memory.player_cases_on_mates`; Michael, Jan 1; #1802): for each case evil hears, it remembers how much its good self came to suspect each living teammate. Once the case has been put to the
+  town, `Evil.case_talk` counts it as talk against them when evil weighs saving them (`Evil.worth_saving`): by its vote, by what it says it will do, and by its answer to a case. Only what it says beyond the talk since counts, so the accusations it
+  sets off aren't added to it, and the same case put again adds nothing. It fades a day at a time as talk does (`HEAT_FADE`). Told to one person alone it doesn't count, but what it moved them then is kept for when the town hears it. Taken back, or
+  replaced by a revision, it's forgotten (`GamePresentation._workshop_retract`). It changes what evil does, and nobody's beliefs.
 - **What evil has been told in private** (`Evil.known_role`, `known_hostility`, `kill_threat`; Michael, Dec 23): for the
   Demon's kill and the Poisoner's choice, a gift told to evil, or a reading in it, counts as a public claim of that gift,
   by whatever the team has pooled. The Demon counts a suspicion of evil told in private as a public accusation; the
@@ -855,6 +859,12 @@ Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_e
   A lie that hurt or cleared someone counts for more, unless all its reading told this listener was what they already believed: it points at nobody, and they'd
   held everyone it clears at a 15% chance of evil or less, by their own judgement (`TakeBack.already_held`, `HOLDS_GOOD_BELOW`; Michael, Dec 29). The player's board and the Test always count it in full.
 
+- **A good person may have claimed a gift to stay safe** (`workshop/good_liars.gd`; Michael, Dec 24 and Jan 1), only with "Good townsfolk may lie" on. Where a claim of the Martyr, Sexton or Veteran
+  can't be true, a town in which its claimant is good is still allowed for, at a quarter of evil's weight, and what they said as its holder then says nothing. Not once they've stood by it through a later meeting
+  after a rival claim. Such a claim is no word on where they spend their nights. The Clerk, Rumormonger and Surveyor are treated alike once `SafetyLie.with_readings` is on, but at a tenth of evil's weight, and their
+  readings then carry a small honest doubt, like a poisoned gift's. What a Medium says a dead person was is never taken for that person's lie. Still assumed: a Confessor hiding behind another gift isn't
+  counted among who might have called someone out.
+
 ### Must be explicit
 
 - Private claims, readings, sightings, and profile facts: the listener must hold them, and
@@ -927,6 +937,15 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2027-01-02 (one gift in private, another before the town; "Good townsfolk may lie", off by default; Michael, Jan 1):** Whoever had been told one gift in private, and then heard the same person claim another before
+  the town, took it for hiding and thought no worse of them. → They still go by what they were told, but suspect the speaker more: as much as owning up to a modest lie costs where it looks like hiding, a gift the Demon wants
+  behind a modest one (33% to 38%), and otherwise as much as any false claim (to 67%). It goes again if the public claim is taken back for the gift they were told of. Nothing changes with the switch off; evil won't do it then (Beadle).
+  `Withdrawn.confide`, `test_confided_gift`.
+- **2027-01-01 (good liars, in the judge; "Good townsfolk may lie", off by default; Michael, Dec 24 and Jan 1):** A modest claim that couldn't be true made its claimant all but certainly
+  evil. → They may be good and lying, which people take evil to do 4 times as often, or 10 for the Clerk, Rumormonger and Surveyor (`GOOD_LIAR_ODDS`, `GOOD_LIAR_READING_ODDS`; Michael, Jan 1). Not once they've stood by it through a later
+  meeting after someone else claimed the same gift. A claimed Martyr, Sexton or Veteran is no longer taken to stay home at night. The Clerk, Rumormonger and Surveyor get the same once good
+  people may claim them (`SafetyLie.with_readings`, still off), and then a reading told as one of them carries a small extra doubt (`GOOD_LIAR_READING_DOUBT`, 5 in 100; Michael, Jan 1), also where a
+  Psychologist names it. Nothing changes with the switch off; golden doesn't move. `workshop/good_liars.gd`, `test_good_liars`.
 - **2027-01-02 (shown a Lookout that saw nobody go out; Michael, Jan 1):** They only said they'd bear it in mind. → If somebody living on that block publicly claims a gift that goes out every night, they say that person should
   have been out; if everything claimed there fits, they say so (`NpcQuestions._none_seen_reply`). With no gift claimed there, the answer is as before. Wording only: what the card does to beliefs hasn't changed. Golden
   doesn't move. `test_present_card`.
@@ -1522,3 +1541,5 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2027-01-01 (a case's own push never counts against the person it accuses; Michael, Jan 1: "Sure, let's fix the overlap"):** Two clues that one thing explains, that they're evil, say less together than added up. Presenting them in a case made listeners notice, so a good case
   could ease their suspicion of its target. In test town 100441 (#1751), day 5, that took Lian from 22% to 11% on Constance even with the badge put right. → Against whoever a case accuses, its push is never less than nothing. What it says of anyone else is as before, and a new clue that clears
   them still counts in full. `test_case_freshens`.
+- **2027-01-02 (evil weighs the player's cases when it thinks of saving a teammate; Michael, Jan 1; #1802):** Evil judged how sure a teammate was to hang by what people had said of them, so after a damning case it could still break cover, before anyone had accused them. → It also counts the
+  player's cases before the town, by how far each moved its own good self. In seed 610002 a case that moved the Demon's good self 30 points against a Minion used to get a half-agreement that broke its cover. Now the Demon agrees. `test_worth_saving`.

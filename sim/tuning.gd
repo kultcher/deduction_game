@@ -941,6 +941,12 @@ class Meeting:
 	const LATE_RELAY_TELLER_MARK = 0.02
 	const MAX_VOTE_RESISTANCE_SPEAKERS = 2
 	const VOTE_RESISTANCE_CLOSE_MARGIN = 0.35
+	## Voting tactically (sim/tactical_vote.gd): how much more someone must suspect a person who can still be nominated today than the one on trial before they
+	## take their hand down, by Insight (Michael, Dec 23: about 5 points for the sharp, 10 for the average, 20 for the dull); and how many of them may speak.
+	const TACTICAL_GAP_SHARP = 0.05
+	const TACTICAL_GAP_AVERAGE = 0.10
+	const TACTICAL_GAP_DULL = 0.20
+	const TACTICAL_VOTE_SPEAKERS = 3
 	## Raised hands at a vote, for the screen only (Michael, Dec 23; MindVote.early_hands and wafflers):
 	## how far past their bar someone must be, whichever way the player votes, to raise a hand before
 	## the count; how near it, on either side, someone wavers; and at most how many waver at one vote.
@@ -1427,6 +1433,20 @@ class Evil:
 	const TEAMMATE_VALUE_SCION_ACTIVE = 1.45
 	const TEAMMATE_VALUE_MINION = 1.0
 	const TEAMMATE_VALUE_REVENANT_CURSE = 0.25  # a Revenant with its curse ready: let it hang
+	## Saving a teammate by voting no, or turning down a case against them, costs evil more the odder it looks, and gains it less the surer they are to hang
+	## (Evil.worth_saving; Michael, Jan 1, "Build it as tried"; playtest 79944). The most an odd vote costs, against a Minion's worth of 1.0 and a Demon's of 2.0:
+	const ODD_VOTE_COST = 0.35
+	## How much of that comes from the town's case against the teammate; the rest from how many of the votes so far are yes.
+	const ODD_VOTE_CASE_SHARE = 0.5
+	## How much of a Minion's worth goes when it will hang anyway, and the share of that loss a Demon takes.
+	const DOOMED_MATE_LOSS = 0.5
+	const DOOMED_DEMON_SHARE = 0.5
+	## The talk against a teammate (0.12 for an accusation, 0.2 for a nomination) where the town's case starts to count, and where it's as strong as it gets.
+	const MATE_CASE_FROM = 0.1
+	const MATE_CASE_FULL = 0.7
+	## What a case the player puts to the town counts for as talk against the teammate, for how far it moved evil's good self (Evil.case_talk; Michael asked for
+	## it on #1802 and approved the value, Jan 1): 2.0 makes 15 points of suspicion, "a lot" on the strip, as strong as two or three accusations, and about 35 as strong as it gets.
+	const PLAYER_CASE_TALK = 2.0
 	const PUBLIC_HOSTILITY_VOTE_WEIGHT = 0.5
 	const PUBLIC_HOSTILITY_CAP = 2.5
 	const INTEL_THREAT_CAP = 3.0
@@ -2054,6 +2074,16 @@ class Workshop:
 	## them nothing new (TakeBack.already_held; Michael, Dec 29: "Use 15%"). It's the chance their judgement gives, not NPC.suspicion, which votes go by and which
 	## runs far lower: 86% of pairs are at 15% or less on that on day 1, evil ones among them, against 4% on this.
 	const HOLDS_GOOD_BELOW = 0.15
+	## Only with "Good townsfolk may lie" on: how much likelier evil is than someone good to have falsely claimed the Martyr, Sexton or Veteran.
+	## Michael, Jan 1: "Yes". The real Martyr, hearing someone else claim the Martyr, goes from 44% to about 75%, not over 99%.
+	const GOOD_LIAR_ODDS = 4.0
+	## The same for a gift with a reading that good people hide behind (SafetyLie.WITH_READING), which evil claims far more often: 43 times to good
+	## people's 7 in 100 games with nobody playing. About 88% in place of 75%. Michael approved it for the Clerk, Rumormonger and Surveyor (Jan 1).
+	## For the Magistrate and the Psychologist, as they join that list, this and the doubt below are provisional until counted (Seneschal, Jan 1).
+	const GOOD_LIAR_READING_ODDS = 10.0
+	## The chance that a good person who tells one of those gifts' readings made it up. About 5 in 100 of good people's claims of them were lies in the
+	## same games, and fewer of the readings they told (Michael, Jan 1).
+	const GOOD_LIAR_READING_DOUBT = 0.05
 
 	## Consequence & Jury conclusion weights and stance thresholds
 	const CONCLUSION_COEFFS = {
