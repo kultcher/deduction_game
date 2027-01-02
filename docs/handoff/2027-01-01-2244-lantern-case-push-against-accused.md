@@ -12,7 +12,7 @@
 
 **What it costs:** that listener goes on counting the overlapping clues separately, so they end a little surer of the accused than they strictly should be.
 
-**Codex's finding on this (real, fixed):** a presenter's second case against somebody, sharing clues with an earlier case against somebody else, treated what the first took off them as if it had never counted. It goes by whom the earlier case accused now (`spared_before`).
+**Codex's finding on this (real, fixed):** a presenter's second case against somebody, sharing clues with an earlier case against somebody else, treated what the first took off them as if it had never counted. It now goes by whom both cases accused (`spared_before`). The same clues told again against somebody else still add nothing about the first.
 
 **On the board:** a case whose clues fit somebody else better used to read Contradicts when its cards together spoke for the person it accused. It now reads Negligible, which is how the town takes it. "Points elsewhere" still shows beside it: that hint goes by what the clues say, with nobody spared, at the cost of one more judgement for a weak accusation (`test_points_elsewhere`, which CI caught).
 

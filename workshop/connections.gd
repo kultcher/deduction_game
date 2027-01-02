@@ -2789,16 +2789,17 @@ static func case_step(state: Dictionary, cs: Dictionary) -> Dictionary:
 		var outside_keys: Array = shared_keys.filter(func(k): return k not in state["keys"])
 		var outside_extra: Array = shared_extra.filter(func(id): return id not in state["extra"])
 		if not (outside_keys.is_empty() and outside_extra.is_empty()):
-			terms.append([-1.0, outside_keys, outside_extra, cs.challenges, spared_before(seen["cases"], outside_keys, outside_extra)])
+			terms.append([-1.0, outside_keys, outside_extra, cs.challenges, spared_before(cs, seen["cases"], outside_keys, outside_extra)])
 	else:
 		terms.append([1.0, cs.keys, cs.extra, cs.challenges])
 		if not (shared_keys.is_empty() and shared_extra.is_empty()):
-			terms.append([-1.0, shared_keys, shared_extra, cs.challenges, spared_before(seen["cases"], shared_keys, shared_extra)])
+			terms.append([-1.0, shared_keys, shared_extra, cs.challenges, spared_before(cs, seen["cases"], shared_keys, shared_extra)])
 	return {"merged": touches, "shared": shared_keys.size() + shared_extra.size(), "terms": terms, "next": next}
 
-## Whom the earlier cases that put these shared items together accused, so that what they said of them never counted below nothing (cases()). By those
+## Whom `cs` accuses that the earlier cases that put these shared items together accused too, so that what they said of them never counted below nothing (cases()). By those
 ## cases, not the one being told now, which may accuse somebody else (Codex on #1795). Where none held two of the items, by any that held one.
-static func spared_before(earlier: Array, keys: Array, extra: Array) -> Array:
+## Somebody they accused and this one doesn't is left out: clues told again add nothing, for them or against.
+static func spared_before(cs: Dictionary, earlier: Array, keys: Array, extra: Array) -> Array:
 	var held := func(least: int) -> Array:
 		return earlier.filter(func(c): return c["keys"].filter(func(k): return k in keys).size() + c["extra"].filter(func(id): return id in extra).size() >= least)
 	var told: Array = held.call(2)
@@ -2806,7 +2807,7 @@ static func spared_before(earlier: Array, keys: Array, extra: Array) -> Array:
 		told = held.call(1)
 	if told.is_empty():
 		return []
-	return told[0].get("accuses", []).filter(func(p): return told.all(func(c): return p in c.get("accuses", [])))
+	return cs.get("accuses", []).filter(func(p): return told.all(func(c): return p in c.get("accuses", [])))
 
 static func case_state(core_keys: Array) -> Dictionary:
 	return {"keys": core_keys.duplicate(), "extra": [], "challenges": {}, "seen": {}}

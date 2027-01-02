@@ -174,10 +174,11 @@ func _together() -> void:
 	check(float(twice.cases.lean.get(id, 0.0)) >= 0.0, "and told again, it's the same")
 	# What an earlier case took off somebody it didn't accuse did count, so a later case against them takes it back (Codex on #1795).
 	var told := func(accuses: Array, keys: Array) -> Dictionary: return {"presenter": "player", "keys": keys, "extra": [], "challenges": {}, "accuses": accuses}
-	var after := func(first: Array) -> Array:
+	var after := func(first: Array, second: Array = ["ann"]) -> Array:
 		var state: Dictionary = Connections.case_step(Connections.case_state([]), told.call(first, ["a", "b"])).next
-		return Connections.case_step(state, told.call(["ann"], ["a", "b", "c"])).terms[1][4]
-	check(after.call(["ann"]) == ["ann"] and not "ann" in after.call(["bob"]), "a second case counts the shared clues as the first one did, by whom the first accused")
+		return Connections.case_step(state, told.call(second, ["a", "b", "c"])).terms[1][4]
+	check(after.call(["ann"]) == ["ann"] and after.call(["bob"]).is_empty(), "a second case counts the shared clues as the first one did, by whom the first accused")
+	check(after.call(["ann"], ["bob"]).is_empty(), "and told again against somebody else, they still add nothing about whom the first accused")
 
 
 func _case(i: Dictionary, target: String, cards: Array, accuses: Array, times: int = 1) -> Dictionary:
