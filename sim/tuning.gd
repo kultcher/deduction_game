@@ -1433,6 +1433,9 @@ class Evil:
 	## The talk against a teammate (0.12 for an accusation, 0.2 for a nomination) where the town's case starts to count, and where it's as strong as it gets.
 	const MATE_CASE_FROM = 0.1
 	const MATE_CASE_FULL = 0.7
+	## What a case the player puts to the town counts for as talk against the teammate, for how far it moved evil's good self (Evil.case_talk; Michael asked for
+	## it on #1802, Jan 1; the value is Beadle's proposal): 2.0 makes 15 points of suspicion, "a lot" on the strip, as strong as two or three accusations, and about 35 as strong as it gets.
+	const PLAYER_CASE_TALK = 2.0
 	const PUBLIC_HOSTILITY_VOTE_WEIGHT = 0.5
 	const PUBLIC_HOSTILITY_CAP = 2.5
 	const INTEL_THREAT_CAP = 3.0

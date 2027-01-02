@@ -86,7 +86,7 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 		var mate_pivot: float = 1.0 if pivot >= 1.0 else (Tuning.Meeting.EVIL_VOTE_LANDSLIDE_PIVOT if landslide else Tuning.Meeting.EVIL_VOTE_NONPIVOTAL_TEAMMATE)
 		var stakes: float = _evil_vote_stakes(w, v, nominee, evil_yes, pivot, mate_pivot, rescue)
 		if Evil.is_teammate(w, v, nominee) and not evil_yes:
-			stakes = Evil.worth_saving(w, nominee, stakes, have, _cast_before(w, v, nominee), _would_block(w, have))
+			stakes = Evil.worth_saving(w, v, nominee, stakes, have, _cast_before(w, v, nominee), _would_block(w, have))
 		var detail = "%s on %s (good self: %s)" % ["YES" if evil_yes else "no", nominee, "yes" if sh_yes else "no"]
 		return evil_yes if evil_override(w, v, "vote", stakes, 0.6, detail) else sh_yes
 	if refresh:
@@ -583,7 +583,7 @@ static func _evil_means_to_hang(w, v, nominee: String, good_yes: bool) -> bool:
 		return good_yes
 	var stakes: float = _evil_vote_stakes(w, v, nominee, evil_yes, 1.0, 1.0, 0.0)
 	if Evil.is_teammate(w, v, nominee) and not evil_yes:
-		stakes = Evil.worth_saving(w, nominee, stakes)   # so that what it says fits how it will vote
+		stakes = Evil.worth_saving(w, v, nominee, stakes)   # so that what it says fits how it will vote
 	return evil_yes if evil_override(w, v, "vote", stakes, 0.6, "what it means to do") else good_yes
 
 

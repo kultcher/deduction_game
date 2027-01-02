@@ -48,6 +48,21 @@ static func evaluate(w, n, ded: Dictionary, board: Array, scale: float, speak: b
 
 # ---------------------------------------------------------------- evil listeners
 
+## `n`'s good self `sh` weighs the case, and `n` remembers how far it moved that self on each teammate (Evil.case_talk; Michael, Jan 1, on #1802).
+static func _as_good_self(w, n, sh, ded: Dictionary, board: Array, scale: float, town: bool) -> Dictionary:
+	var mates: Array = w.evil_team().filter(func(m): return m.alive and m != n)
+	var was: Dictionary = {}
+	for m in mates:
+		was[m.id] = clampf(float(sh.suspicion.get(m.id, 0.0)), 0.0, Mind.Tuning.Mind.MAX_SUSPICION)
+	var r: Dictionary = evaluate(w, sh, ded, board, scale, false)
+	var rises: Dictionary = {}
+	for m in mates:
+		rises[m.id] = clampf(float(sh.suspicion.get(m.id, 0.0)), 0.0, Mind.Tuning.Mind.MAX_SUSPICION) - was[m.id]
+	if not r.get("blocked", false):
+		Evil.note_case(w, n, int(ded.get("n", 0)), rises, town)
+	return r
+
+
 static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictionary, target, facts: Array,
 		key: String, times: int, audience: String, delivery_memory: Dictionary, trace_id: int, speak: bool = true) -> Dictionary:
 	var lines: Array = []
@@ -55,7 +70,7 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 	if target != null and target.is_evil() and c["type"] in ACCUSING:
 		Evil.add_intel(w, n, "player_suspects", target.id, 0.0, "the Demonologist argues: %s" % Deduction.conclusion_text(w, c))
 	w.dlog.add("argument", n.id, c.get("a", ""), {"conclusion": c, "evil": true}, "Evil hears the argument: %s" % ded["text"])
-	var ask := func(): return Mind.shadow_eval(w, n, func(sh): return evaluate(w, sh, ded, board, scale, false))
+	var ask := func(): return Mind.shadow_eval(w, n, func(sh): return _as_good_self(w, n, sh, ded, board, scale, audience == "town"))
 	# A case put again: the answer it chose last time, while its good self still thinks what it did then, or has come round
 	# to that answer. Otherwise, or if it never answered as evil (the curse turned it since), it chooses afresh, as for a
 	# new case. So its good self is asked first (the stand-in reviews of #1410).
@@ -249,7 +264,7 @@ static func _evil_argument_stakes(w, n, c: Dictionary, target) -> float:
 	var accusing = c["type"] in ACCUSING
 	if target.is_evil():
 		var v = Evil.teammate_value(w, target.id)
-		return Evil.worth_saving(w, target.id, v * (0.3 + Evil.public_heat(w, target))) if accusing else 0.4 * v
+		return Evil.worth_saving(w, n, target.id, v * (0.3 + Evil.public_heat(w, target))) if accusing else 0.4 * v
 	var sg = Evil.EvilFrames.is_frame(w, target.id)
 	if accusing:
 		return 0.25 + (0.35 if sg else 0.0)
