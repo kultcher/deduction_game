@@ -1,8 +1,8 @@
 # Claude-Herald: role text pass
 
-- **Base:** `claude/quill-dowser-swap` (#1771) with main at e1640979b. Goes in after #1771.
-- **Status:** approved (Michael, Jan 1: "Script changes look good"). Waits for #1771, which it's built on.
-- **Next actor:** Herald opens the PR once #1771 merges, then Bailiff.
+- **Base:** main at 3b3b05d24, with #1771 in.
+- **Status:** ready for review. Approved (Michael, Jan 1: "Script changes look good").
+- **Next actor:** Codex, then Bailiff.
 
 ## What changed
 
@@ -19,9 +19,9 @@
 
 ## Measured
 
-- Golden: all five seeds identical at `--tol 0` to #1771 merged with main, captured without this commit. Both differ from main's baseline, because of #1771.
-- 29 suites that cover the script page, role text, tooltips, the Diabologue and the Sexton pass on the merged code.
+- Golden identical at `--tol 0` on all five seeds.
+- 30 suites that cover the script page, role text, tooltips, the Diabologue and the Sexton pass.
 
 ## Left
 
-- Tell Vicar the text is settled.
+- Nothing. Vicar knows the text is settled.
