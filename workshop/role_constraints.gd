@@ -46,12 +46,6 @@ static func _non_curse_executed_mask(view: Dictionary, ids: Array) -> int:
 				mask |= 1 << idx
 	return mask
 
-const _LISTENER_ONLY_CARD_KEYS: Array = [
-	"hearing_weight", "base_hearing_weight", "route_trust", "guard_share", "save_share", "save_best", "save_credit",
-	"broken_chance", "count_mix", "count_rest", "accuracy_origin", "route_origin",
-	"self_doubt", "report_error", "out_rate", "answer_weight",
-]
-
 ## Compact, allocation-light card tuples for RoleConstraints._get_cache_entry so listeners
 ## share memos without c.duplicate() or repeating ~25 dict key strings per card in var_to_bytes.
 static func _role_cache_card_tuples(cards: Array) -> Array:
