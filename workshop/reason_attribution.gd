@@ -131,7 +131,9 @@ static func _prepare_refresh_impl(
 			for c in citable[pid]:
 				on_a_list[c.id] = true
 		attended = held.filter(func(c): return on_a_list.has(c.id))
-	var cc: Dictionary = CaseEval.compile(view, CaseEval._list_broken(view, CaseEval._route_trusted(attended, eval_listener), eval_listener), scoped_case, [])
+	var has_cx: bool = not cx.is_empty() and cx.get("result", {}).has("posterior")
+	var cc_cards: Array = CaseEval._list_broken(view, CaseEval._route_trusted(attended, eval_listener), eval_listener)
+	var cc: Dictionary = CaseEval.compile(view, cc_cards, scoped_case, [], has_cx)
 	var universe: Array = Solver.universe(view)
 	var nc: int = cc.team.size()
 	if nc == 0 or universe.is_empty():
@@ -172,7 +174,7 @@ static func _prepare_refresh_impl(
 	# Leave-one-out posteriors are computed lazily, once per card per refresh, and only
 	# for suspects whose single-card reasons don't already explain the shift (each one
 	# can re-solve role constraints, the dominant refresh cost).
-	var loo_ctx: Dictionary = {"view": view, "cc": cc, "attended": attended, "knowledge": knowledge,
+	var loo_ctx: Dictionary = {"view": view, "cc": cc, "cc_cards": cc_cards, "scoped_case": scoped_case, "reps": reps, "attended": attended, "knowledge": knowledge,
 		"eval_listener": eval_listener, "own_ids": own_ids, "team_prior": team_prior, "nc": nc, "memo": {}}
 	loo_ctx["cx"] = cx  # the belief model's own inputs (Jury), for _connections_drop
 	# The card sets the belief model weighed together, so a joint reason names only a pairing

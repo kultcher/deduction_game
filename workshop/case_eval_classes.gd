@@ -47,16 +47,16 @@ const SOFT_EVENTS: Array = ["nomination", "meeting", "vote", "vote_yes", "accusa
 ## (holds / healthy but wrong / source can't read healthily), the hard event facts and
 ## the premise. Listener-specific work is then per class, not per world.
 ## known: the listener's own readings, which can complete a test factor's route.
-static func compile(view: Dictionary, cards: Array, case_data: Dictionary, known: Array = []) -> Dictionary:
+static func compile(view: Dictionary, cards: Array, case_data: Dictionary, known: Array = [], skip_movement: bool = false) -> Dictionary:
 	case_data = Solver.with_hanged_refuters(view, case_data, cards, true)
 	if not SolverBackend.profiling_enabled:
-		return _compile_impl(view, cards, case_data, known)
+		return _compile_impl(view, cards, case_data, known, skip_movement)
 	var _st: int = SolverBackend.begin_stage("case_eval_compile")
-	var _res: Dictionary = _compile_impl(view, cards, case_data, known)
+	var _res: Dictionary = _compile_impl(view, cards, case_data, known, skip_movement)
 	SolverBackend.end_stage(_st)
 	return _res
 
-static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary, known: Array = []) -> Dictionary:
+static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary, known: Array = [], skip_movement: bool = false) -> Dictionary:
 	var conclusion: Dictionary = case_data.conclusion
 	var timeline: Dictionary = view.get("timeline", {})
 	if timeline.has("events") and not (cards + known).any(func(c): return str(c.get("role", "")) == "magistrate"):
@@ -171,6 +171,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	# (test_connections_cache on #799: the bare compile, cards none, cached vs fresh).
 	if not view.get("own_burden", {}).is_empty():
 		key_input.append(["own_burden", view.own_burden])
+	if skip_movement:
+		key_input.append(["no_move"])
 	# Flush any deferred movement-arena clear at compile entry, before any compiled-case
 	# or factor handles are taken (Bailiff on #1047).
 	var flushed: bool = Movement.Live.flush_pending_factor_clear()
@@ -215,14 +217,16 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	var live: bool = Domain.live(view)
 	# A presented case's movement model reads the town's public claims too (Michael, Dec 7): a
 	# public claimant's gift says whether they walk, as a cited claim's does.
-	var move_cards: Array = cards + (PublicEvidence.claim_cards(view, cards) if PublicEvidence.claims_public else [])
-	var movement: Array = Movement.factors(view, move_cards, case_data).duplicate()
-	movement.append_array(PublicEvidence.factors(view))
-	movement.append_array(SpeechEvidence.factors(cards))
-	movement.append_array(Withdrawn.factors(cards))
-	movement.append_array(_augur_factors(view, cards, case_data, live))
-	movement.append_array(_psych_factors(view, cards, case_data, live))
-	movement.append_array(_save_factors(view, cards, live))
+	var movement: Array = []
+	if not skip_movement:
+		var move_cards: Array = cards + (PublicEvidence.claim_cards(view, cards) if PublicEvidence.claims_public else [])
+		movement = Movement.factors(view, move_cards, case_data).duplicate()
+		movement.append_array(PublicEvidence.factors(view))
+		movement.append_array(SpeechEvidence.factors(cards))
+		movement.append_array(Withdrawn.factors(cards))
+		movement.append_array(_augur_factors(view, cards, case_data, live))
+		movement.append_array(_psych_factors(view, cards, case_data, live))
+		movement.append_array(_save_factors(view, cards, live))
 
 	var semantic = {}
 	for card in cards + known:
@@ -238,9 +242,11 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 			f.routes = routes
 			tests.append(f)
 
-	var movement_ok: bool = _movement_ok(view, cards, live)
+	var movement_ok: bool = true if skip_movement else _movement_ok(view, cards, live)
 	var q_arr: Array = reports.map(func(c): return chance_content(view, c))
 	var out: Dictionary = _compile_classes_cs(view, universe, key, key, conclusion, cards, reports, tables, valids, dead, premise, live, movement, movement_ok, tests, q_arr, own_tellers, known.any(func(c): return _is_forgot_place(c)))
+	if skip_movement:
+		out["no_move"] = true
 	if cache_enabled:
 		_compiled[key] = out
 	return out

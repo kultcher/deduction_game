@@ -2173,9 +2173,19 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 			"bare": bare,
 			"key_ctx": key_ctx,
 		}
-	var by_id: Dictionary = {}
-	for c in view.cards:
-		by_id[c.id] = c
+	var by_id: Dictionary
+	if verify_fresh:
+		by_id = {}
+		for c in view.cards:
+			by_id[c.id] = c
+	else:
+		by_id = shared_memo.get("_by_id", {})
+		if by_id.is_empty():
+			for c in view.cards:
+				by_id[c.id] = c
+			shared_memo["_by_id"] = by_id
+		if not by_id.has(cid) or cid not in held:
+			return full_result.get("judge_posterior", full_result.get("posterior", {})).duplicate()
 	var ids_wo: Array = held.filter(func(id): return id != cid and by_id.has(id))
 	run["by_id"] = by_id
 	ids_wo.sort()
@@ -2330,7 +2340,17 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 	var case_list: Array = core_state.get("cases", [])
 	var cases_lean: Dictionary = {}
 	if not case_list.is_empty():
-		var can_reuse_cases: bool = core_reused and not verify_fresh and full_result.has("cases")
+		var can_reuse_cases: bool = not verify_fresh and full_result.has("cases")
+		if can_reuse_cases and not core_reused:
+			var core_res_keys: Array = [] if core_res.get("impossible", false) else core_res.get("seed", []) + core_res.get("members", [])
+			var core_wo_keys: Array = [] if core_wo.get("impossible", false) else core_wo.get("seed", []) + core_wo.get("members", [])
+			var any_merged: bool = false
+			for ce in full_result.cases.get("entries", []):
+				if bool(ce.get("merged", false)):
+					any_merged = true
+					break
+			if any_merged or core_res_keys != core_wo_keys:
+				can_reuse_cases = false
 		var case_cards: Dictionary = {}
 		var case_reads: Dictionary = {}
 		if can_reuse_cases:
@@ -2377,7 +2397,7 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 				if not values_wo.has(bkey2):
 					values_wo[bkey2] = value(run, bit)
 			run["section"] = "cases"
-			cases_lean = cases(run, item_list_wo, values_wo, core_wo, case_list, int(core_state.get("day", -1))).get("lean", {})
+			cases_lean = cases(run, item_list_wo, values_wo, core_wo, case_list, int(core_state.get("day", -1)), true).get("lean", {})
 	for p in cases_lean:
 		total[p] += float(cases_lean[p])
 
@@ -2839,7 +2859,7 @@ static func buy_in_rate(run: Dictionary, by_key: Dictionary, values: Dictionary,
 ## a "suspicious" case, what its cards say read by themselves (points())}], "floors": [a
 ## challenge's assessment with its case's "weight" and "case"], "challenged":
 ## challenged_ids(case_list)}.
-static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Dictionary, case_list: Array, day: int) -> Dictionary:
+static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Dictionary, case_list: Array, day: int, lean_only: bool = false) -> Dictionary:
 	var out: Dictionary = {"lean": {}, "entries": [], "floors": [], "challenged": challenged_ids(case_list)}
 	if case_list.is_empty():
 		return out
@@ -2893,7 +2913,7 @@ static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Di
 				if not is_zero_approx(x):
 					entry.lean[p] = x
 					total[p] = float(total.get(p, 0.0)) + x
-		if cs.suspicious:
+		if not lean_only and cs.suspicious:
 			# What a "suspicious" case's cards say, alone and together, read by themselves:
 			# what presses its subject to explain (game/workshop_presentation.gd), whatever
 			# weight the case counts at and whatever an earlier case holds of its cards.
@@ -2903,13 +2923,14 @@ static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Di
 				for p in run.others:
 					if not is_zero_approx(float(says.lean[p])):
 						entry.points[p] = float(says.lean[p])
-		for result in results:
-			if cs.challenges.has(result.card):
-				var floor_entry: Dictionary = result.duplicate()
-				floor_entry["weight"] = cs.weight
-				floor_entry["case"] = cs.key
-				out.floors.append(floor_entry)
-		out.entries.append(entry)
+		if not lean_only:
+			for result in results:
+				if cs.challenges.has(result.card):
+					var floor_entry: Dictionary = result.duplicate()
+					floor_entry["weight"] = cs.weight
+					floor_entry["case"] = cs.key
+					out.floors.append(floor_entry)
+			out.entries.append(entry)
 	out.lean = total
 	return out
 
