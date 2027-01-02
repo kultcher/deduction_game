@@ -466,6 +466,8 @@ const LINES = {
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject} professes to be the {role}, and the {role} goes abroad at night. It seems consistent.",
 	"question_seen_fits_all": "Each of them professes a gift that goes abroad at night. It seems consistent.",
+	"question_seen_none_fits": "Not a soul abroad. That is consistent with what they have professed.",
+	"question_seen_none_clash": "Not a soul? {subject} professes to be the {role}. They should have been abroad.",
 	"question_seen_clash": "{subject} professes to be the {role}, and that gift gives no cause to be abroad at night. The two do not agree.",
 	"question_seen_unclaimed": "{subject}. They have told us nothing of their gift, so I cannot say what to make of it yet.",
 	"question_reply_named_me": "Me? That is a grave thing to say, and I trust you do not say it lightly.",
