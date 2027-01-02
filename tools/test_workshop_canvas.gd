@@ -25,7 +25,8 @@ func _run() -> void:
 	check(accusation.cards.size() == 5 and accusation.disputes.size() == 1, "mockup compiles the reading chain and challenged alibi into one case")
 	check(s.validate_case(accusation) == "", "canvas case passes the same input validation as list cases")
 	var analysis = Solver.analyze(board.view, accusation)
-	check(analysis.compatible == 2 and analysis.movement_ok and analysis.errors.is_empty(), "quoting a challenged alibi no longer asserts home and out together")
+	# Eight towns since the Dowser says only that someone was there (two with the first Dowser's count of three: Dec 31).
+	check(analysis.compatible == 8 and analysis.movement_ok and analysis.errors.is_empty(), "quoting a challenged alibi no longer asserts home and out together")
 	var roots = board.compile(hollis)
 	check(roots.cards == ["dowse", "rumor", "survey"], "Merritt's shared links contribute one original report")
 	var flat = Model.new(board.view)
@@ -145,7 +146,7 @@ func _ui() -> void:
 		"data": {"pair": [goods[2].id, goods[3].id], "role": "poisoner"}, "text": "%s's Archivist reading: one of %s and %s is the Poisoner" % [goods[0].name, goods[2].name, goods[3].name]})
 	var group: Array = goods.slice(1, 5).map(func(n): return n.id)
 	var dowse: int = GameBoard.add_card(g, {"kind": "info", "source": goods[5].id, "role": "dowser", "day": 1, "phase": 1,
-		"data": {"group": group, "count": 2, "block": "market"}, "text": "%s's Dowser reading: two evil among four on the Market" % goods[5].name})
+		"data": {"group": group, "yes": true, "block": "market"}, "text": "%s's Dowser reading: two evil among four on the Market" % goods[5].name})
 	var scene = Editor.new()
 	scene.g = g
 	root.size = Vector2i(1400, 950)

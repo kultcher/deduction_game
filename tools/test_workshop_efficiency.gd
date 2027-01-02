@@ -113,8 +113,13 @@ func _report(view: Dictionary, world: Dictionary, card: Dictionary, answer: Dict
 		for p in view.people:
 			if p.id in positive and p.home not in blocks:
 				blocks.append(p.home)
-		var count: int = blocks.size() if card.role == "surveyor" else card.data.group.filter(func(id): return id in positive).size()
-		if count == card.data.count and answer.get("positive", []).all(func(id): return id in positive):
+		if card.role == "dowser":   # a Minion there, or a Marked soul taken for one; the Demon isn't one
+			if int(world.get("demon", -1)) >= 0:
+				positive.erase(ids[world.demon])
+			if card.data.group.any(func(id): return id in positive) == card.data.yes and answer.get("positive", []).all(func(id): return id in positive):
+				return true
+			continue
+		if blocks.size() == card.data.count and answer.get("positive", []).all(func(id): return id in positive):
 			return true
 	return false
 

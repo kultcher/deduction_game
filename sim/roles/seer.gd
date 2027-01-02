@@ -344,7 +344,7 @@ func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 			wrong = w.chance(0.5)
 		reported_yes = (not yes) if wrong else yes
 		# No broken reading clears evil's Demon frame (Michael, Dec 12): with it in the pair, a
-		# broken Seer reads "Yes", which may be the truth (the fallback, as the Dowser's A1).
+		# broken Seer reads "Yes", which may be the truth (the fallback, A1).
 		if st != null and st.is_active() and not reported_yes:
 			var df: String = load("res://sim/evil_frames.gd").frame(w, "demon")
 			if df != "" and df in pair:

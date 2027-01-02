@@ -24,7 +24,7 @@ greyed out for now: experimental Burdens and the Demon count. By Herald, with Li
 
 | Kind | Roles |
 |---|---|
-| Townsfolk | [Confessor](../roles/confessor.md), [Augur](../roles/augur.md), [Gainsayer](../roles/gainsayer.md), Diviner, [Coroner](../roles/coroner.md) |
+| Townsfolk | [Confessor](../roles/confessor.md), [Augur](../roles/augur.md), [Gainsayer](../roles/gainsayer.md), [Coroner](../roles/coroner.md) |
 | Minions | Maniac |
 | Demons | Breathstealer, Vindictus, Hexer |
 
@@ -34,10 +34,9 @@ greyed out for now: experimental Burdens and the Demon count. By Herald, with Li
 - **The Confessor and the Augur are experimental now.** An ordinary Dynamic script no longer has them, only one that allows experimental Townsfolk.
 - **The other experimental roles** used to reach a game only through a custom script. The new boxes let Dynamic use them too.
 - **A tick lets a role be drawn, at the same odds as any other.** It doesn't promise one. With Demons ticked, the script has one of the four kinds, drawn evenly.
-- **A gift never shares a Dynamic script with its rework:** the Dowser with the Diviner (Seneschal, Dec 26). Custom scripts can have both.
 - **With Townsfolk unticked, the Seer is on every Dynamic script,** as the only ready gift that points at the Demon. That's with Michael.
 
 ## Settled
 
 **The Diviner and the Wakeman** join the list (Michael, Dec 26): "Plan is to test Wakeman and Diviner before release, so we can finalize a decision there. We can mark them
-experimental for now just in case." The Wakeman has since become the Night Watch (Michael, Dec 28), so it's off the list.
+experimental for now just in case." The Wakeman has since become the Night Watch (Michael, Dec 28), so it's off the list. The Diviner became the Dowser (Michael, Dec 31), so it's off the list too.

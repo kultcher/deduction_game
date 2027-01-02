@@ -108,7 +108,7 @@ func _game():
 
 func _read(g, source, role: String, day: int, data: Dictionary) -> int:
 	var number: int = GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": role, "day": day,
-		"phase": 3 if role == "seer" else 0, "data": data, "text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
+		"phase": 3 if role in ["seer", "confessor", "registrar"] else 0, "data": data, "text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
 	_texts[number] = g.board[number - 1].text
 	return number
 
@@ -136,15 +136,15 @@ func _proposal(g, n) -> Dictionary:
 	return g._workshop_evaluations.get(n.id + ":good", {}).get("proposal", {})
 
 
-## A Seer "yes" on p3 and p4 with a Dowser clearing p4, filed as "p3 is <type>" and not yet
-## presented. The listener has already been shown the Dowser's reading by itself ("p4 is
+## A Seer "yes" on p3 and p4 with a Registrar clearing p4, filed as "p3 is <type>" and not yet
+## presented. The listener has already been shown the Registrar's reading by itself ("p4 is
 ## good"), so they hold it and have a refresh to compare with.
 func _filed(type: String) -> Dictionary:
 	var g = _game()
 	var n = g.w.npcs[0]
 	var p: Array = g.w.npcs
 	var seer: int = _read(g, p[2], "seer", 1, {"pair": [p[3].id, p[4].id], "yes": true})
-	var dowser: int = _read(g, p[5], "dowser", 1, {"group": [p[4].id], "count": 0})
+	var dowser: int = _read(g, p[5], "registrar", 1, {"target": p[4].id, "roles": ["seer", "warden", "clerk"], "yes": true})
 	var first: int = _file(g, "good", p[4].id, [dowser])
 	GamePresentation._evaluate_deduction(g, n, g.board[first - 1], 1.0, false, "meeting")
 	var filed: int = _file(g, type, p[3].id, [seer, dowser])
@@ -209,7 +209,7 @@ func _report() -> void:
 	# The cards alone.
 	check(b.cards.size() == 2 and b.cards.all(func(r): return r.status == "alone" and r.lean.has(t)), "both cards are listed at their own value")
 	check(b.cards.filter(func(r): return r.brought).size() == 1 and b.cards_n == 2 and b.held == 1 and b.text.contains("new to them"),
-		"the Seer's reading is marked as brought by the case; the Dowser's was held already")
+		"the Seer's reading is marked as brought by the case; the Registrar's was held already")
 	var cards_row: Array = parts.rows.filter(func(r): return r.stage == "case_cards")
 	var alone: float = 0.0
 	for r in b.cards:

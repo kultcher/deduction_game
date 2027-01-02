@@ -324,7 +324,7 @@ static func _truth_instead(w, n, entry: Dictionary, alternatives: Callable, scap
 const TRUTH_NOTE: String = "the lie would have gained it little, so it told the truth"
 
 ## Whether evil, knowing its own team, takes a reading to be true: 1 true, 0 false, -1 can't say. Only
-## for gifts that read alignment, which evil knows (Seer, Dowser, Diviner, Archivist, Magistrate); a Marked or
+## for gifts that read alignment, which evil knows (Seer, Dowser, Archivist, Magistrate); a Marked or
 ## Delusional soul's quirks it doesn't know are ignored, as evil would.
 ## `as_taken`: judge by alignment on the night the reading was taken, as evil, knowing when its team
 ## grew, can: a soul the Revenant's curse turned since then was good when read (smarter evil 3.1;
@@ -353,10 +353,6 @@ static func believed_true(w, entry: Dictionary, as_taken: bool = false, holder_i
 			var has_demon: bool = d.get("pair", []).any(func(id): return str(id) == demon_now or C.is_demon(role_of.call(str(id))))
 			return 1 if bool(d["yes"]) == has_demon else 0
 		"dowser":
-			if not d.has("count"):
-				return -1
-			return 1 if int(d["count"]) == d.get("group", []).filter(func(id): return ev.call(str(id))).size() else 0
-		"diviner":
 			if not d.has("yes"):
 				return -1
 			# By role: the Demon doesn't count, nor a soul the curse turned, who keeps a townsfolk's gift.

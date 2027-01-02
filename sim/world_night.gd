@@ -865,7 +865,7 @@ func _kill(v, by = null, trace_night: int = -1) -> void:
 ## or a Scion has taken the Demon's place (FabricationCheck.believed_true, as_taken). A Magistrate
 ## reads at the day's nomination, before that day's hanging turned anyone.
 func _note_team_then(n, entry: Dictionary) -> void:
-	if evil_plan.is_empty() or not (str(entry.get("role", "")) in ["seer", "dowser", "diviner", "archivist", "magistrate", "nightwatch", "confessor", "gainsayer"]):
+	if evil_plan.is_empty() or not (str(entry.get("role", "")) in ["seer", "dowser", "archivist", "magistrate", "nightwatch", "confessor", "gainsayer"]):
 		return
 	var evil_ids: Array = []
 	var roles: Dictionary = {}
@@ -1059,7 +1059,7 @@ func _morning_coroner_gifts() -> void:
 		Mind.update_from_own_info(self)
 
 func _day_gifts() -> void:
-	for role_id in ["dowser", "diviner", "breathstealer", "revenant"] + C.DAY_DEMONS:
+	for role_id in ["dowser", "breathstealer", "revenant"] + C.DAY_DEMONS:
 		var holder = living_with_role(role_id)
 		if holder != null:
 			C.role_def(role_id).run_day_gift(self, holder, Mind, Evil)

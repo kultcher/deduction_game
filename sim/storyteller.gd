@@ -471,48 +471,6 @@ func registers_evil(w, reader, subject) -> bool:
 	return subject.secret_mod == "marked" and marked_check(w, reader, subject, "evil", Tuning.Setup.MARKED_EVIL_CHANCE)
 
 
-## A broken count of evil among `size` people whose true count is `truth` (batch 3, the Dowser
-## and the other counting gifts). Never the truth. Plausible counts are a bluffing Dowser's
-## (Michael, Dec 7): one off the truth, and in a crowd of four or more only one over (it doesn't
-## try hard to hide a real evil in a big crowd). Arbitrary ones are the other counts up to the
-## town's evil (`cap`); beyond it only if nothing else is left. Off: `off_pick` (the reader's own
-## earlier draw), so the world's stream is as before.
-##
-## `at_least` (A1; Michael, Dec 12): no count below it, so a broken Dowser with evil's Demon frame
-## in the group never reads 0 and clears it, at any group size. Truth + 1 (2, when the truth is 1)
-## stays among the plausible counts where the group and the town's evil allow it; with no broken
-## count left at or above it, the true count (Michael's fallback), so the frame isn't cleared.
-func mistaken_count(w, kind: String, reader, truth: int, size: int, cap: int, off_pick: Callable, at_least: int = 0):
-	if mode == "off":
-		return off_pick.call()
-	var plausible: Array = []
-	if truth + 1 <= mini(size, cap):
-		plausible.append(truth + 1)
-	if truth > 0 and (size <= 3 or plausible.is_empty()):
-		plausible.append(truth - 1)
-	var arbitrary: Array = []
-	var wild: Array = []
-	for c in range(0, size + 1):
-		if c == truth or c in plausible:
-			continue
-		if c > cap:
-			wild.append(c)
-		else:
-			arbitrary.append(c)
-	if plausible.is_empty() and arbitrary.is_empty():
-		arbitrary = wild
-	if at_least > 0:
-		var p2: Array = plausible.filter(func(c): return c >= at_least)
-		var a2: Array = arbitrary.filter(func(c): return c >= at_least)
-		if p2.is_empty() and a2.is_empty():
-			# Nothing broken left at or above it (the Demon alone in a crowd with its frame, the
-			# town's evil at 1): Michael's fallback, the true count, or 2 (Dec 12; Codex on #953).
-			return truth if truth >= at_least else mini(2, size)
-		plausible = p2
-		arbitrary = a2
-	return choose_mistaken(w, kind, plausible, arbitrary, {"for": reader.id, "truth": truth})
-
-
 ## A broken yes-or-no (batch 3: the Surveyor, Magistrate and Registrar; Michael, Dec 7: "the
 ## Seer's wrong three times in four"). Under neutral, wrong at SEER_BROKEN_WRONG; leaning evil,
 ## `evil_answer` when the gift gives one (it may be the truth: Michael's rule), else wrong at the

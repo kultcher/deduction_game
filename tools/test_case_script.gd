@@ -201,7 +201,7 @@ func _init() -> void:
 	_check(ScriptBuilder.dynamic({"seed": 5}).to_dict() == ScriptBuilder.dynamic({"seed": 5}).to_dict(), "a dynamic script is reproducible from its seed")
 	# "Allow Experimental?" (Michael, Dec 26): a tick lets a side's experimental roles be drawn, and no tick changes nothing.
 	var exp_roles: Dictionary = ScriptDef.experimental_roles()
-	_check(["confessor", "augur", "gainsayer", "diviner"].all(func(r): return r in exp_roles.town) and exp_roles.minions == ["maniac"]
+	_check(["confessor", "augur", "gainsayer"].all(func(r): return r in exp_roles.town) and exp_roles.minions == ["maniac"]
 		and exp_roles.demons.size() == 3 and exp_roles.demons.all(func(r): return r in ["breathstealer", "vindictus", "daykiller"]) and exp_roles.secrets.is_empty(), "the experimental roles, by side")
 	_check(ScriptBuilder.dynamic({"seed": 5, "experimental": []}).to_dict() == ScriptBuilder.dynamic({"seed": 5}).to_dict(), "nothing ticked is an ordinary dynamic script")
 	for ticks in [[], ["town"], ["minions"], ["demons"], ["demons", "minions", "town"]]:
@@ -212,13 +212,12 @@ func _init() -> void:
 			var s = ScriptBuilder.dynamic({"seed": sd, "experimental": ticks})
 			var c: Dictionary = s.check()
 			fine = fine and c.errors.is_empty() and c.warnings.is_empty() and s.town.size() == 15 and s.minions.size() == 4 and s.demons.size() == 1
-			fine = fine and not ScriptBuilder.REWORKS.any(func(pair): return pair.all(s.has))
 			for r in s.town + s.minions + s.demons:
 				seen[r] = seen.get(r, 0) + 1
 			var again = ScriptDef.from_dict(JSON.parse_string(JSON.stringify(s.to_dict())))
 			kept = kept and again.to_dict() == s.to_dict() and ScriptBuilder.dynamic({"seed": sd, "experimental": again.experimental}).to_dict() == s.to_dict()
 		var right: bool = ["town", "minions", "demons"].all(func(side): return exp_roles[side].all(func(r): return seen.has(r) == (side in ticks)))
-		_check(fine and right, "ticked %s: valid scripts, no warnings, no gift beside its rework, and experimental roles only where allowed (%s)" % [ticks, ", ".join(PackedStringArray(seen.keys().filter(func(r): return ScriptDef.status_of(r) == "experimental").map(func(r): return "%s %d" % [r, seen[r]])))])
+		_check(fine and right, "ticked %s: valid scripts, no warnings, and experimental roles only where allowed (%s)" % [ticks, ", ".join(PackedStringArray(seen.keys().filter(func(r): return ScriptDef.status_of(r) == "experimental").map(func(r): return "%s %d" % [r, seen[r]])))])
 		_check(kept, "ticked %s: the script keeps its ticks, and they and the number build it again" % [ticks])
 		if "demons" in ticks:
 			_check(["demon", "breathstealer", "vindictus", "daykiller"].all(func(r): return seen.get(r, 0) >= 12), "one Demon of any kind, about evenly")

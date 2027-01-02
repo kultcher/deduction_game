@@ -102,7 +102,8 @@ func _for_reading() -> void:
 		var w = g.w
 		for p in w.living_good():
 			for e in p.info_log:
-				if not e.get("shared", false) or e.get("disowned", false):
+				# One that clears them of everything: a Dowser's "no Minion" doesn't speak for anyone.
+				if not e.get("shared", false) or e.get("disowned", false) or load("res://sim/gifts.gd").clears_only(e) != "":
 					continue
 				for id in load("res://sim/gifts.gd").clears(e):
 					var d = w.by_id[id]
@@ -136,7 +137,7 @@ func _for_reading() -> void:
 	check(Support.heard_reason_for(w, f.s, f.d, {}).size() > 0 and str(Support.choose(w, f.s, f.d, _ctx()).get("side", "")) != "for", "suspecting the nominee, they don't")
 
 ## A Clerk's or a Rumormonger's reading proves one of two people good, so backing it says it *may* speak for them; any other
-## reading that clears someone does speak for them (Michael, Dec 26).
+## reading that clears someone of everything does speak for them (Michael, Dec 26). A Dowser's "no Minion" or a Gainsayer's "not the Demon" doesn't.
 func _for_one_of_two() -> void:
 	for two in [true, false]:
 		var kind: String = "one of two" if two else "one person"
@@ -144,7 +145,7 @@ func _for_one_of_two() -> void:
 			var w = g.w
 			for p in w.living_good():
 				for e in p.info_log:
-					if not e.get("shared", false) or e.get("disowned", false) or (str(e.role) in ["clerk", "rumormonger"]) != two or str(e.role) == "medium":
+					if not e.get("shared", false) or e.get("disowned", false) or (str(e.role) in ["clerk", "rumormonger"]) != two or str(e.role) == "medium" or load("res://sim/gifts.gd").clears_only(e) != "":
 						continue
 					for id in load("res://sim/gifts.gd").clears(e):
 						var rest: Array = w.living_good().filter(func(x): return x != p and x.id != id)
@@ -187,6 +188,8 @@ func _for_home() -> void:
 	check(str(before.get("key", "")) != "back_home_for", "nothing to back until the town has heard it")
 	var ctx: Dictionary = _ctx()
 	_spoken(w, f.p, f.d, {"move": "exonerate", "side": "for", "how": "alibi", "beliefs": [f.b]}, ctx)
+	# Set again: taking in what was said weighed the witness afresh (seed 100001, where the new Dowser left them more suspected; #1771).
+	f.s.suspicion[f.p.id] = 0.05
 	ctx["backed"] = [{"id": "x", "kind": "reading"}]  # so a reading by the same person can't come first
 	var r: Dictionary = Support.heard_reason_for(w, f.s, f.d, ctx)
 	check(str(r.get("key", "")) == "back_home_for" and r.get("src", "") == f.p.id and int(r.get("night", -1)) == int(f.b.day), "then another may back it (%s)" % str(r))

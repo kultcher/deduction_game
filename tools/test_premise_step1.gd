@@ -51,13 +51,13 @@ func _game(insight: float = 0.5):
 
 func _read(g, source, role: String, day: int, data: Dictionary) -> int:
 	return GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": role, "day": day,
-		"phase": 3 if day == 0 else 0, "data": data,
+		"phase": 3 if day == 0 or role == "confessor" else 0, "data": data,
 		"text": "%s %s day %d: %s" % [source.id, role, day, JSON.stringify(data)]})
 
 ## A Dowser "2 among p3, p4, p5": it raises all three, so a case about p3 spills onto p4, p5.
 func _case(g, type: String, target) -> int:
 	var p: Array = g.w.npcs
-	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "count": 2})
+	var dowser = _read(g, p[2], "dowser", 1, {"group": [p[3].id, p[4].id, p[5].id], "yes": true, "block": "market"})
 	return GameBoard.file_deduction(g, {"type": type, "a": target.id}, [dowser])
 
 func _moves(insight: float) -> Dictionary:
@@ -86,16 +86,16 @@ func _spillover() -> void:
 	check(low.remembered and high.remembered, "a presented case is remembered: a later refresh reproduces it")
 	check(high.other < high.target, "a case moves its target more than the people it only mentions")
 
-## A Dowser count of 1 on p3 alone: it names p3 evil outright, so "p3 is good" is clearly wrong
+## A Dowser's "a Minion among them" on p3 and the listener, who knows it isn't them: it names p3 outright, so "p3 is good" is clearly wrong
 ## whatever else the deal holds. (The two-of-three count sat right on the line, -0.252 against
 ## -0.25, and a change to the night's draws tipped it over, Nov 20.)
 func _flat_case(g, type: String, target) -> int:
-	var dowser = _read(g, g.w.npcs[2], "dowser", 1, {"group": [target.id], "count": 1})
+	var dowser = _read(g, g.w.npcs[2], "dowser", 1, {"group": [target.id, g.w.npcs[0].id], "yes": true, "block": "market"})
 	return GameBoard.file_deduction(g, {"type": type, "a": target.id}, [dowser])
 
 func _trust_cost() -> void:
 	var p: Array
-	# Wrong: "p3 is good" against a Dowser count that names p3 evil.
+	# Wrong: "p3 is good" against a Dowser reading that names p3.
 	var g = _game()
 	var n = g.w.npcs[0]
 	p = g.w.npcs
@@ -129,7 +129,7 @@ func _preference() -> void:
 	var g2 = _game()
 	var n2 = g2.w.npcs[0]
 	var q: Array = g2.w.npcs
-	var clear = _read(g2, q[2], "dowser", 1, {"group": [q[6].id], "count": 0})
+	var clear = _read(g2, q[2], "confessor", 1, {"target": q[6].id, "good": true})
 	var accepted = GameBoard.file_deduction(g2, {"type": "good", "a": q[6].id}, [clear])
 	var r = GamePresentation._evaluate_deduction(g2, n2, g2.board[accepted - 1], 1.0, false)
 	print("accepted defence: agreement %.3f, protect %.3f" % [r.agreement, float(n2.protect_pref.get(q[6].id, 0.0))])

@@ -29,7 +29,7 @@ The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Cha
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
 2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`. Night answers already given and pair-reading rebuttals (section 2, memory): 20 December 2026, against `main` at `d5e73c3` with #1168. Evil's memory of its own Poisoner and its team (section 2): 20 December 2026, against `main` at `d509d7e` with #1180. Evil's plan to keep a strong gift poisoned (section 2): 20 December 2026, against `main` at `32ae343` with #1187. A count against its teller's own sighting (section 4): 21 December 2026, against `main` at `1e4d2ee1`. Evil's memory of a failed kill (section 2): 21 December 2026, against `main` after #1191 with #1199. Evil reading an unclaimed walker (section 2): 21 December 2026, against `main` at `787543d5` with 3.5. The incremental daily core (section 2, the core): 21 December 2026, against `main` at `065873ac` with #1186. A dead soul's reading, swapped (section 2, memory): 21 December 2026, against `main` at `787543d5` with 3.3. No night secret in the movement model (section 4): 21 December 2026, against `main` at `edcca191` with `claude/lantern-night-secret-purge`. A relayed dead reading, contested (section 2, memory): 21 December 2026, against `main` at `9e3a865f` after #1209. Reading confirmations, an echo of the hanging and the smaller trust (section 2, memory): 21 December 2026, against `main` after #1229 with `claude/lantern-echo-trust`. Doubt allowances: the watch reports, "I was home" and the summons (section 4): 22 December 2026, against `main` at `6d1a2f22`. What evil has said at this meeting (section 2): 27 December 2026, against `main` at `d0b8815f` with #1536. The nights evil knows it was caught out (section 2): 27 December 2026, against `main` after #1536. A “suspicious” case about the listener (section 1): 23 December 2026, against `main` at `59d402bb` with #1296. Evil's inference over an Archivist (section 2): 23 December 2026, against `main` after #1291. Evil's memory of a hinted family (section 2): 23 December 2026, against `main` after #1300. A Warden's saves told to the town (section 2): 23 December 2026, against `main` at `e007299e`. Blaming a stolen face (section 4): 23 December 2026, against `main` at `72715095` with #1316. A Confessor's reading read with its night (section 2): 23 December 2026, against `main` at `40f6acb9`. A Confessor's own summons (section 4): 23 December 2026, against `main` at `14df25fc`. One's own stolen face, and a known dead Changeling (section 4): 23 December 2026, against `main` at `14df25fc`. A witness's own window alibi (section 4): 23 December 2026, against `main` at `97d666b7`. A revised case's badge (section 2, the lift): 27 December 2026, against `main` at `61a762e2` with #1560. A reading pressed on a nominee
 at the podium (card answers): 24 December 2026, against `c4da6c94`. Card picks scored against the truth (section 3; section 2, memory): 26 December 2026, against `main` at `4c20d43e`. A Medium who learned nothing new (section 3): 27 December 2026, against `main` at `257ab4aa`. What a lie call says (section 3): 27 December 2026, against `main` at `351ba4b3`. What evil has been told in private, and who it takes for
-the Augur (section 2): 24 December 2026, against `936b23b7`. The Diviner (sections 3 and 4): 24 December 2026, against
+the Augur (section 2): 24 December 2026, against `936b23b7`. The Dowser (sections 3 and 4): 24 December 2026, against
 `92f47a5a` with #1401. Knowing the Changeling was dead (section 4): 24 December
 2026, against `1a3bdd82` with #1413. Which roles are possible (section 4): 26 December 2026, against `71eb17c4`. The Maniac's traces (section 3): 25 December 2026, against `a31a61ef`. A neighbour who noticed
 you stay in (section 2): 25 December 2026, against `6b3a5ca2`. Sightings told before the town (section 2): 27 December 2026, against `ba5594d9`. Which sightings a nominee can answer (section 2, memory): 28 December 2026, against `63966769`.
@@ -545,10 +545,10 @@ Recency is attention-only (`sim/recency.gd`):
 
 Most on-card answers are the player's theory, not evidence:
 
-- who registers in a pair or group, or who in a Diviner's crowd was the Minion (experimental). A Diviner's "yes" takes
+- who registers in a pair or group, or who in a Dowser's crowd was the Minion. A Dowser's "yes" takes
   anyone there who could have been one that day, or "because Marked"; its "no" asks nothing. Any number
   of the crowd can be picked, even more than the town has Minions, and the strength is the same however many are.
-  The Diviner's card asks on the faces it read; a Night Watch's asks why the person was out only when it saw them out;
+  The Dowser's card asks on the faces it read; a Night Watch's asks why the person was out only when it saw them out;
 - on a Trace Chain with the Maniac on the script (experimental), which traces of a night one killer left (two for the Maniac, one for
   the Demon), and which hanged person was the Maniac. The judge doesn't read either choice: it weighs who hunted for itself (section 4);
 - which blocks or residents a counting reading names;
@@ -846,7 +846,7 @@ not NPC memory of the answer as a fact.
 Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_evidence.gd`, `WorkshopBridge.capture` in
 `game/workshop_bridge.gd`, `LiveAssessment.prepare`, and `CaseEval.evaluate`.
 
-- **A Diviner's reading (experimental; Michael, Dec 24).** A "yes" fits a town where someone in the crowd was a Minion, or
+- **A Dowser's reading (Michael, Dec 24; the Diviner's until Dec 31).** A "yes" fits a town where someone in the crowd was a Minion, or
   Marked and registering as one (65%, the judge's usual rate). The Demon never counts, so a "no" leaves everyone there as
   likely to be the Demon as before. Someone the Revenant turned doesn't count. A Scion counts until it rises: when
   someone evil was hanged after the reading, the judge accepts it if it fits either today's Demon or the hanged soul having been the
@@ -1066,7 +1066,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-26 (what a wrong card pick can undo; #1493, the stand-in review of #1489):** A wrong pick could undo more than its case still did to a listener, after a revision
   that argued the other way or was shown in private, or once the case was taken back. → Each of those now counts, in one running total for each listener. `test_card_picks_kept`.
 - **2026-12-26 (a removed card pick loses its bonus; Astra's review of #1477):** A case revised with no new evidence kept its whole score, so a card taken out left its
-  bonus or its penalty behind. → Each pick stays worth what it was when first judged, for as long as it's in the case with that answer. A Diviner's Minion is one as the gift
+  bonus or its penalty behind. → Each pick stays worth what it was when first judged, for as long as it's in the case with that answer. A Dowser's Minion is one as the gift
   means it, so a risen Scion no longer counts, and a Marked answer is judged as Marked. `test_card_picks_kept`.
 - **2026-12-26 (the Maniac beside two Demons, experimental; Michael, Dec 24):** The judge weighed a Maniac beside one Demon only. → A script may have several, and each kind is weighed
   with its own Maniac. On any script, someone waking silenced now settles that it's the Breathstealer. `test_maniac_judge`, `test_breathstealer_demon`.
@@ -1091,7 +1091,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   town where Agnes had risen passed both. → The role check weighs a town once for each
   past it could have had: today's Demon all along, or the Scion until one of those hanged was. An Archivist's, a Chronicler's, a Gravedigger's, a Seer's and a
   Registrar's readings are all held to the same one. Rising after a given soul starts out less likely (one chance for each Minion kind on the script), and
-  a past that people's parts rule out counts for nothing either way. A Diviner's reading, and the block a Veteran names, still go by their own. An Archivist misled by a Marked soul is judged once every other reading is in. `test_every_past`, `test_risen_scion`,
+  a past that people's parts rule out counts for nothing either way. A Dowser's reading, and the block a Veteran names, still go by their own. An Archivist misled by a Marked soul is judged once every other reading is in. `test_every_past`, `test_risen_scion`,
   `test_why_lost`.
 - **2026-12-27 (what a Gainsayer or a Registrar rules out):** The same gap, between readings. A Gainsayer's "no Poisoner" and someone's reading that finds the
   Poisoner were never weighed together in people's own minds, nor "nobody is Ill-Omened" and a Rumormonger who places it, nor a Registrar's answer on someone
@@ -1517,6 +1517,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-30 (how a sighting fits a claim is counted once; Michael, Dec 30):** Where the nights are weighed as one group, they're read beside the claims of whoever they name. A case citing a sighting and such a claim read the two together again and added
   the result a second time: in seed 300009 Finnegan's own Warden claim excused them being out twice. → A case adds nothing for that fit, whether it helps the person or hurts them. What those cards say beside the case's other cards still counts.
   `test_claim_fit_once`, `test_connections_cases`.
+- **2026-12-31 (the Diviner is the Dowser; Michael, Dec 31):** Two gifts read the crowd by day, and the first Dowser's count could clear a whole crowd or find the whole team. → The Diviner has the Dowser's
+  name and place, and the first Dowser is gone. Everything that took a Dowser's count, or its "none" as clearing someone, now takes "a Minion" or "no Minion", and a "no" leaves everyone there as likely to be the Demon.
+  Nothing a player has saved holds a reading's count: the archive keeps finished text, and there is no saving mid-case. Only the tests' saved playtest towns did, and there a count of one or more became "a Minion". `test_dowser_judge`, `test_renamed_roles`.
 - **2026-12-31 (a Medium learns what the dead person was; Michael, Dec 29 and 30):** A Medium can learn a dead person's real gift, or a Burden they never told. → The judge reads it as the Medium's own reading (`workshop/medium_told.gd`), not
   something passed on. From a good Medium whose gift worked it's true, and says the dead person was good, so someone living who claims that gift or Burden lied. An evil Medium's says nothing, and a broken gift could have it wrong. It's read
   beside the claims it bears on. Not read: whom an Unrequited person loved, as a reason they were seen out. `test_medium_told`.

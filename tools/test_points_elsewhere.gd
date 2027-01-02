@@ -111,13 +111,13 @@ func _init() -> void:
 		"data": {"pair": [s4.id, p[9].id], "role": "poisoner"},
 		"text": "%s archivist night 0: one of %s and %s is the poisoner" % [p[2].id, s4.id, p[9].id]})
 	var t2: int = GameBoard.add_card(g4, {"kind": "info", "source": p[7].id, "role": "dowser", "day": 1, "phase": 0,
-		"data": {"block": "docks", "count": 1, "group": [rival4.id, p[5].id]},
+		"data": {"group": [rival4.id, p[5].id], "yes": true, "block": "docks"},
 		"text": "%s dowser day 1: 1 evil among %s and %s" % [p[7].id, rival4.id, p[5].id]})
 	var t3: int = GameBoard.add_card(g4, {"kind": "info", "source": p[7].id, "role": "dowser", "day": 2, "phase": 0,
-		"data": {"block": "square", "count": 1, "group": [s4.id, p[6].id, p[5].id]},
+		"data": {"group": [s4.id, p[6].id, p[5].id], "yes": true, "block": "square"},
 		"text": "%s dowser day 2 morning: 1 evil among %s, %s, %s" % [p[7].id, s4.id, p[6].id, p[5].id]})
 	var t4: int = GameBoard.add_card(g4, {"kind": "info", "source": p[7].id, "role": "dowser", "day": 2, "phase": 1,
-		"data": {"block": "hill", "count": 1, "group": [rival4.id, p[8].id]},
+		"data": {"group": [rival4.id, p[8].id], "yes": true, "block": "hill"},
 		"text": "%s dowser day 2 afternoon: 1 evil among %s and %s" % [p[7].id, rival4.id, p[8].id]})
 	var texts4: Array = [g4.board[t1 - 1].text, g4.board[t2 - 1].text, g4.board[t3 - 1].text, g4.board[t4 - 1].text]
 	var view4: Dictionary = Live.view(g4)

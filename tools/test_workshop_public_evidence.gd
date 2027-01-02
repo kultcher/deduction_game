@@ -23,10 +23,10 @@ func _init() -> void:
 
 func _probabilities() -> void:
 	var people: Array = []
-	for id in ["a", "b", "c", "d"]:
+	for id in ["a", "b", "c", "d", "e", "f"]:
 		people.append({"id": id, "name": id, "home": "square"})
 	var event = {"kind": "demon_death", "subjects": ["a"], "at": {"day": 1, "phase": "night"}}
-	var view = {"people": people, "cards": [], "evil_count": 2, "alignment_epoch": "Original alignment",
+	var view = {"people": people, "cards": [], "evil_count": 3, "alignment_epoch": "Original alignment",
 		"world_options": {"modifiers": ["delusional"]}, "timeline": Assess.History.from_events([])}
 	var value = Solver.empty_case()
 	value.conclusion = {"type": "evil", "target": "a", "at": view.alignment_epoch}
@@ -38,11 +38,11 @@ func _probabilities() -> void:
 	view.timeline = Assess.History.from_events([event, event.duplicate(true)])
 	check(Eval.evaluate(view, value).posterior == after.posterior, "repeating the same death announcement cannot stack evidence")
 	var listener = Eval.neutral_listener(view)
-	listener.suspicion = {"a": 0.9, "b": 0.3, "c": 0.3, "d": 0.3}
+	listener.suspicion = {"a": 0.9, "b": 0.3, "c": 0.3, "d": 0.3, "e": 0.3, "f": 0.3}
 	check(Eval.evaluate(view, value, listener).posterior > after.posterior, "prior counterevidence can outweigh some of the innocence signal")
 	for night in [1, 2, 3]:
 		var report = {"id": "report:%d" % night, "kind": "report", "source": "b", "role": "dowser", "night": night,
-			"observed_at": {"day": night, "phase": "morning"}, "data": {"group": ["a"], "count": 1}}
+			"observed_at": {"day": night, "phase": "morning"}, "data": {"group": ["a", "c"], "yes": true, "block": "market"}}
 		view.cards.append(report)
 		value.cards.append(report.id)
 	var challenged = Eval.evaluate(view, value)

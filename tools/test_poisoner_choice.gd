@@ -80,11 +80,11 @@ func _run() -> void:
 	check(float(s[clerk.id]["total"]) > top, "the Clerk scores highest (%.2f, next %.2f)" % [float(s[clerk.id]["total"]), top])
 	check(pick != "" and pick != clerk.id, "and the Poisoner goes elsewhere (%s)" % pick)
 
-	# One evil takes to be Delusional: a shared count that is false, which nothing else explains.
-	# (Day 2, since the deal already recorded its real day-1 count.)
+	# One evil takes to be Delusional: a shared answer that is false, which nothing else explains.
+	# (Day 2, since the deal already recorded its real day-1 reading.)
 	FixtureSeeds.inject_claim(dowser, "dowser")
 	var goods: Array = w.living_good().filter(func(x): return x != dowser and x.secret_mod != "marked")
-	dowser.info_log.append({"role": "dowser", "day": 2, "phase": 0, "data": {"group": [goods[0].id, w.demon_id], "count": 0}, "text": "", "shared": true})
+	dowser.info_log.append({"role": "dowser", "day": 2, "phase": 0, "data": {"group": [goods[0].id, goods[1].id], "yes": true, "block": "market"}, "text": "", "shared": true})
 	Evil.add_intel(w, p, "threat", dowser.id, 9.0, "told it of a reading against evil")
 	check(Evil.poison_wasted_on(w, dowser) == "seems_delusional", "evil takes the Dowser to be Delusional")
 	pick = Evil.choose_poison_target(w)
@@ -94,7 +94,7 @@ func _run() -> void:
 	# accusation of the Demon. (Injected: a Delusional Dowser's count is never the true one. What's checked is
 	# only which reasons each scoring counts, not how the reading came about.)
 	dowser.info_log.clear()
-	dowser.info_log.append({"role": "dowser", "day": 2, "phase": 0, "data": {"group": [w.demon_id, p.id], "count": 2}, "text": "", "shared": true})
+	dowser.info_log.append({"role": "dowser", "day": 2, "phase": 0, "data": {"group": [w.demon_id, p.id], "yes": true, "block": "market"}, "text": "", "shared": true})
 	w.public_event("accusation", [w.demon_id], dowser.id)
 	Evil.choose_poison_target(w)
 	var pp: Dictionary = _scores(w, "poison_choice")[dowser.id]["parts"]
