@@ -512,7 +512,7 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
 | Registrar | Starts knowing three roles on the script (at most one Minion, never the Demon), at least one of them in play. Each night from night 1, checks one person and learns whether they hold one of those roles. Marked may register as yes if a Minion is listed. A listed Scion still returns yes after rising. See [role notes](docs/roles/registrar.md). |
 | Rumormonger | Starts knowing that one of two people carries a particular Burden. See [role notes](docs/roles/rumormonger.md). |
 | Seer | Each night picks two people and learns if either is the Demon. One good soul falsely registers as the Demon (the Red Herring), and a Marked soul may. See [role notes](docs/roles/seer.md). |
-| Sexton | Once per case, from night 1, may toll the church bell at the start of night and walk through every block. For that night and the next day the bell suppresses Minion abilities, including poison, a Changeling's disguise, a Maniac's hunt, and the Revenant's and Scion's abilities. The toll is not public. A poisoned Sexton walks and tolls for nothing. See [role notes](docs/roles/sexton.md). |
+| Sexton | Once per case, from night 1, may toll the church bell at the start of night and walk through every block. For that night and the next day the bell suppresses Minion abilities, including poison, a Changeling's disguise, a Maniac's hunt, and the Revenant's and Scion's abilities. The toll is not public. The day after, with a Scion or Revenant possible and a hanging likely, it may confide in one person it trusts, or in you; evil faking it does the same (Michael, Dec 31). A poisoned Sexton walks and tolls for nothing. See [role notes](docs/roles/sexton.md). |
 | Surveyor | Starts knowing whether all the residents of one random block (not their own, with at least two residents) share the same alignment. A Marked resident can register as evil, at the Storyteller's rate (80% leaning evil, 50% leaning good). See [role notes](docs/roles/surveyor.md). |
 | Veteran | The first attack fails; they learn the block the attacker came from, its home (Michael, Dec 8). A second attack kills. See [role notes](docs/roles/veteran.md). |
 | Warden | Each night from the first kill night (not night 0), guards one other person's door against the Demon. Stands at the door, so can be seen. After a quiet night may believe they made a save. See [role notes](docs/roles/warden.md). |
@@ -531,6 +531,11 @@ Warden bluff tells its made-up ones the same way (Michael, Dec 22). Whose: a tea
 suspects 1 time in 4, otherwise the good person the town has talked against least, and never one of
 evil's frames (Michael, Dec 31). Choosing a door, a real Warden leans to information gifts with
 readings still to come, told to the town or to it in private (Michael, Dec 31).
+
+**When its watch fails** and the person it guarded is killed, a Warden keeps quiet at first. From the day
+after next it may own up to one person it trusts, and before the town it does so once nominated or
+pressed hard (Michael, Dec 31). It knows they died, never why. An evil Warden bluff says the victim was
+its charge 1 time in 30, where the door fits (Michael, Jan 1).
 
 What a listener makes of a claimed save (Michael, Dec 22; it was a flat 70%) depends on what else
 could explain the quiet night:

@@ -119,7 +119,13 @@ If you've asked it to guard somebody and it agreed, it does.
 - **Believing it,** it trusts that person a little more. If it already trusts them enough, it tells them in private, and with it the gift.
 - **It doesn't allow for a Hexer,** though listeners now do. That's an open item in `BACKLOG.md` (Beadle).
 
-**When its watch fails,** it does nothing special. Asked about its nights, it says truthfully that it was at that door.
+**When its watch fails,** and the person it guarded is killed, it knows only that they died, never why (Michael, Dec 31; built Jan 1).
+- **It says nothing of it the next day.**
+- **From the day after that, it may own up in private,** to one person in all, somebody it trusts as far as it would to tell of a save. That tells them its gift too. It doesn't if it has promised to tell you first.
+- **Before the town, it owns up once it's nominated, on the block or pressed hard.**
+- **Asked about its nights,** it says truthfully that it was at that door, as before.
+
+It's rare: the real Warden's guard was on the victim's door on none of 73 nights with a killing, in 40 unled games.
 
 ## Claiming the gift
 
@@ -141,6 +147,7 @@ As in Part 1, for a save. A guard on a night with no death also places the Demon
 
 **Bluffing it.**
 - **It makes up whose door it guarded,** when it first needs one, on the block where it really was, or anywhere if it stayed in. A night somebody died, that's anyone there.
+- **On a night somebody was killed, it says 1 time in 30 that the victim was the one it guarded** (Michael, Jan 1: "1 in 30"), and owns up to it as a real one would. It does so only if that door fits where it was. Otherwise nobody fakes it, and owning up would prove a Warden real.
 - **On a quiet night it picks whose save to claim** (Michael, Dec 31): a teammate the town suspects, 1 time in 4 when one fits; otherwise the good person the town has talked against least.
 - **It never claims to have saved a frame.** If only a frame or a teammate fits, or you asked it to guard a frame, it says it was at that door but tells of no save. The Demon doesn't fake a quiet night for a save like that.
 - **It believes its save as a real Warden would.** Once it has settled a night's story, it keeps to it.
@@ -157,23 +164,20 @@ As in Part 1, for a save. A guard on a night with no death also places the Demon
 | `Roles.WARDEN_HIDE_CLAIM_FLOOR` | -0.35 | The least it holds back from claiming, on any day |
 | `Roles.WARDEN.save_claim_bonus` | 0.3 | How much a save pushes it to claim |
 | `Roles.WARDEN.bluff_save_mate` | 0.25 | How often a bluffer claims to have saved a suspected teammate, when one fits |
+| `Roles.WARDEN.bluff_lost_door` | 1 in 30 | How often a bluffer says the person killed was the one it guarded, when that fits |
 | `Evil.KILL_CLAIM_BY_ROLE` | 3.0 | What a claim is worth to the Demon |
 | `Evil.KILL_LIKELY_WARDED` | -0.8 | How much a known Warden protects information gifts |
 | `Evil.POISON_WARDEN_OTHER` | 1.2 | What a suspected Warden adds for the Poisoner |
 | `Evil.FAKE_QUIET_CHANCE` | 0.4 | How likely the Demon is to fake a quiet night, on each night it could |
 
-**Tests:** `test_warden_saves`, `test_warden_save_worth`, `test_warden_quiet_route`, `test_warden_challenge`, `test_warden_door_choice`.
+**Tests:** `test_warden_saves`, `test_warden_save_worth`, `test_warden_quiet_route`, `test_warden_challenge`, `test_warden_door_choice`, `test_warden_lost`.
 
 ---
 
 # Part 3. Where they differ
 
-*Michael agreed with all three of the draft's suggestions on Dec 31. Rows 1 and 3, whose door it guards and whose save evil claims, are built. Row 2 isn't.*
+*Michael agreed with all three of the draft's suggestions on Dec 31. All three are built: row 2, owning up when the one it guarded is killed, on Jan 1.*
 
-| | Should | Does today | Who |
-|---|---|---|---|
-| 2 | When the person it guarded dies, it keeps quiet at first, then owns up in private to someone it trusts, or before the town under pressure. | It says so only when asked about its gift or its nights. | Beadle, with Herald for any new line |
-
-**Verger builds it,** under Beadle. It waits for reveal timing. The 1 in 4 for a teammate's save is a starting point for testing (Michael, Dec 31).
+Nothing is open. The 1 in 4 for a teammate's save is a starting point for testing (Michael, Dec 31).
 
 *When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*

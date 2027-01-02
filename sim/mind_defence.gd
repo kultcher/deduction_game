@@ -538,6 +538,9 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 	if d.claim_public and C.has_role_def(d.claimed_role) and C.role_def(d.claimed_role).keeps_back(d):
 		C.role_def(d.claimed_role).tell_kept(w, d, "it's up for hanging", "last")
 		_meeting()._go_public(w, d, lines, facts, true, false)
+	# Anything else its gift would have it own up to now, before the vote (a Warden whose charge was killed; Codex on #1801).
+	if d.claim_public and C.has_role_def(d.claimed_role):
+		C.role_def(d.claimed_role).on_nominated(w, d, lines, facts, _mind())
 	var accuser = w.by_id.get(nominator_id) if nominator_id != "player" else null
 	if accuser == null:
 		var best = 0.0

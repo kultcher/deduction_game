@@ -65,7 +65,17 @@ A speed-only PR doesn't have to be identical at `--tol 0`, so long as nobody's r
 (Michael, Jan 1; replaces Dec 20). The full rule is in CLAUDE.md under "Performance belongs to
 Argon". It then re-baselines like any other change, and its entry below says what moved.
 
-### Current baseline (Jan 1, three changes together): `baseline_ed29c19`
+### Current baseline (Jan 2, two voting changes together): `baseline_341fd17`
+
+`tools/golden/baseline_341fd17/` is a local Linux capture of `claude/beadle-evil-votes` at `341fd17` (#1809's head `a195d07e5` and #1810 merged in), captured twice and identical. Captured again with #1810's last fix, it's the same. It covers two PRs, which Michael agreed to merge together (Jan 1).
+- **Evil's votes no longer give it away for a doomed Minion (#1802),** captured alone against `baseline_ed29c19`: moves 54875 only.
+  - **54875 (10 NPCs):** on day 2 Isobel, the Changeling, hangs, as before. Jory, the Demon, used to stay quiet and cast the only other no. Now they speak against Isobel and vote yes, so it's 8 votes, not 7. On day 3 Constance nominates Agnes, not Jory. Agnes and Jory then tie
+    at 4, so nobody hangs, where Jory did and good won. Still running at day 4.
+- **People who'd rather hang someone else drop out once a vote has enough (#1810),** captured on top of it: each vote now records who dropped out and who filled in, so all five towns differ. Nobody drops out in them, and no vote, hanging or death changes.
+  - **54875:** Greta explains a yes on Agnes in the new line, and **98933 (10 NPCs):** Isobel explains a yes on Edda in it.
+  - **692 (10 NPCs), 42 and 900 (7 NPCs):** nothing else.
+
+### Previous baseline (Jan 1, three changes together): `baseline_ed29c19` (replaced Jan 2)
 
 `tools/golden/baseline_ed29c19/` is a local Linux capture of `claude/case-push-against-accused` at `ed29c19`, captured twice and identical. Captured twice again with main at `7a23a9efd` and the last test fixes merged in, it's the same. It covers five PRs, which Michael agreed to merge together
 (Jan 1). #1788 and #1784 moved what the two entries below say (`baseline_e0f9a04`, then `baseline_c87b87f`; neither was ever main's). The other three were each captured alone against `baseline_c87b87f`, and change nobody's vote, hanging or death.
@@ -76,7 +86,7 @@ Argon". It then re-baselines like any other change, and its entry below says wha
 - **An excuse has to fit the night (#1790):** 900 only. Odette, the Medium, no longer says "If I was out after dark, it is because I'm the Medium" of the first night, when nobody was dead. Three listeners hold one fewer thing.
 - **A Veteran who survives an attack always tells (#1789):** moves none.
 
-### Previous baseline (Jan 1, a badge strengthens only what tells against the accused): `baseline_c87b87f` (replaced Jan 1)
+### Earlier baseline (Jan 1, a badge strengthens only what tells against the accused): `baseline_c87b87f` (replaced Jan 1)
 
 `tools/golden/baseline_c87b87f/` is a local Linux capture of `claude/badge-against-accused` at `c87b87f` (#1788 at `5b92e9495` and #1781 merged in), captured twice and identical. A case's badge no longer strengthens what speaks for the person it accuses (Michael, Jan 1).
 - **98933 (10 NPCs) and 900 (7 NPCs):** suspicion moves by up to 6.2 and 5.2 points, from NPC nominations. Every word, vote and death is the same.

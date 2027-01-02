@@ -174,6 +174,7 @@ static func _workshop_retract(g, number: int, listener_id: String, clear_now: bo
 	var real = g.w.by_id.get(listener_id)
 	if real == null:
 		return
+	load("res://sim/evil.gd").forget_case(real, number)   # taken back, or replaced: it no longer speaks against anyone
 	var n = real.shadow if real.is_evil() else real
 	if n == null:
 		return

@@ -347,6 +347,7 @@ test_self_clash_challenge
 test_self_doubt_poisoner
 test_self_doubt_reveal
 test_sexton_bell
+test_sexton_confides
 test_sexton_fake_toll
 test_sexton_silence
 test_sexton_toll_tour
@@ -375,6 +376,7 @@ test_storyteller_self_proving
 test_storyteller_steward_dec7
 test_street_sighting_claimed
 test_symmetric_vote
+test_tactical_votes
 test_take_back
 test_taken_back_cards
 test_term_defs
@@ -414,6 +416,7 @@ test_walker_self_conviction
 test_ward_thanks
 test_warden_challenge
 test_warden_door_choice
+test_warden_lost
 test_warden_quiet_route
 test_warden_save_worth
 test_warden_saves
