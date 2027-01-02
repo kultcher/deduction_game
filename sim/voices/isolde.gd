@@ -467,6 +467,9 @@ const LINES = {
 	"question_reply_killed": "{name}... so you saw them, that last night. I'm glad somebody did. Thank you for telling me.",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}... they told us they're the {role}, so they'd have to be out. It seems to fit. I hope it does.",
+	"question_seen_fits_all": "They've each told us they have to be out at night. It seems to fit. I'd like to believe every one of them.",
+	"question_seen_none_fits": "Everyone stayed in? That fits what they told us. I'm glad.",
+	"question_seen_none_clash": "Everyone stayed in? But {subject} told us they're the {role}. They'd have had to go out.",
 	"question_seen_clash": "{subject}? Oh. But they told us they're the {role}. I can't think why the {role} would be out.",
 	"question_seen_unclaimed": "{subject}? I'm not sure what to make of that yet. I'd rather ask them than guess.",
 	"question_reply_named_me": "Me? Please, you can't mean that.",

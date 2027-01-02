@@ -298,8 +298,10 @@ class Roles:
 		# A starting point (accepted by Michael, Dec 25).
 		"friendly_weight": 2.0,
 		# How often it keeps the burden fact back at first (Michael, Dec 24: "sometimes"). A bluffer keeps
-		# it back as often, or holding back would prove someone good (Beadle). A starting point (accepted by Michael, Dec 25).
-		"hold_back_chance": 0.35,
+		# it back as often, or holding back would prove someone good (Beadle). "Make it ~2 in 3" (Michael, Dec 31); it was 0.35.
+		"hold_back_chance": 0.67,
+		# The day it tells a burden fact it kept back, if nothing said has brought it out sooner (Michael, Dec 31); a day sooner with seven people.
+		"kept_until_day": 3,
 		# An evil bluffer's person fact: the Demon this share of the time (a bluffer who isn't the Demon),
 		# a fellow Minion the next share, and otherwise a good soul (Beadle, adopted by Michael, Dec 24): when it
 		# comes out, one worth little to the Demon where it can (Michael, Dec 24).
@@ -1093,7 +1095,7 @@ class Reveal:
 	## is a gift that comes out at the first chance it gets. Everyone is asked two or three times a meeting: in turn, when something said stirs them, and once
 	## more if it's been quiet.
 	const USUAL_DAY = {
-		"archivist": 0.75, "surveyor": 0.5, "gainsayer": 0.5, "clerk": 1.25, "rumormonger": 2.0, "monitor": 2.0,
+		"archivist": 0.75, "surveyor": 0.5, "gainsayer": 0.5, "clerk": 1.25, "monitor": 2.0, "rumormonger": 3.0,
 		"confessor": 3.0, "diviner": 3.0, "gravedigger": 3.0, "lamplighter": 3.0, "nightwatch": 3.0, "registrar": 3.0,
 		"seer": 3.5, "augur": 3.5, "medium": 3.5, "warden": 4.0, "martyr": 6.0, "veteran": 6.0,
 		"chronicler": 3.0, "coroner": 3.0, "magistrate": 3.0, "psychologist": 3.0, "sexton": 3.0}
@@ -1111,7 +1113,7 @@ class Reveal:
 	const WAIT = 0.9
 	## A key reading: worth about a day.
 	const KEY_READING = 0.8
-	## A Clerk whose pair has settled itself always comes out.
+	## A Clerk whose pair has settled itself always comes out, as does a Rumormonger once something said bears on its reading (Michael, Dec 31).
 	const CLERK_CONFIRMED = 3.0
 	## Before the usual day, how much Insight and Composure count: one both dull and easily rattled (0.2 each) is about three-quarters of a day sooner, and
 	## one both sharp and calm (0.8 each) as much later.

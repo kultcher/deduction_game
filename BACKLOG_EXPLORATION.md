@@ -33,13 +33,14 @@ needed; **[deferred]** = held for bigger design work.
   8. Ask people to corroborate gossip
   9. The Augur
   10. The Changeling wears the Demon's face on purpose
-  11. The Revenant frame's follow-ups
-  12. NPCs search for totems
-  13. Should a bus earn evil trust?
-  14. Evil clears a good soul to gain credibility
-  15. The Coroner lies about whom it chose
-  16. A bluffing Archivist calls a teammate the Revenant
-  17. A Chronicler's three hide the Demon
+  11. NPCs search for totems
+  12. Should a bus earn evil trust?
+  13. Evil clears a good soul to gain credibility
+  14. The Coroner lies about whom it chose
+  15. A bluffing Archivist calls a teammate the Revenant
+  16. A Chronicler's three hide the Demon
+  17. Eavesdropping on conversations
+  18. Peer pressure in votes
 - [Numbers](#numbers)
   1. Storyteller control over trace types
   2. Window sightings rise as the town grows watchful
@@ -69,6 +70,8 @@ needed; **[deferred]** = held for bigger design work.
   4. Dead NPCs
 - [Performance (from BACKLOG_POLISH)](#performance-from-backlog_polish)
   1. Decouple 1-trace murder scenes from the joint movement factor
+  2. Weigh a Lamplighter's count across every possible town
+  3. Solver speed plan: additive night roles, fewer repeated sums
 - [Formerly tabled](#formerly-tabled)
   1. NPC-to-NPC credibility
   2. Medium relays: later social consequences
@@ -185,6 +188,7 @@ needed; **[deferred]** = held for bigger design work.
   #891). The nominee told something different in private, a claim or an account of a night,
   from what it says publicly. Today no podium press answers that contradiction: the press card
   routes only to a night press, a gift press or a counter-claim. Owner: **Beadle**. [open]
+  *Related:* how townsfolk react to the same thing is proposed in [private_and_public_claims.md](docs/design/private_and_public_claims.md) (Jan 1).
 
 - **NPCs accuse the player of lying** (Michael, Dec 20, from playtest 58715). NPCs accuse the player
   of lying as they do each other, when the player's claims or reports conflict with what an NPC
@@ -231,23 +235,13 @@ needed; **[deferred]** = held for bigger design work.
 
     [open]
 
-- **The Changeling wears the Demon's face on purpose** (Michael, Dec 6, via Seneschal; from the
-  #769 review; moved here from Smarter evil, Michael, Dec 21). Today `Changeling.pick_face()`
-  (`sim/roles/changeling.gd`) picks the living scapegoat or the most-suspected good soul and
-  explicitly skips `o.is_evil()`. A deliberate strategy would sometimes wear the Demon's face: when
-  the Demon is under suspicion, being "seen" far from the kill block muddies the case against it, at
-  the cost of drawing eyes to the Demon. It needs a rule for when that pays, and a logged reason. The
-  rest of the Changeling's work is built and closed (Dec 18). Owner **Beadle**. `[tentative]`
-  (Michael, Dec 18)
-
-- **The Revenant frame's follow-ups,** after a playtest (moved here from Smarter evil, Michael, Dec 21):
-  the Revenant that "stops defending" itself, or "provokes". Not chosen yet (Michael, Dec 18). Owner
-  **Beadle**. `[tentative]`
+- **The Changeling wears the Demon's face on purpose** (Michael, Dec 6). **Decided (Michael, Jan 1):** rarely, when the Demon has a night-walking
+  role, or on a Vindictus's dark night. It's in [the role document](docs/roles/changeling.md), Part 3, with Verger. `[decided]`
 
 - **NPCs search for totems** (from "Revenant seeks execution", playtest 55774; moved here from Smarter
   evil, Michael, Dec 21). Not built. Tentative (Michael, Dec 19). The Revenant can hide a new totem
   each day, and the burned-totem notice warns of it; whether the totem search can keep pace is a
-  balance question (54875; folded in from BACKLOG_WATCH, Michael, Dec 20). A Revenant re-hiding its
+  balance question (54875; folded in from BACKLOG_WATCH, Michael, Dec 20). A smaller version, where they only tell you where the Revenant was, is in BACKLOG.md (Michael, Jan 1). A Revenant re-hiding its
   totem where the last one was burned stays as is (Michael, Dec 21; playtest 73956). Owner
   **Beadle**. `[tentative]`
 
@@ -275,6 +269,27 @@ needed; **[deferred]** = held for bigger design work.
   holder and either a real Minion or the town's top suspect. None of a Chronicler's three can have been the Demon, so it "could plausibly protect the demon".
   **It needs testing, because it may backfire:** if the Chronicler is caught, its three point at the Demon. The role is in
   [docs/roles/chronicler.md](docs/roles/chronicler.md). Owners **Beadle** (the bluff) and **Quill** (the broken gift). `[open]`
+
+- **Eavesdropping on conversations** (Michael, Jan 1): "something to add to the exploration backlog: Eavesdropping on conversations." Michael
+  gave no details.
+  - **What's there already:** you can see who is talking with whom by day, as a card, but not what they say. At the tavern in the evening you hear
+    some of the day's talk, with no names on who said it. Nothing like listening in on one conversation has been tried.
+  - **Questions, from Vicar:**
+    - What does it cost, and how much do you hear: everything, a part, or only the subject?
+    - Can they notice you? The Dec 31 rule is that what you know never affects how townsfolk deal with each other. Being seen listening would be
+      something they noticed themselves, so they could act on that.
+    - Would evil watch its words, or say something false for you to hear?
+    - What's left for the tavern to do?
+
+  `[open]`
+
+- **Peer pressure in votes** (Michael, Dec 23; left out of count-aware voting, Jan 1: "Leave out peer pressure"). Someone just short of a yes who sees many
+  hands up may go over, and someone just over the line who sees nobody committed may decide on no. The design, and what to watch, are in
+  [docs/design/voting.md](docs/design/voting.md), section 7. Anything built starts as a trial.
+  - **"Wanting a hanging"** (section 8 there) moved with it, as it was always to come last. That's Vicar's small call. Someone who isn't convinced might
+    vote yes because they want somebody hanged today. Michael likes it as an option and hasn't decided.
+
+  Owner **Beadle**. `[open]`
 
 ## Numbers
 
@@ -480,6 +495,44 @@ needed; **[deferred]** = held for bigger design work.
   lightweight factor (respecting Scion succession when on script) and bundle trace items
   uniformly across scripts. Owners: **Lantern** + **Argon** (needs Lantern sign-off on
   `Connections` item grouping). `[open]`
+
+- **Weigh a Lamplighter's count across every possible town** (Michael, Jan 1: "we can drop the trial but let's add a note to the exploration backlog as
+  something we can possibly consider later"). It would score the count inside `ScoreWorld`, and not through `forced_out` and `_list_mix`.
+  - **What it could save:** at most about 13% of the time, or 16% with an estimate for some repeated C# work. Argon measured that on one slow town with a
+    Vindictus and a Lamplighter bluff (seed 200088, main at `fa7caad17`, with #1740 and #1758 in). Its slowest step took 24.9 s.
+  - **Why it was dropped for now:** it would change what people believe. Lantern expects that counts which pin nobody down would start to nudge beliefs, so
+    townsfolk get sharper, and that a count which does pin people down would stop feeding into other clues. That's from reading the code. No trial was built.
+  - **If it comes back:** Lantern would judge the same moments both ways in about 20 ten-person towns, half with a real Lamplighter and half with a
+    bluff. That takes two to three hours.
+
+  Owners **Argon** (speed) and **Lantern** (beliefs). `[open]`
+
+- **Solver speed plan: additive night roles, fewer repeated sums** (Michael, Jan 1). **Waiting for Michael's go-ahead: start none of it until then.** It comes from an outside
+  review of the solver, Argon's assessment of that, and Seneschal's reading of the code. The timings are Argon's.
+
+  **The steps, in order:**
+  1. **Take fresh timings first.** Good townsfolk lying (#1800) may change what's slow.
+  2. **Small wins:**
+     - In `CaseEvalKernel.ComputeClassMovementScores`, skip classes with `dead == 1`. From reading the code it's safe, since their likelihood is zeroed later, in the leave-one-out path too.
+     - Reuse a `ScoreWorld` result for worlds that movement can't tell apart. The reuse key must include the Burden holders the factor reads (Unrequited, Ill-Omened, Marked),
+       and not only evil, Demon and converted. `ScoreWorld` was 9% of one ordinary town and 3.6% of a Maniac town, so that's the most this could save.
+     - The Monitor's O(N²) pass, and taking `Monitor.broken_chance` out of the shared cache key.
+  3. **Profile `channel_sum_product`,** which is 26% to 30% of games without a Maniac.
+  4. **The large rework:** move the Vindictus's hidden nights and the Maniac's home nights out of the GDScript branching (`_dark_mix`, `_home_variants_batch`) and into per-night
+     work in C#, with the factor trees kept in C# behind handles. The Vindictus alone first, then the Maniac.
+  5. **Later:** share compiled cases between listeners.
+
+  **Cautions:**
+  - **Nights aren't independent.** Invented sightings (contests), a broken Lamplighter, the Demon's type and the Maniac's bell each span nights. So the costs won't become purely additive, and a product over
+    nights isn't automatically exact.
+  - **Keep the rules in `_but_the_demon` and `dark_nights.gd`:** only the Demon is hidden (Michael, Dec 29), and the contest balance comes from the ordinary night, so evil lies as often on a dark night.
+  - **Hidden and home nights also affect** contests' `alt[2]` and the Warden's `guard_alt` (Argon).
+  - **Sharing between listeners mustn't let one person's private knowledge reach another's reasoning.** Lantern reviews that closely.
+  - **Reordering sums can cause rounding drift,** so the speed-change rule in `CLAUDE.md` applies.
+
+  **Not pursued:** replacing Connections with a small set of sampled theories for each person, or shrinking `WorldDomain` itself.
+
+  Owner **Argon**, with **Lantern** reviewing. `[open]`
 
 ## Formerly tabled
 

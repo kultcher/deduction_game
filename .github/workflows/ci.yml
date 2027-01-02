@@ -4,17 +4,20 @@ name: CI
 # baseline, on the .NET build of Godot. C# is the only solver (Nov 4 cutover).
 #   pull requests, by lane (Michael, Dec 1), from the files the PR changes:
 #     docs:          only .md files: no suites, no golden
-#     presentation:  only ui/, assets/, fonts/, addons/, .md files and test scripts: the fast
-#                    list, no golden (the sim never reads those, so golden can't move)
+#     presentation:  only ui/, assets/, fonts/, addons/, .md files and test scripts: the suites
+#                    on the fast list that could reach those (tools/ci_ui_suites.py; Michael,
+#                    Jan 1), no golden (the sim never reads those, so golden can't move)
 #     code:          anything else: the fast list + golden diff (gate: identical to $BASELINE)
 #     belief:        anything under sim/, workshop/ or game/: fast + slow list + golden diff
 #                    The fast list holds suites of about 15 s or less; the slow list is kept to
 #                    about 15 min. Shards are balanced by recorded time (tools/ci_pick_suites.py,
 #                    tools/ci_suite_times.txt).
-#   main:          full suite (sharded) + golden diff + Windows golden check
-#   manual:        same as main; tick "windows" to include the Windows check
-#   nightly:       full suite + golden diff on main, so a red suite can't hide when
-#                  back-to-back merges supersede main's push runs (Nov 17)
+#   main:          after each merge, the fast + slow lists + golden diff + Windows golden check
+#                  (Michael, Jan 1: the full set ran after every merge, and held up waiting PRs)
+#   manual:        full suite (sharded) + golden diff; tick "windows" to include the Windows check
+#   nightly:       full suite + golden diff on main, so a suite outside the lists that went red
+#                  shows by the next morning
+# Each machine runs three suites at once (Michael, Jan 1): one keeps about a core busy, of four.
 on:
   pull_request:
   push:
@@ -40,7 +43,7 @@ concurrency:
 
 env:
   GODOT_VERSION: "4.7.2"
-  BASELINE: tools/golden/baseline_0574e1b
+  BASELINE: tools/golden/baseline_ed29c19
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_NOLOGO: "1"
 
@@ -50,13 +53,14 @@ jobs:
     # A pull request whose changed files are all Markdown skips the suites and golden
     # (Michael, Nov 17). No code or test reads a .md file; tools only write them. A job-level
     # `if` (not paths-ignore) so skipped jobs count as passing if checks are ever required.
-    # Pushes to main and manual runs always run everything.
+    # Pushes to main, manual and nightly runs never skip.
     runs-on: ubuntu-latest
     outputs:
       docs_only: ${{ steps.check.outputs.docs_only }}
       belief: ${{ steps.check.outputs.belief }}
       presentation: ${{ steps.check.outputs.presentation }}
       tests: ${{ steps.check.outputs.tests }}
+      files: ${{ steps.check.outputs.files }}
     steps:
       - uses: actions/checkout@v4
         if: github.event_name == 'pull_request'
@@ -91,9 +95,11 @@ jobs:
           echo "tests=$(grep -oE '^tools/test_[^/]*\.gd$' <<< "$files" | xargs -rn1 basename | sed 's/\.gd$//' | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
           # The presentation lane (Michael, Dec 1): every changed file is under ui/, assets/,
           # fonts/ or addons/, a Markdown file, or a test script. Nothing the sim reads, so the
-          # golden capture can't move and is skipped; the fast list still runs.
+          # golden capture can't move and is skipped. The suites on the fast list that could reach
+          # the change still run (tools/ci_ui_suites.py; Michael, Jan 1).
           if [[ -n "$files" ]] && ! grep -qvE '^(ui|assets|fonts|addons)/|\.md$|^tools/test_[^/]*\.gd(\.uid)?$|^tools/ci_fast_suites\.txt$' <<< "$files"; then
             echo "presentation=true" >> "$GITHUB_OUTPUT"
+            { echo "files<<END_OF_FILES"; echo "$files"; echo "END_OF_FILES"; } >> "$GITHUB_OUTPUT"
             echo "Presentation only: golden skipped." >> "$GITHUB_STEP_SUMMARY"
           else
             echo "presentation=false" >> "$GITHUB_OUTPUT"
@@ -128,23 +134,38 @@ jobs:
         run: timeout 600 "${{ steps.godot.outputs.bin }}" --headless --path . --import > /dev/null 2>&1 || true
       - name: Verify full and PR suite selection
         if: matrix.shard == 1
-        run: python3 tools/test_picker.py
+        run: python3 tools/test_picker.py && python3 tools/test_ui_suites.py
       - name: Check the sweep report's counter tables
         if: matrix.shard == 1
         run: python3 tools/test_sweep_report.py
       - name: Pick this shard's suites
         id: pick
         shell: bash
+        env:
+          CHANGED_FILES: ${{ needs.changes.outputs.files }}
         run: |
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
             # Pull requests run the fast list, plus the slow list when the PR touches sim/,
             # workshop/ or game/, dealt to the shards by recorded time (Michael, Dec 1).
             lists=(tools/ci_fast_suites.txt)
+            # Screens and art only: leave out the suites that can't reach them (Michael, Jan 1). If that can't be worked out, the whole list runs.
+            if [[ "${{ needs.changes.outputs.presentation }}" == "true" ]]; then
+              printf '%s\n' "$CHANGED_FILES" > "$RUNNER_TEMP/changed_files.txt"
+              if python3 tools/ci_ui_suites.py --changed "$RUNNER_TEMP/changed_files.txt" "${lists[@]}" > "$RUNNER_TEMP/ui_suites.txt" 2> "$RUNNER_TEMP/ui_note.txt"; then
+                lists=("$RUNNER_TEMP/ui_suites.txt")
+              else
+                echo "Couldn't work out what the change reaches, so the whole fast list runs."
+              fi
+              cat "$RUNNER_TEMP/ui_note.txt"; { head -n 1 "$RUNNER_TEMP/ui_note.txt"; echo; } >> "$GITHUB_STEP_SUMMARY"
+            fi
             if [[ "${{ needs.changes.outputs.belief }}" == "true" ]]; then lists+=(tools/ci_slow_suites.txt); fi
             # The PR's own changed suites (deleted ones are dropped).
             : > "$RUNNER_TEMP/changed_suites.txt"
             for t in ${{ needs.changes.outputs.tests }}; do [[ -f "tools/$t.gd" ]] && echo "$t" >> "$RUNNER_TEMP/changed_suites.txt"; done
             lists+=("$RUNNER_TEMP/changed_suites.txt")
+          elif [[ "${{ github.event_name }}" == "push" ]]; then
+            # Main after a merge: both lists. The nightly run and manual runs do everything (Michael, Jan 1).
+            lists=(tools/ci_fast_suites.txt tools/ci_slow_suites.txt)
           else
             lists=(--full)
           fi
@@ -156,7 +177,7 @@ jobs:
         if: steps.pick.outputs.suites != ''
         env:
           CI_SHARD: ${{ matrix.shard }}
-        run: python3 tools/run_gd_tests.py --timings logs/test-run/timings.json --godot "${{ steps.godot.outputs.bin }}" --timeout 2400 ${{ steps.pick.outputs.suites }}
+        run: python3 tools/run_gd_tests.py --timings logs/test-run/timings.json --godot "${{ steps.godot.outputs.bin }}" --timeout 2400 --jobs 3 ${{ steps.pick.outputs.suites }}
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
