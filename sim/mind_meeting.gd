@@ -845,9 +845,14 @@ static func switch_taken_bluff(w, n) -> bool:
 		return false
 	if n.info_log.any(func(e): return e.get("fake", false) and e.get("role", "") == bluff and e.get("shared", false)):
 		return false
+	# Nor once it has told one of the townsfolk of a gift in private, while they never lie about theirs either: "with good townsfolk lying off, we should also
+	# prevent evil townsfolk from making that play to keep parity" (Michael, Jan 1, through Seneschal). It's left with a rival, and may keep quiet.
+	if not w.good_lies and w.npcs.any(func(o): return o != n and not Evil.is_teammate(w, n, o.id) and str(o.known_claims.get(n.id, {}).get("role", "")) != ""):
+		return false
 	var used: Array = w.evil_plan["bluffs"].values()
 	var told_window: bool = Evil.has_shared_window_sighting(w, n)
-	var spares: Array = w.bluffs.filter(func(r): return r not in used and rival_claimants(w, n, r).is_empty() and not (r == "monitor" and told_window))
+	var spares: Array = w.bluffs.filter(func(r): return r not in used and rival_claimants(w, n, r).is_empty() and not (r == "monitor" and told_window) \
+		and load("res://sim/heard_records.gd").ruled_out(w, n, str(r), [n.id]) == "")
 	if spares.is_empty():
 		return false
 	var spare: String = str(spares[0])
@@ -960,6 +965,7 @@ static func choose_double_claim(w, l, rival, role: String) -> bool:
 static func _public_claim_decision(w, n, bump: float = 0.0) -> String:
 	if n.is_evil():
 		switch_taken_bluff(w, n)
+		load("res://sim/heard_records.gd").weigh_bluff(w, n)
 	var role: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
 	# A scripted case (the tutorial) says who claims when.
 	var sc_claim = load("res://sim/scripted_case.gd").claims_today(w, n)

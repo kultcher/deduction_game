@@ -1596,6 +1596,15 @@ class Evil:
 	## _INSIGHT x Insight) each day. It was a 60% chance they're evil by the public readings (Michael, Dec 23:
 	## over 46 games that was right 25 times in 61, this 24 in 30).
 	const FRAME_ACCUSERS = 3
+	## A record evil has heard, and somebody's claim to its other gift, rule out its bluff: the chance it takes a spare one instead, by how far the town
+	## believes that person, if it has told nobody yet (Michael, Jan 1: 4 in 5, half, 1 in 5; playtest 79944).
+	const RECORD_SWITCH_TRUSTED = 0.8
+	const RECORD_SWITCH_MIDDLING = 0.5
+	const RECORD_SWITCH_SUSPECTED = 0.2
+	## By what the town has said against them, not what it thinks, which evil can't see (Michael, Jan 1: "Yes, go by talk"): trusted until the first accusation,
+	## unsure at one or two, suspected at three accusations or two nominations. In public_heat's terms, 0.15 with nothing said; older talk fades a little each day.
+	const RECORD_TRUSTED_BELOW = 0.25
+	const RECORD_SUSPECTED_FROM = 0.5
 	## The chance evil says it saw its own stolen face, for each night that would pay: it was out on work it can't
 	## explain, on a Changeling script with no Changeling of its own alive (Michael, Dec 22). Once a game at most.
 	const OWN_FACE_FAKE_CHANCE = 0.25

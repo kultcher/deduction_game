@@ -122,11 +122,55 @@ static func brake(w, id: String, speaker: String = "", skip_revenant: bool = fal
 	if not braked(w, id):
 		return id
 	var o: String = other_frame(w, id, speaker, skip_revenant)
-	if o != "" and not braked(w, o):
-		_log_brake(w, id, "to:" + o)
-		return o
-	_log_brake(w, id, "spare")
-	return ""
+	if o != "" and braked(w, o):
+		_log_brake(w, id, "spare")
+		return ""
+	# The other only if the town could believe it (Michael, Jan 1; playtest 79944: Constance, cleared, drew Isobel's nomination two days running, for one vote
+	# each time). Else whoever the town already talks about most.
+	if o == "" or (o != revenant_frame(w) and not believable(w, o)):
+		if one_frame(w):
+			return ""
+		var s: String = stand_in(w, [id, o])
+		_log_brake(w, id, "instead:" + s if s != "" else "nobody")
+		return s
+	_log_brake(w, id, "to:" + o)
+	return o
+
+## Whether the town could still be turned on `id`: nobody has spoken up for them before it, and no reading has cleared them, or borne out the gift they claim.
+static func believable(w, id: String) -> bool:
+	if w.spoken_for.has(id) or proven_innocent(w, id):
+		return false
+	# "Not the Demon" leaves room for a Minion, and the other way round.
+	var as_what: String = "demon" if id == frame(w, "demon") else ("minion" if id == frame(w, "minion") else "")
+	var other_only := func(only: String) -> bool: return only != "" and only != as_what
+	if w.public_log.any(func(ev): return str(ev.kind) == "clear" and id in ev.subjects and not ev.get("withdrawn", false) \
+			and not ["demon", "minion"].any(func(k): return other_only.call(k) and ev.get("data", {}).get(k + "_only", false))):
+		return false
+	# What somebody passed on for the dead counts too. The public log keeps only those that speak against somebody (World.relayed_readings).
+	if w.relayed_readings.any(func(r): return id in Gifts.clears(r.entry) and not other_only.call(Gifts.clears_only(r.entry))):
+		return false
+	var claimed: String = ""
+	for pc in w.standing_claims():
+		if str(pc.who) == id:
+			claimed = str(pc.get("role", ""))
+	var bears_out := func(e: Dictionary) -> bool: return str(e.get("role", "")) == "clerk" and str(e.data.get("role", "")) == claimed and id in e.data.get("pair", [])
+	return claimed == "" or not (w.npcs.any(func(m): return m.id != id and m.info_log.any(func(e): return bears_out.call(e) and bool(e.get("shared", false)) and not e.has("withdrawn_day"))) \
+		or w.relayed_readings.any(func(r): return str(r.src) != id and bears_out.call(r.entry)))
+
+## The living good person the town already talks about most, by its own word and not evil's: believable, and not yet accused by so many that evil would ease off
+## them too. "" when the town has nothing on anybody.
+static func stand_in(w, but: Array) -> String:
+	var Evil = load("res://sim/evil.gd")
+	var best: String = ""
+	var most: float = Tuning.Evil.PUBLIC_HEAT_BASE + 0.001
+	for m in w.living():
+		if m.is_evil() or m.id in but or recent_accusers(w, m.id) >= Tuning.Evil.FRAME_ACCUSERS:
+			continue
+		var heat: float = Evil.public_heat(w, m)
+		if heat > most and believable(w, m.id):
+			most = heat
+			best = m.id
+	return best
 
 ## One think a day per frame and outcome, from the Demon, so the reveal can say why a lie moved.
 static func _log_brake(w, id: String, what: String) -> void:
@@ -146,6 +190,11 @@ static func _log_brake(w, id: String, what: String) -> void:
 	elif what.begins_with("to:"):
 		var o: String = what.substr(3)
 		w.dlog.think(who, "plan", "Evil: its next lies go to %s instead of %s." % [w.by_id[o].name if w.by_id.has(o) else o, nm])
+	elif what.begins_with("instead:"):
+		var s: String = what.substr(8)
+		w.dlog.think(who, "plan", "Evil: lets up on %s, and the town wouldn't believe the other it has been framing; goes for %s, whom it already talks about." % [nm, w.by_id[s].name], {"use": "stand_in", "target": s})
+	elif what == "nobody":
+		w.dlog.think(who, "plan", "Evil: lets up on %s, and the town wouldn't believe anybody else; spares everyone for now." % nm, {"use": "stand_in", "target": ""})
 	else:
 		w.dlog.think(who, "plan", "Evil: the town suspects both its frames plenty; today its lies and accusations spare everyone.")
 

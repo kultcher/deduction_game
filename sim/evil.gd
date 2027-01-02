@@ -10,6 +10,7 @@ const Gifts = preload("res://sim/gifts.gd")
 const FabricationCheck = preload("res://sim/fabrication_check.gd")
 const Burdens = preload("res://sim/burdens.gd")
 const EvilFrames = preload("res://sim/evil_frames.gd")
+const HeardRecords = preload("res://sim/heard_records.gd")
 const InventedSightings = preload("res://sim/invented_sightings.gd")
 const Teamwork = preload("res://sim/evil_teamwork.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
@@ -856,7 +857,7 @@ static func dead_invention(w, n, told: Callable = Callable()) -> Dictionary:
 			# The Demon frame may have moved since it was made, to someone it clears: then it's kept quiet
 			# while that lasts (Michael's Dec 12 rule; the stand-in review of #1291).
 			if bool(recs[key].get("on", false)) and not (told.is_valid() and bool(told.call(recs[key]))) \
-					and not EvilFrames.clears_demon_frame(w, recs[key]["entry"]):
+					and not EvilFrames.clears_demon_frame(w, recs[key]["entry"]) and not HeardRecords.contradicts(w, n, recs[key]["entry"], dd.id):
 				return recs[key]
 			continue
 		var talked: int = int(n.talked_with.get(dd.id, -1))
@@ -896,7 +897,7 @@ static func dead_invention(w, n, told: Callable = Callable()) -> Dictionary:
 			# Only a reading for the night it could have been told (some factories pick their own date).
 			# Nor one that clears the Demon frame, as no evil plant does (Michael, Dec 12).
 			if not r.is_empty() and int(r.get("entry", {}).get("day", -1)) == night and not (bool(r.get("frames", false)) and EvilFrames.all_braked(w, n.id)) \
-					and not EvilFrames.clears_demon_frame(w, r["entry"]):
+					and not EvilFrames.clears_demon_frame(w, r["entry"]) and not HeardRecords.contradicts(w, n, r["entry"], dd.id):
 				break
 			r = {}
 		if r.is_empty():
@@ -2703,7 +2704,7 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 		# doesn't, or none tonight's to tell (kept quiet). Chosen before the check below, which then
 		# vets the reading it will tell, and only reworks it into one that also spares the frame
 		# (Codex on #955).
-		var alts_df: Callable = _alts_sparing_df(w, _alternatives(w, n, bdef, plan, mate, entry, day_only))
+		var alts_df: Callable = _alts_sparing_df(w, n, _alternatives(w, n, bdef, plan, mate, entry, day_only))
 		var spares_df: Dictionary = _spare_demon_frame(w, n, entry, alts_df)
 		if not spares_df.is_empty():
 			entry = spares_df["entry"]
@@ -2882,6 +2883,7 @@ static func named(w, text: String) -> String:
 ## Scripted lies (the
 ## tutorial's) were never vetted, and are left alone.
 static func recheck_lies(w, n) -> void:
+	HeardRecords.weigh_bluff(w, n)
 	if not FabricationCheck.enabled or not n.is_evil():
 		return
 	var record: String = ""
@@ -2895,7 +2897,7 @@ static func recheck_lies(w, n) -> void:
 			# The gifts the assessor skips (a Medium's relay, a Night Watch's list) still never clear
 			# the Demon frame (Codex on #955): with no replacement to make, one that would is kept
 			# quiet, and spoken again once the frame has moved off whom it clears.
-			var clears_df: bool = EvilFrames.clears_demon_frame(w, e)
+			var clears_df: bool = unfit(w, n, e)
 			if clears_df and not e.get("quiet", false):
 				e["quiet"] = true
 				e["frame_held"] = true
@@ -2911,7 +2913,7 @@ static func recheck_lies(w, n) -> void:
 		# The Demon frame can move at the morning review without the public record changing (the
 		# record key holds no frame), so a lie that now clears it is looked at again regardless,
 		# a slipped one too (Codex on #955).
-		var df_clear: bool = not e.get("quiet", false) and EvilFrames.clears_demon_frame(w, e)
+		var df_clear: bool = not e.get("quiet", false) and unfit(w, n, e)
 		if str(e["vet"].get("outcome", "")) == "slipped" and not df_clear:
 			continue
 		if record == "":
@@ -2925,7 +2927,7 @@ static func recheck_lies(w, n) -> void:
 		var alts: Callable = func() -> Array: return []
 		if not _lie_committed(n, i):
 			# Nor one that adds to a braked frame (two frames, section 6; Codex on #974).
-			alts = _alts_sparing_braked(w, _alts_sparing_df(w, _alternatives(w, n, bdef, plan, m, e, e.has("phase"))))
+			alts = _alts_sparing_braked(w, _alts_sparing_df(w, n, _alternatives(w, n, bdef, plan, m, e, e.has("phase"))))
 		var old_e: Dictionary = e.duplicate(true)
 		var known: bool = e.get("quiet", false) or e["vet"].get("pointless", false)
 		var r: Dictionary = FabricationCheck.vet(w, n, e, alts, EvilFrames.bluff_target(w, str(e.get("role", "")), false, n.id), true, known)
@@ -2933,14 +2935,14 @@ static func recheck_lies(w, n) -> void:
 		# someone this reading clears. Untold, it's changed for one of the gift's readings that spares
 		# them; else (or once heard) it's kept quiet, and never released while it would clear them.
 		var told_entry: Dictionary = r["entry"] if str(r["outcome"]) == "reworked" else e
-		if str(r["outcome"]) != "held" and EvilFrames.clears_demon_frame(w, told_entry):
+		if str(r["outcome"]) != "held" and unfit(w, n, told_entry):
 			var swap: Array = alts.call()
 			if not swap.is_empty():
 				var r2: Dictionary = FabricationCheck.vet(w, n, swap[0]["entry"], alts, EvilFrames.bluff_target(w, str(e.get("role", "")), false, n.id), true, false)
 				if str(r2["outcome"]) == "held":
 					r = {"outcome": "held", "entry": e}
 				else:
-					r = {"outcome": "reworked", "entry": r2["entry"], "note": "it would have cleared %s, evil's Demon frame, so it told another" % EvilFrames.frame(w, "demon")}
+					r = {"outcome": "reworked", "entry": r2["entry"], "note": "it would have cleared %s, evil's Demon frame, so it told another" % EvilFrames.frame(w, "demon") if EvilFrames.clears_demon_frame(w, told_entry) else HeardRecords.NOTE}
 			else:
 				r = {"outcome": "held", "entry": e}
 		match str(r["outcome"]):
@@ -3068,18 +3070,24 @@ static func _keep_frame(w, n, entry: Dictionary, alternatives: Callable, s: Stri
 		return {"entry": e2, "why": str(alt.get("why", ""))}
 	return {}
 
+## A made-up reading evil won't tell: one that clears its Demon frame (Michael, Dec 12), or names a gift that a record it has heard and somebody's claim rule out
+## (Michael, Jan 1; playtest 79944, seq 1093). It tells another of the gift's readings, or keeps this one quiet.
+static func unfit(w, n, e: Dictionary) -> bool:
+	return EvilFrames.clears_demon_frame(w, e) or HeardRecords.contradicts(w, n, e)
+
 ## No evil plant clears the Demon frame (Michael, Dec 12: a Seer "no", a Clerk's word
 ## never speak for them). Returns {} when the reading doesn't clear it; else {"entry"} for another
 ## of the gift's readings that doesn't, or {"entry", "held": true} to keep this one quiet.
 static func _spare_demon_frame(w, n, entry: Dictionary, alternatives: Callable) -> Dictionary:
-	if not EvilFrames.clears_demon_frame(w, entry):
+	if not unfit(w, n, entry):
 		return {}
+	var why: String = "clear %s, its Demon frame" % EvilFrames.frame(w, "demon") if EvilFrames.clears_demon_frame(w, entry) else "name a gift the Town Hall's record and somebody's claim rule out"
 	for alt in alternatives.call():
 		var e2: Dictionary = alt.get("entry", {})
 		if not e2.is_empty():
-			w.dlog.think(n.id, "plan", "Evil: its made-up reading would clear %s, its Demon frame; tells another instead." % EvilFrames.frame(w, "demon"))
+			w.dlog.think(n.id, "plan", "Evil: its made-up reading would %s; tells another instead." % why)
 			return {"entry": e2}
-	w.dlog.think(n.id, "plan", "Evil: its made-up reading would clear %s, its Demon frame; keeps it quiet." % EvilFrames.frame(w, "demon"))
+	w.dlog.think(n.id, "plan", "Evil: its made-up reading would %s; keeps it quiet." % why)
 	return {"entry": entry, "held": true}
 
 ## The brakes (two frames, section 6; Michael, Dec 12): a made-up reading that adds to a frame evil
@@ -3134,9 +3142,9 @@ static func _brake_named(w, e: Dictionary) -> Array:
 	return out
 
 ## The gift's other readings that don't clear the Demon frame (two frames; Michael, Dec 12).
-static func _alts_sparing_df(w, alts: Callable) -> Callable:
+static func _alts_sparing_df(w, n, alts: Callable) -> Callable:
 	return func() -> Array:
-		return alts.call().filter(func(a): return not a.get("entry", {}).is_empty() and not EvilFrames.clears_demon_frame(w, a["entry"]))
+		return alts.call().filter(func(a): return not a.get("entry", {}).is_empty() and not unfit(w, n, a["entry"]))
 
 ## The frame a made-up reading of this kind is told for (two frames): its gift's frame, or the
 ## scapegoat.
@@ -3212,7 +3220,7 @@ static func backfill_reading(w, n, role: String, target_day: int, block: String 
 	if entry.is_empty():
 		return
 	# No plant clears the Demon frame, a backfilled one too (Codex on #955), as the night's do.
-	var alts_df: Callable = _alts_sparing_df(w, _alternatives(w, n, bdef, plan, m, entry, false))
+	var alts_df: Callable = _alts_sparing_df(w, n, _alternatives(w, n, bdef, plan, m, entry, false))
 	var spares_df: Dictionary = _spare_demon_frame(w, n, entry, alts_df)
 	if not spares_df.is_empty():
 		entry = spares_df["entry"]

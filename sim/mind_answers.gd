@@ -33,6 +33,7 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 	var lines: Array = []
 	var facts: Array = []
 	var evil: bool = n.is_evil()
+	load("res://sim/heard_records.gd").weigh_bluff(w, n)   # before it names a gift to anybody (Michael, Jan 1)
 	var role: String = w.evil_plan["bluffs"][n.id] if evil else n.role
 	# Asked outright, not pressed, confronted, guessed at or come to tell: only then does the need to tell someone count (Michael, Dec 31).
 	var asked: bool = force_tier == 0 and count_question and not volunteered

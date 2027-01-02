@@ -204,6 +204,7 @@ static func _evaluate_deduction(g, n, ded: Dictionary, scale: float, speak: bool
 	var said: Dictionary = ded.get("conclusion", {})
 	preload("res://game/credibility.gd").record(n, str(said.get("type", "")), str(said.get("a", "")), g.w.day, Tuning.Trust.CRED_WEIGHT_FORMAL, int(ded.get("n", 0)), true, {}, "presented case")
 	preload("res://game/credibility.gd").record_case_secrets(n, ded, g.w.day)
+	preload("res://sim/heard_records.gd").note_case(n, ded, g.board)   # before it answers (Michael, Jan 1)
 	var result: Dictionary = _evaluate_deduction_inner(g, n, ded, scale, speak, venue)
 	WorkshopProfiler.close(span)
 	return result
@@ -659,6 +660,8 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 	var target: String = str(ded.get("conclusion", {}).get("a", ""))
 	var kind: String = str(ded.get("conclusion", {}).get("type", "evil"))
 	var WP = preload("res://game/workshop_presentation.gd")
+	if kind == "good":
+		g.w.note_spoken_for(target, "player")   # at the meeting's floor and on a nomination alike (Codex on #1816)
 	var answers: Array = []
 	var moved: Dictionary = {}
 	var seat: int = 0

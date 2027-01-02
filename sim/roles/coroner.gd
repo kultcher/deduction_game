@@ -502,6 +502,11 @@ func made_up_list(w, n, ex) -> Dictionary:
 		roles = _with(roles, r.role)
 		if w.by_id[r.who].is_evil():
 			whys.append("put the %s that %s claims on the list" % [content().role_name(r.role), r.who])
+	# Never a gift that a Town Hall record it has heard and somebody's claim rule out (Michael, Jan 1; Codex on #1816).
+	var spoilt: Array = roles.filter(func(r): return load("res://sim/heard_records.gd").ruled_out(w, n, str(r)) != "")
+	if not spoilt.is_empty():
+		roles = roles.filter(func(r): return not r in spoilt)
+		whys.append("left off the %s, which the Town Hall's record and somebody's claim rule out" % ", ".join(PackedStringArray(spoilt.map(func(r): return content().role_name(r)))))
 	# What the dead person told the town, against evil's own knowledge of who is who.
 	var told: Array = ex.info_log.filter(func(e): return e.get("shared", false) and not e.get("disowned", false)) if not ex.is_evil() else []
 	var hurts: bool = told.any(func(e): return Gifts.implicated(e).any(func(x): return w.by_id.has(x) and w.by_id[x].is_evil()) or Gifts.clears(e).any(func(x): return x in frames))

@@ -94,12 +94,7 @@ static func denials(w, n, kind: String, nd: int = -1) -> Array:
 	return out
 
 static func _record(w, n) -> Array:
-	var ledger: Dictionary = (n.shadow if n.shadow != null else n).ledger
-	for k in ledger:
-		var card = ledger[k].get("meta", {}).get("workshop_card", {}) if ledger[k] is Dictionary else {}
-		if not (card is Dictionary) or str(card.get("kind", "")) != "town_hall":
-			continue
-		var roles: Array = card.get("roles", card.get("content", {}).get("roles", []))
+	for roles in load("res://sim/heard_records.gd").pairs(n):
 		if not ("confessor" in roles):
 			continue
 		for pc in w.standing_claims():

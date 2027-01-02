@@ -722,7 +722,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `DEMON_CAUTION_FLOOR` | `0.45` |  | `sim/evil.gd` |
 | `DEMON_CAUTION_DRIFT` | `0.03` |  | `sim/evil.gd` |
 | `HEAT_FADE` | `0.75` |  | `sim/evil.gd` |
-| `PUBLIC_HEAT_BASE` | `0.15` |  | `sim/evil.gd`, `sim/mind_meeting.gd`, `sim/taking_stock.gd` |
+| `PUBLIC_HEAT_BASE` | `0.15` |  | `sim/evil.gd`, `sim/evil_frames.gd`, `sim/mind_meeting.gd`, `sim/taking_stock.gd` |
 | `HEAT_ACCUSATION` | `0.12` |  | `sim/evil.gd` |
 | `HEAT_NOMINATION` | `0.2` |  | `sim/evil.gd` |
 | `HEAT_READING_SCALE` | `0.4` |  | `sim/evil.gd` |
@@ -812,6 +812,11 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SPARED_FRAME_NIGHT_GROWTH` | `0.25` |  | `sim/evil.gd` |
 | `FRAME_READING_LEAN` | `0.3` | Two frames, step 2 (Michael, Dec 12): a reading the town has heard that could mean a good soul adds this much to their score for the frame its gift speaks to (a Seer "yes" the Demon frame, an Archivist pair the Minion frame, a Dowser's crowd either), fading as public clears do. Evil notices each such reading on an Insight roll each morning. | `sim/evil.gd` |
 | `FRAME_ACCUSERS` | `3` | Two frames, step 3, the brakes (Michael, Dec 12): once this many people have accused a frame before the town since yesterday, evil's next lie goes to the other frame; with both so accused, its lies and accusations spare everyone. Noticed on the Demon's Insight roll (FABRICATION_NOTICE_BASE + _INSIGHT x Insight) each day. It was a 60% chance they're evil by the public readings (Michael, Dec 23: over 46 games that was right 25 times in 61, this 24 in 30). | `sim/evil_frames.gd` |
+| `RECORD_SWITCH_TRUSTED` | `0.8` | A record evil has heard, and somebody's claim to its other gift, rule out its bluff: the chance it takes a spare one instead, by how far the town believes that person, if it has told nobody yet (Michael, Jan 1: 4 in 5, half, 1 in 5; playtest 79944). | `sim/heard_records.gd` |
+| `RECORD_SWITCH_MIDDLING` | `0.5` |  | `sim/heard_records.gd` |
+| `RECORD_SWITCH_SUSPECTED` | `0.2` |  | `sim/heard_records.gd` |
+| `RECORD_TRUSTED_BELOW` | `0.25` | By what the town has said against them, not what it thinks, which evil can't see (Michael, Jan 1: "Yes, go by talk"): trusted until the first accusation, unsure at one or two, suspected at three accusations or two nominations. In public_heat's terms, 0.15 with nothing said; older talk fades a little each day. | `sim/heard_records.gd` |
+| `RECORD_SUSPECTED_FROM` | `0.5` |  | `sim/heard_records.gd` |
 | `OWN_FACE_FAKE_CHANCE` | `0.25` | The chance evil says it saw its own stolen face, for each night that would pay: it was out on work it can't explain, on a Changeling script with no Changeling of its own alive (Michael, Dec 22). Once a game at most. | `sim/own_face.gd` |
 | `KILL_BETTER_HANGED` | `-3.0` | Better hanged than killed (Michael, Dec 6): someone who has claimed a burden before the town, or whom a shared Rumormonger reading names, is worth less to the Demon's kill the more the town suspects them: KILL_BETTER_HANGED x the town's heat on them (so -1.5 at heat 0.5, like a known Ill-Omened holder), from KILL_BETTER_HANGED_MIN_HEAT up. Below it, no change: a trusted gift-holder stays a target. Values approved by Michael (Dec 7); he finds -3.0 a bit strong, so it is one to watch. | `sim/evil.gd` |
 | `KILL_INFERRED_DELUSIONAL` | `-3.0` | Spare the Delusional (Michael, Dec 20; smarter evil 3.1): a good soul evil takes to be Delusional (a shared reading evil knows is false, that nothing else explains; Evil.inferred_delusional) is worth this much less to the Demon's kill, whatever the town thinks of it, since its readings mislead the town while it lives. About a claimed identifier's whole worth, so a Delusional Seer falls to an ordinary soul's priority. A flat spare, not the better-hanged rule's heat gate (Michael chose it, Dec 20); −3.0 approved by Michael (Dec 20). | `sim/evil.gd` |

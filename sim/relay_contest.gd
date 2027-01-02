@@ -69,7 +69,8 @@ static func find(w, teller, src, e: Dictionary, relay_true: bool) -> Dictionary:
 		var key: String = "%s:%s:%d:%s" % [m.id, src.id, night, role]
 		if recs.has(key):
 			# Not once the Demon frame has moved to someone it clears (the stand-in review of #1291).
-			if bool(recs[key].get("on", false)) and not load("res://sim/evil_frames.gd").clears_demon_frame(w, recs[key]["entry"]):
+			if bool(recs[key].get("on", false)) and not load("res://sim/evil_frames.gd").clears_demon_frame(w, recs[key]["entry"]) \
+					and not load("res://sim/heard_records.gd").contradicts(w, m, recs[key]["entry"], src.id):
 				return {"who": m.id, "entry": recs[key]["entry"], "evil": true, "why": str(recs[key].get("why", ""))}
 			continue
 		var alt: Dictionary = _evil_version(w, m, src, role, night)
@@ -94,7 +95,7 @@ static func _evil_version(w, m, src, role: String, night: int) -> Dictionary:
 	if bool(inv.get("on", false)) and int(inv.get("night", -2)) == night and str(inv.get("entry", {}).get("role", "")) == role:
 		# One that clears the Demon frame now is kept quiet; a different one would contradict it if it's been
 		# told (the stand-in review of #1291).
-		return {} if EvilFrames.clears_demon_frame(w, inv["entry"]) else {"entry": inv["entry"], "why": str(inv.get("why", ""))}
+		return {} if EvilFrames.clears_demon_frame(w, inv["entry"]) or load("res://sim/heard_records.gd").contradicts(w, m, inv["entry"], src.id) else {"entry": inv["entry"], "why": str(inv.get("why", ""))}
 	var s_read: String = EvilFrames.bluff_target(w, role, false, m.id)
 	if s_read == "":
 		s_read = str(w.evil_plan.get("scapegoat", ""))
@@ -108,7 +109,7 @@ static func _evil_version(w, m, src, role: String, night: int) -> Dictionary:
 	if int(r.get("entry", {}).get("day", -1)) != night:
 		return {}
 	# No evil plant clears the Demon frame (Michael, Dec 12).
-	if EvilFrames.clears_demon_frame(w, r["entry"]):
+	if EvilFrames.clears_demon_frame(w, r["entry"]) or load("res://sim/heard_records.gd").contradicts(w, m, r["entry"], src.id):
 		return {}
 	return {"entry": r["entry"], "why": "the true reading pointed at us; " + str(r.get("why", ""))}
 
