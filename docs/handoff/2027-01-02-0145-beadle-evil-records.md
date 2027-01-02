@@ -21,12 +21,12 @@ The record rules are in `sim/heard_records.gd`, and the second target in `EvilFr
 
 ## New constants
 
-All in `Tuning.Evil`. Michael approved the first three (Jan 1); the last two are mine, and wait for an answer.
+All in `Tuning.Evil`. Michael approved the changes and the first three values (Jan 1; "Approve all three"). The last two were put to Michael with a wrong description, so they wait for a second answer.
 
 | Constant | Value | In the game |
 |---|---:|---|
 | `RECORD_SWITCH_TRUSTED`, `RECORD_SWITCH_MIDDLING`, `RECORD_SWITCH_SUSPECTED` | 0.8, 0.5, 0.2 | How often evil changes a spoiled bluff, by how the town sees the one claiming the other gift |
-| `RECORD_TRUSTED_BELOW`, `RECORD_SUSPECTED_FROM` | 0.25, 0.5 | Where "trusted" ends and "suspected" begins, by the town's average suspicion. |
+| `RECORD_TRUSTED_BELOW`, `RECORD_SUSPECTED_FROM` | 0.25, 0.5 | By what the town has said against them: trusted until the first accusation, suspected from about the third, or sooner with a nomination |
 
 ## Small calls made on Michael's behalf
 
@@ -48,7 +48,7 @@ All in `Tuning.Evil`. Michael approved the first three (Jan 1); the last two are
 
 - No game has a different winner. In 32 of the 40, every claim and every death is the same.
 - **Easing off:** in 15 games evil let up on its main target and found the second one unbelievable. 16 times it then kept quiet, and 5 times it turned to somebody the town already talked about.
-- **Records:** 116 were heard, and a spoiled bluff came up twice. Once evil changed its gift, and once it kept it. The rule for made-up readings never came up. In 16 of Michael's own games, 10 of the 44 records named a gift evil was using, so they should see it more often.
+- **Records:** 116 were heard, and a spoiled bluff came up twice. Once evil changed its gift, and once it kept it. **The rule for made-up readings never came up in the 40 games.** `test_heard_records` checks it directly. In 16 of Michael's own games, 10 of the 44 records named a gift evil was using, so they should see it more often.
 - **Swapping after a private claim:** never, in 1,410 saved test games.
 
 ## Not measured
