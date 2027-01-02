@@ -933,6 +933,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2027-01-02 (one gift in private, another before the town; "Good townsfolk may lie", off by default; Michael, Jan 1):** Whoever had been told one gift in private, and then heard the same person claim another before
+  the town, took it for hiding and thought no worse of them. → They still go by what they were told, but suspect the speaker more: as much as owning up to a modest lie costs where it looks like hiding, a gift the Demon wants
+  behind a modest one (33% to 38%), and otherwise as much as any false claim (to 67%). It goes again if the public claim is taken back for the gift they were told of. Nothing changes with the switch off; evil won't do it then (Beadle).
+  `Withdrawn.confide`, `test_confided_gift`.
 - **2027-01-01 (good liars, in the judge; "Good townsfolk may lie", off by default; Michael, Dec 24 and Jan 1):** A modest claim that couldn't be true made its claimant all but certainly
   evil. → They may be good and lying, which people take evil to do 4 times as often, or 10 for the Clerk, Rumormonger and Surveyor (`GOOD_LIAR_ODDS`, `GOOD_LIAR_READING_ODDS`; Michael, Jan 1). Not once they've stood by it through a later
   meeting after someone else claimed the same gift. A claimed Martyr, Sexton or Veteran is no longer taken to stay home at night. The Clerk, Rumormonger and Surveyor get the same once good
