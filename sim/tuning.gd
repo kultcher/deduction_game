@@ -266,13 +266,16 @@ class Roles:
 		# 0.3 approved Nov 20). It offsets most of the Warden's hiding floor.
 		"save_claim_bonus": 0.3,
 		"bluff_save_mate": 0.25,      # evil's Warden claims its save at a suspected teammate's door, when one fits (Michael, Dec 31)
+		# On a night somebody was killed, evil's Warden says the victim was the one it guarded, when the door fits where it was. A
+		# real one hardly ever has such a night to own up to (0 of 73 nights counted): "1 in 30" (Michael, Jan 1).
+		"bluff_lost_door": 1.0 / 30.0,
 	}
 
 	const DOWSER = {
-		# A bluffing Dowser's count (sim/roles/dowser.gd generate_bluff_reading; triage 6).
-		"bluff_two_evil_prob": 0.35,  # a crowd of 4+ with no evil in it: 2 rather than 1
-		"bluff_pad_prob": 0.75,       # a crowd of 4+: the truth + 1 rather than the truth
-		"ally_hot_heat": 0.35,        # an ally this hot (Evil.public_heat) isn't exposed in a pair
+		# A bluffing Dowser's answer (sim/roles/dowser.gd generate_bluff_reading; triage 6).
+		"bluff_small_yes": 0.25,      # a crowd of 2 or 3 without the frame: "yes" (Michael, Dec 31)
+		"bluff_pad_prob": 0.75,       # a crowd of 4+, the frame there or not: "yes" (Michael, Dec 31: "no" about 1 in 4)
+		"ally_hot_heat": 0.35,        # a teammate this hot (Evil.public_heat) isn't pointed at in a crowd of 2 or 3; the Warden's bluff reads it too
 	}
 
 	# tuning-index: removal-candidate
@@ -298,8 +301,10 @@ class Roles:
 		# A starting point (accepted by Michael, Dec 25).
 		"friendly_weight": 2.0,
 		# How often it keeps the burden fact back at first (Michael, Dec 24: "sometimes"). A bluffer keeps
-		# it back as often, or holding back would prove someone good (Beadle). A starting point (accepted by Michael, Dec 25).
-		"hold_back_chance": 0.35,
+		# it back as often, or holding back would prove someone good (Beadle). "Make it ~2 in 3" (Michael, Dec 31); it was 0.35.
+		"hold_back_chance": 0.67,
+		# The day it tells a burden fact it kept back, if nothing said has brought it out sooner (Michael, Dec 31); a day sooner with seven people.
+		"kept_until_day": 3,
 		# An evil bluffer's person fact: the Demon this share of the time (a bluffer who isn't the Demon),
 		# a fellow Minion the next share, and otherwise a good soul (Beadle, adopted by Michael, Dec 24): when it
 		# comes out, one worth little to the Demon where it can (Michael, Dec 24).
@@ -936,6 +941,12 @@ class Meeting:
 	const LATE_RELAY_TELLER_MARK = 0.02
 	const MAX_VOTE_RESISTANCE_SPEAKERS = 2
 	const VOTE_RESISTANCE_CLOSE_MARGIN = 0.35
+	## Voting tactically (sim/tactical_vote.gd): how much more someone must suspect a person who can still be nominated today than the one on trial before they
+	## take their hand down, by Insight (Michael, Dec 23: about 5 points for the sharp, 10 for the average, 20 for the dull); and how many of them may speak.
+	const TACTICAL_GAP_SHARP = 0.05
+	const TACTICAL_GAP_AVERAGE = 0.10
+	const TACTICAL_GAP_DULL = 0.20
+	const TACTICAL_VOTE_SPEAKERS = 3
 	## Raised hands at a vote, for the screen only (Michael, Dec 23; MindVote.early_hands and wafflers):
 	## how far past their bar someone must be, whichever way the player votes, to raise a hand before
 	## the count; how near it, on either side, someone wavers; and at most how many waver at one vote.
@@ -1093,8 +1104,8 @@ class Reveal:
 	## is a gift that comes out at the first chance it gets. Everyone is asked two or three times a meeting: in turn, when something said stirs them, and once
 	## more if it's been quiet.
 	const USUAL_DAY = {
-		"archivist": 0.75, "surveyor": 0.5, "gainsayer": 0.5, "clerk": 1.25, "rumormonger": 2.0, "monitor": 2.0,
-		"confessor": 3.0, "diviner": 3.0, "gravedigger": 3.0, "lamplighter": 3.0, "nightwatch": 3.0, "registrar": 3.0,
+		"archivist": 0.75, "surveyor": 0.5, "gainsayer": 0.5, "clerk": 1.25, "monitor": 2.0, "rumormonger": 3.0,
+		"confessor": 3.0, "dowser": 3.0, "gravedigger": 3.0, "lamplighter": 3.0, "nightwatch": 3.0, "registrar": 3.0,
 		"seer": 3.5, "augur": 3.5, "medium": 3.5, "warden": 4.0, "martyr": 6.0, "veteran": 6.0,
 		"chronicler": 3.0, "coroner": 3.0, "magistrate": 3.0, "psychologist": 3.0, "sexton": 3.0}
 	## Gifts that aren't volunteered before they've fired.
@@ -1111,7 +1122,7 @@ class Reveal:
 	const WAIT = 0.9
 	## A key reading: worth about a day.
 	const KEY_READING = 0.8
-	## A Clerk whose pair has settled itself always comes out.
+	## A Clerk whose pair has settled itself always comes out, as does a Rumormonger once something said bears on its reading (Michael, Dec 31).
 	const CLERK_CONFIRMED = 3.0
 	## Before the usual day, how much Insight and Composure count: one both dull and easily rattled (0.2 each) is about three-quarters of a day sooner, and
 	## one both sharp and calm (0.8 each) as much later.
@@ -1422,6 +1433,20 @@ class Evil:
 	const TEAMMATE_VALUE_SCION_ACTIVE = 1.45
 	const TEAMMATE_VALUE_MINION = 1.0
 	const TEAMMATE_VALUE_REVENANT_CURSE = 0.25  # a Revenant with its curse ready: let it hang
+	## Saving a teammate by voting no, or turning down a case against them, costs evil more the odder it looks, and gains it less the surer they are to hang
+	## (Evil.worth_saving; Michael, Jan 1, "Build it as tried"; playtest 79944). The most an odd vote costs, against a Minion's worth of 1.0 and a Demon's of 2.0:
+	const ODD_VOTE_COST = 0.35
+	## How much of that comes from the town's case against the teammate; the rest from how many of the votes so far are yes.
+	const ODD_VOTE_CASE_SHARE = 0.5
+	## How much of a Minion's worth goes when it will hang anyway, and the share of that loss a Demon takes.
+	const DOOMED_MATE_LOSS = 0.5
+	const DOOMED_DEMON_SHARE = 0.5
+	## The talk against a teammate (0.12 for an accusation, 0.2 for a nomination) where the town's case starts to count, and where it's as strong as it gets.
+	const MATE_CASE_FROM = 0.1
+	const MATE_CASE_FULL = 0.7
+	## What a case the player puts to the town counts for as talk against the teammate, for how far it moved evil's good self (Evil.case_talk; Michael asked for
+	## it on #1802 and approved the value, Jan 1): 2.0 makes 15 points of suspicion, "a lot" on the strip, as strong as two or three accusations, and about 35 as strong as it gets.
+	const PLAYER_CASE_TALK = 2.0
 	const PUBLIC_HOSTILITY_VOTE_WEIGHT = 0.5
 	const PUBLIC_HOSTILITY_CAP = 2.5
 	const INTEL_THREAT_CAP = 3.0
@@ -1504,6 +1529,9 @@ class Evil:
 	## it gives framed people a way to explain away sightings (Michael, Dec 28). When it may, it's one choice among the Minions that fit.
 	## Rate approved by Michael, Dec 28.
 	const FALSE_CHANGELING_CHANCE = 0.2
+	## How often a Changeling wears the Demon's face for one night, in a game where the Demon claims a gift that walks: "like 1 game in 20"
+	## (Michael, Jan 1). Changeling.demon_face.
+	const DEMON_FACE_CHANCE = 0.05
 	## How often a bluffed Monitor may name a Minion that stays home, such as the Revenant, and only where a Confessor could have called one
 	## out: "a very small chance" (Michael, Dec 28, rate approved the same day).
 	const FALSE_HOMEBODY_CHANCE = 0.05
@@ -1525,7 +1553,7 @@ class Evil:
 	## Gifts that can point at the Demon or clear people get one shared bonus on top
 	## (Michael, Nov 20). The Night Watch is wanted as much as a Seer: "Match the Seer" (Michael, Dec 28, in place of Nov 29's 3.5, when it
 	## learned of everyone who passed).
-	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "diviner", "confessor", "nightwatch"]
+	const KILL_IDENTIFIER_ROLES = ["seer", "augur", "dowser", "confessor", "nightwatch"]
 	const KILL_IDENTIFIER_BONUS = 1.0
 	# A first-night gift already public, its knowledge already out: no more worth killing than
 	# anyone else (triage 3.4, Michael: prefer a random target). Was 1.0 (and its shared
@@ -1568,6 +1596,15 @@ class Evil:
 	## _INSIGHT x Insight) each day. It was a 60% chance they're evil by the public readings (Michael, Dec 23:
 	## over 46 games that was right 25 times in 61, this 24 in 30).
 	const FRAME_ACCUSERS = 3
+	## A record evil has heard, and somebody's claim to its other gift, rule out its bluff: the chance it takes a spare one instead, by how far the town
+	## believes that person, if it has told nobody yet (Michael, Jan 1: 4 in 5, half, 1 in 5; playtest 79944).
+	const RECORD_SWITCH_TRUSTED = 0.8
+	const RECORD_SWITCH_MIDDLING = 0.5
+	const RECORD_SWITCH_SUSPECTED = 0.2
+	## By what the town has said against them, not what it thinks, which evil can't see (Michael, Jan 1: "Yes, go by talk"): trusted until the first accusation,
+	## unsure at one or two, suspected at three accusations or two nominations. In public_heat's terms, 0.15 with nothing said; older talk fades a little each day.
+	const RECORD_TRUSTED_BELOW = 0.25
+	const RECORD_SUSPECTED_FROM = 0.5
 	## The chance evil says it saw its own stolen face, for each night that would pay: it was out on work it can't
 	## explain, on a Changeling script with no Changeling of its own alive (Michael, Dec 22). Once a game at most.
 	const OWN_FACE_FAKE_CHANCE = 0.25
@@ -2046,6 +2083,16 @@ class Workshop:
 	## them nothing new (TakeBack.already_held; Michael, Dec 29: "Use 15%"). It's the chance their judgement gives, not NPC.suspicion, which votes go by and which
 	## runs far lower: 86% of pairs are at 15% or less on that on day 1, evil ones among them, against 4% on this.
 	const HOLDS_GOOD_BELOW = 0.15
+	## Only with "Good townsfolk may lie" on: how much likelier evil is than someone good to have falsely claimed the Martyr, Sexton or Veteran.
+	## Michael, Jan 1: "Yes". The real Martyr, hearing someone else claim the Martyr, goes from 44% to about 75%, not over 99%.
+	const GOOD_LIAR_ODDS = 4.0
+	## The same for a gift with a reading that good people hide behind (SafetyLie.WITH_READING), which evil claims far more often: 43 times to good
+	## people's 7 in 100 games with nobody playing. About 88% in place of 75%. Michael approved it for the Clerk, Rumormonger and Surveyor (Jan 1).
+	## For the Magistrate and the Psychologist, as they join that list, this and the doubt below are provisional until counted (Seneschal, Jan 1).
+	const GOOD_LIAR_READING_ODDS = 10.0
+	## The chance that a good person who tells one of those gifts' readings made it up. About 5 in 100 of good people's claims of them were lies in the
+	## same games, and fewer of the readings they told (Michael, Jan 1).
+	const GOOD_LIAR_READING_DOUBT = 0.05
 
 	## Consequence & Jury conclusion weights and stance thresholds
 	const CONCLUSION_COEFFS = {
@@ -2159,8 +2206,8 @@ class Workshop:
 	## a nomination's 0.4, about one disclosure tier). The rise is how far the case's cards,
 	## read by themselves, lift its subject for the average listener; times this, up to the
 	## cap, then the venue's share above. Measured Nov 14 on fresh 10-NPC games: a lone
-	## Dowser "1 of these 2" lifts its subject 6 to 8 points, a lone Seer "yes" on a pair 3,
-	## a Dowser "1 of these 3" about 1.
+	## Seer "yes" on a pair lifts its subject 3 points (the first Dowser's "1 of these 2" 6 to 8,
+	## and its "1 of these 3" about 1; that gift was replaced Dec 31).
 	const SUSPICIOUS_PRESSURE_CONNECTIONS_SCALE = 4.0
 	const SUSPICIOUS_PRESSURE_CONNECTIONS_CAP = 0.5
 

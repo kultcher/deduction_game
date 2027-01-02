@@ -573,6 +573,31 @@ public partial class SolverBridge : RefCounted
         return result;
     }
 
+    public static double[] LiveProfilesForMask(
+        bool includeConverted,
+        int[] personHomes,
+        int[] personDeathBeforeNight,
+        int[] demonAttackEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        int[] cardInts,
+        double[] cardDoubles,
+        int personMask)
+    {
+        var key = new SolverContext.ProfileCacheKey(
+            includeConverted, personHomes, personDeathBeforeNight, demonAttackEvents,
+            hasCurse, curseFrom, curseUntil, cardInts, cardDoubles);
+        if (SolverContext.TryGetLiveProfiles(in key, out double[] cached))
+        {
+            return cached;
+        }
+        // Never store partial masked arrays in SolverContext's full-profile cache.
+        return LiveActivityKernel.ComputeAllProfilesForMask(
+            includeConverted, personHomes, personDeathBeforeNight, demonAttackEvents,
+            hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, personMask);
+    }
+
     public static double LiveCrossingProbability(
         int personIdx,
         int night,
@@ -616,6 +641,10 @@ public partial class SolverBridge : RefCounted
     public static double[] LiveUnrequitedProfiles(double visitChance, int[] personHomes, int[] personDeathBeforeNight,
         int[] demonAttackEvents, int[] cardInts, double[] cardDoubles) =>
         LiveActivityKernel.ComputeUnrequitedProfiles(visitChance, personHomes, personDeathBeforeNight, demonAttackEvents, cardInts, cardDoubles);
+
+    public static double[] LiveUnrequitedProfilesForMask(double visitChance, int[] personHomes, int[] personDeathBeforeNight,
+        int[] demonAttackEvents, int[] cardInts, double[] cardDoubles, int personMask) =>
+        LiveActivityKernel.ComputeUnrequitedProfilesForMask(visitChance, personHomes, personDeathBeforeNight, demonAttackEvents, cardInts, cardDoubles, personMask);
 
     public static int LiveRegisterMovementFactor(int[] metaInts, double[] metaDoubles) =>
         LiveActivityKernel.RegisterCompiledFactor(metaInts, metaDoubles);
@@ -736,6 +765,38 @@ public partial class SolverBridge : RefCounted
             faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, baseCardReportErrs, cardMeta, cardNights,
             baseCardCount, summonCount, baseInts, baseDoubles,
             delayedDemon, guardNights, guardTargets, execDays, sceneQueries);
+
+    public static double[] LiveScionSplitProfilesForMask(
+        int[] personHomes,
+        int[] personDeaths,
+        int[] demonEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        double nwErr,
+        double goodOwnAlibiOut,
+        double stayHomeAlibiOut,
+        double faceShare,
+        int faceEnds,
+        double faceAfterEnd,
+        int innocentsMask,
+        int[] faceIdleByRole,
+        double[] baseCardReportErrs,
+        int[] cardMeta,
+        int[] cardNights,
+        int baseCardCount,
+        int summonCount,
+        int[] baseInts,
+        double[] baseDoubles,
+        int[] sideExecDays,
+        int[] sideIsPre,
+        int personMask) =>
+        LiveActivityKernel.ComputeScionSplitProfilesForMask(
+            personHomes, personDeaths, demonEvents, hasCurse, curseFrom, curseUntil,
+            nwErr, goodOwnAlibiOut, stayHomeAlibiOut,
+            faceShare, faceEnds, faceAfterEnd, innocentsMask, faceIdleByRole, baseCardReportErrs, cardMeta, cardNights,
+            baseCardCount, summonCount, baseInts, baseDoubles,
+            sideExecDays, sideIsPre, personMask);
 
     public static void LiveAttachListMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, int omenMask, int passers) =>
         LiveActivityKernel.AttachListMix(factorHandle, watcher, broken, altScale, toldCursed, nextHandle, altHandle, false, false, omenMask, passers);
@@ -1051,4 +1112,17 @@ public partial class SolverBridge : RefCounted
         double[] weights) =>
         CaseEvalKernel.CombineFits(
             nc, which, t, declarations, defaultErr, rsWeights, mcWeights, cfWeights, wAll, weights);
+
+    public static int[] CaseEvalGoodClassesForBit(int ccRepsHandle, long[] fallbackWorlds, int bit) =>
+        CaseEvalKernel.GoodClassesForBit(ccRepsHandle, fallbackWorlds, bit);
+
+    public static double[] CaseEvalMergeGoodLiarFits(
+        int ccRepsHandle,
+        long[] fallbackWorlds,
+        double[] fits,
+        double[] lied,
+        int bit,
+        double bluffWeight,
+        double odds) =>
+        CaseEvalKernel.MergeGoodLiarFits(ccRepsHandle, fallbackWorlds, fits, lied, bit, bluffWeight, odds);
 }

@@ -150,7 +150,7 @@ func _rework_can_ask_again() -> void:
 	var goods: Array = s.goods
 	var samples: Dictionary = {
 		"seer": {"pair": [goods[2].id, w.demon().id], "yes": true},
-		"dowser": {"group": [goods[2].id, goods[3].id, w.demon().id], "count": 1, "block": goods[2].home_block},
+		"dowser": {"group": [goods[2].id, goods[3].id, w.demon().id], "yes": true, "block": goods[2].home_block},
 		"archivist": {"pair": [goods[2].id, w.demon().id], "role": "poisoner"},
 		"clerk": {"pair": [goods[2].id, w.demon().id], "role": "seer"},
 		"surveyor": {"block": goods[2].home_block, "same": false},
@@ -170,7 +170,7 @@ func _held_day_reading_keeps_phase() -> void:
 	var w = s.w
 	w.phase = C.NIGHT
 	var Evil = load("res://sim/evil.gd")
-	var held: Dictionary = {"role": "dowser", "day": 1, "phase": 1, "data": {"group": [s.goods[2].id, s.goods[3].id], "count": 1, "block": s.goods[2].home_block}, "text": "probe"}
+	var held: Dictionary = {"role": "dowser", "day": 1, "phase": 1, "data": {"group": [s.goods[2].id, s.goods[3].id], "yes": true, "block": s.goods[2].home_block}, "text": "probe"}
 	var alts: Array = Evil._alternatives(w, s.liar, C.role_def("dowser"), w.evil_plan, s.liar, held, true).call()
 	_check(not alts.is_empty(), "a held Dowser reading has alternatives")
 	for a in alts:

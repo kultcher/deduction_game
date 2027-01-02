@@ -1,10 +1,10 @@
-## The judge's half of the Diviner (experimental; Michael, Dec 24): whether a crowd held a Minion.
+## The judge's half of the Dowser (Michael, Dec 24): whether a crowd held a Minion.
 ##   - A "yes" fits towns where someone in the crowd was a Minion, or was Marked (at the judge's usual rate).
 ##   - The Demon never counts, so a "no" clears nobody of being the Demon.
 ##   - A Scion counts until it rises: after a hanging, today's Demon may have been a Minion on the reading's day.
 ##   - C# and GDScript agree in every town, for every answer the player can give.
 ## The view is a real listener's, at a real meeting; the reading is set on top, about a crowd of the living.
-##   godot --headless --path . --script res://tools/test_diviner_judge.gd
+##   godot --headless --path . --script res://tools/test_dowser_judge.gd
 extends SceneTree
 
 const Seeds = preload("res://tools/fixture_seeds.gd")
@@ -31,36 +31,36 @@ func check(ok: bool, label: String) -> void:
 
 func _init() -> void:
 	_run()
-	print("Diviner, the judge's half: %d checks, %d failures" % [checks, fails])
+	print("Dowser, the judge's half: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
 
 func _run() -> void:
 	var script := func():
 		var s = ScriptDef.default_script()
-		s.town = s.town.map(func(r): return "diviner" if r == "dowser" else r)
-		s.forced = ["diviner"]
+		s.town = s.town.map(func(r): return "dowser" if r == "dowser" else r)
+		s.forced = ["dowser"]
 		if not "scion" in s.minions:
 			s.minions.append("scion")
 		return s
-	# Setup only: a good Diviner alive at the second day's meeting, and another good soul with a judged view.
+	# Setup only: a good Dowser alive at the second day's meeting, and another good soul with a judged view.
 	var f: Dictionary = Seeds.search(2, func(g):
-		var d = g.w.living_with_role("diviner")
+		var d = g.w.living_with_role("dowser")
 		if d == null or d.is_evil():
 			return {}
 		for l in g.w.living_good():
 			if l != d and g._workshop_plans.get(l.id + ":good", {}).has("prepared"):
 				return {"d": d.id, "l": l.id}
 		return {}, 7, Seeds.SEEDS_FROM, 30, script)
-	check(not f.is_empty(), "a deal with a living Diviner and a listener")
+	check(not f.is_empty(), "a deal with a living Dowser and a listener")
 	if f.is_empty():
 		return
 	var plan: Dictionary = f.g._workshop_plans[f.l + ":good"]
 	var view: Dictionary = plan.prepared.view.duplicate(true)
 	var crowd: Array = view.people.filter(func(p): return p.alive and p.id != f.d and p.id != f.l).map(func(p): return str(p.id)).slice(0, 2)
 	var card := func(yes: bool) -> Dictionary:
-		return {"id": "div", "fact_id": "div", "kind": "report", "source": f.d, "role": "diviner", "data": {"group": crowd, "block": "market", "yes": yes},
-			"night": -1, "observed_at": {"day": 1, "phase": "afternoon"}, "text": "diviner"}
+		return {"id": "div", "fact_id": "div", "kind": "report", "source": f.d, "role": "dowser", "data": {"group": crowd, "block": "market", "yes": yes},
+			"night": -1, "observed_at": {"day": 1, "phase": "afternoon"}, "text": "dowser"}
 	_tables(view, card, crowd, "today")
 	var hanged: Dictionary = view.duplicate(true)
 	hanged.timeline = History.from_events(view.timeline.events + [{"kind": "execution", "subjects": [crowd[0]], "at": {"day": 1, "phase": "evening"}, "by": ""}])
@@ -89,22 +89,22 @@ func _tables(view: Dictionary, card: Callable, crowd: Array, when: String) -> vo
 	check(tried > 0 and apart == 0, "%s: C# and GDScript agree in every town (%d of %d apart)" % [when, apart, tried])
 
 
-## A case with nothing but a Diviner's "no" in it (Codex on #1408): the judge must tell the Demon from a Minion, or the
+## A case with nothing but a Dowser's "no" in it (Codex on #1408): the judge must tell the Demon from a Minion, or the
 ## "no" would clear the Demon too, as a Dowser's nought does.
 func _alone(f: Dictionary, crowd: Array) -> void:
-	var n: int = GameBoard.add_card(f.g, {"kind": "info", "role": "diviner", "source": f.d, "subject": [], "day": 1, "phase": 1,
-		"data": {"group": crowd, "block": "market", "yes": false}, "text": "A Diviner's no."})
+	var n: int = GameBoard.add_card(f.g, {"kind": "info", "role": "dowser", "source": f.d, "subject": [], "day": 1, "phase": 1,
+		"data": {"group": crowd, "block": "market", "yes": false}, "text": "A Dowser's no."})
 	var filed: int = GameBoard.file_deduction(f.g, {"type": "evil", "a": crowd[0]}, [n], true)
 	# Injected: everything else the listener holds is taken away. A Night Watch's report, say, has the judge tell the
 	# Demon apart whatever else is in the case.
 	var snap: Dictionary = GamePresentation.workshop_snapshot(f.g, [filed], f.l)
-	snap.evidence = snap.evidence.filter(func(e): return str(e.get("content", {}).get("role", "")) == "diviner" and str(e.kind) == "info")
+	snap.evidence = snap.evidence.filter(func(e): return str(e.get("content", {}).get("role", "")) == "dowser" and str(e.kind) == "info")
 	var prepared: Dictionary = Assess.prepare(snap)
-	check(filed > 0 and prepared.ready, "a case with only a Diviner's reading is judged (%s)" % str(prepared.get("issues", [])))
+	check(filed > 0 and prepared.ready, "a case with only a Dowser's reading is judged (%s)" % str(prepared.get("issues", [])))
 	if not prepared.ready:
 		return
 	check(bool(prepared.view.world_options.get("identities", false)), "and its towns say who the Demon is")
-	var no: Dictionary = prepared.view.cards.filter(func(c): return str(c.get("role", "")) == "diviner" and str(c.get("kind", "")) == "report")[0]
+	var no: Dictionary = prepared.view.cards.filter(func(c): return str(c.get("role", "")) == "dowser" and str(c.get("kind", "")) == "report")[0]
 	var m: int = _bits(prepared.view, crowd)
 	var alone: Array = _fits(prepared.view, no, func(w): return int(w.get("demon", -1)) >= 0 and int(w.evil) & m == 1 << int(w.demon))
 	check(alone[0] > 0 and alone[0] == alone[1], "so a no fits every town with only the Demon there (%s)" % str(alone))

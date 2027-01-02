@@ -44,7 +44,7 @@ func _game():
 	return g
 
 func _reading(g, source, role: String, day: int, data: Dictionary) -> int:
-	return GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": role, "day": day, "phase": 3 if day == 0 else 0,
+	return GameBoard.add_card(g, {"kind": "info", "source": source.id, "role": role, "day": day, "phase": 3 if day == 0 or role == "confessor" else 0,
 		"data": data, "text": "%s's %s report at %d: %s" % [source.name, role, day, JSON.stringify(data)]})
 
 func _trapped_group_response() -> void:
@@ -76,7 +76,7 @@ func _direct_and_migration() -> void:
 	var n = g.w.living_good()[0]
 	var source = g.w.npcs.filter(func(p): return p != n)[0]
 	var target = g.w.npcs.filter(func(p): return p != n and p != source)[0]
-	var card = _reading(g, source, "dowser", 1, {"group": [target.id], "count": 0})
+	var card = _reading(g, source, "confessor", 1, {"target": target.id, "good": true})
 	var first_def = Mind.hear_defence(g.w, n, target, g.board[card - 1])
 	check(first_def.get("workshop", false) and n.workshop_state.active and n.workshop_state.owned.size() == 1, "direct card defence uses shared presentation and acquires one owner")
 	check(n.ledger.values().any(func(e): return e.meta.get("kind") == "tell" and e.meta.has("workshop_card")), "card presentations retain an exact original receipt")
@@ -122,7 +122,7 @@ func _venues_and_mixed() -> void:
 		var n = g.w.living_good()[0]
 		var source = g.w.npcs.filter(func(p): return p != n)[0]
 		var target = g.w.npcs.filter(func(p): return p != n and p != source)[0]
-		var card = _reading(g, source, "dowser", 1, {"group": [target.id], "count": 0})
+		var card = _reading(g, source, "confessor", 1, {"target": target.id, "good": true})
 		var ded = GameBoard.file_deduction(g, {"type": "good", "a": target.id}, [card])
 		var response = GamePresentation._evaluate_deduction(g, n, g.board[ded - 1], 1.0 if venue == "private" else 0.6 if venue == "meeting" else 0.5, true, venue)
 		check(response.get("workshop", false), "supported deduction uses unified presentation at " + venue)
@@ -164,14 +164,14 @@ func _cover() -> void:
 	n.role = "surveyor"
 	var source = g.w.npcs.filter(func(p): return p != n)[0]
 	n.suspicion[source.id] = 0.0
-	var people = g.w.npcs
+	var people = g.w.npcs.filter(func(p): return p != source)   # nobody reads themselves
 	var first = people[0]
 	var second = people.filter(func(p): return p.home_block != first.home_block)[0]
 	var third = people.filter(func(p): return p.home_block != first.home_block and p.home_block != second.home_block)[0]
 	var a = _reading(g, n, "surveyor", 0, {"count": 1})
-	var b = _reading(g, source, "dowser", 1, {"group": [first.id, second.id, third.id], "count": 3})
+	var b = _reading(g, source, "dowser", 1, {"group": [first.id, second.id, third.id], "yes": true, "block": "market"})
 	g.board[a - 1].data.count = 2
-	var c = _reading(g, source, "dowser", 2, {"group": [first.id], "count": 0})
+	var c = _reading(g, source, "dowser", 2, {"group": [first.id, third.id], "yes": false, "block": "market"})
 	# Cover reasoning receives reports on repetitions too, even if the real evil
 	# chooses a different public stance for strategic reasons.
 	var evil = g.w.npcs.filter(func(p): return p.is_evil())[0]
@@ -225,10 +225,13 @@ func _intermediate() -> void:
 		n.suspicion[id] = 0.0
 	var survey = _reading(g, g.w.by_id.bart, "surveyor", 0, {"count": 4})
 	var rumor = _reading(g, g.w.by_id.merrin, "rumormonger", 0, {"pair": ["nisha", "constance"], "secret": "marked"})
-	var own_dowse = {"role": "dowser", "day": 1, "phase": 0, "data": {"group": ["hollis", "lian", "nisha", "constance"], "count": 4}}
-	n.info_log.append(own_dowse)
-	var dowse = _reading(g, n, "dowser", 1, own_dowse.data)
-	var child = GameBoard.file_deduction(g, {"type": "evil", "a": "hollis"}, [rumor, dowse])
+	# Two days' readings with Hollis in both crowds (one count of all four, until Dec 31).
+	var dowses: Array = []
+	for crowd in [["hollis", "lian"], ["hollis", "agnes"]]:
+		var own_dowse = {"role": "dowser", "day": dowses.size() + 1, "phase": 0, "data": {"group": crowd, "yes": true, "block": "market"}}
+		n.info_log.append(own_dowse)
+		dowses.append(_reading(g, n, "dowser", own_dowse.day, own_dowse.data))
+	var child = GameBoard.file_deduction(g, {"type": "evil", "a": "hollis"}, [rumor] + dowses)
 	var parent = GameBoard.file_deduction(g, {"type": "evil", "a": "constance"}, [survey, child])
 	var started = Time.get_ticks_msec()
 	var result = GamePresentation._evaluate_deduction(g, n, g.board[parent - 1], 1.0, true)
@@ -236,8 +239,7 @@ func _intermediate() -> void:
 	check(result.get("workshop", false), "a multi-line ten-person case uses the new presentation path")
 	if result.get("workshop", false):
 		var accepted = result.assessment.claims.filter(func(c): return c.conclusion.target == "hollis")
-		# Partial is the honest ceiling here (Oct 30): the count says three of the four are
-		# evil and one is the Marked, and Hollis is the Marked unless Merrin's rumour holds.
+		# Partial is the honest ceiling here (Oct 30): Hollis could be the Marked unless Merrin's rumour holds.
 		check(not accepted.is_empty() and accepted[0].stance in ["accept", "partial"] and n.workshop_state.get("requested", {}).get("hollis", 0.0) >= 0.3, "the listener can take up an intermediate alignment claim")
 		check("Howell" in result.dialogue.special and (result.dialogue.stance != "accept" or "does not by itself settle Constance" in result.dialogue.special), "the reply acknowledges Howell while retaining uncertainty about Constance")
 		check(n.workshop_state.requested.get("hollis", 0.0) > 0, "the acknowledged collateral claim has an actual shared belief effect")
@@ -265,7 +267,7 @@ func _private_reasons() -> void:
 	var target = people[0]
 	var a = people[1]
 	var b = people[2]
-	var own = {"role": "dowser", "day": 1, "phase": 0, "data": {"group": [target.id, a.id, b.id], "count": 3}}
+	var own = {"role": "dowser", "day": 1, "phase": 0, "data": {"group": [target.id, people[3].id], "yes": true, "block": "market"}}
 	var rumor = {"role": "rumormonger", "day": 0, "data": {"pair": [a.id, b.id], "secret": "marked"}}
 	n.info_log.append(own)
 	Mind.apply_info(g.w, n, n, own, 1.0)
@@ -289,7 +291,7 @@ func _self_support_paths() -> void:
 	var n = g.w.living_good()[0]
 	var source = g.w.living_good()[1]
 	var target = g.w.living_good()[2]
-	var number = _reading(g, source, "dowser", 1, {"group": [target.id], "count": 1})
+	var number = _reading(g, source, "dowser", 1, {"group": [target.id, n.id], "yes": true, "block": "market"})
 	var root = Evidence.normalize_card(g.board[number - 1]).id
 	var heard = Mind.hear_defence(g.w, n, n, g.board[number - 1])
 	check(heard.get("workshop", false) and root in n.workshop_state.facts, "a raw self-defence hears the evidence before deciding its reply")

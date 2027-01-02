@@ -34,11 +34,12 @@ func _init() -> void:
 	var without := {"pair": [good[0].id, good[1].id], "yes": true}
 	check(FakeTruth.judge(w, "seer", with_demon, "", 0).truth, "a Seer yes on a pair holding the Demon is true")
 	check(not FakeTruth.judge(w, "seer", without, "", 0).truth, "a Seer yes on two good souls is false")
-	# Dowser: the count of evil in the crowd.
-	var crowd: Array = [demon.id, good[0].id, good[1].id]
-	check(FakeTruth.judge(w, "dowser", {"group": crowd, "count": 1}, "", 1).truth
-		and not FakeTruth.judge(w, "dowser", {"group": crowd, "count": 2}, "", 1).truth, "a Dowser count matches the evil in its crowd")
-	check(is_equal_approx(float(FakeTruth.judge(w, "dowser", {"group": crowd, "count": 0}, "", 1).chance), 0.25), "a random count of a crowd of three: one in four")
+	# Dowser: whether a Minion was in the crowd. The Demon isn't one.
+	var minion: Dictionary = {"group": [evil.filter(func(n): return n != demon)[0].id, good[0].id, good[1].id], "block": "market"}
+	var crowd: Dictionary = {"group": [demon.id, good[0].id, good[1].id], "block": "market"}
+	var told := func(c: Dictionary, yes: bool) -> Dictionary: return FakeTruth.judge(w, "dowser", c.merged({"yes": yes}), "", 1)
+	check(told.call(minion, true).truth and not told.call(minion, false).truth and told.call(crowd, false).truth and not told.call(crowd, true).truth, "a Dowser's yes is true of a crowd with a Minion in it, and its no of one with only the Demon")
+	check(is_equal_approx(float(told.call(crowd, false).chance), 0.5), "a random answer is right half the time")
 	# Clerk / Archivist: one of the pair holds the named gift.
 	check(FakeTruth.judge(w, "clerk", {"pair": [good[0].id, evil[0].id], "role": good[0].role}, "", 0).truth, "a Clerk pair holding the named gift is true")
 	# Night Watch and Lamplighter speak of a night's walkers: judged only while that night's are held.

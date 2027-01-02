@@ -190,8 +190,8 @@ chances in pieces (`workshop/connections.gd`; the full design is `docs/belief_mo
 - **Some cards are always read with a partner,** because that's how they're read: a
   night's sightings, alibis, Night Watch reports, Lamplighter counts and Confessor readings together; an Augur
   reading with that day's sightings; a Psychologist reading with its two statements; a
-  trace with the profile cards. A Diviner is weighed against its crowd's Minion status at
-  the time it read, rather than the total evil count; a negative Diviner clears only possible Minion status (not Demon), and neither it nor a Gainsayer's not-Demon reading alone warrants a general endorsement of the nominee (#1607). A Night Watch joins its night's movement
+  trace with the profile cards. A Dowser is weighed against its crowd's Minion status at
+  the time it read, rather than the total evil count; a negative Dowser clears only possible Minion status (not Demon), and neither it nor a Gainsayer's not-Demon reading alone warrants a general endorsement of the nominee (#1607). A Night Watch joins its night's movement
   evidence, speaking of just one person. The experimental Gainsayer's first-night
   exclusion of a Minion and a Burden constrains possible deals, and its person fact speaks
   only against being the starting Demon, not against being a Minion. A withheld Burden fact
@@ -241,7 +241,8 @@ fresh or fully acting on its implications:
    chance to vote.
 3. **Lift:** a stored case's own joint push is exempt from the squash. A graded case also
    protects a share of the evidence items it cites: weak restores their acting multiplier to
-   0.8, moderate 0.9, strong or damning 1.0 at full lift. The badge-based lift fades after
+   0.8, moderate 0.9, strong or damning 1.0 at full lift. For the person the case accuses, it protects only
+   what tells against them (Michael, Jan 1). The badge-based lift fades after
    filing; overlapping lifts use the largest share, not the sum. Presenter trust scales the
    stored joint push, not the badge-based lift. The player's Workshop badge supplies the
    grade; NPC nominations can earn one from all their cited cards, including evidence the nominator holds that the player does not. Lending it to the grade does not disclose it to the player (#1768). Ungraded citations

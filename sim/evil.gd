@@ -10,6 +10,7 @@ const Gifts = preload("res://sim/gifts.gd")
 const FabricationCheck = preload("res://sim/fabrication_check.gd")
 const Burdens = preload("res://sim/burdens.gd")
 const EvilFrames = preload("res://sim/evil_frames.gd")
+const HeardRecords = preload("res://sim/heard_records.gd")
 const InventedSightings = preload("res://sim/invented_sightings.gd")
 const Teamwork = preload("res://sim/evil_teamwork.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
@@ -856,7 +857,7 @@ static func dead_invention(w, n, told: Callable = Callable()) -> Dictionary:
 			# The Demon frame may have moved since it was made, to someone it clears: then it's kept quiet
 			# while that lasts (Michael's Dec 12 rule; the stand-in review of #1291).
 			if bool(recs[key].get("on", false)) and not (told.is_valid() and bool(told.call(recs[key]))) \
-					and not EvilFrames.clears_demon_frame(w, recs[key]["entry"]):
+					and not EvilFrames.clears_demon_frame(w, recs[key]["entry"]) and not HeardRecords.contradicts(w, n, recs[key]["entry"], dd.id):
 				return recs[key]
 			continue
 		var talked: int = int(n.talked_with.get(dd.id, -1))
@@ -896,7 +897,7 @@ static func dead_invention(w, n, told: Callable = Callable()) -> Dictionary:
 			# Only a reading for the night it could have been told (some factories pick their own date).
 			# Nor one that clears the Demon frame, as no evil plant does (Michael, Dec 12).
 			if not r.is_empty() and int(r.get("entry", {}).get("day", -1)) == night and not (bool(r.get("frames", false)) and EvilFrames.all_braked(w, n.id)) \
-					and not EvilFrames.clears_demon_frame(w, r["entry"]):
+					and not EvilFrames.clears_demon_frame(w, r["entry"]) and not HeardRecords.contradicts(w, n, r["entry"], dd.id):
 				break
 			r = {}
 		if r.is_empty():
@@ -1533,6 +1534,56 @@ static func teammate_value(w, id: String) -> float:
 		return Tuning.Evil.TEAMMATE_VALUE_MINION
 	return Tuning.Evil.TEAMMATE_VALUE_DEMON if id == w.demon_id else Tuning.Evil.TEAMMATE_VALUE_MINION
 
+## How strong the town's case against `id` looks to evil `n`, 0 to 1, by everything said of them before it, evil's own words included: the town can't tell
+## those apart. And by what the player has put to it (case_talk).
+static func town_case(w, n, id: String) -> float:
+	return clampf((float(exposure(w, w.by_id[id]).public_talk) + case_talk(w, n, id) - Tuning.Evil.MATE_CASE_FROM) / (Tuning.Evil.MATE_CASE_FULL - Tuning.Evil.MATE_CASE_FROM), 0.0, 1.0)
+
+## Evil `n` has heard the player's case `card`, which moved its good self's suspicion of each teammate by `rises` (id -> how much). `town`: put to the whole
+## town, not to `n` alone. Heard in private first, a case moves its good self little when the town hears it, so it keeps what it did then. Told to the town
+## again, it isn't a new case. A revision is another card, and the one it replaces is forgotten (forget_case).
+static func note_case(w, n, card: int, rises: Dictionary, town: bool) -> void:
+	var cases: Dictionary = n.dialogue_memory.get_or_add("player_cases_on_mates", {})
+	var c: Dictionary = cases.get_or_add(card, {"rises": {}, "town": false, "day": -1, "from": 0})
+	for id in rises:
+		c.rises[id] = maxf(float(rises[id]), float(c.rises.get(id, 0.0)))
+	if town and not c.town:
+		c.town = true
+		c.day = w.day
+		c.from = w.public_log.size()
+
+static func forget_case(n, card: int) -> void:
+	n.dialogue_memory.get("player_cases_on_mates", {}).erase(card)
+
+## What the player's strongest case before the town adds to the talk against `id`, as `n` judges it: a damning one can bring the town together before anyone
+## has accused them. Sized by how far it moved `n`'s good self (Michael, Jan 1, on #1802). Once people speak up, their words count in place of the case, not on
+## top of it: only what it says beyond the talk since. It fades as talk does.
+static func case_talk(w, n, id: String) -> float:
+	var most: float = 0.0
+	for c in n.dialogue_memory.get("player_cases_on_mates", {}).values():
+		if not c.town or float(c.rises.get(id, 0.0)) <= 0.0:
+			continue
+		var since: float = 0.0
+		for e in w.public_log.slice(int(c.from)):
+			if id in e["subjects"]:
+				since += _heat_of(e, id) * pow(HEAT_FADE, w.day - e["day"])
+		most = maxf(most, Tuning.Evil.PLAYER_CASE_TALK * float(c.rises[id]) * pow(HEAT_FADE, w.day - int(c.day)) - maxf(since, 0.0))
+	return most
+
+## What's left of `stakes`, what evil `n` would gain by saving its teammate `mate`, once it has asked how odd that will look and whether it will help (playtest
+## 79944: Isobel and Greta each voted to save a Minion the town was hanging anyway; Michael, Jan 1, "Build it as tried"):
+##   - it looks odder the stronger the town's case, and the more of those who've voted said yes;
+##   - a Minion the town is sure of, or that has the votes already (`passed`), will hang anyway. The Demon loses at most a share of that: it's worth more.
+## With no Scion to take over, a vote on the Demon never comes here: evil always tries to save it. `yes` of the `cast` votes so far, which a word said before
+## the vote can't know.
+static func worth_saving(w, n, mate: String, stakes: float, yes: int = 0, cast: int = 0, passed: bool = false) -> float:
+	var against: float = town_case(w, n, mate)
+	var alone: float = clampf((float(yes) / cast - 0.5) * 2.0, 0.0, 1.0) if cast >= 2 else 0.0
+	var left: float = stakes - Tuning.Evil.ODD_VOTE_COST * (Tuning.Evil.ODD_VOTE_CASE_SHARE * against + (1.0 - Tuning.Evil.ODD_VOTE_CASE_SHARE) * alone)
+	if mate == w.demon_id:
+		return left * (1.0 - Tuning.Evil.DOOMED_MATE_LOSS * Tuning.Evil.DOOMED_DEMON_SHARE * against)
+	return left * (1.0 - Tuning.Evil.DOOMED_MATE_LOSS * (1.0 if passed else against))
+
 ## How much someone has publicly acted against the evil team.
 static func public_hostility(w, n) -> float:
 	var h = 0.0
@@ -1653,24 +1704,20 @@ static func _omen_may_have_broken(w, e: Dictionary) -> bool:
 	return false
 
 ## Whether a reading evil knows to be false erred toward evil, as a Marked soul among its subjects
-## would make it (the Marked reads evil): a Seer's or Diviner's "yes", a Dowser's count too high, a Magistrate's
+## would make it (the Marked reads evil): a Seer's or Dowser's "yes", a Magistrate's
 ## answer either way.
 static func _false_toward_evil(w, e: Dictionary, holder_id: String = "") -> bool:
 	var d: Dictionary = e.get("data", {})
 	match str(e.get("role", "")):
-		"seer", "diviner":
+		"seer", "dowser":
 			return bool(d.get("yes", false))
 		"magistrate":
 			return true  # a Marked soul in the pair could have tipped "same" or "different" either way
-		"dowser":
-			var then: Dictionary = FabricationCheck.team_then(w, holder_id, e)
-			var evil_there: int = d.get("group", []).filter(func(id): return (str(id) in then.get("evil", [])) if not then.is_empty() else (w.by_id.has(str(id)) and FabricationCheck.evil_as_taken(w.by_id[str(id)], e))).size()
-			return int(d.get("count", 0)) > evil_there
 	return false
 
 ## Smarter evil 3.1, Spare the Delusional (Michael, Dec 20): whether evil takes a good soul to be
 ## Delusional. Evil knows its team, so it can tell a shared reading that is false
-## (FabricationCheck.believed_true: the Seer, Dowser, Diviner, Archivist, Magistrate; sightings never count,
+## (FabricationCheck.believed_true: the Seer, Dowser, Archivist, Magistrate; sightings never count,
 ## so its own Changeling's borrowed face can't mislead it; a Seer's false "yes" never does either,
 ## as its red herring may explain it). It blames the reader's mind when nothing
 ## else explains the error:
@@ -1728,7 +1775,7 @@ static func inferred_delusional(w, n) -> bool:
 ##     town forgives one wrong night as poison, but from the second it takes the reader for evil or
 ##     Delusional and weighs their later readings less (Lantern, Dec 20), so more poison compounds it.
 ##   "clears": at least POISON_KEEP_MIN_CLEARS shared readings, all true and none pointing at evil
-##     (a Seer's "no"s, a Dowser's empty crowd, a watch none of evil's crossed): poisoned, its readings start pointing at good souls
+##     (a Seer's "no"s, a Dowser's "no Minion", a watch none of evil's crossed): poisoned, its readings start pointing at good souls
 ##     and away from evil.
 ## The first night either holds, evil draws once (POISON_KEEP_CHANCE) whether to commit, so it isn't
 ## predictable, and remembers the answer. Committed, the Poisoner favours them (POISON_KEEP_BONUS,
@@ -2657,7 +2704,7 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 		# doesn't, or none tonight's to tell (kept quiet). Chosen before the check below, which then
 		# vets the reading it will tell, and only reworks it into one that also spares the frame
 		# (Codex on #955).
-		var alts_df: Callable = _alts_sparing_df(w, _alternatives(w, n, bdef, plan, mate, entry, day_only))
+		var alts_df: Callable = _alts_sparing_df(w, n, _alternatives(w, n, bdef, plan, mate, entry, day_only))
 		var spares_df: Dictionary = _spare_demon_frame(w, n, entry, alts_df)
 		if not spares_df.is_empty():
 			entry = spares_df["entry"]
@@ -2836,6 +2883,7 @@ static func named(w, text: String) -> String:
 ## Scripted lies (the
 ## tutorial's) were never vetted, and are left alone.
 static func recheck_lies(w, n) -> void:
+	HeardRecords.weigh_bluff(w, n)
 	if not FabricationCheck.enabled or not n.is_evil():
 		return
 	var record: String = ""
@@ -2849,7 +2897,7 @@ static func recheck_lies(w, n) -> void:
 			# The gifts the assessor skips (a Medium's relay, a Night Watch's list) still never clear
 			# the Demon frame (Codex on #955): with no replacement to make, one that would is kept
 			# quiet, and spoken again once the frame has moved off whom it clears.
-			var clears_df: bool = EvilFrames.clears_demon_frame(w, e)
+			var clears_df: bool = unfit(w, n, e)
 			if clears_df and not e.get("quiet", false):
 				e["quiet"] = true
 				e["frame_held"] = true
@@ -2865,7 +2913,7 @@ static func recheck_lies(w, n) -> void:
 		# The Demon frame can move at the morning review without the public record changing (the
 		# record key holds no frame), so a lie that now clears it is looked at again regardless,
 		# a slipped one too (Codex on #955).
-		var df_clear: bool = not e.get("quiet", false) and EvilFrames.clears_demon_frame(w, e)
+		var df_clear: bool = not e.get("quiet", false) and unfit(w, n, e)
 		if str(e["vet"].get("outcome", "")) == "slipped" and not df_clear:
 			continue
 		if record == "":
@@ -2879,7 +2927,7 @@ static func recheck_lies(w, n) -> void:
 		var alts: Callable = func() -> Array: return []
 		if not _lie_committed(n, i):
 			# Nor one that adds to a braked frame (two frames, section 6; Codex on #974).
-			alts = _alts_sparing_braked(w, _alts_sparing_df(w, _alternatives(w, n, bdef, plan, m, e, e.has("phase"))))
+			alts = _alts_sparing_braked(w, _alts_sparing_df(w, n, _alternatives(w, n, bdef, plan, m, e, e.has("phase"))))
 		var old_e: Dictionary = e.duplicate(true)
 		var known: bool = e.get("quiet", false) or e["vet"].get("pointless", false)
 		var r: Dictionary = FabricationCheck.vet(w, n, e, alts, EvilFrames.bluff_target(w, str(e.get("role", "")), false, n.id), true, known)
@@ -2887,14 +2935,14 @@ static func recheck_lies(w, n) -> void:
 		# someone this reading clears. Untold, it's changed for one of the gift's readings that spares
 		# them; else (or once heard) it's kept quiet, and never released while it would clear them.
 		var told_entry: Dictionary = r["entry"] if str(r["outcome"]) == "reworked" else e
-		if str(r["outcome"]) != "held" and EvilFrames.clears_demon_frame(w, told_entry):
+		if str(r["outcome"]) != "held" and unfit(w, n, told_entry):
 			var swap: Array = alts.call()
 			if not swap.is_empty():
 				var r2: Dictionary = FabricationCheck.vet(w, n, swap[0]["entry"], alts, EvilFrames.bluff_target(w, str(e.get("role", "")), false, n.id), true, false)
 				if str(r2["outcome"]) == "held":
 					r = {"outcome": "held", "entry": e}
 				else:
-					r = {"outcome": "reworked", "entry": r2["entry"], "note": "it would have cleared %s, evil's Demon frame, so it told another" % EvilFrames.frame(w, "demon")}
+					r = {"outcome": "reworked", "entry": r2["entry"], "note": "it would have cleared %s, evil's Demon frame, so it told another" % EvilFrames.frame(w, "demon") if EvilFrames.clears_demon_frame(w, told_entry) else HeardRecords.NOTE}
 			else:
 				r = {"outcome": "held", "entry": e}
 		match str(r["outcome"]):
@@ -3022,18 +3070,24 @@ static func _keep_frame(w, n, entry: Dictionary, alternatives: Callable, s: Stri
 		return {"entry": e2, "why": str(alt.get("why", ""))}
 	return {}
 
-## No evil plant clears the Demon frame (Michael, Dec 12: a Seer "no", a Dowser's 0, a Clerk's word
+## A made-up reading evil won't tell: one that clears its Demon frame (Michael, Dec 12), or names a gift that a record it has heard and somebody's claim rule out
+## (Michael, Jan 1; playtest 79944, seq 1093). It tells another of the gift's readings, or keeps this one quiet.
+static func unfit(w, n, e: Dictionary) -> bool:
+	return EvilFrames.clears_demon_frame(w, e) or HeardRecords.contradicts(w, n, e)
+
+## No evil plant clears the Demon frame (Michael, Dec 12: a Seer "no", a Clerk's word
 ## never speak for them). Returns {} when the reading doesn't clear it; else {"entry"} for another
 ## of the gift's readings that doesn't, or {"entry", "held": true} to keep this one quiet.
 static func _spare_demon_frame(w, n, entry: Dictionary, alternatives: Callable) -> Dictionary:
-	if not EvilFrames.clears_demon_frame(w, entry):
+	if not unfit(w, n, entry):
 		return {}
+	var why: String = "clear %s, its Demon frame" % EvilFrames.frame(w, "demon") if EvilFrames.clears_demon_frame(w, entry) else "name a gift the Town Hall's record and somebody's claim rule out"
 	for alt in alternatives.call():
 		var e2: Dictionary = alt.get("entry", {})
 		if not e2.is_empty():
-			w.dlog.think(n.id, "plan", "Evil: its made-up reading would clear %s, its Demon frame; tells another instead." % EvilFrames.frame(w, "demon"))
+			w.dlog.think(n.id, "plan", "Evil: its made-up reading would %s; tells another instead." % why)
 			return {"entry": e2}
-	w.dlog.think(n.id, "plan", "Evil: its made-up reading would clear %s, its Demon frame; keeps it quiet." % EvilFrames.frame(w, "demon"))
+	w.dlog.think(n.id, "plan", "Evil: its made-up reading would %s; keeps it quiet." % why)
 	return {"entry": entry, "held": true}
 
 ## The brakes (two frames, section 6; Michael, Dec 12): a made-up reading that adds to a frame evil
@@ -3088,9 +3142,9 @@ static func _brake_named(w, e: Dictionary) -> Array:
 	return out
 
 ## The gift's other readings that don't clear the Demon frame (two frames; Michael, Dec 12).
-static func _alts_sparing_df(w, alts: Callable) -> Callable:
+static func _alts_sparing_df(w, n, alts: Callable) -> Callable:
 	return func() -> Array:
-		return alts.call().filter(func(a): return not a.get("entry", {}).is_empty() and not EvilFrames.clears_demon_frame(w, a["entry"]))
+		return alts.call().filter(func(a): return not a.get("entry", {}).is_empty() and not unfit(w, n, a["entry"]))
 
 ## The frame a made-up reading of this kind is told for (two frames): its gift's frame, or the
 ## scapegoat.
@@ -3166,7 +3220,7 @@ static func backfill_reading(w, n, role: String, target_day: int, block: String 
 	if entry.is_empty():
 		return
 	# No plant clears the Demon frame, a backfilled one too (Codex on #955), as the night's do.
-	var alts_df: Callable = _alts_sparing_df(w, _alternatives(w, n, bdef, plan, m, entry, false))
+	var alts_df: Callable = _alts_sparing_df(w, n, _alternatives(w, n, bdef, plan, m, entry, false))
 	var spares_df: Dictionary = _spare_demon_frame(w, n, entry, alts_df)
 	if not spares_df.is_empty():
 		entry = spares_df["entry"]

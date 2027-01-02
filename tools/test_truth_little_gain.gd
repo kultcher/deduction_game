@@ -53,6 +53,9 @@ func _fits(w, n, goods: Array) -> Dictionary:
 			for f in rest:
 				if push.call(lie, f) >= little:
 					continue
+				# Nor may its own earlier readings have pointed at either of the pair: it wouldn't tell a truth that clears them (checked last, by hand).
+				if pair.any(func(x): return x in n.bluff_frame.get(f, [])):
+					continue
 				for x in goods:
 					var cover: Dictionary = FabricationCheck.assess(w, n, _seer(w, [x, w.demon_id], false), [f]) if x != f else {}
 					if safe.call(cover) and push.call(cover, f) < little and float(truth.after[w.demon_id]) - float(cover.after[w.demon_id]) >= little:
@@ -89,7 +92,7 @@ func _init() -> void:
 	check(FabricationCheck.believed_true(w, _seer(w, pair, false)) == 1 and FabricationCheck.believed_true(w, _seer(w, pair, true)) == 0,
 		"a Seer 'neither is the Demon' on two good souls is true to evil, 'one of them is' false")
 	check(FabricationCheck.believed_true(w, _seer(w, [n.id, w.demon_id], true)) == 1, "'one of them is' with the Demon in the pair is true")
-	var dows: Dictionary = Evil._stamp_fake(w, {"data": {"group": [n.id, gs[0], gs[1]], "count": 1, "block": "square"}, "text": ""}, "dowser", false)
+	var dows: Dictionary = Evil._stamp_fake(w, {"data": {"group": [n.id, gs[0], gs[1]], "yes": true, "block": "square"}, "text": ""}, "dowser", false)
 	check(FabricationCheck.believed_true(w, dows) == 1, "a Dowser count of the evil in a crowd is true when it matches the team")
 	check(FabricationCheck.believed_true(w, Evil._stamp_fake(w, {"data": {}, "text": ""}, "lamplighter", false)) == -1, "a gift evil can't check from who is evil: it can't say")
 

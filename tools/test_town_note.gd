@@ -91,8 +91,8 @@ func _notes() -> void:
 	var p: Array = g.w.npcs
 	# A Seer "one of p3 and p4 is evil" and a Dowser "p4 is clean": together they point at p3.
 	var seer: int = _read(g, p[2], "seer", 1, {"pair": [p[3].id, p[4].id], "yes": true})
-	var dowser: int = _read(g, p[5], "dowser", 1, {"group": [p[4].id], "count": 0})
-	var other: int = _read(g, p[6], "dowser", 1, {"group": [p[1].id], "count": 0})
+	var dowser: int = _read(g, p[5], "confessor", 1, {"target": p[4].id, "good": true})
+	var other: int = _read(g, p[6], "confessor", 1, {"target": p[1].id, "good": true})
 	var both: Dictionary = _value(g, "evil", p[3].id, [seer, dowser])
 	var one: Dictionary = _value(g, "evil", p[3].id, [seer])
 	check(both.cards.size() == 2 and one.cards.size() == 1, "the fixture compiles its two drafts")
@@ -156,7 +156,7 @@ func _retired_and_challenged() -> void:
 	var g = _game()
 	var p: Array = g.w.npcs
 	var seer: int = _read(g, p[2], "seer", 1, {"pair": [p[3].id, p[4].id], "yes": true})
-	var dowser: int = _read(g, p[5], "dowser", 1, {"group": [p[4].id], "count": 0})
+	var dowser: int = _read(g, p[5], "confessor", 1, {"target": p[4].id, "good": true})
 	g.public_citations[seer] = true
 	g.public_citations[dowser] = true
 	var both: Dictionary = _value(g, "evil", p[3].id, [seer, dowser])
@@ -205,7 +205,7 @@ func _profile_and_upgrade() -> void:
 	var h = _game()
 	var q: Array = h.w.npcs
 	var s2: int = _read(h, q[2], "seer", 1, {"pair": [q[3].id, q[4].id], "yes": true})
-	var d2: int = _read(h, q[5], "dowser", 1, {"group": [q[4].id], "count": 0})
+	var d2: int = _read(h, q[5], "confessor", 1, {"target": q[4].id, "good": true})
 	h.public_citations[s2] = true
 	h.public_citations[d2] = true
 	var sus: Dictionary = _value(h, "suspicious", q[3].id, [s2, d2])
@@ -225,7 +225,7 @@ func _deleted_and_faded() -> void:
 	var g = _game()
 	var p: Array = g.w.npcs
 	var seer: int = _read(g, p[2], "seer", 1, {"pair": [p[3].id, p[4].id], "yes": true})
-	var dowser: int = _read(g, p[5], "dowser", 1, {"group": [p[4].id], "count": 0})
+	var dowser: int = _read(g, p[5], "confessor", 1, {"target": p[4].id, "good": true})
 	g.public_citations[seer] = true
 	g.public_citations[dowser] = true
 	var both: Dictionary = _value(g, "evil", p[3].id, [seer, dowser])
@@ -245,8 +245,8 @@ func _supersets() -> void:
 	var g = _game()
 	var p: Array = g.w.npcs
 	var seer: int = _read(g, p[2], "seer", 1, {"pair": [p[3].id, p[4].id], "yes": true})
-	var dowser: int = _read(g, p[5], "dowser", 1, {"group": [p[4].id], "count": 0})
-	var other: int = _read(g, p[6], "dowser", 1, {"group": [p[1].id], "count": 0})
+	var dowser: int = _read(g, p[5], "confessor", 1, {"target": p[4].id, "good": true})
+	var other: int = _read(g, p[6], "confessor", 1, {"target": p[1].id, "good": true})
 	for c in [seer, dowser, other]:
 		g.public_citations[c] = true
 	var two: Dictionary = _value(g, "evil", p[3].id, [seer, dowser])
@@ -260,8 +260,8 @@ func _supersets() -> void:
 	var h = _game()
 	var q: Array = h.w.npcs
 	var s2: int = _read(h, q[2], "seer", 1, {"pair": [q[3].id, q[4].id], "yes": true})
-	var d2: int = _read(h, q[5], "dowser", 1, {"group": [q[4].id], "count": 0})
-	var o2: int = _read(h, q[6], "dowser", 1, {"group": [q[1].id], "count": 0})
+	var d2: int = _read(h, q[5], "confessor", 1, {"target": q[4].id, "good": true})
+	var o2: int = _read(h, q[6], "confessor", 1, {"target": q[1].id, "good": true})
 	for c in [s2, d2, o2]:
 		h.public_citations[c] = true
 	var big: int = Live.file(h, _value(h, "evil", q[3].id, [s2, d2, o2]))
@@ -276,7 +276,7 @@ func _spent_pressure() -> void:
 	var g = _game()
 	var p: Array = g.w.npcs
 	var seer: int = _read(g, p[2], "seer", 1, {"pair": [p[3].id, p[4].id], "yes": true})
-	var dowser: int = _read(g, p[5], "dowser", 1, {"group": [p[4].id], "count": 0})
+	var dowser: int = _read(g, p[5], "confessor", 1, {"target": p[4].id, "good": true})
 	g.public_citations[seer] = true
 	g.public_citations[dowser] = true
 	var target: String = ""

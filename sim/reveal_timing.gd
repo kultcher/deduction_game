@@ -6,7 +6,7 @@
 ## Before the usual day, the duller and less composed speak up sooner, and the sharper and calmer wait. Pressure, openness, silence and the rest are
 ## MindMeeting._public_claim_decision's, as for any gift.
 ## Evil keeps to the timing of the gift it's bluffing, its made-up readings counting as real ones do, or a claim that came too early would give it away.
-## Telling one person in private is separate: the need to grows with each day the gift stays hidden (need_to_tell). A gift with no entry (the Dowser, until its future is settled) keeps the old timing (RoleDef).
+## Telling one person in private is separate: the need to grows with each day the gift stays hidden (need_to_tell). A gift with no entry keeps the old timing (RoleDef).
 extends RefCounted
 
 const Tuning = preload("res://sim/tuning.gd")
@@ -77,17 +77,22 @@ static func score(w, n, role: String, parts: Dictionary) -> void:
 		parts["gift_has_fired"] = float(Tuning.Reveal.ONCE_FIRED[role])
 		return
 	var early: float = usual_day(w, n, role) - float(w.day)
-	# Not a gift that can't have read yet (a Confessor, Diviner, Augur or Monitor): "a gift that hasn't fired yet isn't volunteered" (Michael, Dec 29,
-	# rule 6; through Seneschal, Jan 1). By the gift alone, so evil bluffing one keeps to it too.
-	if early > 0.0 and not role in Tuning.Reveal.LATE and can_have_read(w, role) and quiet_first_day(w):
+	# Not a gift that can't have read yet (a Confessor, Augur or Monitor): "a gift that hasn't fired yet isn't volunteered" (Michael, Dec 29, rule 6;
+	# through Seneschal, Jan 1). By the gift alone, so evil bluffing one keeps to it too.
+	# A quiet Day 1 still hurries the Rumormonger, though its usual day is now Day 3: "Leave it" (Michael, Dec 31).
+	if early > 0.0 and not role in Tuning.Reveal.LATE and has_news(w, n, role) and quiet_first_day(w):
 		early *= 1.0 - Tuning.Reveal.QUIET_EASES
 	parts["usual_day"] = Tuning.Reveal.ON_THE_DAY - (Tuning.Reveal.EARLY_SLOPE if early > 0.0 else Tuning.Meeting.PUBLIC_CLAIM_DAY_SLOPE) * early
 	if early > 0.0:
 		parts["patience"] = Tuning.Reveal.PATIENCE * minf(early, 1.0) * ((0.5 - float(n.traits.get("insight", 0.5))) + (0.5 - float(n.traits.get("composure", 0.5))))
 
 
-## Whether `role` has had a night to read by this meeting.
-static func can_have_read(w, role: String) -> bool:
+## Whether a quiet first meeting can bring `n` out with `role`: it has had a night to read by then. A Dowser reads by day, so it may have read already, but
+## only a "yes" counts: "For Dowser: I would say nudge only on a positive reading" (Michael, Jan 1). Evil bluffing one keeps to what its made-up
+## reading says, or a made-up "no" told early would stand out (Seneschal).
+static func has_news(w, n, role: String) -> bool:
+	if role == "dowser":
+		return _readings(n, role).any(func(e): return e.data.get("yes", false))
 	return int(C.role_def(role).min_gift_day) < int(w.day)
 
 
@@ -137,6 +142,7 @@ static func silence_share(role: String) -> float:
 		return 1.0
 	if role in Tuning.Reveal.WAITS or role in Tuning.Reveal.LATE:
 		return Tuning.Reveal.SILENCE_LATE
+	# The Rumormonger among them: a quiet Day 1 still hurries it (Michael, Dec 31).
 	return 1.0 if C.role_def(role).first_night else Tuning.Reveal.SILENCE_OTHERS
 
 
@@ -153,7 +159,7 @@ static func key_reading(w, n, role: String) -> float:
 			return 0.0 if yes.is_empty() else (1.5 if twice else 1.0)
 		"augur":
 			return 1.0 if held.any(func(e): return str(e.data.get("level", "")) == "hot") else 0.0
-		"diviner":
+		"dowser":
 			return 1.0 if held.filter(func(e): return e.data.get("yes", false)).size() >= 2 else 0.0
 		"gravedigger":
 			return 1.0 if held.any(func(e): return _surprising_hanging(w, e)) else 0.0
@@ -164,6 +170,9 @@ static func key_reading(w, n, role: String) -> float:
 			return 1.0 if held.any(func(e): return e.data.has("target") and w.by_id.has(str(e.data.target)) and _known_claim(w, n, str(e.data.target)) in e.data.get("roles", [])) else 0.0
 		"clerk":
 			return Tuning.Reveal.CLERK_CONFIRMED if held.any(func(e): return _pair_settled(w, e)) else 0.0
+		"rumormonger":
+			# About Day 3, or as soon as it would contradict or support something (Michael, Dec 31).
+			return Tuning.Reveal.CLERK_CONFIRMED if held.any(func(e): return load("res://sim/burden_relevance.gd").for_rumour(w, n, e) != "") else 0.0
 	return 0.0
 
 

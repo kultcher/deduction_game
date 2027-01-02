@@ -129,7 +129,7 @@ What the Storyteller chooses, and why, is in [storyteller.md](../design/storytel
 If none fits, it names a Minion: the tied one, or any plausible one, the Revenant included. It never names the reader's own gift.
 
 Valuable means what a good person would hide from the Demon (`SafetyLie.worth_hiding`), split for now like this:
-- **Valuable:** Augur, Chronicler, Confessor, Coroner, Diviner, Dowser, Gravedigger, Lamplighter, Magistrate, Medium, Monitor, Night Watch, Psychologist, Registrar, Seer, Warden.
+- **Valuable:** Augur, Chronicler, Confessor, Coroner, Dowser, Gravedigger, Lamplighter, Magistrate, Medium, Monitor, Night Watch, Psychologist, Registrar, Seer, Warden.
 - **Low-value:** Archivist, Clerk, Gainsayer, Martyr, Rumormonger, Sexton, Surveyor, Veteran.
 
 ## Claiming the gift

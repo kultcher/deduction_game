@@ -31,6 +31,7 @@ test_board
 test_board_nominations
 test_bot_m4
 test_build_info
+test_burden_relevance
 test_burden_ruled_out
 test_burden_unrequited_walk
 test_burdens_ui
@@ -56,6 +57,7 @@ test_caught_lying
 test_caught_out_ladder
 test_challenge_strings
 test_changeling
+test_changeling_face
 test_changeling_walk_rate
 test_chronicler_bluff
 test_chronicler_trio
@@ -96,9 +98,9 @@ test_dialogue_fixes_accusations_votes
 test_dialogue_fixes_gossip_reasons
 test_dialogue_fixes_testimony
 test_dialogue_opinion_pass
-test_diviner
-test_diviner_bluff
-test_diviner_judge
+test_dowser
+test_dowser_bluff
+test_dowser_judge
 test_double_claim
 test_doubt_allowances
 test_doubted_batch_parity
@@ -134,6 +136,8 @@ test_gainsayer_town
 test_gainsayer_voiced
 test_gift_doubt
 test_gift_doubt_good
+test_good_liars
+test_good_liars_fits_perf
 test_good_lies_switch
 test_gossip_offer
 test_gossip_tiers
@@ -346,6 +350,7 @@ test_self_clash_challenge
 test_self_doubt_poisoner
 test_self_doubt_reveal
 test_sexton_bell
+test_sexton_confides
 test_sexton_fake_toll
 test_sexton_silence
 test_sexton_toll_tour
@@ -374,6 +379,7 @@ test_storyteller_self_proving
 test_storyteller_steward_dec7
 test_street_sighting_claimed
 test_symmetric_vote
+test_tactical_votes
 test_take_back
 test_taken_back_cards
 test_term_defs
@@ -403,6 +409,7 @@ test_unrequited_counterclaim
 test_veteran_home_block
 test_veteran_not_poisoned
 test_veteran_stopped_attack
+test_veteran_tells_attack
 test_vote_callouts
 test_vote_hands
 test_vote_shape
@@ -412,6 +419,7 @@ test_walker_self_conviction
 test_ward_thanks
 test_warden_challenge
 test_warden_door_choice
+test_warden_lost
 test_warden_quiet_route
 test_warden_save_worth
 test_warden_saves

@@ -1,8 +1,9 @@
-## Dowser role definition and simulation hooks.
+## Dowser role definition and simulation hooks. It was the Diviner, a rework of the first Dowser (Michael, Dec 24), and took its name and place when that
+## one was deleted (Michael, Dec 31).
 ##
-## Shape: ROLE_AT_SITE (group_count mode: the first time each day the Dowser is out in a
-## public area on a block with two or more others also out in public there, learns how
-## many of them register as evil).
+## Shape: ROLE_AT_SITE (group_minion mode: the first time each day the Dowser is out in a public area on a block with
+## two or more others also out in public there, learns only whether at least one of them is a Minion). The Demon
+## doesn't count, nor does someone the Revenant turned; a Scion does until it becomes the Demon.
 extends "res://sim/role_def.gd"
 
 
@@ -13,122 +14,119 @@ func _init() -> void:
 	kind = "info"
 	tags = ["ongoing_info", "evil_id"]
 	day = true
-	desc = "The first time each day the Dowser is out in public on a block with two or more others, learns how many of them are evil."
+	desc = "The first time each day the Dowser is out in public on a block with two or more others, learns whether at least one of them is a Minion."
 	shape = "ROLE_AT_SITE"
-	site_mode = "group_count"
+	site_mode = "group_minion"
 	site_group_key = "group"
 	marked_registers = true
 	min_gift_day = 1
 
 
 func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
-	return "%d evil among %s" % [d.get("count", 0), ", ".join(PackedStringArray(group_of(d).map(nm)))]
+	return "%s among %s" % ["a Minion" if d.get("yes", false) else "no Minion", ", ".join(PackedStringArray(group_of(d).map(nm)))]
 
 
-func run_day_gift(w, dw, mind, _evil) -> void:
-	if not dw.is_evil() and dw.dowsed_day != w.day:
-		var dw_entry: Dictionary = generate_reading(w, dw, {"day_phase": true}, mind)
-		if not dw_entry.is_empty():
-			w._add_info(dw, dw_entry)
+## The crowd a Dowser reads: the living others out in public on its block, or [] when there's no reading today.
+func _crowd(w, n) -> Array:
+	if w.day < min_gift_day or n.dowsed_day == w.day or n.at_home():
+		return []
+	var b: String = w.loc_block(n.loc)
+	if b == "":
+		return []
+	var others: Array = w.living().filter(func(m): return m != n and not m.at_home() and w.loc_block(m.loc) == b)
+	return others if others.size() >= 2 else []
+
+
+func _entry(w, block: String, ids: Array, yes: bool) -> Dictionary:
+	return {"data": {"group": ids, "block": block, "yes": yes},
+		"text": "on %s I sensed %s among %s" % [content().block_name(block), "a Minion" if yes else "no Minion", w._names(ids)]}
+
+
+## A Minion now: not the Demon (a risen Scion included), and not a good soul the Revenant turned, whose gift is
+## still its own.
+static func is_minion_now(w, m) -> bool:
+	return m.id != w.demon_id and content().is_minion(str(m.role))
+
+
+func run_day_gift(w, n, mind, _evil) -> void:
+	if not n.is_evil():
+		var e: Dictionary = generate_reading(w, n, {"day_phase": true}, mind)
+		if not e.is_empty():
+			w._add_info(n, e)
 			mind.update_from_own_info(w)
 
 
-func generate_reading(w, dw, ctx: Dictionary, _mind) -> Dictionary:
-	if not ctx.get("day_phase", false) or dw.at_home():
+func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
+	var others: Array = _crowd(w, n) if ctx.get("day_phase", false) else []
+	if others.is_empty():
 		return {}
-	var b: String = w.loc_block(dw.loc)
-	if b == "":
-		return {}
-	var others: Array = w.living().filter(func(m): return m != dw and not m.at_home() and w.loc_block(m.loc) == b)
-	if others.size() < 2:
-		return {}
-	dw.dowsed_day = w.day
-	var ids: Array = others.map(func(m): return m.id)
-	# Batch 3 (Michael, Dec 6): a Marked soul registers at the Storyteller's per-lean rate, and a
-	# broken count is a mistaken reading (sim/storyteller.gd registers_evil, mistaken_count).
-	var st = w.storyteller
-	var count: int = others.filter(func(m): return st.registers_evil(w, dw, m) if st != null else w.registers_evil(m)).size()
-	var truth: int = others.filter(func(m): return m.is_evil()).size()
-	var dwhy: String = ""
-	if dw.gift_broken():
-		var size: int = others.size()
-		# A1 (Michael, Dec 12): never a 0 that clears evil's Demon frame, at any group size.
-		var demon_frame: String = load("res://sim/evil_frames.gd").frame(w, "demon")
-		var floor_count: int = 1 if demon_frame != "" and demon_frame in ids else 0
-		count = int(st.mistaken_count(w, "dowser_broken", dw, truth, size, w.evil_team().size(), func(): return w._other_than(truth, 0, size), floor_count)) if st != null else w._other_than(truth, 0, size)
-		if st != null and count != truth:  # A1's fallback may be the true count
-			st.note_reading(w, st.broken_cause(dw), dw, ids, count, truth)
-	elif count != truth:
-		dwhy = "a Marked soul reads as evil"
-		if st != null:
-			st.note_reading(w, "marked", dw, ids, count, truth)
-	return {
-		"data": {"group": ids, "count": count, "block": b},
-		"true": count == truth,
-		"why": dwhy,
-		"text": "on %s I sensed %d evil among %s" % [content().block_name(b), count, w._names(ids)],
-	}
-
-
-## A bluff changes the count, while keeping the same public-area eligibility and complete
-## local crowd as a real Dowser. Target requests cannot manufacture a remote crowd.
-## The count stays near the truth, with the crowd's size setting the room (triage 6,
-## Michael's guidelines of Nov 13), so covering an ally is no longer a too-clean 0:
-##   2 people: 0 or 1 by need: frame the scapegoat, unless that would expose an ally the
-##             town already suspects; otherwise 0;
-##   3 people: a true 2 reads 1; otherwise 1 to frame the scapegoat, else 0;
-##   4 or more: usually the truth + 1 (+ 1 or 2 when the truth is 0), sometimes the truth.
-func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
-	if w.day < min_gift_day or n.dowsed_day == w.day or n.at_home():
-		return {}
-	var blk: String = w.loc_block(n.loc)
-	if blk == "":
-		return {}
-	var others: Array = w.living().filter(func(m): return m != n and not m.at_home() and w.loc_block(m.loc) == blk)
-	if others.size() < 2:
-		return {}
-	var ids: Array = others.map(func(m): return m.id)
-	var tune: Dictionary = Tuning.Roles.DOWSER
-	var truth: int = others.filter(func(m): return m.is_evil()).size()
-	var frame: bool = s in ids
-	var Evil = load("res://sim/evil.gd")
-	var ally_hot: bool = others.any(func(m): return m.is_evil() and Evil.public_heat(w, m) >= float(tune.ally_hot_heat))
-	var count: int = 0
-	if others.size() == 2:
-		count = 1 if frame and not ally_hot else 0
-	elif others.size() == 3:
-		count = 1 if truth >= 2 or frame else 0
-	elif w.chance(tune.bluff_pad_prob):
-		count = truth + 1
-		if truth == 0 and w.chance(tune.bluff_two_evil_prob):
-			count = 2
-	else:
-		count = truth
-	count = mini(count, others.size())
 	n.dowsed_day = w.day
-	return {
-		"entry": {"data": {"group": ids, "count": count, "block": blk}, "text": "on %s I sensed %d evil among %s" % [content().block_name(blk), count, w._names(ids)]},
-		"why": "made up a count of the crowd everyone saw on %s" % content().block_name(blk),
-	}
+	var ids: Array = others.map(func(m): return m.id)
+	var st = w.storyteller
+	var truth: bool = others.any(func(m): return is_minion_now(w, m))
+	var yes: bool = truth
+	var why: String = ""
+	if n.gift_broken():
+		# Wrong three times in four, whichever way the Storyteller leans (Michael, Dec 24).
+		yes = st.broken_yes_no(w, "dowser_broken", n, truth, null, ids) if st != null and st.is_active() \
+			else (not truth if w.chance(Tuning.Storyteller.SEER_BROKEN_WRONG) else truth)
+	elif not truth:
+		# A Marked soul registers as a Minion at the usual rate.
+		for m in others:
+			if m.secret_mod == "marked" and not m.is_evil() \
+					and (st.marked_check(w, n, m, "a Minion", Tuning.Setup.MARKED_EVIL_CHANCE) if st != null else w.registers_evil(m)):
+				yes = true
+				why = "a Marked soul reads as a Minion"
+				if st != null:
+					st.note_reading(w, "marked", n, ids, true, false)
+	var out: Dictionary = _entry(w, w.loc_block(n.loc), ids, yes)
+	out["true"] = yes == truth
+	out["why"] = why
+	return out
 
 
-func fake_medium_reading(w, _n, dd, s: String, _sg, d, _goods: Array, _other: Callable, e: Dictionary, demon_implicated: bool) -> Dictionary:
-	# The crowd everyone saw them in that day, as a real reading and a living bluff are (Michael, Dec 27; playtest 54667).
+## Evil's made-up answer about the crowd everyone saw, meant to sound like a real one's (Michael, Dec 31; docs/roles/dowser.md):
+##   2 or 3 people: "yes" when evil's Minion frame `s` is there, and 1 time in 4 when it isn't; never when that points at
+##             a real Minion the town already suspects;
+##   4 or more: "no" 1 time in 4, whoever is there, its frame included (Michael, Dec 31, second answer: it named its
+##             frame every time, and said "yes" of 92% of big crowds against a real one's 70%). A crowd that size hides
+##             an ally.
+## The Demon in the crowd changes nothing: the gift doesn't read it.
+func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
+	var others: Array = _crowd(w, n)
+	if others.is_empty():
+		return {}
+	var tune: Dictionary = Tuning.Roles.DOWSER
+	var Evil = load("res://sim/evil.gd")
+	var ids: Array = others.map(func(m): return m.id)
+	var minions: Array = others.filter(func(m): return is_minion_now(w, m))
+	var small: bool = others.size() <= 3
+	var yes: bool = small and s in ids
+	if not yes:
+		yes = w.decision_roll(n, "dowser_bluff_yes", float(tune.bluff_small_yes if small else tune.bluff_pad_prob))
+	if small and minions.any(func(m): return Evil.public_heat(w, m) >= float(tune.ally_hot_heat)):
+		yes = false
+	n.dowsed_day = w.day
+	var blk: String = w.loc_block(n.loc)
+	return {"entry": _entry(w, blk, ids, yes),
+		"why": "made up an answer about the crowd everyone saw on %s" % content().block_name(blk)}
+
+
+## The other answer about the same crowd (FabricationCheck: a better lie).
+func bluff_alternatives(w, _n, _plan: Dictionary, _s: String, _mate, entry: Dictionary) -> Array:
+	var d: Dictionary = entry.get("data", {})
+	return [{"entry": _entry(w, str(d.get("block", "")), d.get("group", []).duplicate(), not d.get("yes", false)),
+		"why": "gives the other answer about %s" % d.get("block", "")}]
+
+
+func fake_medium_reading(w, _n, dd, s: String, _sg, _d, _goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
+	# The crowd everyone saw them in that day (Michael, Dec 27; playtest 54667).
 	var c: Dictionary = crowd_that_day(w, dd, int(e.get("day", -1)))
-	if c.is_empty():
+	if c.is_empty() or not (s in c.ids):
 		return {}
-	var C = content()
 	e["phase"] = c.phase
-	var grp: Array = c.ids
-	if d != null and d.alive and demon_implicated and d.id in grp and w.chance(0.5):
-		e["data"] = {"group": grp, "count": 0, "block": c.block}
-		e["text"] = "on %s I sensed 0 evil among %s" % [C.block_name(c.block), w._names(grp)]
-		return {"entry": e, "why": "made up a reading from the late Dowser %s that found no evil around %s, the Demon" % [dd.id, d.id], "frames": false}
-	if not (s in grp):
-		return {}
-	e["data"] = {"group": grp, "count": 1, "block": c.block}
-	e["text"] = "on %s I sensed 1 evil among %s" % [C.block_name(c.block), w._names(grp)]
-	return {"entry": e, "why": "made up a reading from the late Dowser %s that sensed evil around %s, evil's scapegoat" % [dd.id, s], "frames": true}
+	e.merge(_entry(w, c.block, c.ids, true), true)
+	return {"entry": e, "why": "made up a reading from the late Dowser %s that sensed a Minion around %s, evil's scapegoat" % [dd.id, s], "frames": true}
 
 
 ## The crowd `n`'s gift would have read on a day gone by: the first part of the day it was out with two or more others on
@@ -146,17 +144,3 @@ static func crowd_that_day(w, n, day_num: int) -> Dictionary:
 		if ids.size() >= 2:
 			return {"phase": ph, "block": blk, "ids": ids}
 	return {}
-
-
-## Another count over the same crowd (FabricationCheck: a better lie).
-func bluff_alternatives(w, _n, _plan: Dictionary, _s: String, _mate, entry: Dictionary) -> Array:
-	var d: Dictionary = entry.get("data", {})
-	var ids: Array = d.get("group", [])
-	var blk: String = str(d.get("block", ""))
-	var out: Array = []
-	for c in range(0, ids.size() + 1):
-		if c == int(d.get("count", -1)):
-			continue
-		out.append({"entry": {"data": {"group": ids.duplicate(), "count": c, "block": blk}, "text": "on %s I sensed %d evil among %s" % [content().block_name(blk), c, w._names(ids)]},
-			"why": "says %d evil on %s instead" % [c, blk]})
-	return cap_alternatives(w, out)

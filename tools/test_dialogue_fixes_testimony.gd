@@ -151,19 +151,26 @@ func _retold_confessions() -> void:
 	var who = w.living_good()[0]
 	var bad: Array = []
 	var lines: Array = []
+	var lines_led: int = 0
 	for data in [{"target": who.id, "good": true, "loc": "smithy"}, {"forgot": true, "loc": "chapel"}]:
 		for speaker in w.npcs:
 			# Built as the role builds it: its own voiced text beside its data.
 			var e: Dictionary = {"role": "confessor", "day": 1, "data": data, "text": role._spoken_text(data, nm, speaker.id)}
 			var body: String = Social._anonymize_reading_text(w, speaker.id, e) if speaker != who else ""
 			for said in [Social.reading_clause(w, e), body, role.content().role_def("medium").medium_text(w, speaker, {"type": "reading", "entry": e}).get_slice("never told us: ", 1)]:
+				# A Medium says which night as well, in place of the "in the dark hours" (Michael, Jan 2; playtest 11604).
+				if said.begins_with("on the first night, "):
+					lines_led += 1
+					said = said.trim_prefix("on the first night, ")
+					if data.has("forgot"):
+						said = said.replace("at the chapel,", "at the chapel in the dark hours,")
 				if said == "":
 					continue
 				if not lines.has(said):
 					lines.append(said)
 				if ". " in said or said[0] != said[0].to_lower() or "Disappointingly" in said:
 					bad.append(said)
-	_check(bad.is_empty() and lines.size() == 2, "every speaker's confession is retold the same plain way: %s %s" % [lines, bad.slice(0, 3)])
+	_check(bad.is_empty() and lines.size() == 2 and lines_led == 2 * w.npcs.size(), "every speaker's confession is retold the same plain way: %s %s" % [lines, bad.slice(0, 3)])
 
 ## 6b: an alibi that already says "didn't see a soul" isn't followed by "saw nobody".
 func _saw_nobody_markers() -> void:

@@ -130,5 +130,20 @@ func _init() -> void:
 	var ctx6: Dictionary = Connections._prepare_key_ctx(v6, bare_t, pub_listener)
 	check(Connections._judge_key_fast(ctx4, bare_t, pub_listener, [], false) != Connections._judge_key_fast(ctx6, bare_t, pub_listener, [], false),
 		"_judge_key_fast separates day 4 and day 6 when a Sexton is claimed in public with no Sexton card")
+	# A claimed burden weighed beside the silent Sexton: both ways of making the key say the same, and still tell the silence apart
+	# (Connections._mix_key_inner; #1817). Connections.cache_verify compares them.
+	var burden: Dictionary = {"id": "omen:b", "fact_id": "omen:b", "kind": "secret_claim", "role": "", "source": "b", "subject": "b", "subjects": ["b"], "data": {"secret_kind": "ill_omened"},
+		"observed_at": {"day": 3, "phase": "evening"}}
+	var both: Dictionary = _view(5, events)
+	both.cards = [claim, burden]
+	both.world_options.modifiers = ["marked", "ill_omened"]
+	var both_ids: Array = [claim.id, burden.id]
+	var both_ctx: Dictionary = Connections._prepare_key_ctx(both, bare_t, pub_listener)
+	check(not RC.burden_claim_factors(both, [burden]).is_empty() and not RC.sexton_silence_factors(both, both.cards).is_empty(), "a claimed burden and a silent Sexton are both weighed")
+	check(Connections._judge_key_fast(both_ctx, bare_t, pub_listener, both_ids, false) == Connections.judge_key(both, bare_t, pub_listener, both_ids, false),
+		"with both, the fast key and the full one agree")
+	var late: Dictionary = both.duplicate(true)
+	late.day = 6
+	check(Connections._mix_key(late, pub_listener, late.cards) != Connections._mix_key(both, pub_listener, both.cards), "and a longer silence is a new judgement")
 	print("Sexton silence: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

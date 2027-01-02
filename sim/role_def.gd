@@ -71,8 +71,8 @@ var role_group_key: String = "pair"
 var role_target_pool: String = "good"
 
 # ROLE_AT_SITE shape parameters:
-# - site_mode: "group_count" (Dowser: crowd on a block; Hearthwitch: living lane neighbours)
-#              or "group_minion" (Diviner: whether any of a crowd is a Minion, data["yes"])
+# - site_mode: "group_count" (Hearthwitch: how many of its living lane neighbours are evil)
+#              or "group_minion" (Dowser: whether any of a crowd is a Minion, data["yes"])
 #              or "hearth_relay" (Medium: visits a dead victim's hearth and relays one item)
 # - site_group_key: "group" (Dowser) or "nbrs" (Hearthwitch)
 var site_mode: String = "group_count"
@@ -251,6 +251,12 @@ func ongoing_info_claim_term(day: int) -> float:
 	if day == 2:
 		return Tuning.Roles.ONGOING_INFO_CLAIM_D2
 	return 0.0
+
+
+## Why `n` tells the town of this gift at this meeting whatever else weighs on it, or "" (`MindMeeting._public_claim_decision`, e.g. a
+## Veteran who has survived an attack). Asked of evil bluffing the gift too, or waiting would give the bluff away.
+func must_come_out(_w, _n) -> String:
+	return ""
 
 
 ## Role-specific terms when `n` decides whether to publicly claim this role at a meeting (`Mind._public_claim_decision`).
@@ -505,6 +511,17 @@ func answer_gift_custom(_w, _n, _first_time: bool, _tier: int, _lines: Array, _f
 	return {}
 
 
+## What `n` believes it did with its gift and would tell neighbours of, though nothing is in its log (a Sexton's bell, rung with a broken gift).
+func unlogged(_w, _n) -> Array:
+	return []
+
+
+## Asked in private about a gift that gives no readings: whether `n` tells what it has done with it, adding the line and card, instead of saying
+## that the gift tells it nothing (the Sexton's bell). `open`: it would tell a reading.
+func tell_done(_w, _n, _open: bool, _lines: Array, _facts: Array, _mind) -> bool:
+	return false
+
+
 ## Whether a claimant of this role uses their night-duty alibi on night `nd`.
 func uses_night_duty_alibi(_w, _n, _nd: int, _was_out: bool) -> bool:
 	return false
@@ -591,6 +608,11 @@ func on_public_claim(_w, _n, _lines: Array, _facts: Array, _mind) -> void:
 ## At a meeting, for someone already out with this (good) role: anything new to tell the
 ## town that isn't a reading (Sexton: a toll since the claim, once the bell has worn off).
 func on_public_update(_w, _n, _lines: Array, _facts: Array, _mind) -> void:
+	pass
+
+
+## Lines and cards as `n`, already out with this role, answers a nomination (Warden: that the person it guarded was killed).
+func on_nominated(_w, _n, _lines: Array, _facts: Array, _mind) -> void:
 	pass
 
 

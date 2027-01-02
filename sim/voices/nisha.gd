@@ -137,7 +137,6 @@ const LINES = {
 	"gallows_confirm_role": "My role claim was accurate: I am the {role}.",
 	"gallows_parting_suspect": "When this is done, look first to the likeliest suspect: {suspect}.",
 	"trace_fit_locations": "Foot traffic across {places} covers half the town; finding {item} singles me out no more than anyone.",
-	"trace_fit_connection": "Having known {victim} is common ground, not proof of murder.",
 	"trace_not_me": "That trace sits outside both my work and my off-hours.",
 	"trace_point_haunt": "If you are filtering by {loc}, include {target}; they spend recurring off-hours there.",
 	"trace_point_work": "{target} works at {loc}, which directly matches this trace.",
@@ -333,6 +332,8 @@ const LINES = {
 	"defence_red_herring": "{source}'s gift naming me again and again fits the Seer's Red Herring: one good soul it always reads wrongly. That's me.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "My record covers one guarded door per night: {doors}.",
 	"warden_saves_claim": "No kill resolved on the nights I guarded {saves}; the cleanest explanation is that the Demon targeted them and hit my protection.",
+	"warden_loss_town": "There's something I should have disclosed. I guarded {lost}, and they were killed anyway. I can't account for it.",
+	"sexton_confide_bell": "I rang the church bell last night. If it held, the Minions' gifts are stopped until nightfall. If we mean to hang someone, today is our best chance.",
 	"meeting_relay_reading": "Passing along an unattributed reading from the {role}: {reading}.",
 	"gossip_reading_anon": "A {role}'s reading reached me second-hand: {reading}.",
 	"gossip_sighting_anon": "I heard {who} was out on {block} {when}.",

@@ -136,7 +136,6 @@ const LINES = {
 	"gallows_confirm_role": "I did tell you I am the {role}. Do enjoy discovering that the hard way.",
 	"gallows_parting_suspect": "If anyone cares to use their brain tomorrow, take a long look at {suspect}.",
 	"trace_fit_locations": "Half the village shuffles through {places} every week. Producing {item} as your grand flourish is almost touching.",
-	"trace_fit_connection": "Being acquainted with {victim} hardly makes me a murderess, however convenient that would be.",
 	"trace_not_me": "Charming object, truly, though nowhere near my habits.",
 	"trace_point_haunt": "If you're combing {loc}, do try {target}. They practically live there when they aren't working.",
 	"trace_point_work": "{target} works over at {loc}, if you're looking for an obvious fit.",
@@ -332,6 +331,8 @@ const LINES = {
 	"defence_red_herring": "Delightful as it is playing {source}'s favourite vision, I'm simply the one innocent the Seer's gift famously misreads: the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I spend each night keeping watch at a single door: {doors}.",
 	"warden_saves_claim": "Nobody died the nights I stood over {saves}; I rather suspect the Demon came calling and found the door occupied.",
+	"warden_loss_town": "I've been keeping an embarrassment to myself. I guarded {lost}, and they were killed anyway. Why, I haven't the faintest idea.",
+	"sexton_confide_bell": "I rang the church bell last night. If it held, the Minions' gifts are stopped until nightfall. If we simply must hang someone, do let's be punctual and make it today.",
 	"meeting_relay_reading": "Word reached me from the {role}, who sensibly prefers to stay unnamed: {reading}.",
 	"gossip_reading_anon": "A {role}'s reading found its way to me, uninvited: {reading}.",
 	"gossip_sighting_anon": "I'm told {who} was out on {block} {when}.",

@@ -137,7 +137,6 @@ const LINES = {
 	"gallows_confirm_role": "I already told you the truth—I'm the {role}!",
 	"gallows_parting_suspect": "Please don't waste tomorrow too: look at {suspect}!",
 	"trace_fit_locations": "Wait, half the village goes through {places} every week! Finding {item} doesn't mean I killed anyone, I swear!",
-	"trace_fit_connection": "Just knowing {victim} or calling on their block doesn't make me a killer, does it?",
 	"trace_not_me": "Oh, thank goodness, that doesn't match my habits at all.",
 	"trace_point_haunt": "Not to point fingers, sorry, but if you're checking {loc}, {target} hangs around there in their free time a lot.",
 	"trace_point_work": "Um, {target} actually works at {loc}, if you're checking who fits that.",
@@ -334,6 +333,8 @@ const LINES = {
 	"defence_red_herring": "Wait, {source} keeps finding me because I'm the one innocent person the Seer always gets twisted. I'm the Red Herring!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "Every night I pick one person's door to guard: {doors}.",
 	"warden_saves_claim": "Nobody died on the nights I guarded {saves}! I really think the Demon came for them and my watch stopped it!",
+	"warden_loss_town": "I should have said this before. I guarded {lost}, and they were killed anyway. I've gone over it again and again, and I don't know why.",
+	"sexton_confide_bell": "I, um, rang the church bell last night. If it held, the Minions' gifts are stopped until nightfall. I think. So if we have to hang someone... today would be the day.",
 	"meeting_relay_reading": "Um, listen, word reached me privately from the {role}: {reading}!",
 	"gossip_reading_anon": "I heard—secondhand, so take it carefully—what a {role} learned: {reading}.",
 	"gossip_sighting_anon": "I heard {who} was out on {block} {when}. I didn't see it myself.",

@@ -72,6 +72,8 @@ static func converse(w, a, b, when: String) -> void:
 		if str(p[0].role) == "coroner":
 			C.role_def("coroner").maybe_confide(w, p[0], p[1])
 		C.role_def("clerk").maybe_tell_pair(w, p[0], p[1])
+		C.role_def("warden").maybe_own_up(w, p[0], p[1])
+		C.role_def("sexton").maybe_confide(w, p[0], p[1])
 	# Each side can pass on several things; every further item needs more trust, and each
 	# pick keeps the idle-chat chance, so a conversation can trail off (Nov 5).
 	for p in [[a, b], [b, a]]:
@@ -152,7 +154,8 @@ static func _pick_item(w, s, l):
 				cands.append([gos * Tuning.Social.SHARE_OPINION_INDISCRETION_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE, {"kind": "opinion", "about": sg_op, "why": Evil.bluff_reason(w, s, w.by_id[sg_op]), "from": s.id,
 					"key": "opinion:" + sg_op, "lie": true}])
 	else:
-		for e in s.info_log:
+		var own = C.role_def(s.role)
+		for e in s.info_log + (own.unlogged(w, s) if own != null else []):
 			var key = Gifts.telling_key(e)
 			if C.has_role_def(str(e.get("role", ""))) and not C.role_def(str(e.get("role", ""))).may_share_reading(w, s, e):
 				continue
@@ -902,7 +905,7 @@ static func _asserts_evil(e: Dictionary) -> bool:
 		return false
 	var rdef = C.role_def(role)
 	var shape: String = str(rdef.get("shape"))
-	# ROLE_AT_SITE counts only when it reads for evil (Dowser, Hearthwitch, Diviner); the Medium's
+	# ROLE_AT_SITE counts only when it reads for evil (Dowser, Hearthwitch); the Medium's
 	# hearth relay passes on what it heard, asserting nothing itself (Codex on #506).
 	if shape == "ROLE_AT_SITE" and str(rdef.get("site_mode")) not in ["group_count", "group_minion"]:
 		return false

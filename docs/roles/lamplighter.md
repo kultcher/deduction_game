@@ -3,7 +3,7 @@
 **Status:** Michael's comments are in (Dec 28, 2026). Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. How people should *read* a Lamplighter was never written up, so the sections marked
-  *(proposed)* are mine, following the Dowser, the other gift that counts.
+  *(proposed)* are mine, following the first Dowser, which also counted.
 - **Part 2 is how it works today,** read from the code at `82014a2e` (Dec 28). I read the code; I didn't run any games.
 - **Part 3 is where the two differ.**
 

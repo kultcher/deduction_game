@@ -36,6 +36,17 @@ func implicated(d: Dictionary) -> Array:
 	return [d.who] if d.get("out", false) and d.has("who") else []
 
 
+## Passed on, in one clause: "they watched the Square, and didn't see Kiran out" (playtest 11604: two colons in a row once a Medium told it).
+func retold_text(w, e: Dictionary) -> String:
+	var d: Dictionary = e.get("data", {})
+	var at: String = "I watched %s, and " % content().block_name(str(d.get("block", "")))
+	if d.get("own_face", false):
+		return at + "saw my own face out there"
+	if not w.by_id.has(str(d.get("who", ""))):
+		return super(w, e)
+	return at + ("saw %s out" if d.get("out", false) else "didn't see %s out") % w.by_id[d.who].name
+
+
 ## The block the Demonologist asked for, else that of its top suspect's home; any block on the first night.
 func pick_targets(w, n, mind):
 	var asked: Array = mind.requested_targets(w, n, "nightwatch")

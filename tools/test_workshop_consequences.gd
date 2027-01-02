@@ -28,8 +28,9 @@ func _run() -> void:
 	var heard_by = listener.duplicate(true)
 	var first = Jury.evaluate(view, c, heard_by)
 	print("Reading effects: " + str(_effects(first)))
-	check(first.effects.hollis.applied > 0 and first.effects.lian.applied > 0, "Howell and unclaimed Lian become more suspicious under a Constance headline")
-	check(first.effects.hollis.applied > first.effects.constance.applied and Solver.analyze(view, Solver.Graph.compile_case(view, c), {}, false).compatible == 2, "established Howell implication is stronger than the unresolved Constance accusation")
+	# The Dowser says only that one of the crowd is a Minion (Michael, Dec 31). Howell, who's one in every world left, explains it, so nothing points at Lian.
+	check(first.effects.hollis.applied > 0 and first.effects.lian.applied < first.effects.hollis.applied, "Howell becomes more suspicious under a Constance headline, and Lian, whom the crowd no longer needs, doesn't")
+	check(Solver.analyze(view, Solver.Graph.compile_case(view, c), {}, false).compatible == 8, "the three reports leave eight worlds")
 	var h = _claim(first, hollis)
 	var main = _claim(first, root)
 	check(h.status == "entailed_in_attention" and main.status == "rival_found", "intermediate Howell implication and unresolved parent are assessed separately")
@@ -96,7 +97,10 @@ func _run() -> void:
 	var complete = Jury.evaluate(view, combined.compile(combined.selected), listener.duplicate(true))
 	var suspicious: String = combined.nodes.keys().filter(func(id): return combined.nodes[id].kind == "premise" and combined.nodes[id].conclusion.get("type") == "suspicious")[0]
 	check(_claim(complete, suspicious).note.contains("circumstantial") and complete.effects.constance.applied > first.effects.constance.applied, "contradiction through a suspiciousness claim strengthens Constance's case")
-	check(complete.effects.hollis.applied > 0 and Solver.analyze(view, Solver.Graph.compile_case(view, combined.compile(combined.selected)), {}, false).compatible == 2, "converging alibi branch preserves Howell's effect and both Constance/Nisha worlds")
+	var joined: Dictionary = Solver.Graph.compile_case(view, combined.compile(combined.selected))
+	joined.conclusion = {"type": "evil", "target": "hollis", "at": view.alignment_epoch}
+	var still: Dictionary = Solver.analyze(view, joined, {}, false)
+	check(still.compatible == 8 and still.entailment == "forced", "converging alibi branch leaves all eight worlds, Howell evil in each")
 	var ce: Dictionary = complete.effects.constance
 	# Since Oct 30 the step scales by trust in the sources, and Confidence only resists moves
 	# against a standing hunch (this fixture listener has none, so it doesn't apply).

@@ -43,7 +43,6 @@ internal static class SolverKernel
     public const int ContentWardenSaved = 2;
     public const int ContentLiveRumor = 3;
     public const int ContentFixtureRumor = 4;
-    public const int ContentSiteGroup = 5;
     public const int ContentSurveyor = 6;
     public const int ContentParityGroup = 7;
     public const int ContentChronicler = 8;
@@ -55,7 +54,7 @@ internal static class SolverKernel
     public const int ContentRoleTarget = 14;       // targetOrSecret: bits0-4 targetIdx, bits5-6 align (0 good, 1 minion, 2 demon, 3 their side alone: evil, or good with bit8), bit7 markedRegisters; pairOrGroupMask = scion alive-demon mask (Coroner, Gravedigger)
     public const int ContentTargetNotDemon = 15;   // targetOrSecret is not the Demon (Registrar yes with minion in slate), unless they were the Scion and rose: pairOrGroupMask those hanged
     public const int ContentGainsayer = 17;        // the Gainsayer (Michael, Dec 24): targetOrSecret bits0-4 the person who isn't the Demon (31: none), bits5-7 the burden not in play, as its code + 1 (0: none), bits8+ those hanged since whom a Scion may have followed as the Demon
-    public const int ContentGroupMinion = 16;      // whether a crowd held a Minion (Diviner): pairOrGroupMask the crowd; targetOrSecret bit0 yes, bits1+ those hanged since whom a Scion may have followed as the Demon
+    public const int ContentGroupMinion = 16;      // whether a crowd held a Minion (Dowser): pairOrGroupMask the crowd; targetOrSecret bit0 yes, bits1+ those hanged since whom a Scion may have followed as the Demon
 
     // Conclusion type codes (holds / _build_premise_mask):
     public const int ConclEvilOrSuspicious = 0;
@@ -409,15 +408,9 @@ internal static class SolverKernel
                 return !hasAnsPos || (ansPosMask & mBit) != 0;
             }
 
-            case ContentSiteGroup:
             case ContentSurveyor:
             {
-                bool isSurveyor = contentMode == ContentSurveyor;
                 if (ansPosHasUnknown)
-                {
-                    return false;
-                }
-                if (!isSurveyor && (chosenBlockMasks.Length > 0 || chosenBlocksInvalid))
                 {
                     return false;
                 }
@@ -464,19 +457,12 @@ internal static class SolverKernel
                     }
 
                     int count = 0;
-                    if (isSurveyor)
+                    for (int b = 0; b < allBlockMasks.Length; b++)
                     {
-                        for (int b = 0; b < allBlockMasks.Length; b++)
+                        if ((posMask & allBlockMasks[b]) != 0)
                         {
-                            if ((posMask & allBlockMasks[b]) != 0)
-                            {
-                                count++;
-                            }
+                            count++;
                         }
-                    }
-                    else
-                    {
-                        count = BitOperations.PopCount((uint)(posMask & pairOrGroupMask));
                     }
 
                     if (count == targetOrSecretCode)
@@ -801,7 +787,7 @@ internal static class SolverKernel
     private static int HangedBefore(WorldEntry w, int risenSince)
         => w.HasDemon && w.DemonOrMinusOne >= 0 && (risenSince & (1 << (15 + w.DemonOrMinusOne))) != 0 ? risenSince & 0x7FFF : 0;
 
-    /// Whether a Diviner's answer fits this world, with the Marked soul registering as a Minion or not (Michael, Dec 24).
+    /// Whether a Dowser's answer fits this world, with the Marked soul registering as a Minion or not (Michael, Dec 24).
     /// The Demon never counts, so a "no" leaves everyone there possibly the Demon; nor does someone the curse turned.
     /// A Scion counted until it rose: where someone evil was hanged after the reading, today's Demon may have been that
     /// Scion and the hanged soul the Demon then, so either way of it may fit.

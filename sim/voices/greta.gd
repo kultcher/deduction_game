@@ -137,7 +137,6 @@ const LINES = {
 	"gallows_confirm_role": "I told you to your faces: I'm the {role}.",
 	"gallows_parting_suspect": "When you see you've hanged an innocent woman, look hard at {suspect}.",
 	"trace_fit_locations": "Half the town traipses through {places} in a week. Waving {item} at me doesn't prove a killing.",
-	"trace_fit_connection": "Knowing {victim} or living nearby doesn't put a knife in my hand.",
 	"trace_not_me": "Nothing to do with my work or where I spend my hours.",
 	"trace_point_haunt": "If you're checking {loc}, look at {target}. They're always hanging round there off shift.",
 	"trace_point_work": "{target} works down at {loc}; fits that trace plain enough.",
@@ -334,6 +333,8 @@ const LINES = {
 	"defence_red_herring": "{source} keeps snagging on me because I'm the one clean villager the Seer's sight reads crooked: the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I plant myself at one door every night: {doors}.",
 	"warden_saves_claim": "Nobody died the nights I kept {saves} covered. I'd bet steel the Demon came for them and hit my watch instead.",
+	"warden_loss_town": "Fine. I kept something back. I guarded {lost}, and they were killed anyway. I don't know why, so don't bother asking.",
+	"sexton_confide_bell": "I rang the bell last night. If it held, the Minions' gifts are stopped till nightfall. If we're going to hang someone, don't dawdle. Today.",
 	"meeting_relay_reading": "Word reached me from the {role}, and I won't name who: {reading}.",
 	"gossip_reading_anon": "I heard what a {role} learned: {reading}. Make of it what you will.",
 	"gossip_sighting_anon": "I heard {who} was out on {block} {when}.",

@@ -74,7 +74,7 @@ func _read(role: String, data: Dictionary, day: int = 1) -> Dictionary:
 
 func _usual_days() -> void:
 	var w = _town()
-	for c in [["surveyor", 1, 0.6, 0.85], ["archivist", 1, 0.45, 0.75], ["clerk", 1, 0.15, 0.45], ["clerk", 2, 0.65, 0.95], ["rumormonger", 2, 0.35, 0.65], ["confessor", 2, 0.0, 0.2], ["confessor", 3, 0.35, 0.65], ["registrar", 3, 0.35, 0.65],
+	for c in [["surveyor", 1, 0.6, 0.85], ["archivist", 1, 0.45, 0.75], ["clerk", 1, 0.15, 0.45], ["clerk", 2, 0.65, 0.95], ["rumormonger", 2, 0.0, 0.2], ["rumormonger", 3, 0.35, 0.65], ["confessor", 2, 0.0, 0.2], ["confessor", 3, 0.35, 0.65], ["registrar", 3, 0.35, 0.65],
 			["seer", 3, 0.05, 0.3], ["seer", 4, 0.6, 0.9], ["warden", 3, 0.0, 0.2], ["veteran", 4, 0.0, 0.1]]:
 		var n = _holder(w, c[0])
 		var by: float = _by(w, n, c[0], c[1])
@@ -241,9 +241,20 @@ func _quiet() -> void:
 		return _p(_lean(w, _holder(w, role), role))
 	check(on.call("lamplighter", talking) < 0.01 and on.call("lamplighter", quiet) > 0.08, "a day 3 gift hardly ever comes out on day 1, unless the meeting goes quiet (%.3f, %.3f)" % [on.call("lamplighter", talking), on.call("lamplighter", quiet)])
 	check(is_equal_approx(on.call("warden", quiet), on.call("warden", talking)) and is_equal_approx(on.call("gravedigger", quiet), on.call("gravedigger", talking)), "not a gift that hides, nor one with nothing to tell yet")
-	for role in ["confessor", "diviner", "augur", "monitor"]:
+	for role in ["confessor", "augur", "monitor"]:
 		check(is_equal_approx(on.call(role, quiet), on.call(role, talking)), "nor a %s's, whose first reading is a night away (Michael's rule 6; Jan 1)" % role)
+	# A Dowser reads by day, and only a "yes" brings it out: "nudge only on a positive reading" (Michael, Jan 1).
+	var crowd := func(yes: bool) -> Dictionary: return _read("dowser", {"group": [w.npcs[6].id, w.npcs[7].id], "block": "market", "yes": yes})
+	var dowser := func(m, log: Array, st: Dictionary) -> float:
+		m.info_log = log
+		w.meeting = {"nominated": [], "testimony": st}
+		return _lean(w, m, "dowser")
+	var dw = _holder(w, "dowser")
+	check(dowser.call(dw, [crowd.call(true)], quiet) > dowser.call(dw, [crowd.call(true)], talking), "a Dowser with a \"yes\" is brought out by a quiet first day")
+	check(is_equal_approx(dowser.call(dw, [crowd.call(false)], quiet), dowser.call(dw, [crowd.call(false)], talking)) and is_equal_approx(dowser.call(dw, [], quiet), dowser.call(dw, [], talking)), "not one with a \"no\", or no reading yet")
 	var e = w.evil_team()[0]
+	w.evil_plan["bluffs"] = {e.id: "dowser"}
+	check(dowser.call(e, [crowd.call(true)], quiet) > dowser.call(e, [crowd.call(true)], talking) and is_equal_approx(dowser.call(e, [crowd.call(false)], quiet), dowser.call(e, [crowd.call(false)], talking)), "evil bluffing one the same, by its made-up reading")
 	w.evil_plan["bluffs"] = {e.id: "lamplighter"}
 	e.info_log = []
 	w.meeting = {"nominated": [], "testimony": quiet}

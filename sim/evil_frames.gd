@@ -26,10 +26,10 @@ const LIE_KINDS: Dictionary = {
 	"augur_hot": "demon",              # puts the Demon where the frame was
 	"changeling_face": "demon",        # a walk past the victim's block looks like the killer's
 	"archivist": "minion",             # names a Minion's role
-	"diviner_yes": "minion",           # "one of these is a Minion"
+	"dowser_yes": "minion",           # "one of these is a Minion"
 	"chronicler": "minion",            # "one of these three was a Minion", and none of them the Demon (Michael, Dec 28)
 	"leaving_home_sighting": "either", # anyone might walk at night
-	"evil_unspecified": "either",      # Dowser, Magistrate, Hearthwitch: evil, not which kind
+	"evil_unspecified": "either",      # Magistrate, Hearthwitch: evil, not which kind
 	"gravedigger": "neither",
 }
 
@@ -39,7 +39,7 @@ const BLUFF_KINDS: Dictionary = {
 	"seer": "seer_yes",
 	"augur": "augur_hot",
 	"archivist": "archivist",
-	"diviner": "diviner_yes",
+	"dowser": "dowser_yes",
 	"chronicler": "chronicler",
 	"gravedigger": "gravedigger",
 }
@@ -122,11 +122,55 @@ static func brake(w, id: String, speaker: String = "", skip_revenant: bool = fal
 	if not braked(w, id):
 		return id
 	var o: String = other_frame(w, id, speaker, skip_revenant)
-	if o != "" and not braked(w, o):
-		_log_brake(w, id, "to:" + o)
-		return o
-	_log_brake(w, id, "spare")
-	return ""
+	if o != "" and braked(w, o):
+		_log_brake(w, id, "spare")
+		return ""
+	# The other only if the town could believe it (Michael, Jan 1; playtest 79944: Constance, cleared, drew Isobel's nomination two days running, for one vote
+	# each time). Else whoever the town already talks about most.
+	if o == "" or (o != revenant_frame(w) and not believable(w, o)):
+		if one_frame(w):
+			return ""
+		var s: String = stand_in(w, [id, o])
+		_log_brake(w, id, "instead:" + s if s != "" else "nobody")
+		return s
+	_log_brake(w, id, "to:" + o)
+	return o
+
+## Whether the town could still be turned on `id`: nobody has spoken up for them before it, and no reading has cleared them, or borne out the gift they claim.
+static func believable(w, id: String) -> bool:
+	if w.spoken_for.has(id) or proven_innocent(w, id):
+		return false
+	# "Not the Demon" leaves room for a Minion, and the other way round.
+	var as_what: String = "demon" if id == frame(w, "demon") else ("minion" if id == frame(w, "minion") else "")
+	var other_only := func(only: String) -> bool: return only != "" and only != as_what
+	if w.public_log.any(func(ev): return str(ev.kind) == "clear" and id in ev.subjects and not ev.get("withdrawn", false) \
+			and not ["demon", "minion"].any(func(k): return other_only.call(k) and ev.get("data", {}).get(k + "_only", false))):
+		return false
+	# What somebody passed on for the dead counts too. The public log keeps only those that speak against somebody (World.relayed_readings).
+	if w.relayed_readings.any(func(r): return id in Gifts.clears(r.entry) and not other_only.call(Gifts.clears_only(r.entry))):
+		return false
+	var claimed: String = ""
+	for pc in w.standing_claims():
+		if str(pc.who) == id:
+			claimed = str(pc.get("role", ""))
+	var bears_out := func(e: Dictionary) -> bool: return str(e.get("role", "")) == "clerk" and str(e.data.get("role", "")) == claimed and id in e.data.get("pair", [])
+	return claimed == "" or not (w.npcs.any(func(m): return m.id != id and m.info_log.any(func(e): return bears_out.call(e) and bool(e.get("shared", false)) and not e.has("withdrawn_day"))) \
+		or w.relayed_readings.any(func(r): return str(r.src) != id and bears_out.call(r.entry)))
+
+## The living good person the town already talks about most, by its own word and not evil's: believable, and not yet accused by so many that evil would ease off
+## them too. "" when the town has nothing on anybody.
+static func stand_in(w, but: Array) -> String:
+	var Evil = load("res://sim/evil.gd")
+	var best: String = ""
+	var most: float = Tuning.Evil.PUBLIC_HEAT_BASE + 0.001
+	for m in w.living():
+		if m.is_evil() or m.id in but or recent_accusers(w, m.id) >= Tuning.Evil.FRAME_ACCUSERS:
+			continue
+		var heat: float = Evil.public_heat(w, m)
+		if heat > most and believable(w, m.id):
+			most = heat
+			best = m.id
+	return best
 
 ## One think a day per frame and outcome, from the Demon, so the reveal can say why a lie moved.
 static func _log_brake(w, id: String, what: String) -> void:
@@ -146,6 +190,11 @@ static func _log_brake(w, id: String, what: String) -> void:
 	elif what.begins_with("to:"):
 		var o: String = what.substr(3)
 		w.dlog.think(who, "plan", "Evil: its next lies go to %s instead of %s." % [w.by_id[o].name if w.by_id.has(o) else o, nm])
+	elif what.begins_with("instead:"):
+		var s: String = what.substr(8)
+		w.dlog.think(who, "plan", "Evil: lets up on %s, and the town wouldn't believe the other it has been framing; goes for %s, whom it already talks about." % [nm, w.by_id[s].name], {"use": "stand_in", "target": s})
+	elif what == "nobody":
+		w.dlog.think(who, "plan", "Evil: lets up on %s, and the town wouldn't believe anybody else; spares everyone for now." % nm, {"use": "stand_in", "target": ""})
 	else:
 		w.dlog.think(who, "plan", "Evil: the town suspects both its frames plenty; today its lies and accusations spare everyone.")
 
@@ -272,9 +321,9 @@ static func called_as(w, id: String) -> String:
 				continue
 			if not e.get("shared", false) and not Evil._lie_committed(m, i):
 				continue
-			# A Diviner's "yes" calls a whole crowd: only of a pair does it say as much about each as a Seer's.
+			# A Dowser's "yes" calls a whole crowd: only of a pair does it say as much about each as a Seer's.
 			# A Chronicler's three are the same.
-			if _gift_of(e) in ["diviner", "chronicler"] and Gifts.implicated(e).size() > 2:
+			if _gift_of(e) in ["dowser", "chronicler"] and Gifts.implicated(e).size() > 2:
 				continue
 			match entry_frame_kind(e):
 				"minion":
@@ -291,7 +340,7 @@ static func was_demon(w, id: String) -> bool:
 	return id != "" and id in [str(w.demon_id), str(w.first_demon_id)]
 
 ## A plant that would clear the Demon frame (Michael, Dec 12): no evil plant does. Seer "no", a
-## Dowser's 0, a Clerk's or Archivist's word for them, anything the reading speaks for. A
+## Clerk's or Archivist's word for them, anything the reading speaks for. A
 ## Magistrate's parity reading clears them too when, by what evil knows of the other party, it
 ## puts them on the good side: "same side" beside a good soul, or "different teams" beside one of
 ## evil's own (Codex on #955: a good soul nominating the Demon frame is "different teams").
@@ -302,12 +351,12 @@ static func clears_demon_frame(w, e: Dictionary) -> bool:
 	var data: Dictionary = e.get("data", {})
 	# A Medium's relay of a reading clears whom the relayed reading would, read with its own day
 	# and data (Codex on #955: a relayed Augur Cold or Magistrate parity). Asked first, so a relayed
-	# Diviner's "no" is let off below as a direct one is (Codex on #1401).
+	# Dowser's "no" is let off below as a direct one is (Codex on #1401).
 	var it: Dictionary = data.get("item", {})
 	if str(e.get("role", "")) == "medium" and str(it.get("type", "")) == "reading" and it.get("entry", null) is Dictionary:
 		return clears_demon_frame(w, it["entry"])
-	# A Diviner's "no Minion" leaves any of them free to be the Demon, so it doesn't clear the Demon frame (Michael, Dec 24).
-	if d in Gifts.clears(e) and str(e.get("role", "")) != "diviner":
+	# A Dowser's "no Minion" leaves any of them free to be the Demon, so it doesn't clear the Demon frame (Michael, Dec 24).
+	if d in Gifts.clears(e) and str(e.get("role", "")) != "dowser":
 		return true
 	# None of a Chronicler's three was the Demon (Michael, Dec 28). In a scripted case the one frame is its "Minion".
 	if str(e.get("role", "")) == "chronicler" and d in data.get("trio", []) and d != frame(w, "minion"):

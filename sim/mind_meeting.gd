@@ -53,6 +53,8 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 			st[k] = {}
 	if not st.has("substantive_turns"):
 		st["substantive_turns"] = 0
+	if not st.has("bears"):
+		st["bears"] = load("res://sim/burden_relevance.gd").holders(w)   # those with something to say already; the rest are stirred when it comes up
 	_sync_testimony_ctx(w, st)
 	while st["i"] < st["speakers"].size():
 		var n = st["speakers"][st["i"]]
@@ -214,6 +216,9 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 		elif l.id in named:
 			trigger = 2
 			subject = l.id
+		elif not st.get("bears", {}).has(l.id) and not l.protect_lock and load("res://sim/burden_relevance.gd").bears(w, l):
+			trigger = 2   # what was just said bears on a Burden reading it's keeping: it speaks up there and then (Michael, Dec 31)
+			st.get_or_add("bears", {})[l.id] = true
 		else:
 			for x in accused:
 				if x == l.id or not w.by_id.has(x):
@@ -681,6 +686,7 @@ static func _offer_late(w, n, src, e: Dictionary, lines: Array, facts: Array, li
 	if lie_why == "":
 		apply_info(w, n, src, e, Tuning.Meeting.LATE_RELAY_TELLER_MARK, "", false, true)  # evil knows its invention false
 	Evil.note_told_town(w, src_id, e)  # the town has now heard that night's reading, true or not
+	w.relayed_readings.append({"by": n.id, "src": src_id, "entry": e.duplicate(true)})
 	w.public_event("reading", Gifts.implicated(e), n.id, {"reading": Gifts.identity(src_id, e), "relayed": true})  # the dead's, not its own (TakeBack._own_reading)
 	if lie_why != "":
 		w.dlog.think(n.id, "lie", "Told the town the late %s's %s reading, which they never gave: %s." % [src.name, rn, lie_why], {"lie": true, "use": "dead_invention", "route": "meeting", "dead": src_id})
@@ -736,6 +742,7 @@ static func _answer_relay(w, n, src, e: Dictionary, contest: Dictionary, lines: 
 		Social.dead_reading_swap(w, c, n.id, src, e)  # it keeps its own and doubts the teller
 	if not n.is_evil():
 		Social.dead_reading_swap(w, n, c.id, src, alt)  # the teller, told otherwise, doubts the answer
+	w.relayed_readings.append({"by": c.id, "src": src.id, "entry": alt.duplicate(true)})
 	w.public_event("reading", Gifts.implicated(alt), c.id, {"reading": Gifts.identity(src.id, alt), "relayed": true})
 	if bool(contest.get("evil", false)):
 		w.dlog.think(c.id, "lie", "Answered %s before the town with a reading the late %s never gave: %s." % [n.name, src.name, str(contest.get("why", ""))],
@@ -838,9 +845,14 @@ static func switch_taken_bluff(w, n) -> bool:
 		return false
 	if n.info_log.any(func(e): return e.get("fake", false) and e.get("role", "") == bluff and e.get("shared", false)):
 		return false
+	# Nor once it has told one of the townsfolk of a gift in private, while they never lie about theirs either: "with good townsfolk lying off, we should also
+	# prevent evil townsfolk from making that play to keep parity" (Michael, Jan 1, through Seneschal). It's left with a rival, and may keep quiet.
+	if not w.good_lies and w.npcs.any(func(o): return o != n and not Evil.is_teammate(w, n, o.id) and str(o.known_claims.get(n.id, {}).get("role", "")) != ""):
+		return false
 	var used: Array = w.evil_plan["bluffs"].values()
 	var told_window: bool = Evil.has_shared_window_sighting(w, n)
-	var spares: Array = w.bluffs.filter(func(r): return r not in used and rival_claimants(w, n, r).is_empty() and not (r == "monitor" and told_window))
+	var spares: Array = w.bluffs.filter(func(r): return r not in used and rival_claimants(w, n, r).is_empty() and not (r == "monitor" and told_window) \
+		and load("res://sim/heard_records.gd").ruled_out(w, n, str(r), [n.id]) == "")
 	if spares.is_empty():
 		return false
 	var spare: String = str(spares[0])
@@ -953,6 +965,7 @@ static func choose_double_claim(w, l, rival, role: String) -> bool:
 static func _public_claim_decision(w, n, bump: float = 0.0) -> String:
 	if n.is_evil():
 		switch_taken_bluff(w, n)
+		load("res://sim/heard_records.gd").weigh_bluff(w, n)
 	var role: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
 	# A scripted case (the tutorial) says who claims when.
 	var sc_claim = load("res://sim/scripted_case.gd").claims_today(w, n)
@@ -967,6 +980,12 @@ static func _public_claim_decision(w, n, bump: float = 0.0) -> String:
 			w.dlog.think(n.id, "counterclaim", "%s claimed my gift (the %s): I come out with it at once." % [", ".join(PackedStringArray(rivals.map(func(r): return w.by_id[r].name))), C.role_name(role)], {"rivals": rivals})
 			w.observe_decision(n, "claim", true, {"gate": "counterclaim", "rivals": rivals})
 			return role
+	# Something its gift brought must be told now (a Veteran's attack; Michael, Dec 31): ahead of any promise to tell the Demonologist first.
+	var must: String = C.role_def(role).must_come_out(w, n) if C.has_role_def(role) else ""
+	if must != "":
+		w.dlog.think(n.id, "lie" if n.is_evil() else "claim", "Comes out as the %s: %s." % [C.role_name(role), must], {"bluff": role, "true_role": n.role, "lie": true} if n.is_evil() else {})
+		w.observe_decision(n, "claim", true, {"gate": "must_come_out", "why": must})
+		return role
 	# A Minion's deliberate double claim, chosen when it heard the rival's claim.
 	var dc: Dictionary = n.dialogue_memory.get("double_claim", {}) if n.is_evil() else {}
 	if not dc.is_empty() and int(dc.get("day", -1)) == w.day and str(dc.get("role", "")) == role:
@@ -996,6 +1015,7 @@ static func _public_claim_decision(w, n, bump: float = 0.0) -> String:
 	# Promised to tell the Demonologist first once protected, or offered them a deal for it
 	# today (a vigil, a ward, or keeping it quiet): hold it back until that's settled
 	# (triage 3.2: Odette asked for a vigil, then claimed at that evening's meeting).
+	# The same 0.7 brings a Warden to own up to the town that the one it guarded was killed (Warden._tell_losses).
 	if (n.protect_lock or n.request_day == w.day) and not (n.id in w.meeting.get("nominated", []) or n.pressure >= 0.7 or w.living().size() <= 4):
 		w.observe_decision(n, "claim", false, {"gate": "protect_lock_promised_player_first" if n.protect_lock else "offered_player_a_deal_today"})
 		return ""
@@ -1331,10 +1351,10 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 	if share_readings and load("res://sim/scripted_case.gd").holds_readings(w, n):
 		share_readings = false
 	# Standing by a safety lie, its real readings would give it away: it keeps them until it takes the lie back (Codex on #1512).
-	# Asked for the reading its claimed gift would have, it may give a harmless one (Michael, Dec 29); nothing else.
-	var made_up: Dictionary = {}
+	# Asked for the reading its claimed gift would have, it may give harmless ones (Michael, Dec 29); nothing else.
+	var made_up: Array = []
 	if load("res://sim/safety_lie.gd").standing(n) != "":
-		made_up = load("res://sim/safety_lie.gd").reading(w, n) if asked and share_readings else {}
+		made_up = load("res://sim/safety_lie.gd").readings(w, n) if asked and share_readings else []
 		share_readings = not made_up.is_empty()
 	var newly_claimed: bool = not n.claim_public
 	if not n.claim_public:
@@ -1363,7 +1383,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 		var PsychRole = preload("res://sim/roles/psychologist.gd")
 		var shared_this_turn: Array = []
 		for e in n.info_log:
-			if e["shared"] or e.get("disowned", false) or Burdens.withholds_for_beloved(w, n, e) or (not made_up.is_empty() and e != made_up):
+			if e["shared"] or e.get("disowned", false) or Burdens.withholds_for_beloved(w, n, e) or (not made_up.is_empty() and not e in made_up):
 				continue
 			if e.get("quiet", false):
 				if not asked and not newly_claimed:
@@ -1400,7 +1420,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 			facts.append(pub_fact)
 			facts.append_array(PsychRole.companion_facts(w, n, e))
 			var is_false_pub: bool = not bool(e.get("true", not e.get("fake", false)))
-			var f_why_pub: String = ("lying" if n.is_evil() or e == made_up else "misled") if is_false_pub else ""
+			var f_why_pub: String = ("lying" if n.is_evil() or e in made_up else "misled") if is_false_pub else ""
 			for l in w.living():
 				if l != n:
 					# Everyone else hears it firsthand too: a reading about others that its own

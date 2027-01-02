@@ -109,7 +109,7 @@ The Storyteller decides how far to lean before it makes each choice, rather than
 
 **Settled (Michael, Dec 6, latest): the Storyteller in play, calibration, and a setting.**
 1. **The judge reads a Marked registration at 65% for every reader:** the Seer, Augur,
-   Gravedigger, Coroner, Archivist, and the counting gifts (the Dowser and others). This
+   Gravedigger, Coroner, Archivist, the Dowser, and the counting gifts. This
    replaces the Dec 5 even odds for the Gravedigger and Coroner. In the simulation, the rate is
    0.65 under a neutral lean, 0.80 under an evil lean and 0.50 under a good lean. Lantern builds
    the judge side.
@@ -265,29 +265,16 @@ and in about half of those the alignment is wrong too. Otherwise all of it is tr
 **The alignment** goes wrong only along with the list, about half the time it does (Michael, Dec 26). Leaning evil, it says whichever helps evil's lie. It's never "evil" for
 someone the Demon killed, or someone the town saw proven good, as for the Gravedigger (Michael, Dec 11). Built in `sim/roles/coroner.gd` (`_go_wrong`), with `test_coroner_lists`.
 
-## Diviner
+## Dowser
 
-*Experimental (Michael, Dec 24); the name is a placeholder.* The Dowser rework: learns only whether at least one of the crowd is a Minion.
+*The Diviner until Dec 31, when it replaced the first Dowser (Michael).* It learns only whether at least one of the crowd is a Minion.
 
 - **What does the Storyteller choose?** Whether each Marked person in the group registers as a Minion, at the lean's usual Marked rate.
-- **When is it fixed?** No standing choice. It is resolved when the Diviner reads that day's crowd.
+- **When is it fixed?** No standing choice. It is resolved when the Dowser reads that day's crowd.
 - **Who counts?** A Scion does until it becomes the Demon. The Demon doesn't, nor does someone the Revenant turned.
 - **How can a true reading help good?** A "no" clears the whole group of being Minions, though any of them could still be the Demon. A "yes" about a small group is a lead.
 - **How can a true reading favor evil?** A "yes" about a big crowd says little, and casts doubt on everyone in it. A "no" can be mistaken for clearing the Demon.
 - **Broken:** wrong three times in four, whichever way the Storyteller leans.
-
-## Dowser
-
-- **What does the Storyteller choose?** Whether each Marked person in the group registers as evil. The group comes from the Dowser's first qualifying daytime crowd on their block.
-- **When is it fixed?** No standing choice. Resolve registration when the Dowser reads that crowd.
-- **How can a true reading help good?** A zero clears the group of actual evil. A positive count narrows the possibilities, especially when the town can compare it with a zero or with another count over an overlapping group. Marked can account for some or all of a positive count.
-- **How can a true reading favor evil?** Any positive count can spread suspicion to good people in the group. A Marked registration can create suspicion in an otherwise all-good group or leave suspicion on the rest of the group after the town has already accounted for a real evil.
-- **How can a mistaken reading help evil?** In a small group, undercount to hide real evils or report a positive count that casts suspicion on several good people. In a larger group, consider adding an apparent evil. Reporting two among five when only one is evil keeps suspicion on the others even after the town identifies the actual evil.
-- **Additional considerations.** A solver pass could compare candidate counts against overlapping readings and other available evidence. Prefer counts that leave a plausible wrong assignment. Check whether a new count accidentally singles out a real evil or creates an obvious contradiction.
-
-**Batch 3 (built, #849; Michael, Dec 6–7):** a Marked soul reads as evil at the lean's Marked rate (65% neutral, 80% evil, 50% good; the old rate with the Storyteller off). Broken readings never lean good.
-- **Broken, neutral:** never the true count. Half the time one off the truth, otherwise another count, never more evils than the town has.
-- **Broken, leaning evil:** like a bluffing Dowser: one off the truth, and only one over in a crowd of four or more.
 
 ## Gainsayer
 

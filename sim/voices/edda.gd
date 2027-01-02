@@ -136,7 +136,6 @@ const LINES = {
 	"gallows_confirm_role": "I told you plain as day, dear: I am the {role}.",
 	"gallows_parting_suspect": "Mind your backs when I'm gone, and watch {suspect}.",
 	"trace_fit_locations": "Half the parish troops through {places} between market days, dear. Turning up {item} doesn't bake a murder charge against me.",
-	"trace_fit_connection": "Sharing a lane or a cup of tea with {victim} doesn't make an old neighbor a killer.",
 	"trace_not_me": "Well now, that's none of my doing nor my habit.",
 	"trace_point_haunt": "If you're sniffing round {loc}, dear, ask after {target}; they're forever idling there.",
 	"trace_point_work": "{target} earns their keep at {loc}, which fits that scrap well enough.",
@@ -332,6 +331,8 @@ const LINES = {
 	"defence_red_herring": "Bless {source}'s eyes, the Seer's gift always catches a crooked glare off one honest neighbour, and clearly that's me: the Red Herring!",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "One doorstep a night gets my watch, dear: {doors}.",
 	"warden_saves_claim": "Not a soul perished the nights I stood over {saves}; I reckon the Demon tried that latch and my watch sent it packing.",
+	"warden_loss_town": "I've been sitting on something. I guarded {lost}, and they were killed for all that. Why it did no good, I couldn't tell you.",
+	"sexton_confide_bell": "I rang the church bell last night. If it held, the Minions' gifts are stopped till nightfall. If there's a hanging to be done, get it done today.",
 	"meeting_relay_reading": "Word found its way to me from the {role}, neighbors: {reading}.",
 	"gossip_reading_anon": "Word's come round of what a {role} learned: {reading}.",
 	"gossip_sighting_anon": "I heard {who} was out on {block} {when}.",

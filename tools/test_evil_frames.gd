@@ -54,8 +54,8 @@ func _init() -> void:
 	check(EvilFrames.is_frame(w, sg) and EvilFrames.is_frame(w, df) and not EvilFrames.is_frame(w, ""), "both are frames")
 	# No plant clears the Demon frame (Michael, Dec 12).
 	check(EvilFrames.clears_demon_frame(w, {"role": "seer", "data": {"pair": [df, sg], "yes": false}}), "a Seer 'no' on the Demon frame would clear it")
-	check(EvilFrames.clears_demon_frame(w, {"role": "dowser", "data": {"group": [df], "count": 0}}), "so would a Dowser's 0 on a crowd holding it")
-	check(not EvilFrames.clears_demon_frame(w, {"role": "dowser", "data": {"group": [df], "count": 1}}), "a Dowser's 1 doesn't")
+	check(EvilFrames.clears_demon_frame(w, {"role": "confessor", "data": {"target": df, "good": true}}), "so would a Confessor who found it pure")
+	check([true, false].all(func(yes): return not EvilFrames.clears_demon_frame(w, {"role": "dowser", "data": {"group": [df, sg], "yes": yes, "block": "market"}})), "neither of a Dowser's answers does: its \"no Minion\" leaves the Demon free")
 	check(not EvilFrames.clears_demon_frame(w, {"role": "seer", "data": {"pair": [sg, w.evil_team()[0].id], "yes": false}}), "a Seer 'no' on the Minion frame is fine")
 	# A Magistrate's parity reading (Codex on #955): a good soul nominating the Demon frame is
 	# "different teams"; "same side" beside a good soul clears them; beside one of evil's own, it doesn't.
@@ -410,6 +410,10 @@ func _check_brakes(w, sg: String, df: String, other_good: String, mate_id: Strin
 	_accuse(w, {sg: hi, df: lo})
 	check(EvilFrames.braked(w, sg) and EvilFrames.push_target(w) == df and EvilFrames.frame_for(w, "archivist") == df and EvilFrames.plant_target(w) == df, "the Minion frame suspected plenty: evil's next lies and accusations go to the Demon frame")
 	check(EvilFrames.push_target(w, true) == sg and EvilFrames.frame_for(w, "archivist", true) == sg and EvilFrames.is_frame(w, sg), "unbraked for the Storyteller's rules, and still a frame evil votes to hang")
+	# By hand: nobody has spoken up for the Minion frame, and no reading has cleared them, so the town could still believe it (EvilFrames.believable; Michael, Jan 1).
+	w.spoken_for.erase(sg)
+	w.relayed_readings.clear()
+	w.public_log = w.public_log.filter(func(ev): return not (str(ev.kind) == "clear" and sg in ev.subjects))
 	_accuse(w, {sg: lo, df: hi})
 	check(EvilFrames.plant_target(w) == sg and EvilFrames.frame_for(w, "seer_yes") == sg and EvilFrames.push_target(w) == sg, "the Demon frame suspected plenty: the plant and a Seer 'yes' go to the Minion frame")
 	_accuse(w, {sg: hi, df: hi})

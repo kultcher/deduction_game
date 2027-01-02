@@ -95,6 +95,7 @@ static func _stakes(w, d) -> Dictionary:
 static func press_role(w, d, grounds: bool) -> Dictionary:
 	var lines: Array = []
 	var facts: Array = []
+	load("res://sim/heard_records.gd").weigh_bluff(w, d)   # before it names a gift to anybody (Michael, Jan 1)
 	var role: String = w.evil_plan["bluffs"][d.id] if d.is_evil() else d.role
 	var parts: Dictionary = _stakes(w, d)
 	var cost: Dictionary = MindMeeting.reveal_cost(w, d)
@@ -150,7 +151,7 @@ static func press_readings(w, d) -> Dictionary:
 	var lines: Array = []
 	var facts: Array = []
 	MindMeeting._go_public(w, d, lines, facts, true, true, true)
-	if facts.is_empty() and not load("res://sim/safety_lie.gd").owes(d).is_empty():
+	if facts.is_empty() and not load("res://sim/safety_lie.gd").owes(w, d).is_empty():
 		# Standing by a made-up gift, with no harmless reading to give for it: it keeps that to itself (Michael, Dec 29).
 		lines.append(_say(d, "withhold_readings_public", "What it's shown me, I'll keep to myself for now."))
 		return {"lines": lines, "facts": facts, "outcome": "refused"}

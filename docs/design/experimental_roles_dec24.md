@@ -19,13 +19,13 @@ It's a ready role now, on The Usual Sinners, Lesser Evils, Dynamic and custom sc
   that isn't there ("Repeated face can go", Michael, Dec 28).
 - **What it kept:** the player can still ask it to watch a block. And a working one can still meet a Changeling wearing its own face: "let's keep 'own face' if
   it's the most interesting thing that could be seen that night" (Michael, Dec 28). That's then its one report for the night, in place of a name.
-- The Diviner is replacing the Dowser and taking its name (Michael, Dec 31). Quill leads. See [the role](../roles/diviner.md).
+- The Diviner replaced the Dowser and took its name (Michael, Dec 31). See [the role](../roles/dowser.md).
 
 ---
 
 ## 1. Diviner (a Dowser rework)
 
-**How it works (Michael, Dec 24).** Like the [Dowser](../roles/dowser.md), it reads the crowd it's out in public with by day. But it
+**How it works (Michael, Dec 24).** Like the first Dowser, it reads the crowd it's out in public with by day. But it
 learns only **whether at least one Minion is among them**, with no count.
 
 **Why:**
@@ -115,7 +115,7 @@ chance of seeing the Demon that night. Michael sees that as fair.
 
 ## The checklist
 
-**What the Storyteller chooses (Quill):** the [Diviner](storyteller.md#diviner) and [Night Watch](storyteller.md#night-watch) (once the Wakeman) entries
+**What the Storyteller chooses (Quill):** the [Diviner](storyteller.md#dowser) and [Night Watch](storyteller.md#night-watch) (once the Wakeman) entries
 in storyteller.md. Vindictus has no Storyteller choice of its own beyond whether a hanged Marked person registers as a Minion.
 
 The leads fill in section 1 of the [new role checklist](new_role_checklist.md) here as they build: **Beadle** for when each would

@@ -16,6 +16,8 @@ const C = preload("res://sim/content.gd")
 const Caches = preload("res://workshop/caches.gd")
 const LieGuilt = preload("res://sim/lie_guilt.gd")
 
+const VOUCH_FROM := 100119
+
 var checks: int = 0
 var fails: int = 0
 
@@ -37,6 +39,11 @@ func _init() -> void:
 	quit(1 if fails else 0)
 
 
+## Whether the listener has heard `who` claim a gift that walks at night, which would explain being in two places.
+static func _claims_a_walk(plan: Dictionary, who: String) -> bool:
+	return plan.prepared.view.cards.any(func(c): return str(c.get("kind", "")) == "claim" and str(c.get("source", "")) == who and bool(C.ROLES.get(str(c.get("role", "")), {}).get("night_walk", false)))
+
+
 func _main() -> void:
 	# A good listener holding its own sighting of a living good Y, and a living evil member to lie.
 	var found: Dictionary = Seeds.search(2, func(g):
@@ -53,7 +60,7 @@ func _main() -> void:
 				var block: String = str(c.get("block", ""))
 				# Off Y's own block: seen leaving home, Y could have gone on to wherever the lie puts it, so
 				# nothing would need a stolen face to explain it (#1238; the vouch below asks the same).
-				if y == null or not y.alive or y.is_evil() or block == "" or block == str(y.home_block):
+				if y == null or not y.alive or y.is_evil() or block == "" or block == str(y.home_block) or _claims_a_walk(plan, who):
 					continue
 				var liars: Array = w.evil_team().filter(func(m): return m.alive and m.id != who and m.id != n.id)
 				if liars.is_empty():
@@ -123,6 +130,9 @@ func _main() -> void:
 ## Y out, off Y's own block. Made up by hand, as the sighting above: an evil member can vouch for
 ## anyone (a made-up alibi), but whom and when is its plan's.
 func _vouch() -> void:
+	# An uncommon sight: once the Dowser changed (#1771), one town in the first 150 had it. So the search starts at that one, and plays only towns dealt a
+	# good soul whose gift walks. If play moves it, widen the search to find another.
+	var walks := func(g) -> bool: return g.w.npcs.any(func(m): return not m.is_evil() and bool(C.ROLES.get(str(m.role), {}).get("night_walk", false)))
 	var found: Dictionary = Seeds.search(2, func(g):
 		var w = g.w
 		for n in w.living_good():
@@ -145,10 +155,12 @@ func _vouch() -> void:
 				if not bool(C.ROLES.get(str(y.role), {}).get("night_walk", false)) or int(c.get("night", -1)) < 1:
 					continue
 				var liars: Array = w.evil_team().filter(func(m): return m.alive and m.id != who and m.id != n.id)
-				if liars.is_empty():
+				# One the listener isn't already sure is evil, so there's trust left to lose.
+				liars = liars.filter(func(m): return float(SourceDoubt._honest_and_face(plan.prepared.view, plan.prepared.listener, m.id).get("honest_share", 0.0)) > 0.01)
+				if liars.is_empty() or _claims_a_walk(plan, who):
 					continue
 				return {"listener": n.id, "who": who, "block": block, "night": int(c.get("night", -1)), "liar": liars[0].id, "home": str(y.home_block)}
-		return {})
+		return {}, 7, VOUCH_FROM, 60, null, walks)
 	check(not found.is_empty(), "vouch: found a listener that saw a good soul out off its own block, and an evil member to vouch")
 	if found.is_empty():
 		return

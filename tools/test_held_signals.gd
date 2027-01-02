@@ -39,12 +39,15 @@ func _init() -> void:
 	quit(1 if fails else 0)
 
 ## Play passively to day 2's afternoon. Give a low-Insight good listener a reading it knows
-## is false (a Dowser count naming it as evil), then bury it under plausible readings so its
+## is false (a Martyr naming it evil), then bury it under plausible readings so its
 ## attention drops it, challenge it as a lie, and check the teller takes the floor.
 func _seed(seed_v: int) -> int:
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(seed_v, 10)
+	# No Marked in town: the listener could have been taken for evil.
+	var script = preload("res://sim/script_def.gd").default_script()
+	script.secrets = script.secrets.filter(func(m): return m != "marked")
+	g.new_case(seed_v, 10, script)
 	var guard := 0
 	while g.state != "over" and (g.w.day < 2 or g.w.phase < 1) and guard < 200:
 		guard += 1
@@ -68,9 +71,10 @@ func _seed(seed_v: int) -> int:
 	# A teller the listener distrusts, so a reading that can't be true reads as a lie rather
 	# than an honest mistake (the lying agreement scales with distrust of the teller).
 	n.npc_trust[teller.id] = 0.0
-	var other = living.filter(func(x): return x.id != n.id and x.id != teller.id)[0]
-	# "Both of these read as evil", naming the listener, who knows it is good.
-	Mind.apply_info(g.w, n, teller, {"day": 1, "role": "dowser", "data": {"group": [n.id, other.id], "count": 2}, "text": "held-signal test"}, 1.0)
+	# A Martyr's word that the listener was evil, which it knows is false. Injected: the game can't give this of someone still alive (a failed
+	# declaration is about the one hanged). No other gift names one person evil for certain since the first Dowser's count went (Dec 31), and
+	# what's checked is only what a challenge does to a reading known to be false.
+	Mind.apply_info(g.w, n, teller, {"day": 1, "phase": 2, "role": "martyr", "data": {"target": n.id, "evil": true}, "text": "held-signal test"}, 1.0)
 	var fillers: Array = living.filter(func(x): return x.id != n.id and x.id != teller.id)
 	for k in range(12):
 		var src = fillers[k % fillers.size()]
@@ -80,22 +84,18 @@ func _seed(seed_v: int) -> int:
 	var plan: Dictionary = g._workshop_plans.get(n.id + ":good", {})
 	if plan.is_empty():
 		return 0
-	var mine: Array = plan.prepared.view.cards.filter(func(c): return c.get("kind", "") == "report" and str(c.get("source", "")) == teller.id and str(c.get("role", "")) == "dowser")
+	var mine: Array = plan.prepared.view.cards.filter(func(c): return c.get("kind", "") == "report" and str(c.get("source", "")) == teller.id and str(c.get("role", "")) == "martyr")
 	if mine.is_empty():
 		return 0
 	var card: Dictionary = mine[0]
-	# The test needs a reading the listener knows is false. "Both of these read as evil" can be
-	# true of a good listener who is Marked (a Marked soul registers evil), and then the "lying"
-	# challenge is rightly unsupported and no floor lands (seed 102 on #308, Nov 19: the reading
-	# fit 62% of the listener's worlds). So skip a deal where the reading is a real possibility
-	# for it: above COULD_HOLD. (A small chance is always left, about 0.01, the worlds where it is
-	# the one Marked soul and the other named is evil; the challenge still lands there.)
+	# The test needs a reading the listener knows is false. Skip a deal where it's a real possibility for it: above COULD_HOLD
+	# (Nov 19, seed 102 on #308: a count naming a good listener evil could be true if it was Marked, and no floor landed).
 	var who: Dictionary = Jury._eval_listener(plan.prepared.listener, plan.prepared.listener.knowledge.get("own_reports", []))
 	var q: Dictionary = Solver.empty_case()
 	q.conclusion = {"type": "holds", "report": card.id, "target": teller.id, "at": plan.prepared.view.get("alignment_epoch", "")}
 	var could: Dictionary = CaseEval.evaluate(plan.prepared.view, q, who)
 	if not could.get("impossible", false) and float(could.get("prior", 0.0)) > COULD_HOLD:
-		print("  seed %d: %s's reading could hold for %s (a Marked soul, %.2f); skipped" % [seed_v, teller.id, n.id, float(could.prior)])
+		print("  seed %d: %s's reading could hold for %s (%.2f); skipped" % [seed_v, teller.id, n.id, float(could.prior)])
 		return 0
 	var considered: Array = n.workshop_state.get("reasoning", {}).get("considered", [])
 	var before: float = float(n.suspicion.get(teller.id, 0.1))

@@ -33,6 +33,7 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 	var lines: Array = []
 	var facts: Array = []
 	var evil: bool = n.is_evil()
+	load("res://sim/heard_records.gd").weigh_bluff(w, n)   # before it names a gift to anybody (Michael, Jan 1)
 	var role: String = w.evil_plan["bluffs"][n.id] if evil else n.role
 	# Asked outright, not pressed, confronted, guessed at or come to tell: only then does the need to tell someone count (Michael, Dec 31).
 	var asked: bool = force_tier == 0 and count_question and not volunteered
@@ -171,6 +172,9 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 		if not custom.is_empty():
 			return custom
 	if not C.has_readings(role):
+		if rdef != null and rdef.tell_done(w, n, tier >= 4 and not withholding, lines, facts, _mind()):
+			n.max_tier = maxi(n.max_tier, tier)
+			return {"lines": lines, "facts": facts}
 		lines.append(say_voiced(n, "passive_gift_note", "My gift doesn't tell me things. It only does what it does."))
 		n.max_tier = maxi(n.max_tier, tier)
 		return {"lines": lines, "facts": facts}

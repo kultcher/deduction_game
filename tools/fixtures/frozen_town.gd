@@ -117,6 +117,7 @@ static func load_file(path: String, watched: Dictionary = {}) -> Dictionary:
 		text = text.replace(old, ScriptDef.RENAMED_IDS[old]).replace(old.capitalize(), ScriptDef.display(ScriptDef.RENAMED_IDS[old]))
 	var d: Dictionary = str_to_var(text)
 	_date_coroner(d)
+	_yes_or_no(d)
 	_one_name(d, d.minds, watched)
 	return _same_cards(str_to_var(raw), d)
 
@@ -214,6 +215,20 @@ static func _stayed_in(minds: Array, block: String, night: int) -> String:
 		and (m.alive or int(m.death_day) > night)).map(func(m): return str(m.id))
 	home.sort()
 	return home[0]
+
+
+## The first Dowser counted the evil people in the crowd. Since Dec 31 the gift says only whether a Minion was there (Michael), so one or more becomes
+## "a Minion" and none "no Minion". In playtest 80217, the only town with any, all four were Merritt's bluffs: "1" among Finnegan, Greta and Howell was true
+## (Howell, the Revenant) and still is; "1" between Finnegan and Greta was false and still is; "0" with Bartholomew in the crowd, twice, was false, and as "no
+## Minion" it's true, and no longer clears the Demon.
+static func _yes_or_no(v) -> void:
+	if v is Dictionary and v.get("role") is String and v.role == "dowser" and v.get("data") is Dictionary and v.data.has("count"):
+		v["data"] = {"block": v.data.block, "group": v.data.group, "yes": int(v.data.count) > 0}
+	if v is Dictionary and v.get("text") is String:
+		v["text"] = RegEx.create_from_string("sensed 0 evil among").sub(RegEx.create_from_string("sensed [1-9] evil among").sub(v.text, "sensed a Minion among", true), "sensed no Minion among", true)
+	for x in v.values() if v is Dictionary else (v if v is Array else []):
+		if x is Dictionary or x is Array:
+			_yes_or_no(x)
 
 
 static func _date_coroner(v) -> void:

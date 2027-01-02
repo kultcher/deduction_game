@@ -76,7 +76,7 @@ func _test_vote_shielding() -> void:
 	listener.role = "seer"
 	var s1: Dictionary = {"day": 0, "phase": C.NIGHT, "role": "seer", "data": {"pair": [nom_evil.id, foil_a.id], "yes": true}, "true": true, "shared": false, "text": "Demon among pair 1"}
 	var s2: Dictionary = {"day": 1, "phase": C.NIGHT, "role": "seer", "data": {"pair": [nom_evil.id, foil_b.id], "yes": true}, "true": true, "shared": false, "text": "Demon among pair 2"}
-	var d1: Dictionary = {"day": 1, "phase": C.MORNING, "role": "dowser", "data": {"group": [shielder.id, nominator.id], "count": 1}, "true": true, "shared": true, "text": "One evil"}
+	var d1: Dictionary = {"day": 1, "phase": C.MORNING, "role": "dowser", "data": {"group": [shielder.id, listener.id], "yes": true, "block": "market"}, "true": true, "shared": true, "text": "One evil"}
 	listener.info_log = [s1, s2]
 	listener.applied_info = 0
 	Mind.hear_claim(w, listener, listener.id, "seer", 1.5, "own")
@@ -105,10 +105,10 @@ func _test_vote_shielding() -> void:
 		nom_evil.id, nominator.id, tally["yes"], tally["no"], "yes" if tally["player_yes"] else "no",
 		tally["count"], tally["threshold"], tally["outcome"]))
 	var dowser_card_num: int = GameBoard.add_card(g, {
-		"kind": "info", "source": nominator.id, "subject": [shielder.id, nominator.id],
+		"kind": "info", "source": nominator.id, "subject": [shielder.id, listener.id],
 		"day": 1, "phase": C.MORNING, "role": "dowser",
-		"data": {"group": [shielder.id, nominator.id], "count": 1},
-		"text": "Dowser count 1",
+		"data": {"group": [shielder.id, listener.id], "yes": true, "block": "market"},
+		"text": "A Minion there",
 	})
 	var vote_cid: String = WorkshopCanvas.Evidence.normalize_card(g.board[vote_card_num - 1]).id
 	var dowser_cid: String = WorkshopCanvas.Evidence.normalize_card(g.board[dowser_card_num - 1]).id

@@ -58,15 +58,18 @@ def cell_key(r):
 
 def cell_suffix(mode):
     """A cell's setting suffix: a forced demon type ("_force_daykiller"), a forced Minion ("_minion_maniac"), a Storyteller mode
-    ("_st_evil", the three-way test) and/or The Usual Sinners ("_sinners"), from the first one
+    ("_st_evil", the three-way test) The Usual Sinners ("_sinners") and/or good lies on ("_lies"), from the first one
     on; "" for a plain cell."""
-    cuts = [i for i in (mode.find("_force_"), mode.find("_minion_"), mode.find("_st_"), mode.find("_sinners")) if i >= 0]
+    cuts = [i for i in (mode.find("_force_"), mode.find("_minion_"), mode.find("_st_"), mode.find("_sinners"), mode.find("_lies")) if i >= 0]
     return mode[min(cuts):] if cuts else ""
 
 
 def cell_label(k):
     npcs, mode, ins = k
-    forced = ""
+    forced = lies = ""
+    if mode.endswith("_lies"):
+        mode = mode[: -len("_lies")]
+        lies = ", good lies on"
     if mode.endswith("_sinners"):
         mode = mode[: -len("_sinners")]
         forced = ", The Usual Sinners"
@@ -87,7 +90,7 @@ def cell_label(k):
         forced = ", %s forced%s" % (d, forced)
     names = {"bot_pre_m4": "bot (pre-M4)", "no_present": "bot, no presenting", "present_vote": "bot, present and vote",
              "bot_nocross": "bot, no cross-checks", "bot_nodeclare": "bot, no declaring"}
-    return "%d NPCs, %s%s" % (npcs, mode if mode == "passive" else "%s insight %.1f" % (names.get(mode, mode), ins), forced)
+    return "%d NPCs, %s%s" % (npcs, mode if mode == "passive" else "%s insight %.1f" % (names.get(mode, mode), ins), forced + lies)
 
 
 def good_win(r):
@@ -220,6 +223,46 @@ def bluff_stats(games):
 COUNTER_MIN = 30      # deals needed on each side of a comparison, as effect_rows has
 COUNTER_LIST_P = 0.01  # a pair this unlikely by chance alone is listed
 COUNTER_FDR = 0.10    # and marked when it holds up against the number of pairs compared
+
+
+def good_lies_section(lied, by_cell, out, summary):
+    """Cells with "Good townsfolk may lie" on, each against the same seeds with it off, and what the liars did
+    (tools/sweep_record.gd, good_lies)."""
+    if not lied:
+        return
+    out.append("## Good lies on and off\n")
+    out.append("Games played both ways: the same seed, size, script and player.\n")
+    out.append("| Cell | Paired games | Good wins, off | Good wins, on | Good wins only when off | Good wins only when on |")
+    out.append("|---|---|---|---|---|---|")
+    summary["good_lies"] = {}
+    for k in lied:
+        off = {r["seed"]: good_win(r) for r in by_cell.get((k[0], k[1][: -len("_lies")], k[2]), [])}
+        pairs = [(off[r["seed"]], good_win(r)) for r in by_cell[k] if r["seed"] in off]
+        row = {"pairs": len(pairs), "off": sum(1 for a, _ in pairs if a), "on": sum(1 for _, b in pairs if b),
+               "only_off": sum(1 for a, b in pairs if a and not b), "only_on": sum(1 for a, b in pairs if b and not a)}
+        summary["good_lies"][cell_label(k)] = row
+        if pairs:
+            n = len(pairs)
+            out.append("| %s | %d | %d (%s) | %d (%s) | %d | %d |" % (cell_label(k), n, row["off"], pct(row["off"] / n), row["on"], pct(row["on"] / n), row["only_off"], row["only_on"]))
+    out.append("")
+    fates = [("made_up_told", "told a made-up reading"), ("took_back", "took it back"), ("hanged", "hanged"), ("killed_at_night", "killed at night")]
+    for k in lied:
+        recs = [r["good_lies"] for r in by_cell[k] if "good_lies" in r]
+        total = {f: sum(r[f] for r in recs) for f in ["liars"] + [f for f, _ in fates]}
+        claims = defaultdict(lambda: {"good": 0, "evil": 0, "true": 0})
+        for r in recs:
+            for gift, row in r["claims"].items():
+                for who, n in row.items():
+                    claims[gift][who] += n
+        summary["good_lies"][cell_label(k)].update(total, claims={g: dict(c) for g, c in claims.items()})
+        out.append("### %s\n" % cell_label(k))
+        out.append("Good people who lied: %d, in %d of %d games. Of them: %s.\n" % (total["liars"], sum(1 for r in recs if r["liars"]), len(recs),
+                   ", ".join("%d %s" % (total[f], says) for f, says in fates)))
+        out.append("| Gift claimed before the town | Falsely, by someone good | Falsely, by someone evil | Truly |")
+        out.append("|---|---|---|---|")
+        for gift, c in sorted(claims.items(), key=lambda x: (-x[1]["good"], x[0])):
+            out.append("| %s | %d | %d | %d |" % (gift, c["good"], c["evil"], c["true"]))
+        out.append("")
 
 
 def counter_group(r):
@@ -1097,6 +1140,8 @@ def main():
                 out.append("| %d | %s | %d | %d (%s) | %d (%s) | %d | %d |" % (npcs, cell_label(k), n, flips[0], pct(flips[0] / n),
                                                                             flips[1], pct(flips[1] / n), flips[2], flips[3]))
     out.append("")
+
+    good_lies_section([k for k in cells if k[1].endswith("_lies")], by_cell, out, summary)
 
     # ---------------- the watch list
     summary["watch"] = {}

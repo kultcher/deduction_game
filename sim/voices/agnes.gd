@@ -137,7 +137,6 @@ const LINES = {
 	"gallows_confirm_role": "You know what I am, neighbors—I'm the {role}.",
 	"gallows_parting_suspect": "When I'm gone, keep a close eye on {suspect}.",
 	"trace_fit_locations": "Half the village goes by {places} in a week. Turning up {item} is no reason to lay a killing at my door.",
-	"trace_fit_connection": "Being neighborly with {victim} doesn't make me a murderer, and you know better than to think so.",
 	"trace_not_me": "Well, that doesn't match my rounds at all.",
 	"trace_point_haunt": "If you're asking around {loc}, check on {target}. They spend plenty of spare hours there.",
 	"trace_point_work": "{target} works over at {loc}, so that trace fits their day as well as anyone's.",
@@ -333,6 +332,8 @@ const LINES = {
 	"defence_red_herring": "{source} keeps landing on my name because I'm the one innocent soul the Seer's sight always stumbles over, dear: the Red Herring.",   # one lane, the Red Herring (Michael, Dec 21; playtest 73956)
 	"warden_doors_report": "I stand guard over one neighbor's door each night, dear: {doors}.",
 	"warden_saves_claim": "Not a soul died the nights I kept watch over {saves}; I truly believe the Demon came knocking and my vigil turned it back.",
+	"warden_loss_town": "I should have told you all this sooner. I guarded {lost}, and they were killed even so. I can't tell you why, and it's weighed on me.",
+	"sexton_confide_bell": "I rang the church bell last night. If it held, the Minions' gifts are no use to them till nightfall. If we must hang someone, better it's today.",
 	"meeting_relay_reading": "Quiet word reached me from our {role}, neighbors: {reading}.",
 	"gossip_reading_anon": "A little bird told me what a {role} learned, dear: {reading}.",
 	"gossip_sighting_anon": "I heard {who} was out on {block} {when}.",

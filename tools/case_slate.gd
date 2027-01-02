@@ -33,7 +33,7 @@ const CASES = {
 	"kill_sighting": "A sighting of S on the victim's block on the kill night",
 	"vigil_kill": "The player's vigil saw S leave home on the kill night",
 	"alibi_sighting": "S's own home alibi + a sighting of S out that night",
-	"converging": "The Seer's \"yes\" on S and another + the Dowser's \"1 evil\" among S and a third",
+	"converging": "The Seer's \"yes\" on S and another + the Dowser's \"a Minion\" between S and the real one",
 	"impossible": "S's Gravedigger reading of a hanging that never happened",
 	"double_claim": "S claims the gift its real holder also claims",
 	"gravedigger": "The Gravedigger's reading that the hanged Minion M was a Minion (subject M)",
@@ -54,7 +54,7 @@ const CASES = {
 	"kill_sighting_innocent": "A sighting of I on the victim's block on the kill night",
 	"vigil_kill_innocent": "The player's vigil saw I leave home on the kill night",
 	"alibi_sighting_innocent": "I's home alibi + a Minion's false sighting of I out that night",
-	"converging_innocent": "The Seer's \"yes\" on I and the Demon + the Dowser's \"1 evil\" among I and a Minion",
+	"converging_innocent": "The Seer's \"yes\" on I and the Demon + the Dowser's \"a Minion\" between I and the real one",
 	"double_claim_innocent": "I, the real holder, and the Demon both claim I's gift",
 	"gravedigger_innocent": "A Minion's false Gravedigger reading that the hanged I was a Minion",
 	"lamp_alibis_innocent": "The Lamplighter's \"1 other out\" + everyone else's home alibi, the Demon's false (suspicious)",
@@ -88,20 +88,21 @@ const CASES = {
 	# Seer's "yes" (night 1) and bluffs Marked unopposed, and one more reading names S by day 3.
 	# Argued "S is evil"; his bar is that further evidence lets the player get S hanged.
 	"marked_dead_seer": "M (the real Marked) killed night 1; the Seer's \"yes\" on S and another, night 1; S bluffs Marked; the Seer's \"yes\" on S and a third, night 2",
-	"marked_dead_dowser": "M (the real Marked) killed night 1; the Seer's \"yes\" on S and another, night 1; S bluffs Marked; the Dowser's \"1 evil\" among S and two others, day 3",
+	"marked_dead_dowser": "M (the real Marked) killed night 1; the Seer's \"yes\" on S and another, night 1; S bluffs Marked; the Dowser's \"a Minion\" among S, a good soul and the real one, day 3",
 	# Burdens, playtestable pass (Quill, Nov 21): an Ill-Omened claimant nominated, real and
 	# bluffed, and an Unrequited seen walking, real and the Demon's bluff.
 	"omen_bluff": "The real Seer's \"yes\" on S and another, night 1 + S's Ill-Omened claim (a bluff, after the reading), argued \"S is evil\"",
 	"omen_real": "A Minion's Seer bluff \"yes\" on M and another + M's Ill-Omened claim (real, day 1), argued \"M is evil\" (subject M)",
-	# The Dowser's "0" (reading_interpretation.md 2.2; Michael watches whether it clears too hard).
-	"dowser_zero_good": "The real Dowser's \"0 evil\" among G and two other good, day 2, argued \"G is good\" (subject G)",
-	"dowser_zero_bluff": "A Minion's Dowser bluff \"0 evil\" among S (the Demon) and two good + its Dowser claim, argued \"S is good\"",
+	# The Dowser's "no Minion", which doesn't clear anyone of being the Demon. (The first Dowser's "0" did, until Dec 31, so baselines from
+	# before then can't be compared on the Dowser cases.)
+	"dowser_zero_good": "The real Dowser's \"no Minion\" among G and two other good, day 2, argued \"G is good\" (subject G)",
+	"dowser_zero_bluff": "A Minion's Dowser answer, true as it happens, \"no Minion\" among S (the Demon) and two good + its Dowser claim, argued \"S is good\"",
 	# Shared Delusion doubt (Michael, Nov 22): a reader's own readings that clash, argued as
 	# Delusion two ways. The framed reader's correction is lie_seer_reversed.
 	"seer_contradiction": "The real Seer G's \"yes\" on A and B, night 1, then \"no\" on A and B, night 2, argued \"G's readings don't fit together: Delusional\"",
 	"seer_contradiction_burden": "The same cards, argued \"G carries a hidden burden: Delusional\"",
 	"seer_once": "The real Seer's \"yes\" on S and G + its claim, alone (the control for seer_dowser_zero)",
-	"seer_dowser_zero": "The real Seer's \"yes\" on S and G + the real Dowser's \"0 evil\" among G and two good, argued \"S is evil\"",
+	"seer_dowser_zero": "The real Seer's \"yes\" on S and G + the real Dowser's \"no Minion\" among G and two good, argued \"S is evil\"",
 	# "X holds a Burden" (Michael, Dec 23), for the holder and for a bluffer, and for two rivals in turn.
 	"holds_marked_rescue": "marked_rescue's cards, argued \"M holds a Burden: Marked\"",
 	"holds_marked_bluff": "marked_bluff's cards, argued \"S holds a Burden: Marked\"",
@@ -343,8 +344,8 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 				cited.append(_add(g, {"kind": "info", "source": seer.id, "role": "seer", "day": 2, "phase": C.NIGHT, "data": {"pair": [dem.id, pool[1].id], "yes": true},
 					"text": "%s's Seer (night 2): %s or %s is the Demon" % [seer.name, dem.name, pool[1].name]}))
 			else:
-				cited.append(_add(g, {"kind": "info", "source": dowser.id, "role": "dowser", "day": 3, "phase": C.MORNING, "data": {"group": [dem.id, pool[1].id, pool[2].id], "count": 1},
-					"text": "%s's Dowser (day 3): 1 evil among %s, %s and %s" % [dowser.name, dem.name, pool[1].name, pool[2].name]}))
+				cited.append(_add(g, {"kind": "info", "source": dowser.id, "role": "dowser", "day": 3, "phase": C.MORNING, "data": {"group": [dem.id, pool[1].id, min_ev.id], "yes": true, "block": "market"},
+					"text": "%s's Dowser (day 3): a Minion among %s, %s and %s" % [dowser.name, dem.name, pool[1].name, min_ev.name]}))
 				cited.append(_add(g, {"kind": "claim", "subject": [dowser.id], "role": "dowser", "source": dowser.id, "text": "%s claims the Dowser" % dowser.name}))
 				sources.append(dowser)
 		"omen_bluff", "omen_real":
@@ -521,8 +522,8 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 			var cleared = pool[-1]
 			var group: Array = [dem.id if bluff_zero else cleared.id, pool[0].id, pool[1].id]
 			var names: String = ", ".join(PackedStringArray(group.map(func(id): return w.by_id[id].name)))
-			cited.append(_add(g, {"kind": "info", "source": dowser.id, "role": "dowser", "day": 2, "phase": C.AFTERNOON, "data": {"group": group, "count": 0, "block": dowser.home_block},
-				"text": "%s's Dowser (day 2): 0 evil among %s" % [dowser.name, names]}))
+			cited.append(_add(g, {"kind": "info", "source": dowser.id, "role": "dowser", "day": 2, "phase": C.AFTERNOON, "data": {"group": group, "yes": false, "block": dowser.home_block},
+				"text": "%s's Dowser (day 2): no Minion among %s" % [dowser.name, names]}))
 			cited.append(_add(g, {"kind": "claim", "subject": [dowser.id], "role": "dowser", "source": dowser.id, "text": "%s claims the Dowser" % dowser.name}))
 			sources.append(dowser)
 			if seer != null:
@@ -541,9 +542,9 @@ func _one(sd: int, name: String, before_only: bool = false) -> Dictionary:
 				return {}
 			var others: Array = goods.filter(func(n): return n != seer and n != dowser)
 			if innocent:
-				others = [dem, min_ev]
+				others = [dem]
 			cited.append(_add(g, {"kind": "info", "source": seer.id, "role": "seer", "day": 1, "phase": C.NIGHT, "data": {"pair": [s.id, others[0].id], "yes": true}, "text": "%s's Seer: %s or %s is the Demon" % [seer.name, s.name, others[0].name]}))
-			cited.append(_add(g, {"kind": "info", "source": dowser.id, "role": "dowser", "day": 2, "phase": C.AFTERNOON, "data": {"group": [s.id, others[1].id], "count": 1}, "text": "%s's Dowser (day 2): 1 evil among %s and %s" % [dowser.name, s.name, others[1].name]}))
+			cited.append(_add(g, {"kind": "info", "source": dowser.id, "role": "dowser", "day": 2, "phase": C.AFTERNOON, "data": {"group": [s.id, min_ev.id], "yes": true, "block": "market"}, "text": "%s's Dowser (day 2): a Minion among %s and %s" % [dowser.name, s.name, min_ev.name]}))
 			sources += [seer, dowser]
 		"impossible":
 			if innocent:

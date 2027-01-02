@@ -564,6 +564,7 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 	var side: String = choice.get("side", "")
 	if side == "for":
 		ctx["for_ids"].append(s.id)
+		w.note_spoken_for(d.id, s.id)
 	elif side == "against":
 		ctx["accused"] = int(ctx.get("accused", 0)) + 1
 	ctx["spoken"].append(s.id)
