@@ -24,6 +24,16 @@ func wired() -> void: pass
 func left_over() -> void: pass
 func hook() -> void: pass
 func only_tests() -> void: pass
+class Tile extends Control:
+	const EDGE := 4
+	const DUSTY := 5
+
+	func _draw() -> void:
+		if visible:
+			const PEN = 1
+		width(EDGE)
+	const LATE := 6
+func width(_x) -> void: pass
 """
 
 
@@ -57,12 +67,13 @@ class UnusedCodeTests(unittest.TestCase):
         return code, out.getvalue()
 
     def test_finds_what_nothing_mentions(self):
-        self.assertEqual(uc.unused(self.root), {"sim/game.gd:SPARE", "sim/game.gd:left_over", "sim/tuning.gd:FORGOTTEN", "sim/base.gd:lost_hook", "sim/role.gd:lost_hook"})
+        self.assertEqual(uc.unused(self.root), {"sim/game.gd:SPARE", "sim/game.gd:left_over", "sim/game.gd:DUSTY", "sim/game.gd:LATE", "sim/tuning.gd:FORGOTTEN", "sim/base.gd:lost_hook", "sim/role.gd:lost_hook"})
 
     def test_lets_by(self):
         found = {name.split(":")[1] for name in uc.unused(self.root)}
         for name, why in {"by_name": "called by its name in quotes", "wired": "wired to a signal in a scene", "hook": "an override, called through its base class",
-                          "only_tests": "used by a test", "_ready": "the engine calls it", "_get_minimum_size": "the engine calls it", "INSIDE": "a constant inside a function"}.items():
+                          "only_tests": "used by a test", "_ready": "the engine calls it", "_get_minimum_size": "the engine calls it", "INSIDE": "a constant inside a function", "PEN": "one inside a class's function",
+                          "EDGE": "a class's constant, used there"}.items():
             self.assertNotIn(name, found, why)
 
     def test_new_one_fails(self):

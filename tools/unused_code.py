@@ -24,7 +24,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCANNED = ["sim", "workshop", "game", "ui"]
 READ = SCANNED + ["tools", "addons", "assets"]
 ALLOW = "tools/unused_code_allow.txt"
-DEFINED = re.compile(r"^(\s*)(?:static\s+)?(func|const)\s+(\w+)")
+DEFINED = re.compile(r"^(?:static\s+)?(func|const)\s+(\w+)")
+BLOCK = re.compile(r"^(?:static\s+)?(func|class)\b")
 # A string first, so that a # or // inside one isn't taken for a comment.
 TOKEN = re.compile(r'''("""(?:.|\n)*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(#.*)''')
 CS_TOKEN = re.compile(r'''("(?:\\.|[^"\\\n])*")|(//.*|/\*(?:.|\n)*?\*/)''')
@@ -52,6 +53,26 @@ def without_comments(text, path):
     return text
 
 
+def definitions(text):
+    """[(name, whether it's a const inside a function)], in order. A const in an inner class is the class's, and counts."""
+    out = []
+    inside = []   # the classes and functions around this line: (indent, "class" or "func")
+    for line in text.split("\n"):
+        code = line.lstrip()
+        if not code:
+            continue
+        indent = len(line) - len(code)
+        while inside and inside[-1][0] >= indent:
+            inside.pop()
+        m = DEFINED.match(code)
+        if m is not None:
+            out.append((m[2], m[1] == "const" and bool(inside) and inside[-1][1] == "func"))
+        block = BLOCK.match(code)
+        if block is not None:
+            inside.append((indent, block[1]))
+    return out
+
+
 def unused(root=ROOT):
     """{"path:name"} for every function and constant nothing mentions."""
     defined = []
@@ -65,14 +86,11 @@ def unused(root=ROOT):
         if not path.endswith(".gd"):
             continue
         rel = os.path.relpath(path, root).replace(os.sep, "/")
-        for line in text.split("\n"):
-            m = DEFINED.match(line)
-            if m is None:
-                continue
-            places[m[3]] += 1
+        for name, local in definitions(text):
+            places[name] += 1
             # A const inside a function is the function's own business.
-            if rel.split("/")[0] in SCANNED and m[3] not in ENGINE and not (m[2] == "const" and m[1] and not rel.endswith("sim/tuning.gd")):
-                defined.append((rel, m[3]))
+            if rel.split("/")[0] in SCANNED and name not in ENGINE and not local:
+                defined.append((rel, name))
     return {"%s:%s" % (rel, name) for rel, name in defined if mentions[name] <= places[name]}
 
 
