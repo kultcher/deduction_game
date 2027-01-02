@@ -1514,7 +1514,8 @@ it cannot be disputed as a false sighting; a disclosed routine that explains nig
 outings covers every applicable night, unlike the Sexton's one-time outing. Denials name
 their night. A Confessor does not independently report seeing someone it summoned that
 night, and the summoned person does not treat that sighting as a lie after learning the
-summons (#1307, #1353).
+summons (#1307, #1353). A Confessor that forgets who came sees nobody at all that night, and evil
+that says it forgot tells of nobody (Michael, Jan 1).
 
 ### The town talks (NPC to NPC)
 

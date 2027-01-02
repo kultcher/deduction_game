@@ -577,6 +577,7 @@ static func _public_sighting_allowed(w, n, b: Dictionary, ignore_beloved: bool =
 	# (Except the made-up one that backs its Demon's walking claim; Michael, Dec 22.)
 	if n.is_evil() and Evil.is_teammate(w, n, b.who) and not b.get("backs", false): return false
 	if not ignore_beloved and Burdens.withholds_info_on_beloved(w, n, [str(b.who)], "a sighting"): return false
+	if C.role_def("confessor").saw_nobody(n, int(b.day)): return false   # evil that says it forgot who confessed that night (Michael, Jan 1)
 	var pre_def = C.role_def(n.claimed_role)
 	if pre_def != null:
 		var pre_gate: int = pre_def.check_public_sighting_pregate(w, n, b, _mind())
