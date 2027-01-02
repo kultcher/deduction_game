@@ -1,12 +1,12 @@
 # Demon
 
-**Status:** draft for Michael (Jan 1, 2027). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Jan 1, 2027). Not checked by the leads yet. Written by Claude-Vicar.
 
 This is the ordinary Demon. The others (Vindictus, Breathstealer and Hexer) follow it wherever their own rules don't say otherwise: "the general demon priority should be roughly the same for all demons, unless their specific mechanics demand otherwise" (Michael, Dec 23).
 
 - **Part 1 is how it should work:** Michael's rulings, dated. The sections marked *(proposed)* are mine.
 - **Part 2 is how it works today,** read from the code (Jan 1), with figures from 32 test games.
-- **Part 3 is where the two differ,** with my question.
+- **Part 3 is where the two differ:** nowhere, for now.
 
 The rules every role shares are in [general_rules.md](general_rules.md). How it works with the Poisoner is in [poisoner.md](poisoner.md).
 
@@ -67,7 +67,7 @@ The rules every role shares are in [general_rules.md](general_rules.md). How it 
 
 ## Faking a quiet night
 
-**Once a game at most,** it may walk to a dead person's home and kill nobody (Dec 20 and 22), so that an evil Warden can claim a save, or an evil Veteran an attack. It doesn't when evil wouldn't claim the save (Dec 31).
+**Once a game at most,** it may walk to a dead person's home and kill nobody (Dec 20 and 22), so that an evil Warden can claim a save, or an evil Veteran an attack. It doesn't when evil wouldn't claim the save (Dec 31). It's meant to be rare (Michael, Jan 1).
 
 ## By day
 
@@ -97,7 +97,7 @@ The rules every role shares are in [general_rules.md](general_rules.md). How it 
 
 # Part 2. How it works today
 
-It matches Part 1, apart from what Part 3 asks.
+It matches Part 1.
 
 ## Whom it killed
 
@@ -114,7 +114,7 @@ It matches Part 1, apart from what Part 3 asks.
 - **The Seer dies most,** 16 times, and 10 of those on the third night. The new timing has most Seers come out on day 3.
 - **Then the Lamplighter** (14), Rumormonger and Medium (12 each), and Psychologist (11).
 - **Eight attacks failed:** five on a Veteran, and three at a Warden's door.
-- **It never faked a quiet night.** See Part 3.
+- **It never faked a quiet night.** That needs an evil Warden or Veteran bluffer, nobody good claiming that gift, somebody already dead, five or more alive, nobody evil badly needs dead, and a save that evil would claim. I haven't measured how many of these games gave it a chance.
 
 ## Being seen
 
@@ -148,7 +148,4 @@ It matches Part 1, apart from what Part 3 asks.
 
 **Nothing in Part 1 is unbuilt.** The Changeling wearing the Demon's face is in [changeling.md](changeling.md), and how it judges a good person's false claim is in [good_lies.md](../design/good_lies.md).
 
-**Question for Michael:**
-
-1. **Is it all right that a faked quiet night almost never happens?** There were none in these 32 games. It needs an evil Warden or Veteran bluffer, nobody good claiming that gift, somebody already dead, five or more alive, nobody evil badly needs dead, and, since Dec 31, a save that evil would claim. *I'd leave it. A quiet night is a strong clue for you, and if this were common, you
-   couldn't trust one. I haven't measured how many of the 32 games gave it a chance.*
+**A faked quiet night stays rare** (Michael, Jan 1: "Leave it rare"). A quiet night is a strong clue for you, and if faked ones were common, you couldn't trust it.
