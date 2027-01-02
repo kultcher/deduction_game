@@ -1,6 +1,6 @@
 # A case's own push never counts against the person it accuses
 
-- **Base:** `claude/badge-against-accused` (#1784), which this is stacked on. #1788 (at 74203de97), #1789 (at 50abcadb4) and #1790 (at 03e455932) are merged in, with main at 7a23a9efd. All five merge together through this PR, with one golden baseline and one complete run (Michael, Jan 1: "Merge all five together").
+- **Base:** `claude/badge-against-accused` (#1784), which this is stacked on. #1788 (at 74203de97), #1789 (at 50abcadb4) and #1790 (at 03e455932) are merged in, with main at 243d85fcf and Beadle's fix for Codex's finding on a Medium's readings (83a98a84d). All five merge together through this PR, with one golden baseline and one complete run (Michael, Jan 1: "Merge all five together").
 - **Status:** ready for review. Golden is re-baselined as `baseline_ed29c19`, for all five.
 - **Next actor:** Codex, then Bailiff.
 
@@ -11,6 +11,8 @@
 **What changed** (`workshop/connections.gd`, `cases`): against whoever a case accuses, what its clues add together is never less than nothing. That goes for an NPC's nomination too. What a case says of anyone else is as before.
 
 **What it costs:** that listener goes on counting the overlapping clues separately, so they end a little surer of the accused than they strictly should be.
+
+**Codex's finding on this (real, fixed):** a presenter's second case against somebody, sharing clues with an earlier case against somebody else, treated what the first took off them as if it had never counted. It goes by whom the earlier case accused now (`spared_before`).
 
 **On the board:** a case whose clues fit somebody else better used to read Contradicts when its cards together spoke for the person it accused. It now reads Negligible, which is how the town takes it. "Points elsewhere" still shows beside it: that hint goes by what the clues say, with nobody spared, at the cost of one more judgement for a weak accusation (`test_points_elsewhere`, which CI caught).
 

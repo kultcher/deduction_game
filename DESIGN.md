@@ -1187,6 +1187,8 @@ player's case; it doesn't search for theories.**
     graded case behind it (a meeting accusation, a relay) gets no lift and only refreshes
     attention. The lift halves each day as the case fades. For the person the
     case accuses, it strengthens only what tells against them (Michael, Jan 1); everyone else gets all of a night's evidence lifted, as he ruled on Dec 24.
+  - **Overlapping clues** (Michael, Jan 1: "Sure, let's fix the overlap"; #1795): a case's own overlapping clues never count against
+    the person it accuses, unless the case brings a listener something new that clears them.
   - **The declaration** decides how movement is read: before one, each night alone;
     Walker, all nights as one movement connection; Hexer, each night alone plus the
     Hexer's day connection. On a known Hexer script with a possible Maniac, the nights
@@ -1812,8 +1814,8 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   - **What evil hears in private counts just as it would in public** (Michael, Dec 23; `Evil.known_role`), for the kill and
     the Poisoner's choice. A gift told to evil, or a reading in it, weighs as if claimed before the town. The Demon
     counts a suspicion of evil as it would a public accusation; the Poisoner ignores it, as it does in public. A hint or
-    a vague unease gives nothing. Evil counts what the team has pooled, not only what this one heard. *Planned (Michael,
-    Dec 24):* where a private claim and a public one differ, evil goes by the private one. Today the public one wins.
+    a vague unease gives nothing. Evil counts what the team has pooled, not only what this one heard. Where a good person's
+    private claim and a false public one differ, evil goes by the private one (Michael, Dec 24; only with "Good townsfolk may lie" on).
   - **An Augur it can work out is its first target** (Michael, Dec 23; `Evil.augur_target`): when a Hot on the Demon leaves
     only one person who could be the Augur. Its suspects take in everyone it shared a building with that day, the evening
     included.
