@@ -23,12 +23,47 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Evil's Veteran can claim an attack that a Warden stopped** (Michael), 2 times in 5, unless a Warden the town trusts more has claimed. It comes up in about 1 game in 20 with both. #1772
 - **Evil's Martyr makes no offer once it knows it was seen out at night** (Michael), as a real one has no reason to be. A careless one may still offer. #1774
 
-### Tests (Lantern)
+- **A clever Sexton waits for a night that matters** (Michael): somebody it suspects may hang tomorrow, with a Scion or Revenant possible, or somebody it trusts reads tonight, with a Poisoner possible. It rings in 63% of games, where a dull one does in 78%, and more of its rings land on a night
+  like that. Evil's fake toll now explains a walk or covers a poisoned reading. Golden re-baselined. #1781
+
+### When people reveal their gifts (Beadle)
+Michael's role table, built. Golden re-baselined. #1751
+- **Each gift has its own usual day for coming out,** where nearly all used one of two timings. It's about a day sooner in a seven-person town. With nobody playing, a ten-person town has about 2.3 public claims on Day 1, down from 3.3.
+- **Gifts that wait for something** (Coroner, Sexton, Chronicler, Gravedigger, Medium, Magistrate and Psychologist) aren't volunteered before they have something to tell. The Warden, Martyr and Veteran hide as long as they can. Pressure wears all that away.
+- **A key reading hurries a gift out,** such as a Seer's "yes". A quiet first meeting pushes people harder to speak up, though not those whose gift can't have read yet.
+- **People need to tell somebody in private,** more each day their gift stays hidden. Telling you counts. Someone with a gift the Demon wants may ask you for secrecy first.
+- **The Demon goes for a claimed Coroner** before the person that Coroner chose, if they've read nothing yet.
+- **Evil keeps to all of this** with the gift it's bluffing.
+
+### Evil's behaviour (Verger, Beadle)
+- **Evil's Psychologist bluff sounds more like a real one** (Michael). It gives up a teammate who's bound for the gallows 3 times in 4, and otherwise names its frame, says nothing was false, or names two good people. Golden re-baselined. #1747
+- **Evil weighs a Rumormonger's word before it claims a different Burden** (playtest 54238). A sharp one minds, and a dull one can still blunder. #1769
+- **Evil no longer acts on what only you were told** (Michael), in three places. #1769
+
+### What people say (Herald, Beadle, Verger)
+- **Shown a Lookout by itself, people say what they make of who was out** (Michael; playtest 54238): whether it clashes with the gift that person claims, fits it, or they've claimed nothing. They used to talk about "your case" when you hadn't made one. If everyone seen fits, one line covers them all. #1778, #1798
+- **Nobody vouches for someone with what the whole town already knew** (playtest 54238). #1769
+- **Nobody trusts someone for staying in on a night no Demon could have been out** (Michael; playtest 79944). Odette gave that as a reason to trust Greta, who was the Demon. #1796
+- **A Confessor that forgets who came sees nobody else that night** (Michael; playtest 79944). It had seen somebody on 13 of 21 such nights. #1794
+- **From playtest 79944** (Michael):
+  - a case that someone is good is answered about them, and not about somebody else; #1793
+  - a Registrar giving several readings names its three roles once; #1793
+  - people own to a friendship before they say they fear or doubt a friend; #1792
+  - nobody keeps a promise to you and then sets a new condition. #1792
+
+### What you see (Herald)
+- **The meeting's dialogue window matches the daytime one** (Michael), and several reports in one answer are set apart. #1780
+- **From playtest 79944** (Michael): a Surveyor's reading says who lives on the block, the meeting's silence has a window of its own, and your good or evil mark colours a townsperson's border instead of the whole panel. #1791
+
+### Tests and playtests (Lantern, Assessor)
+- **Playtest 79944 is reviewed.** Good hanged all three evil people in a row, and each hanging came down to one card. Evil gave away two of them by claiming a gift that a Town Hall record had ruled out. #1787
 - **Two tests of how cases land were at fault,** not the game: one measured a repeated case against the wrong thing, and one built a case the player couldn't make. #1775, #1776
 
 ### Decided, not yet built
 - **Tactical voting** (Michael): someone may drop their vote once there are enough, if a far better suspect can still be nominated. In Beadle's test, votes where everyone but the nominee said yes fell from 52 to 40, and hangings and wins barely moved. Approved for how a vote
-  feels. Beadle. #1777
+  feels. Beadle. #1777 Peer pressure is left out (Michael).
+- **Evil's votes will weigh your recent cases against a teammate** (Michael). Beadle.
+- **Good townsfolk lying, the next part** (Michael): a Psychologist's gift to hide behind, and a confident Veteran who baits the Demon in about 1 game in 3. The Monitor is left out. Behind the hidden switch. Beadle and Lantern.
 - **A case's badge will strengthen only what tells against the accused** (Michael). Suspicion of everyone else stays as it was. Lantern.
 - **A case's own overlapping clues never count against it** (Michael), unless it brings a listener something new that clears the accused. Lantern.
 - **Evil gets harder to catch with a Town Hall record** (Michael; playtest 79944): it changes a bluff that a record shows up, and its made-up readings fit what the record says. It also picks a believable second target when it eases off the first. Beadle.
@@ -36,6 +71,9 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Someone told one gift in private and another in public suspects the speaker more,** and says so at the meeting unless they trust them (Michael; playtest 79944). Lantern and Beadle.
 - **Burning a Revenant's totem makes that day's hanging safe** (Michael). Today it can hide another the same day. Verger.
 - **The Conspiracist gets a real version** for Michael to review before it merges (Michael): two in a ten-person town, who only see a plot against someone they already suspected, and never give away something told in private. Lantern.
+- **The Changeling** (Michael): it skips faces that wouldn't look odd out at night, and may rarely wear the Demon's. A broken Night Watch sometimes says it met its own face when no Changeling walked. Verger and Quill. #1785
+- **The Scion and the Demon stay as they are** (Michael), now that each has its role page.
+- **No new features for the time being** (Michael): voting, good townsfolk lying and the current fixes come first.
 
 ## Dec 31, 2026
 
@@ -91,10 +129,10 @@ From playtest 54238.
 
 ### Decided, not yet built
 - **The Diviner replaces the Dowser** and takes its name, on the default script too (Michael). It learns whether a Minion is in the crowd, with no count. The old Dowser is deleted, and evil's bluff will sound more like a real one. Quill, with Verger. #1748, #1749
-- **Evil's Psychologist bluff** usually gives up a teammate who's bound for the gallows (Michael). Verger. #1727, #1746
+- **Evil's Psychologist bluff** usually gives up a teammate who's bound for the gallows (Michael). Verger. #1727, #1746 *(Built Jan 1, #1747.)*
 - **The protective gifts** (Michael), built by Verger, Beadle's new helper. Evil's Martyr is above, and the Warden and evil's Veteran are under Jan 1. Still to come:
   - **Warden:** it owns up when the person it guarded dies. #1729
-  - **Sexton:** it saves the bell for when it matters, and can confide in one person while it holds. #1739
+  - **Sexton:** it saves the bell for when it matters, and can confide in one person while it holds. #1739 *(The first half was built Jan 1, #1781.)*
   - **Veteran:** surviving an attack always brings it out. #1742, #1743
 - **What the player knows never directly affects how townsfolk deal with each other** (Michael): a new rule for everything that's built. #1755
 - **The smaller version of reasoning styles isn't going in.** Lantern's test still had evil people hanged one after another. #1738, #1770
@@ -225,7 +263,7 @@ All Michael's. When a poisoned or Delusional gift gives a wrong answer that does
 
 ### Decided, not yet built
 - **When people reveal their gifts** (Michael): each role gets its own usual day, about day 3 on average, instead of one of two shared timings. Pressure, important news, and a dull or rattled temperament bring it out sooner, and a gift that hasn't fired yet isn't
-  volunteered. It's tested against today's timing first, so that reveals and hangings don't slow down too much. Beadle. #1676, #1679, #1683
+  volunteered. It's tested against today's timing first, so that reveals and hangings don't slow down too much. Beadle. #1676, #1679, #1683 *(Built Jan 1, #1751.)*
 - **The Medium** (Michael): it can learn a gift or Burden the dead never told. Quill, with others. #1676 (The rest of its changes were built on Dec 30.) *(Built Jan 1, #1737.)*
 - **A soft goal for wrongful hangings** (Michael): about 1.5 in a ten-person game, starting with 1 on average with the bot playing. It isn't a gate, and it may come down. #1689, #1690, #1691
 - **The Night Watch** (Michael): a sharp one sometimes watches the home of someone the Demon is likely to come for. Beadle. #1676
