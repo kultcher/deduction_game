@@ -60,7 +60,7 @@ func _town(at: int, told: bool) -> Dictionary:
 	e.merge({"day": 0, "role": "gainsayer", "shared": false})
 	gs.info_log = [e]
 	gs.applied_info = 0
-	w.day = 2
+	w.day = 1   # before the day it tells it anyway (Day 2 with seven people)
 	w.phase = C.EVENING
 	w.meeting = {"nominated": [], "block": "", "accusations": [], "pending": {}}
 	f["kept"] = str(gs.dialogue_memory[Gainsayer.HELD].secret)

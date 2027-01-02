@@ -38,6 +38,9 @@ func _friend_first() -> void:
 			var said: String = Dialogue.compose(id, {"kind": "friend", "statement": "I fear it's Edda."}, {"close": true, "subject": "Edda", "bond_first": first}, {}).text
 			check(said.ends_with("I fear it's Edda.") if first else said.begins_with("I fear it's Edda."), "%s, %s: %s" % [id, "a fear comes after the friendship" if first else "anything else comes before it", said])
 			check(said.length() > 20, "%s still mentions the friendship: %s" % [id, said])
+	var lead: String = Dialogue.compose("greta", {"kind": "friend", "statement": "I fear it's Edda."}, {"close": true, "subject": "Edda", "bond_first": true}, {}).text
+	check(lead == "Edda earned my trust, and not many do. So I don't enjoy this. I fear it's Edda.", "Greta's leads into it: %s" % lead)
+	check(not "enjoy this" in Dialogue.compose("greta", {"kind": "friend", "statement": "Edda's all right."}, {"close": true, "subject": "Edda", "bond_first": false}, {}).text, "and only then")
 
 ## A confession's own "in the night" goes once the sentence has named the night (Michael, Jan 1; playtest 79944, Nisha).
 func _confession_night() -> void:

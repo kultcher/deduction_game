@@ -31,6 +31,7 @@ test_board
 test_board_nominations
 test_bot_m4
 test_build_info
+test_burden_relevance
 test_burden_ruled_out
 test_burden_unrequited_walk
 test_burdens_ui
@@ -346,6 +347,7 @@ test_self_clash_challenge
 test_self_doubt_poisoner
 test_self_doubt_reveal
 test_sexton_bell
+test_sexton_confides
 test_sexton_fake_toll
 test_sexton_silence
 test_sexton_toll_tour
@@ -384,6 +386,7 @@ test_theme_checkbox
 test_this_case
 test_tooltips
 test_totem_evidence
+test_totem_once
 test_town_hall_evil_lean
 test_town_note
 test_town_ui
@@ -402,6 +405,7 @@ test_unrequited_counterclaim
 test_veteran_home_block
 test_veteran_not_poisoned
 test_veteran_stopped_attack
+test_veteran_tells_attack
 test_vote_callouts
 test_vote_hands
 test_vote_shape
@@ -411,6 +415,7 @@ test_walker_self_conviction
 test_ward_thanks
 test_warden_challenge
 test_warden_door_choice
+test_warden_lost
 test_warden_quiet_route
 test_warden_save_worth
 test_warden_saves

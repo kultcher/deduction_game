@@ -171,6 +171,9 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 		if not custom.is_empty():
 			return custom
 	if not C.has_readings(role):
+		if rdef != null and rdef.tell_done(w, n, tier >= 4 and not withholding, lines, facts, _mind()):
+			n.max_tier = maxi(n.max_tier, tier)
+			return {"lines": lines, "facts": facts}
 		lines.append(say_voiced(n, "passive_gift_note", "My gift doesn't tell me things. It only does what it does."))
 		n.max_tier = maxi(n.max_tier, tier)
 		return {"lines": lines, "facts": facts}
