@@ -2076,6 +2076,7 @@ class Workshop:
 	const GOOD_LIAR_ODDS = 4.0
 	## The same for a gift with a reading that good people hide behind (SafetyLie.WITH_READING), which evil claims far more often: 43 times to good
 	## people's 7 in 100 games with nobody playing. About 88% in place of 75%. Michael approved it for the Clerk, Rumormonger and Surveyor (Jan 1).
+	## For the Magistrate and the Psychologist, as they join that list, this and the doubt below are provisional until counted (Seneschal, Jan 1).
 	const GOOD_LIAR_READING_ODDS = 10.0
 	## The chance that a good person who tells one of those gifts' readings made it up. About 5 in 100 of good people's claims of them were lies in the
 	## same games, and fewer of the readings they told (Michael, Jan 1).
