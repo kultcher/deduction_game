@@ -84,7 +84,11 @@ func _answered(g, found: Dictionary) -> void:
 	# One that saw nobody.
 	var empty: int = GB.add_card(g, {"kind": "vigil", "source": "player", "subject": [], "day": 1, "phase": C.NIGHT, "block": dead.home_block, "text": "Your Lookout saw nobody."})
 	g.pending_request = {"kind": "question", "q": "seen", "answers": "card", "target": "", "cards": [{"n": empty, "text": ""}]}
+	# With no gift claimed by anybody there; what they say to those claimed is in _who_was_out.
+	var claims: Array = g.w.public_claims.duplicate()
+	g.w.public_claims.clear()
 	var nobody: String = str(g.command("answer #%d" % empty))
+	g.w.public_claims.assign(claims)
 	check(voice.question_reply_neutral in nobody, "one that saw nobody gets the short answer: %s" % nobody)
 	var again: String = str(g.command("present %d" % num))
 	check("trying to prove" in again, "typed with nothing asked, it still says it proves nothing")
@@ -149,6 +153,27 @@ func _who_was_out(g, found: Dictionary) -> void:
 	check(not str(voice.question_seen_fits_all) in show.call([a, b, c]) and line.call("clash", c, "clerk") in show.call([a, b, c]), "not with one it doesn't explain")
 	var with_self: String = Questions.seen_reply(g.w, n, {"source": "player", "kind": "sighting", "vigil": true, "day": 1, "subject": [a.id, b.id, n.id]}).text
 	check(with_self != str(voice.question_seen_fits_all), "nor when they were seen too: %s" % with_self)
+	# Nobody seen out (Michael, Jan 1): against what those who live there have claimed. The card is put in by hand, as above.
+	for x in seen:
+		tell.call(x, "")
+	var none := func(night: int) -> String: return str(Questions.seen_reply(g.w, n, {"source": "player", "kind": "vigil", "day": night, "subject": [], "block": a.home_block}).get("text", ""))
+	check(none.call(1) == "", "with no gift claimed there, nothing of their own to say")
+	tell.call(a, "clerk")
+	check(str(voice.question_seen_none_fits) in none.call(1), "a gift that stays in fits nobody going out: %s" % none.call(1))
+	tell.call(a, "lamplighter")
+	check(line.call("none_clash", a, "lamplighter") in none.call(1), "one that goes out every night doesn't: %s" % none.call(1))
+	var empty_num: int = GB.add_card(g, {"kind": "vigil", "source": "player", "subject": [], "day": 1, "phase": C.NIGHT, "block": a.home_block, "text": "Lookout: you saw nobody go out."})
+	g.pending_request = {"kind": "question", "q": "seen", "answers": "card", "target": "", "cards": [{"n": empty_num, "text": ""}]}
+	var in_play: String = str(g.command("answer #%d" % empty_num))
+	check(line.call("none_clash", a, "lamplighter") in in_play and g.questions_left == 3, "and it's what they answer with in play: %s" % in_play)
+	tell.call(a, "confessor")
+	check(str(voice.question_seen_none_fits) in none.call(0) and line.call("none_clash", a, "confessor") in none.call(1), "by the nights the gift goes out")
+	tell.call(a, "sexton")
+	check(str(voice.question_seen_none_fits) in none.call(1), "a Sexton walks only the night it rings, so staying in fits")
+	tell.call(a, "clerk")
+	g.w.burden_claims["unrequited:public"] = g.w.burden_claims.get("unrequited:public", []) + [a.id]   # by hand: this town may hold no such love
+	check(none.call(1) == "", "an Unrequited should have been out, so they don't say it fits")
+	g.w.burden_claims["unrequited:public"] = g.w.burden_claims["unrequited:public"].filter(func(x): return x != a.id)
 	tell.call(a, "medium")
 	var early: Dictionary = {"source": "player", "kind": "sighting", "vigil": true, "day": 0, "subject": [a.id]}
 	check(line.call("clash", a, "medium") in Questions.seen_reply(g.w, n, early).text, "a Medium has nowhere to go before the Demon has killed")
