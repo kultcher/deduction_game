@@ -464,10 +464,8 @@ func on_bluff_public(w, n, lines: Array, facts: Array, mind) -> void:
 	var C = content()
 	var when: String = C.spoken_when(nd, w.day)
 	w.dlog.think(n.id, "lie", "Told the town it tolled the church bell %s, as its Sexton bluff." % when, {"lie": true})
-	lines.append(mind.say_voiced(n, "sexton_toll_public", "I tolled the church bell %s. No minion's work held from then until the next nightfall." % when, {"when": when}))
-	facts.append({"kind": "sighting", "subject": [n.id], "block": n.home_block, "day": nd, "phase": 3,
-		"source": n.id, "duty_claim": true, "duty": "sexton", "public": true,
-		"text": "%s says they tolled the church bell on night %d: minion powers suppressed until the next night." % [n.name, nd]})
+	lines.append(_toll_line(w, n, nd, mind))
+	facts.append(_town_fact(w, n, nd))
 
 
 func on_public_duty_account(w, n, nd: int) -> void:
@@ -484,10 +482,48 @@ func _tell_toll(w, n, lines: Array, facts: Array, mind) -> void:
 		return
 	n.dialogue_memory["toll_told_public"] = true
 	var nd: int = w.sexton_tolled_night
-	var C = content()
-	var when: String = C.spoken_when(nd, w.day)
-	lines.append(mind.say_voiced(n, "sexton_toll_public", "I tolled the church bell %s. No minion's work held from then until the next nightfall." % when, {"when": when}))
-	var where: String = n.history.get(w.time_key(nd, C.NIGHT), "home:" + n.home_block)
-	facts.append({"kind": "sighting", "subject": [n.id], "block": where.substr(where.find(":") + 1), "day": nd, "phase": 3,
+	lines.append(_toll_line(w, n, nd, mind))
+	facts.append(_town_fact(w, n, nd))
+
+
+static func _toll_line(w, n, nd: int, mind) -> Dictionary:
+	var when: String = content().spoken_when(nd, w.day)
+	return mind.say_voiced(n, "sexton_toll_public", "I tolled the church bell %s. No minion's work held from then until the next nightfall." % when, {"when": when})
+
+
+## The card of its telling the town.
+static func _town_fact(w, n, nd: int) -> Dictionary:
+	var where: String = n.history.get(w.time_key(nd, content().NIGHT), "home:" + n.home_block) if _really_rang(w, n) else "home:" + n.home_block
+	return {"kind": "sighting", "subject": [n.id], "block": where.substr(where.find(":") + 1), "day": nd, "phase": 3,
 		"source": n.id, "duty_claim": true, "duty": "sexton", "public": true,
-		"text": "%s says they tolled the church bell on night %d: minion powers suppressed until the next night." % [n.name, nd]})
+		"text": "%s says they tolled the church bell on night %d: minion powers suppressed until the next night." % [n.name, nd]}
+
+
+## Once the bell has worn off, it tells the Demonologist of it when asked about its gift, where it would tell a reading, in the words it has for the
+## town (Michael, Jan 1: "Yes, go ahead with the Sexton fix"). One rung with a broken gift is told of the same, and evil's fake too: silence about
+## either would give it away. Told already, it says so again, and that's the same card.
+func tell_done(w, n, open: bool, lines: Array, facts: Array, mind) -> bool:
+	var fake: bool = n.is_evil() and not _really_rang(w, n)
+	var nd: int = int(n.dialogue_memory.get("fake_toll_night", -1)) if fake else (w.sexton_tolled_night if _really_rang(w, n) else -1)
+	if nd < 0 or w.day < nd + 2:
+		return false
+	var town: bool = n.dialogue_memory.get("toll_told_public", false)
+	var told: bool = int(n.dialogue_memory.get("toll_told_player", -1)) == nd or str(n.dialogue_memory.get("toll_confided", {}).get("to", "")) == "player"
+	if not (open or town or told):
+		return false
+	lines.append(_toll_line(w, n, nd, mind))
+	if town and not told:
+		var f: Dictionary = _town_fact(w, n, nd)
+		f.erase("public")   # the town's card, said again in private
+		facts.append(f)
+		return true
+	var e: Dictionary = _toll_entry(w, n, nd)
+	facts.append(mind.info_fact(w, n, e))
+	if e in n.info_log:
+		n.dialogue_memory.get_or_add("told_player_readings", {})[str(n.info_log.find(e))] = true
+	if not told:
+		n.dialogue_memory["toll_told_player"] = nd
+		if fake:
+			n.dialogue_memory["toll_story_told"] = nd
+			w.dlog.think(n.id, "lie", "Told you it tolled the church bell on night %d, as its Sexton bluff." % nd, {"lie": true, "night": nd})
+	return true

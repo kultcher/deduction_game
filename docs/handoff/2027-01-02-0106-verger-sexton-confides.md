@@ -15,8 +15,10 @@ Row 2 of Part 3 in `docs/roles/sexton.md`: a Sexton that has rung the bell may t
 - **The friend keeps it quiet** until the bell has worn off. An evil friend makes evil believe the bell rang.
 - **Evil's fake Sexton does the same by the same test,** never to a teammate.
 - **A Gravedigger counts as a reading worth keeping clean,** on a night after a hanging, for the real Sexton and the fake alike (Beadle, Jan 1). Before, neither counted one.
+- **Once the bell has worn off, asking about its gift in private gets you the bell,** in its line for the town, with a card (Michael, Jan 1, through Seneschal: "Yes, go ahead with the Sexton fix"). It takes the trust a reading
+  would. Before, it only said its gift gives no readings. It's the same for a bell rung with a broken gift, and for evil's fake toll. Asking again gives the same card.
 
-`sim/roles/sexton.gd`, one line in `sim/social.gd`, the `sexton_confide_bell` line in the 15 voices, and the docs.
+`sim/roles/sexton.gd`, a hook in `sim/role_def.gd` and `sim/mind_answers.gd` (`tell_done`), one line in `sim/social.gd`, the `sexton_confide_bell` line in the 15 voices, and the docs.
 
 **This ships without the lean towards talking to a friend** tried below (Beadle and Seneschal, Jan 2).
 
@@ -34,11 +36,15 @@ Unled ten-person games with a real Sexton in town:
 **Why it's so rare,** from the 20 games with the lean. The bell rang in 17 of them, and the Sexton was alive the next day each time. When checked the next day, it expected a hanging in 10. In 6 of those it had a friend it trusts
 enough, and in one of the 6 the friend was the one expected to hang. People rarely talk more than once a day: of three games traced, two Sextons spent that talk on somebody else. A lower bar for trust gave none in the 7 games tried.
 
-Golden is identical to `baseline_0574e1b`. `test_sexton_confides` is new (32 checks), and `test_sexton_bell` covers the Gravedigger.
+Golden is identical to `baseline_0574e1b`. `test_sexton_confides` is new (57 checks), and `test_sexton_bell` covers the Gravedigger.
 
 ## Not measured
 
 How often the Demonologist is the one it tells. Nobody was playing in these games.
+
+## Left as it is
+
+In ordinary talk with neighbours, a Sexton whose gift was broken when it rang never mentions the bell, where others do once it has worn off. Nothing goes in its log, and that's what neighbours are told from. Put to Seneschal.
 
 ## Proposed for the backlog
 

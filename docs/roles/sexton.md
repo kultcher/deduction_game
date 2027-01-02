@@ -144,6 +144,11 @@ As in Part 1. While the bell holds, trust in you, pressure or a nomination can b
 - **If the friend is evil,** evil believes the bell rang.
 - **It can't tell a bell that failed,** so a poisoned or Delusional one confides all the same.
 - **Evil's fake Sexton does the same by the same test,** in the same words. It never confides in a teammate.
+
+**Once the bell has worn off, asking about its gift gets you the bell** (Michael, Jan 1). It takes the trust a reading would, unless it has told you or the town already. It uses its line for the town, and you get a card. Before, it only said that its gift
+gives no readings. A bell rung with a broken gift is told of in the same way, and so is evil's fake toll.
+
+**Gap:** in ordinary talk with neighbours, a Sexton whose gift was broken when it rang never mentions the bell, where others do once it has worn off.
 - **Between townsfolk it's very rare.** In 19 ten-person games with nobody playing (Jan 1, 2027), no Sexton told anyone. It needs a likely hanging, a friend it trusts enough, and a talk with them that same day, and people rarely talk more than once a day.
   How often it tells you isn't measured.
 

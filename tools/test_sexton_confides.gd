@@ -26,6 +26,7 @@ func _init() -> void:
 	_player()
 	_fake()
 	_broken()
+	_worn_off()
 	print("Sexton confides: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -157,3 +158,46 @@ func _broken() -> void:
 	s.w.sexton_suppression_night = -1
 	C.role_def("sexton").maybe_confide(s.w, s.n, s.friend)
 	check(_heard(s.friend, s.n), "a Sexton whose bell didn't work confides all the same: it can't tell")
+
+
+## Asked in private about its gift through the game's own question, at trust `trust`.
+func _ask(s: Dictionary, trust: float) -> Dictionary:
+	s.n.trust = trust
+	return Mind.answer_gift(s.w, s.n)
+
+func _bell_lines(a: Dictionary) -> int:
+	return a.lines.filter(func(l): return "tolled the church bell" in str(l.get("text", ""))).size()
+
+func _bell_cards(a: Dictionary) -> Array:
+	return a.facts.filter(func(f): return "tolled the church bell" in str(f.get("text", "")))
+
+## Once the bell has worn off, asking about its gift gets it, as a reading would be told (Michael, Jan 1).
+func _worn_off() -> void:
+	for kind in ["real", "broken", "fake"]:
+		var s: Dictionary = _deal(kind == "fake")
+		if kind == "broken":
+			# Injected, as in _broken: a broken toll leaves no reading behind.
+			s.n.info_log = s.n.info_log.filter(func(e): return str(e.get("role", "")) != "sexton")
+			s.w.sexton_suppression_night = -1
+		_talk(s, false)
+		check(_bell_lines(_ask(s, 0.95)) == 0, "%s: while the bell holds, asking gets no word of it, with no hanging likely" % kind)
+		s.w.day = 4
+		s.n.max_tier = 3
+		s.n.traits["privacy"] = 0.1   # set, so that trust decides it: a very private one holds back a reading at any trust
+		var wary: Dictionary = _ask(s, 0.0)
+		check(_bell_lines(wary) == 0 and _bell_cards(wary).is_empty(), "%s: worn off, a Demonologist it doesn't trust hears nothing of it" % kind)
+		var a: Dictionary = _ask(s, 0.95)
+		check(_bell_lines(a) == 1 and _bell_cards(a).size() == 1, "%s: one it trusts is told, line and card" % kind)
+		check(not a.lines.any(func(l): return "hand out readings" in str(l.get("text", ""))), "%s: and not that the gift gives no readings" % kind)
+		var again: Dictionary = _ask(s, 0.95)
+		check(_bell_lines(again) == 1 and _bell_cards(again).size() == 1 and _bell_cards(again)[0].text == _bell_cards(a)[0].text, "%s: asked again, it's the same card" % kind)
+		if kind == "fake":
+			check(C.role_def("sexton")._fake_told(s.n) and not Evil.believes_bell(s.w), "fake: its night is settled by telling it")
+	# Told to the town first: the town's card.
+	var t: Dictionary = _deal(false)
+	t.w.day = 4
+	var lines: Array = []
+	var facts: Array = []
+	C.role_def("sexton").on_public_claim(t.w, t.n, lines, facts, Mind)
+	var p: Dictionary = _ask(t, 0.95)
+	check(_bell_cards(p).size() == 1 and _bell_cards(p)[0].text == facts[0].text, "told to the town already, asking gives that same card")

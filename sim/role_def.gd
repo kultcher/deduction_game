@@ -505,6 +505,12 @@ func answer_gift_custom(_w, _n, _first_time: bool, _tier: int, _lines: Array, _f
 	return {}
 
 
+## Asked in private about a gift that gives no readings: whether `n` tells what it has done with it, adding the line and card, instead of saying
+## that the gift tells it nothing (the Sexton's bell). `open`: it would tell a reading.
+func tell_done(_w, _n, _open: bool, _lines: Array, _facts: Array, _mind) -> bool:
+	return false
+
+
 ## Whether a claimant of this role uses their night-duty alibi on night `nd`.
 func uses_night_duty_alibi(_w, _n, _nd: int, _was_out: bool) -> bool:
 	return false
