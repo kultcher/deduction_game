@@ -1,6 +1,6 @@
 # Revenant
 
-**Status:** Michael's comments are in (Jan 1, 2027), with one question left. Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Jan 1, 2027). Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. The sections marked *(proposed)* are mine.
 - **Part 2 is how it works today,** read from the code (Jan 1), with figures from test games.
@@ -136,7 +136,6 @@ It matches Part 1, apart from what Part 3 asks.
 | 1 | Once a totem is burned, the Revenant can't hide another that day. | It can, if the one you burned was hidden that same day. People still take the day as safe. | Verger, under Beadle |
 | 2 | Burning a totem says "The Revenant will hide another." | It says its spirit "will seek a new hiding place", but it can use the same one. Three places say it: the narration, the headline and the card (`game/game_day_night.gd`). | Herald |
 
-**Still open: what someone says when you tell them they were turned.** You can only say it with a case: once a curse has fallen, the Workshop offers "was turned by the Revenant's curse" for the people who voted yes. Someone who is turned denies it, as a good person would. Someone since freed answers as they would any other case, which reads
-oddly. My suggestion is on the [backlog](../../BACKLOG.md).
-
-**On the backlog** (Michael, Jan 1): townsfolk helping you find the totem once a curse has fallen.
+**On the backlog** (Michael, Jan 1):
+- **Townsfolk helping you find the totem** once a curse has fallen.
+- **What someone says when you tell them they were turned.** You can only say it with a case: once a curse has fallen, the Workshop offers "was turned by the Revenant's curse" for the people who voted yes. Someone who is turned denies it, as a good person would. Someone since freed answers as if the case were about somebody else.

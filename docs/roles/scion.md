@@ -1,10 +1,10 @@
 # Scion
 
-**Status:** draft for Michael (Jan 1, 2027). Not checked by the leads yet. Written by Claude-Vicar.
+**Status:** Michael's comments are in (Jan 1, 2027). Not checked by the leads yet. Written by Claude-Vicar.
 
 - **Part 1 is how it should work:** Michael's rulings, dated. The sections marked *(proposed)* are mine.
 - **Part 2 is how it works today,** read from the code (Jan 1), with figures from 32 test games.
-- **Part 3 is where the two differ,** with my questions.
+- **Part 3 is where the two differ:** nowhere, for now.
 
 The rules every role shares are in [general_rules.md](general_rules.md). Evil roles use the same layout, with the town's side in place of evil's.
 
@@ -22,10 +22,10 @@ The rules every role shares are in [general_rules.md](general_rules.md). Evil ro
 
 ## Becoming the Demon
 
-- **Only a hanging does it,** with five or more alive just before, the Demon included.
+- **Only a hanging does it,** with five or more alive just before, the Demon included. That holds for a ten-person town too (Michael, Jan 1).
 - **It becomes the same kind of Demon.** A Hexer's heir hexes too.
 - **It fails** if the Scion is dead, poisoned, or held by the Sexton's bell. Then the case is won.
-- **Nobody is told.** The case just goes on.
+- **Nobody is told** (Michael, Jan 1). The case just goes on.
 
 ## What the town knows
 
@@ -68,7 +68,7 @@ The town hanged Jory, whom many took for the Demon, and the case goes on:
 
 # Part 2. How it works today
 
-It matches Part 1, apart from what Part 3 asks.
+It matches Part 1.
 
 ## How often it rises
 
@@ -106,8 +106,6 @@ The "five or more" is written into `sim/roles/scion.gd`, not in the tuning file.
 
 # Part 3. Where they differ
 
-**Questions for Michael:**
-
-1. **Should anything show when a Scion rises?** Today nothing does. The case goes on, just as it would if you'd hanged the wrong person. *I'd keep it that way. Everyone knows a Scion is on the script, a Gravedigger can confirm that you hanged the Demon, and the new Demon has to start walking at night.*
-
-2. **Is "five or more alive" right for ten people?** It never stopped a rise in these games, so in a ten-person town it means "catch the Demon twice". *I'd leave it. Killing the Scion first is a real way to beat it, and it won all four games where that happened. If it ever feels unfair, asking for six alive would be the gentlest change, though it would have changed only one of the 13 rises here.*
+**Nowhere.** Michael agreed on Jan 1 to leave the Scion as it is:
+- **Nothing shows when it rises.** Everyone knows a Scion is on the script, a Gravedigger can confirm that the Demon was hanged, and the new Demon has to start walking at night.
+- **"Five or more alive" stays,** for ten people too. Killing the Scion first is a real way to beat it. Needing six alive would have changed only one of the 13 rises here.
