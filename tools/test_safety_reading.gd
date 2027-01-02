@@ -83,11 +83,12 @@ func _run() -> void:
 	check(not f.is_empty(), "a good Seer with someone else's claim to repeat (setup only)")
 	if f.is_empty():
 		return
-	var picks := func(on: bool) -> Array:
+	var picks := func(on: bool, real: String = "seer") -> Array:
 		var g: Dictionary = _hiding("clerk", 2)
 		g.s.claim_public = false
 		g.s.claimed_role = ""
 		g.s.dialogue_memory.erase("safety_lie")
+		g.s.role = real   # injected, for a Monitor: what it has to hide is all that counts here
 		g.g.w.public_claims = g.g.w.public_claims.filter(func(pc): return pc.who != g.s.id)
 		for role in Lie.WITH_READING:
 			if not role in g.g.w.case_script.town:
@@ -104,6 +105,9 @@ func _run() -> void:
 	var few: Array = picks.call(false)
 	var more: Array = picks.call(true)
 	check(few.size() == 1 and more.size() == 1 and int(more[0]) > int(few[0]), "more gifts to hide behind, once it's switched on (%s, then %s)" % [few, more])
+	# The Demon wants a Magistrate as much as a Monitor, so a Monitor gains nothing by claiming it (Beadle on #1808).
+	var monitor: Array = picks.call(true, "monitor")
+	check(monitor.size() == 1 and int(monitor[0]) == int(more[0]) - 1 and int(monitor[0]) > int(few[0]), "a Monitor has one fewer, not the Magistrate, and still the spent ones (%s)" % [monitor])
 
 	for role in Lie.WITH_READING:
 		var name: String = C.role_name(role)

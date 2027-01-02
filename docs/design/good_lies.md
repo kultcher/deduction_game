@@ -189,7 +189,7 @@ that says only what they already believe, about people they hold at 15% or less,
 for the new [reveal timing](reveal_timing.md).
 
 **The Magistrate** (Michael, Jan 1; built, switched off with the rest). A real one learns something after every meeting where a nomination counts, and everyone saw that nomination. So someone hiding behind it keeps those readings back until asked, then says "shared an
-alignment" about each pair it believes in and goes on keeping back the rest. It never says "did not share", since that points at someone. The Psychologist comes after. The Monitor is left out (Michael, Jan 1).
+alignment" about each pair it believes in and goes on keeping back the rest. It never says "did not share", since that points at someone. A Lamplighter, Psychologist or Monitor never claims it, since the Demon wants a Magistrate just as much. The Psychologist comes after. The Monitor is left out (Michael, Jan 1).
 
 **A claimed Martyr has a job.** When someone good is about to hang, the town may ask why the Martyr doesn't step in. That's a fair way for the
 player to catch the lie.

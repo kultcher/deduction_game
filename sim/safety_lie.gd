@@ -73,7 +73,10 @@ static func choose(w, d, share: float = 1.0, over: String = "holding back") -> S
 		return ""
 	# One nobody it knows of claims, and that explains any night the town has heard it was out.
 	var out: Array = _back().seen_out(w, d).keys()
-	var fits: Array = (MODEST + (WITH_READING if with_readings else [])).filter(func(r): return r in w.case_script.town and _rivals(w, d, r).is_empty() \
+	# A gift with readings only where the Demon wants it less than the real one tonight, or it hides nothing: a Magistrate is as good a mark as a Monitor (Beadle on #1808).
+	var E = load("res://sim/evil.gd")
+	var safer: Array = WITH_READING.filter(func(r): return E.public_claim_value(r, w.day) < E.public_claim_value(str(d.role), w.day)) if with_readings else []
+	var fits: Array = (MODEST + safer).filter(func(r): return r in w.case_script.town and _rivals(w, d, r).is_empty() \
 		and out.all(func(nd): return _back().would_cover(w, d, r, nd)))
 	if fits.is_empty() or not w.decision_roll(d, "safety_lie", clampf(float(d.traits.get("confidence", 0.5)) * share, 0.0, 1.0), {"fits": fits, "instead_of": over}):
 		return ""
