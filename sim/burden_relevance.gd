@@ -155,7 +155,7 @@ static func _disputed(w, id: String) -> bool:
 			var d: Dictionary = ev.get("data", {})
 			var as_what: String = EvilFrames.entry_frame_kind({"role": str(d.get("reading", {}).get("role", ""))}) if str(ev.kind) == "reading" \
 				else ("demon" if d.get("demon_only", false) else ("minion" if d.get("minion_only", false) else ""))
-			said.append({"by": str(ev.by), "kind": str(ev.kind), "subjects": ev.subjects, "as": as_what})
+			said.append({"by": _reader(w, ev), "kind": str(ev.kind), "subjects": ev.subjects, "as": as_what})
 	# The public log has only the accusing side of one passed on for the dead, and the teller's name on it (Codex on #1788).
 	for r in w.relayed_readings:
 		said.append({"by": str(r.src), "kind": "reading", "subjects": Gifts.implicated(r.entry), "as": EvilFrames.entry_frame_kind(r.entry)})
@@ -168,6 +168,19 @@ static func _disputed(w, id: String) -> bool:
 			if said.any(func(o): return o.kind == other and o.by != id and s in o.subjects and _at_odds(mine, o)):
 				return true
 	return false
+
+
+## Whose reading a public one is. A Medium's word of a dead person's is theirs, though the town's record of it is in the Medium's name (Codex on #1795). One that
+## accuses says whose it was; one that only clears doesn't, so it's found among what the Medium has told.
+static func _reader(w, ev: Dictionary) -> String:
+	var by: String = str(ev.by)
+	if str(ev.kind) == "reading":
+		return str(ev.get("data", {}).get("reading", {}).get("src", by))
+	for e in (w.by_id[by].info_log if w.by_id.has(by) else []):
+		var d: Dictionary = e.get("data", {})
+		if str(e.get("role", "")) == "medium" and str(d.get("item", {}).get("type", "")) == "reading" and e.get("shared", false) and Gifts.clears(e) == ev.subjects:
+			return str(d.get("dead", by))
+	return by
 
 
 ## Whether one of these accuses somebody of what the other says they aren't: "not the Demon" leaves room for a Minion (Codex on #1788).
