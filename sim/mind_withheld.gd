@@ -121,12 +121,12 @@ static func answer_private(w, n, asker, claim: Dictionary) -> Dictionary:
 		_evil().recheck_lies(w, n)
 	# Standing by a made-up gift, it gives a harmless reading for it if it can think of one (Michael, Dec 29), and otherwise keeps "it" back.
 	var Lie = load("res://sim/safety_lie.gd")
-	var owed: Dictionary = Lie.owes(n) if Lie.standing(n) == role else {}
+	var owed: Dictionary = Lie.owes(w, n) if Lie.standing(n) == role else {}
 	if not owed.is_empty():
-		Lie.reading(w, n)
+		Lie.readings(w, n)
 	var held: Array = n.info_log.filter(func(e): return not e.get("shared", false) and not e.get("disowned", false) and str(e.get("role", "")) == role \
 		and not Social._told(n, asker, load("res://sim/gifts.gd").telling_key(e)))
-	var none_to_give: bool = held.is_empty() and not owed.is_empty() and not n.info_log.any(func(e): return Lie.is_made_up(e))
+	var none_to_give: bool = held.is_empty() and not owed.is_empty() and Lie.holds_back(w, n)
 	if none_to_give:
 		held = [owed]
 	if held.is_empty():
