@@ -15,7 +15,7 @@ func _init() -> void:
 	tags = ["minion", "night_walker", "bell_stopped"]
 	minion = true
 	night_walk = true
-	desc = "While you are alive, you hunt and kill in place of the Demon (dropping two traces); the Demon stays home. You register as a minion, not the Demon."
+	desc = "While the Maniac is alive, the Demon does not kill. Instead, each night (not Night 0), the Maniac chooses a person and walks to their block. That person dies. The Maniac always drops two traces at the victim's home."
 	shape = "NONE"
 	# Experimental: offered in the script editor and by playtest marks, never drawn on the Default or a
 	# dynamic script. The judge models it beside any Demons (workshop/maniac.gd).

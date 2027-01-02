@@ -10,5 +10,5 @@ func _init() -> void:
 	tags = ["night_walker", "bell_stopped"]
 	minion = true
 	night_walk = true
-	desc = "Each night, poisons one person; their gift fails or lies until the next night."
+	desc = "Each night, chooses a person and walks to their block. That person is Poisoned until the start of the next night."
 	shape = "NONE"

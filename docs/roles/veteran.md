@@ -11,7 +11,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | | |
 |---|---|
 | **Side and kind** | Good; protection for itself, once per case |
-| **In game** | "The first time the Demon attacks the Veteran, they survive. If they still live, they learn which block the attacker came from." |
+| **In game** | "The first time the Veteran would be killed by an attacker, they survive. If they still live, they learn which block the attacker came from." |
 | **Walks at night** | No |
 | **Code** | `sim/roles/veteran.gd` (the gift, and evil's bluff); `World._veteran_survives` in `sim/world_night.gd`; the Demon's side in `sim/evil.gd` and `sim/evil_teamwork.gd` |
 | **On a script** | On the default one, not on Lesser Evils |

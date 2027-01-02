@@ -9,6 +9,7 @@
 **Concrete evidence:** What you witnessed yourself, items that name their owner, and Town Hall records.
 **Credibility:** How much the town trusts your judgement as a Demonologist, based largely on whether your past cases proved right.
 **Declaration:** Your public statement of whether the Demon is a night-walking kind or a Hexer, when the Script allows both. The town weighs evidence as if your Declaration were true.
+**Entranced:** Not learning, seeing or remembering anything.
 **Gift:** The special ability of a Good character’s Role. Evil Roles have abilities too, but “Gift” usually means the Good side.
 **Haunt:** A favorite place a character frequents when not working.
 **Lookout:** Your nightly watch on one block. You see residents leave home, not visitors arrive.
@@ -16,7 +17,7 @@
 **Night order:** Night-walkers set out, Gifts give their readings, then the Demon kills.
 **Night-walking:** Leaving home at night to use an ability, visit someone, hunt or kill.
 **On the Block:** The person currently slated to hang at the end of the meeting.
-**Poisoned:** A Good character whose ability doesn’t work correctly, without them knowing. Poison can come from the Poisoner or the Ill-Omened.
+**Poisoned:** A character whose ability doesn’t work correctly, without them knowing. Poison can come from the Poisoner or the Ill-Omened.
 **Premise:** The claim a case argues, such as that someone is Evil, Good, the Demon or Marked.
 **Pressure:** The push a suspicious case puts on its subject to explain themselves, even if it doesn’t convince the town to hang them.
 **Rapport:** How much a person likes and trusts you personally, separate from whether they believe your latest case.
@@ -27,4 +28,5 @@
 **Speech evidence:** What someone said. It’s easy to say anything, so this generally weighs least.
 **Trace:** Something left at a murder scene that points to whoever frequents the places it names. A token names two places and a scent names three.
 **Turned:** A Good character made Evil by the Revenant’s curse until the curse is lifted.
+**Undetectable:** Unable to be seen by normal night sight, or by abilities such as the Night Watch’s Gift or the Demonologist’s Lookout.
 **Ward:** Once per case, a protective sigil on a door that prevents that night’s Demon kill there.

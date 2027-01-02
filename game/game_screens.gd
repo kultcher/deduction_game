@@ -219,22 +219,21 @@ static func _script(g) -> String:
 	out.append("Gifts that may be in play (not all will be):")
 	var sc = g.w.case_script
 	for r in sc.town:
-		out.append("  %-12s %s" % [C.role_name(r), C.ROLES[r]["desc"]])
+		out.append("  %-12s %s" % [C.role_name(r), ScriptDefRef.rules_text(r)])
 	var fams = PackedStringArray()
 	for pk in C.HINT_PACKAGES:
 		fams.append("%s (%s)" % [C.HINT_PACKAGES[pk]["name"], ", ".join(PackedStringArray(C.HINT_PACKAGES[pk]["roles"].filter(func(r): return r in sc.town).map(func(r): return C.role_name(r))))])
 	out.append("Hint families: " + "; ".join(fams) + ".")
 	out.append("Evil: the Demon, and %d of these minions:" % g.w.minion_ids.size())
 	for r in sc.demons:
-		out.append("  %-12s %s" % [C.role_name(r), C.ROLES[r]["desc"]])
-	out.append(C.DEMON_NIGHT_RULE)
+		out.append("  %-12s %s" % [C.role_name(r), ScriptDefRef.rules_text(r)])
 	for r in sc.minions:
-		out.append("  %-12s %s" % [C.role_name(r), C.ROLES[r]["desc"]])
+		out.append("  %-12s %s" % [C.role_name(r), ScriptDefRef.rules_text(r)])
 	if sc.secrets.is_empty():
 		return "\n".join(out)
 	out.append("Burdens: %s in play, on top of a gift:" % ("one" if sc.secrets_in_play == 1 else str(sc.secrets_in_play)))
 	for k in sc.secrets:
-		out.append("  %-12s %s%s" % [C.secret_name(k), "Hidden: " if k in ScriptDefRef.HIDDEN_SECRETS else "", C.SECRET_MODS[k]["desc"]])
+		out.append("  %-12s %s" % [C.secret_name(k), ScriptDefRef.rules_text(k)])
 	return "\n".join(out)
 
 

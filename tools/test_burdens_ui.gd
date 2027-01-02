@@ -6,6 +6,7 @@ extends SceneTree
 const Game = preload("res://game/game.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
 const MainRoles = preload("res://ui/main_roles.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
 const TextTerms = preload("res://ui/text_terms.gd")
 const RevealPlan = preload("res://ui/reveal/reveal_plan.gd")
 const C = preload("res://sim/content.gd")
@@ -43,9 +44,11 @@ func _rules_text() -> void:
 	_check(MainRoles.burden_heading(1) == "Burdens: 1 in play, on top of a gift", "the sheet's heading says burdens, and how many are in play")
 	_check(MainRoles.burden_heading(2) == "Burdens: 2 in play, on top of a gift", "more than one in play is counted")
 	_check(" burden " in MainRoles.setup_summary(10) and not "secret" in MainRoles.setup_summary(10), "the setup summary counts burdens")
-	_check(C.SECRET_MODS["unrequited"]["desc"] == "Loves one townsperson, who doesn't know. Visits their home at night, and is slow to suspect them.", "Unrequited's rules text is Michael's")
-	_check(C.SECRET_MODS["ill_omened"]["desc"] == "If hanged after claiming this burden, every good person is poisoned that night until the start of the next night. The evil team knows who the Ill-Omened is.", "Ill-Omened's rules text is Michael's")
-	_check(C.SECRET_MODS["marked"]["desc"].ends_with("They know."), "Marked's rules text says its holder knows")
+	# Michael's words, Jan 1.
+	_check(C.SECRET_MODS["unrequited"]["desc"] == "The holder loves one other person. They are slow to suspect their Beloved, and each night, they walk to their Beloved's block. The Beloved does not know this.", "unrequited's rules text is Michael's")
+	_check(C.SECRET_MODS["ill_omened"]["desc"] == "The holder must claim this burden when nominated. If they are executed after claiming, every good person is poisoned that night. The evil team knows who the Ill-Omened is.", "ill_omened's rules text is Michael's")
+	_check(C.SECRET_MODS["marked"]["desc"] == "The holder may falsely register as evil, as a specific minion, or as the Demon.", "marked's rules text is Michael's")
+	_check(C.SECRET_MODS["delusional"]["desc"] == "The holder does not know that they hold it. Their gift does not work and any information granted by it is arbitrary.", "delusional's rules text is Michael's")
 
 func _claimers() -> void:
 	var g = _case()
@@ -80,17 +83,17 @@ func _sheet() -> void:
 	_check(claims != null and a.name in claims.text and b.name in claims.text, "a double claim shows both names on the sheet")
 	if "delusional" in w.case_script.secrets:
 		var d = scene.roles_box.find_child("Desc_delusional", true, false)
-		_check(d != null and d.text.begins_with("[b]Hidden:[/b] "), "the hidden burden carries its tag, in bold")
+		_check(d != null and d.get_parsed_text().begins_with("Hidden. "), "the hidden burden carries its tag")
 	# Night Walker leads the text of everyone who goes out at night by gift, burden or evil work, and
 	# the Sexton's says it's once (Michael, Dec 22).
 	var C = preload("res://sim/content.gd")
-	var walkers: Array = (C.ROLES.keys() + C.SECRET_MOD_LIST).filter(func(r): return MainRoles.keyword(r) == "Night Walker.")
+	var walkers: Array = (C.ROLES.keys() + C.SECRET_MOD_LIST).filter(func(r): return ScriptDef.keyword(r) == "Night Walker.")
 	walkers.sort()
 	_check(walkers == ["breathstealer", "changeling", "confessor", "demon", "lamplighter", "maniac", "medium", "nightwatch", "poisoner", "unrequited", "vindictus", "warden"], "Night Walker marks the right roles: %s" % [walkers])
-	_check(MainRoles.keyword("sexton") == "Night Walker (one-time)." and MainRoles.keyword("daykiller") == "" and MainRoles.keyword("seer") == "", "the Sexton's is one-time; the Hexer and the Seer have none")
+	_check(ScriptDef.keyword("sexton") == "Night Walker (one-time)." and ScriptDef.keyword("daykiller") == "" and ScriptDef.keyword("seer") == "", "the Sexton's is one-time; the Hexer and the Seer have none")
 	for r in w.case_script.town:
 		var desc = scene.roles_box.find_child("Desc_" + r, true, false)
-		var lead: String = MainRoles.keyword(r)
+		var lead: String = ScriptDef.keyword(r)
 		_check(desc != null and desc.get_parsed_text() == (lead + " " if lead != "" else "") + str(C.ROLES[r].desc) and desc.size.y >= desc.get_content_height(), "%s's text shows in full on the sheet" % r)
 	_check(w.rng.state == rng, "the sheet moves no RNG")
 	scene.queue_free()
@@ -149,5 +152,5 @@ func _shot_fixes() -> void:
 	var typed: String = GameScreens._script(g)
 	_check("Burdens: one in play, on top of a gift:" in typed and not "secret " in typed.to_lower() and not "secrets" in typed.to_lower(), "the typed script heads its burdens as the sheet does")
 	if "delusional" in g.w.case_script.secrets:
-		_check("Hidden: " in typed, "and tags the hidden burden")
+		_check("Hidden. " in typed, "and tags the hidden burden")
 	_check(MainRoles.BURDEN_TIP.begins_with("Burden: "), "the sheet's Burdens heading carries the Burden tooltip")

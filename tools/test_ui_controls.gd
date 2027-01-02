@@ -197,7 +197,7 @@ func setup_counts():
 	var main = load("res://ui/main.tscn").instantiate()
 	main.show_script_at_start = false
 	root.add_child(main)
-	var expected = {7: "Good: 5 gifted townsfolk / 1 burden · Evil: 1 minion / 1 demon", 10: "Good: 7 gifted townsfolk / 1 burden · Evil: 2 minions / 1 demon"}
+	var expected = {7: "5 gifted townsfolk / 1 burden / 1 minion / 1 demon", 10: "7 gifted townsfolk / 1 burden / 2 minions / 1 demon"}
 	for count in [7, 10]:
 		main.g = fresh(count)
 		var board = JSON.stringify(main.g.board)
@@ -209,7 +209,7 @@ func setup_counts():
 		MainRoles.open(main)
 		await process_frame
 		var summary = main.roles_box.get_node("SetupSummary")
-		check(summary.text == expected[count], "script summary uses setup counts and one secret, including Lovers")
+		check(summary.get_parsed_text() == expected[count], "script summary uses setup counts and one secret, including Lovers")
 		check(JSON.stringify(main.g.board) == board and main.g.w.rng.state == rng, "script summary creates no card and consumes no RNG")
 	for i in range(3): await process_frame
 	main.free()
@@ -320,8 +320,7 @@ func demon_night_wording():
 	scene.g = g
 	var rng = g.w.rng.state
 	MainRoles.open(scene)
-	var labels = scene.roles_box.find_children("DemonNightRule", "Label", true, false)
-	check(labels.size() == 1 and labels[0].text == C.DEMON_NIGHT_RULE and C.DEMON_NIGHT_RULE in GameScreens._script(g), "both graphical and typed Roles state the night-0 and night-1 rule")
+	check(scene.roles_box.find_child("DemonNightRule", true, false) == null and not C.DEMON_NIGHT_RULE in GameScreens._script(g), "the script leaves the night-0 rule to the Demon's own text (Michael, Jan 1)")
 	check(g.w.rng.state == rng, "Roles wording does not advance RNG")
 	for day in [1, 2]:
 		g.w.day = day
@@ -533,7 +532,7 @@ func presentation_options():
 	check(scene.roles_pinned and scene.roles_dock.visible and not scene.roles_win.visible and content.get_parent() == scene.roles_dock, "pin moves the same Roles content beside the town profile")
 	check(_roles_columns(scene.roles_box) == [1] and _roles_rows(scene.roles_box) == roles_count, "pinned Roles has all gifts and secrets in one scrollable column")
 	var summary = scene.roles_box.find_child("SetupSummary", true, false)
-	check(summary != null and summary.text == MainRoles.setup_summary(g.w.n_npcs), "pinned Roles retains rule-based setup counts")
+	check(summary != null and summary.get_parsed_text() == MainRoles.setup_summary(g.w.n_npcs), "pinned Roles retains rule-based setup counts")
 	var n = g.w.npcs[0]
 	n.claimed_role = "seer"
 	n.max_tier = 3
@@ -631,7 +630,7 @@ func presentation_options():
 		if scene.size_opt.get_item_metadata(index) == 7: scene.size_opt.select(index)
 	scene._new_case()
 	check(scene.roles_pinned and scene.roles_dock.visible and scene.roles_content.get_parent() == scene.roles_dock, "new case retains this session's visible pin preference")
-	check(scene.roles_box.find_child("SetupSummary", true, false).text == MainRoles.setup_summary(7), "new case updates pinned setup counts from its new setup rules")
+	check(scene.roles_box.find_child("SetupSummary", true, false).get_parsed_text() == MainRoles.setup_summary(7), "new case updates pinned setup counts from its new setup rules")
 	check(scene.profile.bars.flashes.is_empty(), "new case does not replay previous trait discovery flashes")
 	scene.free()
 

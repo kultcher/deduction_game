@@ -15,7 +15,7 @@ The rules every role shares are in [general_rules.md](general_rules.md). The rew
 | | |
 |---|---|
 | **Side and kind** | Good; information, by night |
-| **In game** | "Each night, summons one living person to confess at their workplace or one of their haunts, and learns whether their spirit is good. The summoned remembers nothing and believes they stayed home. Evil souls leave the Confessor no memory of who came, only of where." |
+| **In game** | "Each night (not Night 0), summons one living person to confess at their workplace or one of their haunts. If the summoned person is good, the Confessor learns this. If they are evil, the Confessor forgets who they summoned. The summoned person is Entranced and does not remember being summoned." |
 | **Walks at night** | Yes, every night from the first |
 | **Code** | `sim/roles/confessor.gd` (the gift), `sim/confessor_excuse.gd` ("perhaps the Confessor called me"); the judge's side in `Solver.confessor_*` (`workshop/solver.gd`) |
 | **On a script** | Experimental (Michael, Dec 26): on custom scripts, and on Dynamic ones with experimental Townsfolk allowed ([new_case_flow.md](../design/new_case_flow.md)). |

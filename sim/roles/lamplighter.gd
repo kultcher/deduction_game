@@ -12,7 +12,7 @@ func _init() -> void:
 	kind = "info"
 	tags = ["ongoing_info", "night_walker"]
 	night_walk = true
-	desc = "Each night, walks the lamp route and learns how many other people were out."
+	desc = "Each night, walks every block in town and learns how many other people were out that night."
 	shape = "GROUP_COUNT"
 	count_mode = "walkers"
 

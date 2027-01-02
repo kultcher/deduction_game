@@ -11,7 +11,7 @@ func _init() -> void:
 	kind = "evil"
 	day = true
 	status = "experimental"
-	desc = "Never walks by night. Once a day it hexes a public place it's in; that night one good soul who works or idles there dies."
+	desc = "Once per day, may lay a hex at its current location. Each night, the hex is consumed, and one good person who works or haunts the hexed location dies."
 	shape = "NONE"
 
 

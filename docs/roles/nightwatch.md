@@ -14,7 +14,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | | |
 |---|---|
 | **Side and kind** | Good; information, every night from the first |
-| **In game** | "Each night, watches one block and learns either one person who was out there, or one who wasn't. Is out on that block." |
+| **In game** | "Each night, walks to a chosen block and learns either one person who was seen out on that block, or one person who was not." |
 | **Walks at night** | Yes, to the block it watches |
 | **Code** | `sim/roles/nightwatch.gd` (the gift, the broken report and evil's bluff), `Evil.watches_the_kill` (`sim/evil.gd`); the judge's side in `workshop/watch_reports.gd` |
 | **On a script** | On the default one, on Lesser Evils and in the tutorial |

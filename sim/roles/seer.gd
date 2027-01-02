@@ -11,7 +11,7 @@ func _init() -> void:
 	align = "good"
 	kind = "info"
 	tags = ["ongoing_info", "demon_id"]
-	desc = "Each night, picks two people and learns if either is the Demon. One good soul reads falsely as the Demon."
+	desc = "Each night, chooses two people and learns if either is the Demon. One good person (the \"red herring\") reads falsely as the Demon."
 	shape = "PING"
 	marked_registers = true
 	red_herring_registers = true

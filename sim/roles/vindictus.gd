@@ -12,7 +12,7 @@ func _init() -> void:
 	day = false
 	status = "experimental"
 	# Wording approved (Michael, Dec 24; the last sentence Dec 29): docs/design/experimental_roles_wording.md.
-	desc = "Kills one person each night (not the night before you arrived), walking to their block to do it. If a Minion was hanged that day, the Vindictus can't be seen out that night."
+	desc = "Each night (not Night 0), chooses a person and walks to their block. That person dies. If a minion was hanged that day, the Vindictus is Undetectable that night."
 	shape = "NONE"
 
 

@@ -11,7 +11,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | | |
 |---|---|
 | **Side and kind** | Good; protection, once per case |
-| **In game** | "Once per case (not night 0), at the start of night, may toll the church bell and walk through every parish: all minion abilities are suppressed until the next night." |
+| **In game** | "Once per case (not Night 0), at the start of a night, may choose to use their ability. If they do, they walk every block that night. Minions lose all abilities until the next night." |
 | **Walks at night** | Only on the night it tolls, through every block |
 | **Code** | `sim/roles/sexton.gd` (the toll, telling of it, and evil's bluff); `World.is_minion_suppressed` in `sim/world_base.gd` |
 | **On a script** | On the default one, not on Lesser Evils |

@@ -6,6 +6,8 @@ extends RefCounted
 const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
+const TermDefs = preload("res://ui/term_defs.gd")
+const FormattedLabel = preload("res://ui/formatted_text_label.gd")
 
 ## Team colours on the script sheet: blue gifts, violet secrets, red for the demon's side.
 const ROLE_TEAM_COLOR = {"good": "role_good_ink", "secret": "role_secret_ink", "evil": "role_evil_ink"}
@@ -16,11 +18,25 @@ static var _icon_shader: Shader = null
 ## The roles list (the script, as in Clocktower): the town's gifts on the left; the demon's
 ## side and the secrets on the right. Each with its icon, what it does, and who has claimed it.
 ## `no_burdens`: a script with no burdens (the tutorial) leaves the burden count out.
-static func setup_summary(count: int, no_burdens: bool = false) -> String:
+## The town's make-up, each count with its side, as on the Script Select cards: [["7 gifted townsfolk", "good"], …].
+static func setup_counts(count: int, no_burdens: bool = false) -> Array:
 	# Setup rules count burdens (code: secrets), not holders.
 	var rules: Dictionary = C.SETUPS.get(count, {"town": count - 2, "minions": 1, "secrets": 1})
-	var burdens: String = "" if no_burdens else " / %d burden%s" % [rules.secrets, "" if rules.secrets == 1 else "s"]
-	return "Good: %d gifted townsfolk%s · Evil: %d minion%s / 1 demon" % [rules.town, burdens, rules.minions, "" if rules.minions == 1 else "s"]
+	var out: Array = [["%d gifted townsfolk" % rules.town, "good"]]
+	if not no_burdens:
+		out.append(["%d burden%s" % [rules.secrets, "" if rules.secrets == 1 else "s"], "secret"])
+	out.append(["%d minion%s" % [rules.minions, "" if rules.minions == 1 else "s"], "evil"])
+	out.append(["1 demon", "evil"])
+	return out
+
+static func setup_summary(count: int, no_burdens: bool = false) -> String:
+	return " / ".join(PackedStringArray(setup_counts(count, no_burdens).map(func(c): return c[0])))
+
+## The sheet's heading: the script, the case number and the town's size, as in "The Usual Sinners #13809 (10 townsfolk)" (Michael, Dec 19
+## and Jan 1). A dynamic script's name already carries its number, and the tutorial's case has none to give (`case_seed` below 0).
+static func heading(script_name: String, case_seed: int, town: int) -> String:
+	var numbered: String = script_name if "#" in script_name or case_seed < 0 else "%s #%d" % [script_name, case_seed]
+	return "%s (%d townsfolk)" % [numbered, town]
 
 static func set_pinned(m, on: bool) -> void:
 	m.roles_pinned = on
@@ -63,24 +79,42 @@ static func build(m, embedded: bool) -> void:
 	for ch in m.roles_box.get_children():
 		m.roles_box.remove_child(ch)
 		ch.queue_free()
-	build_sheet(m.roles_box, m.g.w.case_script, m.g.w.n_npcs, m.g.w.minion_ids.size(), m.g.w, embedded, m.g.w.good_lies)
+	build_sheet(m.roles_box, m.g.w.case_script, m.g.w.n_npcs, m.g.w.minion_ids.size(), m.g.w, embedded, m.g.w.good_lies,
+		m.g.w.seed_value if m.g.w.scripted.is_empty() else -1, m.open_field_manual)
 
 ## The "good people may lie" switch: its name (a draft) and what it means (Michael, Dec 24).
 const GOOD_LIES_NAME = "Good townsfolk may lie"
 const GOOD_LIES_TIP = "Good people may claim a gift they don't hold, to tempt the Demon or to stay safe, and take it back later. Evil can also fake this behavior, so it doesn't prove anyone's alignment."
 
 ## The script sheet for any script, in play or not (the New Case screen's Preview, Michael,
-## Dec 7). `w` is the case in play, for who has claimed what; null before a case is dealt.
-static func build_sheet(box: Container, sc, n_npcs: int, minions: int, w, embedded: bool, good_lies: bool = false) -> void:
+## Dec 7). `w` is the case in play, for who has claimed what; null before a case is dealt. `open_page` opens a page of the Diabologue, for the
+## linked words.
+static func build_sheet(box: Container, sc, n_npcs: int, minions: int, w, embedded: bool, good_lies: bool = false, case_seed: int = -1,
+		open_page: Callable = Callable()) -> void:
 	# Every script sheet opens with the script's name in the headline face (Michael, Dec 7).
 	var title = Label.new()
 	title.name = "ScriptName"
-	title.text = str(sc.name)
+	title.text = heading(str(sc.name), case_seed, n_npcs)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	UITheme.set_headline(title, 26)
 	title.add_theme_color_override("font_color", UITheme.color("red"))
 	box.add_child(title)
+	# What's in play, under the heading, each count in its side's colour (Michael, Jan 1).
+	var counts = RichTextLabel.new()
+	counts.name = "SetupSummary"
+	counts.bbcode_enabled = true
+	counts.fit_content = true
+	counts.scroll_active = false
+	counts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	counts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	UITheme.rich_text_fonts(counts, UITheme.serif())
+	for size_name in ["normal_font_size", "bold_font_size"]:
+		counts.add_theme_font_size_override(size_name, 16)
+	counts.add_theme_color_override("default_color", UITheme.color("ink_soft"))
+	counts.text = "[center]%s[/center]" % " / ".join(PackedStringArray(setup_counts(n_npcs, sc.secrets.is_empty()).map(func(c):
+		return "[color=#%s]%s[/color]" % [UITheme.color(ROLE_TEAM_COLOR[c[1]]).to_html(false), c[0]])))
+	box.add_child(counts)
 	# The case's rule about good people lying, where the player can see it at any time: it changes what a claim is worth
 	# (docs/design/good_lies.md, section 12; Michael, Dec 24).
 	if good_lies:
@@ -104,25 +138,13 @@ static func build_sheet(box: Container, sc, n_npcs: int, minions: int, w, embedd
 	# same count as n_npcs - minions - 1, so it holds at both call sites, in play
 	# and in the New Case preview (where w is null).
 	var gifts: int = int(C.SETUPS.get(n_npcs, {"town": n_npcs - minions - 1}).town)
-	group(w, sections, "Gifts of the town: %d in play" % gifts, sc.town, "good", embedded)
+	group(w, sections, "Gifts of the town: %d in play" % gifts, sc.town, "good", embedded, open_page)
 	if not sc.secrets.is_empty():
-		group(w, sections, burden_heading(sc.secrets_in_play), sc.secrets, "secret", embedded)
-	group(w, sections, "Minions: %d in play" % minions, sc.minions, "evil", embedded)
+		group(w, sections, burden_heading(sc.secrets_in_play), sc.secrets, "secret", embedded, open_page)
+	group(w, sections, "Minions: %d in play" % minions, sc.minions, "evil", embedded, open_page)
 	# Exactly one Demon is in play in every game; sc.demons lists the possible
 	# demons on the script, not the count in play, so it is never counted here.
-	var demon_box = group(w, sections, "Demon: 1 in play", sc.demons, "evil", embedded)
-	var night_rule = Label.new()
-	night_rule.name = "DemonNightRule"
-	night_rule.text = C.DEMON_NIGHT_RULE
-	night_rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	night_rule.add_theme_color_override("font_color", UITheme.color("ink"))
-	demon_box.add_child(night_rule)
-	var summary = Label.new()
-	summary.name = "SetupSummary"
-	summary.text = setup_summary(n_npcs, sc.secrets.is_empty())
-	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	summary.add_theme_color_override("font_color", UITheme.color("ink"))
-	box.add_child(summary)
+	group(w, sections, "Demon: 1 in play", sc.demons, "evil", embedded, open_page)
 	var bottom_pad = Control.new()
 	bottom_pad.custom_minimum_size = Vector2(0, 12)
 	box.add_child(bottom_pad)
@@ -147,17 +169,50 @@ static func burden_claimers(w, kind: String) -> Array:
 			out.append("%s (told you)" % w.by_id[id].name)
 	return out
 
-## The bold word a role's text leads with, or "". Night Walker marks whoever goes out at night by gift,
-## burden or evil work: those with `night_walk`, and three that walk without it (Michael, Dec 22). The
-## Confessor's summoned aren't marked: anyone can be called out. Never the Hexer, which stays in.
-const NIGHT_WALKERS = ["demon", "breathstealer", "vindictus", "unrequited"]
+## A role's text, its keyword in bold, with a tooltip on the first mention of each word that means something exact (TermDefs.SCRIPT_TERMS)
+## and, where there's a way to open the Diabologue, a link to its page.
+const TERM_INK := Color("8a5216")   # so they show even where the small type loses a hint's dotted line
 
-static func keyword(r: String) -> String:
-	if r in ScriptDef.HIDDEN_SECRETS:
-		return "Hidden:"   # a hidden burden's tag (Michael, Nov 21), bold since Dec 22
-	if r == "sexton":
-		return "Night Walker (one-time)."   # out only on the night its bell tolls
-	return "Night Walker." if r in NIGHT_WALKERS or bool(C.ROLES.get(r, {}).get("night_walk", false)) else ""
+static func write_rules(label: RichTextLabel, r: String, linked: bool) -> void:
+	label.clear()
+	var lead: String = ScriptDef.keyword(r)
+	var text: String = ScriptDef.rules_text(r)
+	var at: int = 0
+	for hit in script_terms(text):
+		_plain(label, text, at, hit.start, lead.length())
+		label.push_hint(hit.tip)
+		if linked and hit.page != "":
+			label.push_meta({"manual_id": hit.page}, RichTextLabel.META_UNDERLINE_ON_HOVER, hit.tip)
+		label.push_color(TERM_INK)
+		_plain(label, text, hit.start, hit.end, lead.length())
+		label.pop()
+		if linked and hit.page != "":
+			label.pop()
+		label.pop()
+		at = hit.end
+	_plain(label, text, at, text.length(), lead.length())
+
+static func _plain(label: RichTextLabel, text: String, from: int, to: int, bold_to: int) -> void:
+	if from < mini(to, bold_to):
+		label.push_bold()
+		label.add_text(text.substr(from, mini(to, bold_to) - from))
+		label.pop()
+		from = mini(to, bold_to)
+	if from < to:
+		label.add_text(text.substr(from, to - from))
+
+## The first mention of each term in `text`, in order: [{start, end, tip, page}].
+static var _term_rx: Dictionary = {}
+static func script_terms(text: String) -> Array:
+	var out: Array = []
+	for term in TermDefs.SCRIPT_TERMS:
+		if not _term_rx.has(term.words):
+			_term_rx[term.words] = RegEx.create_from_string("\\b(?:%s)\\b" % term.words)
+		var m: RegExMatch = _term_rx[term.words].search(text)
+		if m != null and not out.any(func(o): return m.get_start() < o.end and m.get_end() > o.start):
+			out.append({"start": m.get_start(), "end": m.get_end(), "tip": term.tip, "page": term.page})
+	out.sort_custom(func(a, b): return a.start < b.start)
+	return out
 
 static func team_icon_material(team_color: Color) -> ShaderMaterial:
 	if _icon_shader == null:
@@ -176,7 +231,7 @@ void fragment() {
 	return mat
 
 ## One section: its heading, then its roles in a grid. Returns the section box.
-static func group(w, parent: Container, title: String, roles: Array, team: String, embedded: bool) -> VBoxContainer:
+static func group(w, parent: Container, title: String, roles: Array, team: String, embedded: bool, open_page: Callable = Callable()) -> VBoxContainer:
 	var team_color: Color = UITheme.color(ROLE_TEAM_COLOR[team])
 	var box = VBoxContainer.new()
 	box.name = "Section_" + team
@@ -227,19 +282,20 @@ static func group(w, parent: Container, title: String, roles: Array, team: Strin
 		nm.add_theme_font_size_override("font_size", 16)
 		nm.add_theme_color_override("font_color", team_color)
 		col.add_child(nm)
-		var d = RichTextLabel.new()
+		var d = FormattedLabel.new()
 		d.name = "Desc_" + r
 		d.bbcode_enabled = true
 		d.fit_content = true
 		d.scroll_active = false
-		d.mouse_filter = Control.MOUSE_FILTER_IGNORE   # the page scrolls under it, as it did over a Label
-		var lead: String = keyword(r)
-		d.text = ("[b]%s[/b] " % lead if lead != "" else "") + str(C.ROLES[r]["desc"] if C.ROLES.has(r) else C.SECRET_MODS[r]["desc"])
+		d.mouse_filter = Control.MOUSE_FILTER_PASS   # for its words' tooltips; the wheel still scrolls the page
+		if open_page.is_valid():
+			d.manual_requested.connect(func(page_id): open_page.call(page_id))
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		UITheme.rich_text_fonts(d, UITheme.serif())
 		for size_name in ["normal_font_size", "bold_font_size"]:
 			d.add_theme_font_size_override(size_name, 14)
 		d.add_theme_color_override("default_color", UITheme.color("ink_soft"))
+		write_rules(d, r, open_page.is_valid())
 		col.add_child(d)
 		var who: Array = []
 		if w == null:

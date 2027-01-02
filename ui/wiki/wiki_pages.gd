@@ -153,7 +153,7 @@ func page(id: String) -> Dictionary:
 	match term.kind:
 		"role":
 			var role = C.role_def(content_id)
-			result.description = role.desc
+			result.description = ScriptDef.rules_text(content_id)
 			result.team = "Townsfolk" if role.align == "good" else ("Minion" if role.minion else "Demon")
 			result.kind = role.kind
 			for tag in role.tags:
@@ -163,7 +163,7 @@ func page(id: String) -> Dictionary:
 			result.red_herring = role.red_herring_registers
 			result.on_script = content_id in _script_roles
 		"secret":
-			result.description = C.SECRET_MODS[content_id].desc
+			result.description = ScriptDef.rules_text(content_id)
 	return result
 
 ## Guide articles carry no role data: the blurb is the description, the prose

@@ -178,7 +178,7 @@ func _role_row(box: VBoxContainer, key: String, id: String, on: bool) -> void:
 	var tags: Array = ScriptDef.tags_of(id).map(func(t): return ScriptDef.TAG_NAMES.get(t, t))
 	var nm = _label(text + ("   · " + ", ".join(PackedStringArray(tags)) if not tags.is_empty() else ""), 15, UITheme.color("ink"))
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nm.tooltip_text = C.SECRET_MODS[id]["desc"] if C.SECRET_MODS.has(id) else C.ROLES.get(id, {}).get("desc", "")
+	nm.tooltip_text = ScriptDef.rules_text(id) if C.SECRET_MODS.has(id) or C.ROLES.has(id) else ""
 	nm.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(nm)
 	if on:

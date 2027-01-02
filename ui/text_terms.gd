@@ -3,6 +3,7 @@
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
 const UITheme = preload("res://ui/theme.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 
@@ -27,7 +28,7 @@ func _init(include_defaults: bool = true) -> void:
 		var path = "res://assets/ui/roles/%s.png" % role_id
 		register_term({"id": "role:" + role_id, "kind": "role", "content_id": role_id,
 			"color": UITheme.color("role_evil" if role["align"] == "evil" else "role_good"), "bold": true,
-			"label": role["name"], "tooltip": role["name"] + "\n" + role["desc"],
+			"label": role["name"], "tooltip": role["name"] + "\n" + ScriptDef.rules_text(role_id),
 			"icon_path": path if ResourceLoader.exists(path, "Texture2D") else "",
 			"aliases": [{"text": role["name"], "case_sensitive": role_id in AMBIGUOUS_ROLES},
 				{"text": role["name"], "role_only": true}, {"text": role_id, "role_only": true}]})
@@ -38,7 +39,7 @@ func _init(include_defaults: bool = true) -> void:
 		var spath = "res://assets/ui/roles/%s.png" % secret_id
 		register_term({"id": "secret:" + secret_id, "kind": "secret", "content_id": secret_id,
 			"color": UITheme.color("role_secret"), "bold": true,
-			"label": secret["name"], "tooltip": secret["name"] + " (burden)\n" + secret["desc"],
+			"label": secret["name"], "tooltip": secret["name"] + " (burden)\n" + ScriptDef.rules_text(secret_id),
 			"icon_path": spath if ResourceLoader.exists(spath, "Texture2D") else "",
 			"aliases": [{"text": secret["name"], "case_sensitive": true},
 				{"text": secret["name"], "role_only": true}, {"text": secret_id, "role_only": true}]})

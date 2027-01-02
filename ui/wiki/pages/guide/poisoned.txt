@@ -1,4 +1,4 @@
-Only affects Good characters. When a Good character is Poisoned, their ability may not work correctly, but they do not know this and think that it does work. They still choose targets and receive information as they would normally, but that information may not be correct. See [Uncertainty](guide:uncertainty).
+When a character is Poisoned, their ability may not work correctly, but they do not know this and think that it does work. They still choose targets and receive information as they would normally, but that information may not be correct. See [Uncertainty](guide:uncertainty).
 
 Generally, Poison lasts for one full day, so if someone is Poisoned on the first night, it lasts until the start of the next night. Sources: [Poisoner](role:poisoner), [Ill-Omened](secret:ill_omened)
 

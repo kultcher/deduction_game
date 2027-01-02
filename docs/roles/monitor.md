@@ -12,7 +12,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | | |
 |---|---|
 | **Side and kind** | Good; information, every night from the second |
-| **In game** | "Each night (not the night before you arrived), learns the role of one person who walked abroad on their home block, or that no one walked by their house. Never receives window night sightings." |
+| **In game** | "Each night (not Night 0), learns the role of one person who walked abroad on their home block, or that no one walked by their house. Never receives window night sightings." |
 | **Walks at night** | No |
 | **Code** | `sim/roles/monitor.gd` (the gift, the broken reading and evil's bluff); the judge's side in `MonitorScoreWorld` (`workshop/cs/LiveActivity.cs`) |
 | **On a script** | Neither the default one nor Lesser Evils; only on scripts a player builds |

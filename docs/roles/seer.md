@@ -14,7 +14,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | | |
 |---|---|
 | **Side and kind** | Good; information, every night |
-| **In game** | "Each night, picks two people and learns if either is the Demon. One good soul reads falsely as the Demon." |
+| **In game** | "Each night, chooses two people and learns if either is the Demon. One good person (the 'red herring') reads falsely as the Demon." |
 | **Walks at night** | No |
 | **Code** | `sim/roles/seer.gd`; values in `Tuning.Roles.SEER` |
 | **On a script** | At most one of the Seer and the Augur |

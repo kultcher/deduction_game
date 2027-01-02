@@ -12,7 +12,7 @@ The rules every role shares are in [general_rules.md](general_rules.md).
 | | |
 |---|---|
 | **Side and kind** | Good; information, on the first night and every night after |
-| **In game** | "Starts knowing three roles on the script (at most one minion, never the Demon), at least one of which is in play. Each night from night 1, checks one person and learns if they hold one of those roles." |
+| **In game** | "Starts knowing three roles on the script (at most one minion, never the Demon), at least one of which is in play. Each night from Night 1, checks one person and learns if they hold one of those roles." |
 | **Walks at night** | No |
 | **Code** | `sim/roles/registrar.gd` (the gift and evil's bluff); the judge's side in `RegistrarMatches` (`workshop/cs/RoleConstraints.cs`) |
 | **On a script** | Not on the default one, so it only turns up on other scripts. |

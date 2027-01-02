@@ -10,7 +10,7 @@ func _init() -> void:
 	minion = false
 	day = false
 	status = "experimental"
-	desc = "Each night, walks to a person's home. That person is silenced the next day and dies the following night."
+	desc = "Each night, chooses a person and walks to their block. That person is Silenced the next day and dies on the following night."
 	shape = "NONE"
 
 

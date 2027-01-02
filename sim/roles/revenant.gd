@@ -10,7 +10,7 @@ func _init() -> void:
 	tags = ["execution", "bell_stopped"]
 	minion = true
 	day = true
-	desc = "Hides a totem somewhere each day it has none in play. If hanged while a totem is hidden, a good soul who voted for it turns evil until the totem is found (not while the Sexton's bell suppresses minions)."
+	desc = "Each day, hides a totem at a place they visit, unless one is already hidden. If executed while a totem is hidden, one good person who voted for that execution turns evil until the totem is found."
 	shape = "NONE"
 
 

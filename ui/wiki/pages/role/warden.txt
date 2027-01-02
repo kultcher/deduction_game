@@ -1,0 +1,3 @@
+The Warden’s guard stops any killer, not only the Demon: a [Maniac](role:maniac) is turned away too, and so is a [Hexer](role:daykiller)’s hex.
+
+If the [Breathstealer](role:breathstealer) is on the Script, the Warden also guards on Night 0, since the Breathstealer is already at work that night.

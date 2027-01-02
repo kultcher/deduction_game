@@ -542,6 +542,7 @@ static func build(m) -> void:
 	m.add_child(m.first_case)
 	m.new_case_screen.before_start = m.first_case.offer_tutorial
 	m.new_case_screen.start_requested.connect(m._on_new_case_start)
+	m.new_case_screen.manual_requested.connect(m.open_field_manual)
 	m.add_child(m.new_case_screen)
 	m.new_case_screen.cancelled.connect(func():
 		if m.g == null or m.new_case_screen.opened_from_title:

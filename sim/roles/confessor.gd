@@ -23,7 +23,7 @@ func _init() -> void:
 	min_gift_day = 1
 	night_walk = true
 	marked_registers = true
-	desc = "Each night, summons one living person to confess at their workplace or one of their haunts, and learns whether their spirit is good. The summoned remembers nothing and believes they stayed home. Evil souls leave the Confessor no memory of who came, only of where."
+	desc = "Each night (not Night 0), summons one living person to confess at their workplace or one of their haunts. If the summoned person is good, the Confessor learns this. If they are evil, the Confessor forgets who they summoned. The summoned person is Entranced and does not remember being summoned."
 	shape = "CONFESSOR"
 	request_refuse_line = "The confessional is secret and inviolable; I can take no direction on whose door I visit."
 
