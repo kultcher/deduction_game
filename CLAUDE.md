@@ -109,7 +109,9 @@ In test-running lanes, the suites the PR adds or changes run too. The fast list
 (`tools/ci_slow_suites.txt`) is kept to about 15 minutes. Shards are balanced by the times in
 `tools/ci_suite_times.txt`, and each plays three suites at once (`--jobs 3`). Main runs both lists and golden after
 a merge; the nightly run, and a run started by hand (a "complete run"), do everything (Michael, Jan 1). A red nightly is fixed
-the next day. Run a suite by itself with
+the next day. Its "Unused code" job names functions and constants that nothing mentions
+(`python3 tools/unused_code.py`): remove them, or list the exception and its reason in
+`tools/unused_code_allow.txt`. Run a suite by itself with
 `$GODOT --headless --path . --script res://tools/<suite>.gd`. Some suites print failures and
 still exit 0, so use the runner, which checks the text.
 
