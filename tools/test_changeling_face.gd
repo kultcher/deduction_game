@@ -26,9 +26,10 @@ func _init() -> void:
 	print("Changeling's face: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
+## Before the town. A good soul's claim of a gift it doesn't hold is meant to be wrong: the Changeling goes by what they claimed, and the three it
+## chooses among, as dealt, hold gifts of their own. The game's good people hide behind a gift that stays home, and never one that walks.
 func _claim(w, n, role: String) -> void:
-	n.claim_public = true
-	n.claimed_role = role
+	Seeds.inject_claim(n, role, true, "only what they claimed matters to whose face it picks, not what they hold")
 	w.public_claims.append({"day": w.day, "who": n.id, "role": role})
 
 func _run() -> void:
@@ -117,7 +118,7 @@ func _run() -> void:
 	demon.claim_public = false
 	demon.claimed_role = ""
 	check(gift.pick_face(w, cl).face == a.id, "the town suspecting the Demon, which has claimed nothing: as ever (Beadle on #1813)")
-	demon.claimed_role = "lamplighter"
+	Seeds.inject_claim(demon, "lamplighter", false)
 	check(gift.pick_face(w, cl).face == a.id, "...or has named a gift that walks in private only")
 	_claim(w, demon, "clerk")
 	check(gift.pick_face(w, cl).face == a.id, "...or claims one that stays home")

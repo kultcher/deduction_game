@@ -39,6 +39,8 @@ average suspicion of the Demon at the end of the next day, and its place in the 
 
 - **These are single games with the face forced on,** so the small differences may be chance.
 - In 101 a neighbour told the town they'd seen the Demon out. The Demon said it was home, and that they lied. Blaming a stolen face instead made no difference at all.
+- **Lantern looked at 101 and 137: the judge needs no change, and they back the limit.** What does the damage in 101 is the sighting against "I was home", which makes the Demon look like a Minion that lied. In 137 the claimed Lamplighter explains being out, so there's
+  nothing to contradict, and the three listeners Lantern checked suspect it less (32% to 15%, 27% to 8%, 5% to 1%).
 
 Golden is identical to `baseline_341fd17` in all five towns, and the six closest suites pass on this base. `test_changeling_face` is new (22 checks, on the fast list).
 
