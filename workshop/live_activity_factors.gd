@@ -21,6 +21,8 @@ static var _mru_norm: int = 0
 static var hex_factor_enabled: bool = true
 ## Diagnostics: turn the sighter contests off (_sighting_contests; tests and tools only).
 static var sighter_contests_enabled: bool = true
+## Exact reuse of unchanged data across Lamplighter count-mix leaves and dark=1 balance C (PR 1).
+static var leaf_reuse_enabled: bool = true
 
 ## The reports to mix as sound or broken as a whole (Michael, Nov 18): a Night Watch's that the listener has been argued out of
 ## ("broken_chance", CaseEval._list_broken) or that was told under an omen, and Lamplighters' counts.
@@ -208,18 +210,30 @@ const DarkNights = preload("res://workshop/dark_nights.gd")
 ## (the Vindictus; Michael, Dec 24 and 29: DarkNights). Which it was turns on the world: the kernel (LiveActivityKernel.ScoreDark)
 ## reads "next" where the hanged soul was no Minion and "alt" where they were. `left`: how many more nights can have been
 ## dark in one world, so the branches stop there.
-static func _dark_mix(view: Dictionary, cards: Array, observations: Array, nights: Array, left: int, use_core_cache: bool = false, walk_only: bool = false) -> Dictionary:
+static func _all_leaves_have_contests(factor: Dictionary) -> bool:
+	if factor.has("dark_mix"):
+		return _all_leaves_have_contests(factor.dark_mix.next) and _all_leaves_have_contests(factor.dark_mix.alt)
+	if factor.has("list_mix"):
+		return _all_leaves_have_contests(factor.list_mix.next) and _all_leaves_have_contests(factor.list_mix.alt)
+	return factor.has("contests")
+
+static func _dark_mix(view: Dictionary, cards: Array, observations: Array, nights: Array, left: int, use_core_cache: bool = false, walk_only: bool = false, skip_balance: bool = false) -> Dictionary:
 	if nights.is_empty() or left <= 0:
 		var mixed: Array = _mixed_lists(view, cards)
 		var all_lists: Array = _spare_counts(view, cards, mixed) + mixed
 		if all_lists.is_empty() and not use_core_cache:
-			return _factors_core(view, cards, observations, "", PackedStringArray(), walk_only)[0]
+			return _factors_core(view, cards, observations, "", PackedStringArray(), walk_only, skip_balance)[0]
 		var mix_ctx: Dictionary = _build_mix_ctx(view, cards)
-		return _list_mix(view, cards, observations, all_lists, {}, mix_ctx, mix_ctx.core_sigs, mix_ctx.lg_sigs, walk_only)
+		var has_count: bool = all_lists.any(func(li): return str(li.get("role", "")) == "lamplighter")
+		var count_delta: Dictionary = {"base": {}, "flipped_idx": [], "flipped_nights": {}, "flipped_tellers": {}, "has_nw": false} if (leaf_reuse_enabled and has_count) else {}
+		return _list_mix(view, cards, observations, all_lists, {}, mix_ctx, mix_ctx.core_sigs, mix_ctx.lg_sigs, walk_only, skip_balance, count_delta)
 	var it: Dictionary = nights[0]
-	var next: Dictionary = _dark_mix(view, cards, observations, nights.slice(1), left, true, walk_only)
+	var next: Dictionary = _dark_mix(view, cards, observations, nights.slice(1), left, true, walk_only, skip_balance)
 	var in_dark: Array = DarkNights.hidden(cards, int(it.night))
-	var alt: Dictionary = _but_the_demon(_dark_mix(view, in_dark, observations, nights.slice(1), left - 1, true, walk_only), next)
+	# _but_the_demon overwrites every contest balance C on alt from usual when both sides have contests
+	# (Lantern review on PR 1). Only skip computing C on dark=1 when every leaf of usual has contests.
+	var skip_alt_balance: bool = skip_balance or (leaf_reuse_enabled and _all_leaves_have_contests(next))
+	var alt: Dictionary = _but_the_demon(_dark_mix(view, in_dark, observations, nights.slice(1), left - 1, true, walk_only, skip_alt_balance), next)
 	var ids: Array = view.people.map(func(p): return p.id)
 	# A hanged soul who was the Demon, a Scion rising after them, brings no dark: as likely as not where the script
 	# has a Scion and enough were alive, as the succession splits have it (ScoreTyped).
@@ -262,6 +276,9 @@ static func _but_the_demon(alt: Dictionary, usual: Dictionary) -> Dictionary:
 		for k in ["maniac", "list_mix", "dark_mix"]:
 			seen.erase(k)
 		var first: int = mz.variants.size()
+		# With two possible dark nights and a Maniac, an earlier dark=1 skip_balance pass can
+		# leave c = 1.0 in old alt.maniac.variants entries that mz.hunter no longer points to
+		# after being overwritten from usual; nothing scores them, so it is harmless (Lantern on #1803).
 		mz["variants"] = mz.variants + usual.maniac.variants + [seen]
 		mz["hunter"] = usual.maniac.hunter.map(func(v): return first + (int(v) if int(v) >= 0 else usual.maniac.variants.size()))
 		out["maniac"] = mz
@@ -306,12 +323,12 @@ static func _spare_counts(view: Dictionary, cards: Array, mixed: Array) -> Array
 	keys.sort()
 	return keys.map(func(k): return by[k])
 
-static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists: Array, log_memo: Dictionary = {}, mix_ctx: Dictionary = {}, core_sigs: PackedStringArray = PackedStringArray(), lg_sigs: PackedStringArray = PackedStringArray(), walk_only: bool = false) -> Dictionary:
+static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists: Array, log_memo: Dictionary = {}, mix_ctx: Dictionary = {}, core_sigs: PackedStringArray = PackedStringArray(), lg_sigs: PackedStringArray = PackedStringArray(), walk_only: bool = false, skip_balance: bool = false, count_delta: Dictionary = {}) -> Dictionary:
 	if lists.is_empty():
-		return _factors_core(view, cards, observations, str(mix_ctx.get("core_env_key", "")), core_sigs, walk_only)[0]
+		return _factors_core(view, cards, observations, str(mix_ctx.get("core_env_key", "")), core_sigs, walk_only, skip_balance, count_delta)[0]
 	var list: Dictionary = lists[0]
 	var rest: Array = lists.slice(1)
-	var sound: Dictionary = _list_mix(view, cards, observations, rest, log_memo, mix_ctx, core_sigs, lg_sigs, walk_only)
+	var sound: Dictionary = _list_mix(view, cards, observations, rest, log_memo, mix_ctx, core_sigs, lg_sigs, walk_only, skip_balance, count_delta)
 	# Broken, the list says nothing about who walked, but the watcher still went out to
 	# watch that block (sim/world.gd walks it there whatever its gift): a duty-only copy
 	# keeps that (Codex on #273).
@@ -336,10 +353,17 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 	var broken_core_sigs := PackedStringArray(core_sigs)
 	var broken_lg_sigs := PackedStringArray(lg_sigs)
 	var duty_sigs: Dictionary = mix_ctx.duty_sigs if use_ctx else {}
+	var flipped_indices: Array = []
+	var flipped_nights: Dictionary = {}
+	var flipped_tellers: Dictionary = {}
 	for i in range(cards.size()):
 		var c: Dictionary = cards[i]
 		if not said_set.has(str(c.get("id", ""))):
 			continue
+		if is_count and not bool(c.get("duty_only", false)):
+			flipped_indices.append(i)
+			flipped_nights[int(c.get("night", -1))] = true
+			flipped_tellers[str(c.get("source", ""))] = true
 		var duty: Dictionary = c.duplicate(true)
 		duty["duty_only"] = true
 		for dk in ["broken_chance", "count_mix", "count_rest"]:
@@ -357,7 +381,25 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 				duty_sigs[dkey] = dsig
 			broken_core_sigs[i] = dsig
 			broken_lg_sigs[i] = dsig
-	var broken: Dictionary = _list_mix(view, broken_cards, observations, rest_broken, log_memo, mix_ctx, broken_core_sigs, broken_lg_sigs, walk_only)
+	var broken_delta: Dictionary = {}
+	if not count_delta.is_empty():
+		if not is_count or bool(count_delta.get("has_nw", false)):
+			broken_delta = {"has_nw": true}
+		else:
+			var next_nights: Dictionary = count_delta.flipped_nights.duplicate()
+			for nk in flipped_nights:
+				next_nights[nk] = true
+			var next_tellers: Dictionary = count_delta.flipped_tellers.duplicate()
+			for tk in flipped_tellers:
+				next_tellers[tk] = true
+			broken_delta = {
+				"base": count_delta.base,
+				"flipped_idx": count_delta.flipped_idx + flipped_indices,
+				"flipped_nights": next_nights,
+				"flipped_tellers": next_tellers,
+				"has_nw": false,
+			}
+	var broken: Dictionary = _list_mix(view, broken_cards, observations, rest_broken, log_memo, mix_ctx, broken_core_sigs, broken_lg_sigs, walk_only, skip_balance, broken_delta)
 	var b: float = clampf(float(list.get("broken_chance", 0.0)), 0.0, 1.0)
 	# The kernel scores the broken branch on the sound branch's scale (it divides by the sound
 	# branch's good profiles in every component; LiveActivityKernel.SetListNorm, Codex on #273).
@@ -552,72 +594,255 @@ static func _plain_profiles(view: Dictionary, cards: Array) -> Array:
 	var stride: int = 4 if env.has_curse else 3
 	return range(ids.size()).map(func(i): return [raw[i * stride], raw[i * stride + 1], raw[i * stride + 2]])
 
-static func _factors_core(view: Dictionary, cards: Array, observations: Array, core_env_key: String = "", core_sigs: PackedStringArray = PackedStringArray(), walk_only: bool = false) -> Array:
+static func _factors_core(view: Dictionary, cards: Array, observations: Array, core_env_key: String = "", core_sigs: PackedStringArray = PackedStringArray(), walk_only: bool = false, skip_balance: bool = false, count_delta: Dictionary = {}) -> Array:
+	var is_delta_base: bool = leaf_reuse_enabled and not count_delta.is_empty() and not bool(count_delta.get("has_nw", false)) and count_delta.flipped_idx.is_empty()
+	var full_key: String = ""
 	var core_key: String = ""
 	if core_env_key != "":
-		core_key = core_env_key + "|" + _join_nonempty(core_sigs)
-		if _core_cache.has(core_key):
-			var c_hit: Dictionary = _core_cache[core_key]
-			SolverBackend.lru_touch(_core_cache, core_key, c_hit)
-			var out_hit: Dictionary = c_hit.duplicate(false)
+		full_key = core_env_key + "|" + _join_nonempty(core_sigs)
+		# A full entry (real balance C) satisfies both skip_balance=false and skip_balance=true.
+		# Only store/read skip_balance=true entries under "nb|" so they never leak into normal callers.
+		var hit_key: String = full_key if _core_cache.has(full_key) else (("nb|" + full_key) if (skip_balance and _core_cache.has("nb|" + full_key)) else "")
+		if hit_key != "":
+			var c_entry: Dictionary = _core_cache[hit_key]
+			SolverBackend.lru_touch(_core_cache, hit_key, c_entry)
+			var out_hit: Dictionary = c_entry.factor.duplicate(false)
 			out_hit["cards"] = observations.map(func(c): return c.id)
+			if is_delta_base and not count_delta.base.has("packed_checked"):
+				count_delta["base"] = {"factor": out_hit, "forced_out_sig": str(c_entry.fo_sig), "cards_size": cards.size()}
 			if not walk_only and out_hit.has("maniac"):
 				var ids_hit: Array = view.people.map(func(p): return str(p.id))
 				out_hit = _attach_maniac_readings(out_hit, _maniac_bells_and_readings(view, ids_hit, cards))
 			return [out_hit]
+		core_key = ("nb|" + full_key) if skip_balance else full_key
 	var checked: Array = cards.duplicate()
 	var movement: Dictionary = _routes_dispatch(view, cards, {}, {}, false)
+	var fo_parts: Array = []
 	for night in movement.nights:
 		for person in movement.nights[night].forced_out:
 			checked.append({"id": "inferred-out:%s:%s" % [person, night], "kind": "sighting", "source": "evidence", "subject": person, "subjects": [person], "block": "", "night": int(night)})
+			fo_parts.append("%s:%s" % [str(person), str(night)])
+	fo_parts.sort()
+	var fo_sig: String = "|".join(PackedStringArray(fo_parts))
 
 	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
 	var ids: Array = view.people.map(func(p): return p.id)
-	var env: Dictionary = _pack_view_env(view, ids)
-	var role_tok_map: Dictionary = {}
-	# Pack checked uncompacted once per view: cards occupy 0..cards.size()-1, inferred-out cards
-	# follow at cards.size()..base_cards-1, and summons follow at base_cards. Shared by
-	# LiveAllProfiles, contests, scene/monitor tables, and Scion splits.
-	var packed_checked: Dictionary = _pack_activity_cards(ids, env.homes, checked, {}, role_tok_map, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}), false)
+	var n: int = ids.size()
+	var can_reuse: bool = false
+	var teller_mask: int = 0
+	var teller_indices: Array = []
+	if leaf_reuse_enabled and not count_delta.is_empty() and not bool(count_delta.get("has_nw", false)) and not count_delta.flipped_idx.is_empty() \
+			and count_delta.base.has("factor") and fo_sig == str(count_delta.base.forced_out_sig) and cards.size() == int(count_delta.base.cards_size) and n <= 30:
+		var all_valid: bool = true
+		for t_id in count_delta.flipped_tellers:
+			var t_i: int = ids.find(str(t_id))
+			if t_i < 0:
+				all_valid = false
+				break
+			var bit: int = 1 << t_i
+			if (teller_mask & bit) == 0:
+				teller_mask |= bit
+				teller_indices.append(t_i)
+		can_reuse = all_valid and teller_mask != 0
+
+	var env: Dictionary
+	var packed_checked: Dictionary = {}
+	if can_reuse and count_delta.base.has("packed_checked"):
+		var base_packed: Dictionary = count_delta.base.packed_checked
+		var base_ints: PackedInt32Array = base_packed.ints
+		var idx_ok: bool = true
+		for fi in count_delta.flipped_idx:
+			var off_chk: int = int(fi) * _CARD_STRIDE
+			if off_chk < 0 or off_chk + 17 >= base_ints.size() or base_ints[off_chk] != 7 or base_ints[off_chk + 7] != 3:
+				idx_ok = false
+				break
+		if idx_ok:
+			# Copy before flipping FlagDutyOnly so base_packed.ints stays untouched.
+			var ints_copy := PackedInt32Array(base_ints)
+			for fi in count_delta.flipped_idx:
+				var off_f: int = int(fi) * _CARD_STRIDE
+				ints_copy[off_f + 1] |= 64   # FlagDutyOnly (1 << 6)
+				ints_copy[off_f + 17] = 0    # broken count carries no count value
+			packed_checked = {
+				"ints": ints_copy, "doubles": base_packed.doubles,
+				"count": base_packed.count, "base_cards": base_packed.base_cards,
+				"summon_count": base_packed.summon_count, "next_inc_tok": base_packed.next_inc_tok,
+			}
+			env = count_delta.base.env
+	if packed_checked.is_empty():
+		env = _pack_view_env(view, ids)
+		var role_tok_map: Dictionary = {}
+		# Pack checked uncompacted once per view: cards occupy 0..cards.size()-1, inferred-out cards
+		# follow at cards.size()..base_cards-1, and summons follow at base_cards. Shared by
+		# LiveAllProfiles, contests, scene/monitor tables, and Scion splits.
+		packed_checked = _pack_activity_cards(ids, env.homes, checked, {}, role_tok_map, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}), false)
 	var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 	SolverBackend.record_boundary_call("LiveActivity.factors_profiles", pack_u)
 
 	var has_curse: bool = env.has_curse
 	var bridge = SolverBackend._bridge()
-	var raw_prof: PackedFloat64Array = bridge.LiveAllProfiles(
-		has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
-		packed_checked.ints, packed_checked.doubles
-	)
-	var n: int = ids.size()
 	var share: float = day_demon_share(view)
 	var stride: int = 4 if has_curse else 3
 	var profiles: Array = []
-	profiles.resize(n)
-	for i in range(n):
-		var b: int = i * stride
-		var p_dict: Dictionary = {
-			"good": raw_prof[b],
-			"minion": raw_prof[b + 1],
-			# Walking always: with a Hexer possible, C# mixes whole-world scores (ScoreWorldCore).
-			"demon": raw_prof[b + 2],
-		}
-		if has_curse:
-			p_dict["converted"] = raw_prof[b + 3]
-		profiles[i] = p_dict
-	if deals_unrequited(view):
-		# A good Unrequited holder's own column (burdens prototype): the kernel uses it in the
-		# worlds where they hold it (LiveActivityKernel.UnrequitedHolder).
-		var raw_u: PackedFloat64Array = bridge.LiveUnrequitedProfiles(Tuning.Burden.UNREQUITED_VISIT_CHANCE, env.homes, env.deaths, env.demon_events,
-			packed_checked.ints, packed_checked.doubles)
+	var unreq: bool = deals_unrequited(view)
+	if can_reuse:
+		# Shallow-copy base profiles and replace only the flipped Lamplighter teller(s).
+		var base_f_p: Dictionary = count_delta.base.factor
+		profiles = base_f_p.profiles.duplicate(false)
+		var raw_prof_m: PackedFloat64Array = bridge.LiveProfilesForMask(
+			has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
+			packed_checked.ints, packed_checked.doubles, teller_mask
+		)
+		var raw_u_m := PackedFloat64Array()
+		if unreq:
+			raw_u_m = bridge.LiveUnrequitedProfilesForMask(Tuning.Burden.UNREQUITED_VISIT_CHANCE, env.homes, env.deaths, env.demon_events,
+				packed_checked.ints, packed_checked.doubles, teller_mask)
+		for ti in teller_indices:
+			var bm: int = int(ti) * stride
+			var pd: Dictionary = {
+				"good": raw_prof_m[bm],
+				"minion": raw_prof_m[bm + 1],
+				"demon": raw_prof_m[bm + 2],
+			}
+			if has_curse:
+				pd["converted"] = raw_prof_m[bm + 3]
+			if unreq:
+				pd["unrequited"] = raw_u_m[int(ti)]
+			profiles[int(ti)] = pd
+	else:
+		var raw_prof: PackedFloat64Array = bridge.LiveAllProfiles(
+			has_curse, env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
+			packed_checked.ints, packed_checked.doubles
+		)
+		profiles.resize(n)
 		for i in range(n):
-			profiles[i]["unrequited"] = raw_u[i]
+			var b: int = i * stride
+			var p_dict: Dictionary = {
+				"good": raw_prof[b],
+				"minion": raw_prof[b + 1],
+				# Walking always: with a Hexer possible, C# mixes whole-world scores (ScoreWorldCore).
+				"demon": raw_prof[b + 2],
+			}
+			if has_curse:
+				p_dict["converted"] = raw_prof[b + 3]
+			profiles[i] = p_dict
+		if unreq:
+			# A good Unrequited holder's own column (burdens prototype): the kernel uses it in the
+			# worlds where they hold it (LiveActivityKernel.UnrequitedHolder).
+			var raw_u: PackedFloat64Array = bridge.LiveUnrequitedProfiles(Tuning.Burden.UNREQUITED_VISIT_CHANCE, env.homes, env.deaths, env.demon_events,
+				packed_checked.ints, packed_checked.doubles)
+			for i in range(n):
+				profiles[i]["unrequited"] = raw_u[i]
 
 	var shared_fm: Dictionary = {}
-	var guards: Dictionary = _quiet_guards(view, ids, env, cards, packed_checked, stride) if quiet_guards_enabled else {}
-	var contests: Array = _sighting_contests(view, ids, env, cards, checked, profiles, guards.get("items", []), packed_checked, shared_fm) if sighter_contests_enabled else []
-	var scene_tables: Array = _build_scene_tables_cs(view, ids, env, checked, packed_checked)
-	var monitor_tables: Array = _build_monitor_tables_cs(view, ids, env, checked, packed_checked)
-	var scion_splits: Array = _scion_succession_splits_cs(view, ids, env, checked, guards.get("items", []), packed_checked, shared_fm)
+	var guards: Dictionary = {}
+	if quiet_guards_enabled:
+		guards = count_delta.base.factor.get("guards", {}) if can_reuse else _quiet_guards(view, ids, env, cards, packed_checked, stride)
+	var contests: Array = _sighting_contests(view, ids, env, cards, checked, profiles, guards.get("items", []), packed_checked, shared_fm, skip_balance) if sighter_contests_enabled else []
+	var flipped_nights: Dictionary = count_delta.flipped_nights if can_reuse else {}
+	var no_neg_night: bool = can_reuse and not flipped_nights.has(-1)
+	var scene_tables: Array
+	var monitor_tables: Array
+	var scion_splits: Array
+	if no_neg_night:
+		var base_f: Dictionary = count_delta.base.factor
+		var base_scenes: Array = base_f.get("scene_tables", [])
+		var scenes_ok: bool = true
+		for st in base_scenes:
+			if (bool(st.get("two_cited", false)) or int(st.get("scene_trace_count", 1)) >= 2) and flipped_nights.has(int(st.get("night", -1))):
+				scenes_ok = false
+				break
+		scene_tables = base_scenes if scenes_ok else _build_scene_tables_cs(view, ids, env, checked, packed_checked)
+		var base_mons: Array = base_f.get("monitor_tables", [])
+		var mons_ok: bool = true
+		for mt in base_mons:
+			if flipped_nights.has(int(mt.get("night", -1))):
+				mons_ok = false
+				break
+		monitor_tables = base_mons if mons_ok else _build_monitor_tables_cs(view, ids, env, checked, packed_checked)
+		var base_splits: Array = base_f.get("scion_splits", [])
+		if base_splits.is_empty():
+			scion_splits = []
+		else:
+			var sp_scenes_ok: bool = true
+			for sp in base_splits:
+				for side_key in ["pre_scenes", "post_scenes"]:
+					for st in sp.get(side_key, []):
+						if (bool(st.get("two_cited", false)) or int(st.get("scene_trace_count", 1)) >= 2) and flipped_nights.has(int(st.get("night", -1))):
+							sp_scenes_ok = false
+							break
+					if not sp_scenes_ok:
+						break
+				if not sp_scenes_ok:
+					break
+			if sp_scenes_ok:
+				var side_map: Dictionary = {}
+				var side_exec_days := PackedInt32Array()
+				var side_is_pre := PackedInt32Array()
+				for sp in base_splits:
+					var ed: int = int(sp.exec_day)
+					for pre_flag in [1, 0]:
+						var dirty: bool = false
+						for fn in flipped_nights:
+							if (pre_flag == 1 and int(fn) < ed) or (pre_flag == 0 and int(fn) >= ed):
+								dirty = true
+								break
+						if dirty:
+							var sk: String = "%d:%d" % [ed, pre_flag]
+							if not side_map.has(sk):
+								side_map[sk] = side_exec_days.size()
+								side_exec_days.append(ed)
+								side_is_pre.append(pre_flag)
+				if side_exec_days.is_empty():
+					scion_splits = base_splits
+				else:
+					var nw_err_s: float = float(Tuning.Workshop.NIGHTWATCH_REPORT_ERROR)
+					var fm_s: Dictionary = _ensure_card_face_meta(shared_fm, ids, env, checked, nw_err_s)
+					var c_nights := PackedInt32Array()
+					c_nights.resize(checked.size())
+					for ci_n in range(checked.size()):
+						c_nights[ci_n] = int(checked[ci_n].get("night", -1))
+					var flat_sp: PackedFloat64Array = bridge.LiveScionSplitProfilesForMask(
+						env.homes, env.deaths, env.demon_events, has_curse, env.curse_from, env.curse_until,
+						nw_err_s, GOOD_OWN_ALIBI_OUT, STAY_HOME_ALIBI_OUT,
+						fm_s.face_share, fm_s.face_ends, fm_s.face_after_end, fm_s.innocents_mask, fm_s.face_idle,
+						fm_s.card_raw_err, fm_s.card_meta, c_nights,
+						int(packed_checked.base_cards), int(packed_checked.summon_count),
+						packed_checked.ints, packed_checked.doubles,
+						side_exec_days, side_is_pre, teller_mask
+					)
+					scion_splits = []
+					scion_splits.resize(base_splits.size())
+					for spi in range(base_splits.size()):
+						var bsp: Dictionary = base_splits[spi]
+						var ed2: int = int(bsp.exec_day)
+						var k_pre: String = "%d:1" % ed2
+						var k_post: String = "%d:0" % ed2
+						if not side_map.has(k_pre) and not side_map.has(k_post):
+							scion_splits[spi] = bsp
+							continue
+						var nsp: Dictionary = bsp.duplicate(false)
+						if side_map.has(k_pre):
+							var si_pre: int = int(side_map[k_pre])
+							var pre_p: Array = bsp.pre_profiles.duplicate(false)
+							for ti in teller_indices:
+								var pb_pre: int = (si_pre * n + int(ti)) * 3
+								pre_p[int(ti)] = {"good": flat_sp[pb_pre], "minion": flat_sp[pb_pre + 1], "demon": flat_sp[pb_pre + 2]}
+							nsp["pre_profiles"] = pre_p
+						if side_map.has(k_post):
+							var si_post: int = int(side_map[k_post])
+							var post_p: Array = bsp.post_profiles.duplicate(false)
+							for ti in teller_indices:
+								var pb_post: int = (si_post * n + int(ti)) * 3
+								post_p[int(ti)] = {"good": flat_sp[pb_post], "minion": flat_sp[pb_post + 1], "demon": flat_sp[pb_post + 2]}
+							nsp["post_profiles"] = post_p
+						scion_splits[spi] = nsp
+			else:
+				scion_splits = _scion_succession_splits_cs(view, ids, env, checked, guards.get("items", []), packed_checked, shared_fm)
+	else:
+		scene_tables = _build_scene_tables_cs(view, ids, env, checked, packed_checked)
+		monitor_tables = _build_monitor_tables_cs(view, ids, env, checked, packed_checked)
+		scion_splits = _scion_succession_splits_cs(view, ids, env, checked, guards.get("items", []), packed_checked, shared_fm)
 	var result: Array = [{"origin": "movement_model", "joint_live": true, "target": "", "log2_ratio": 1.0,
 		"label": "Movement / trace: joint live comparison", "profiles": profiles, "scene_tables": scene_tables, "monitor_tables": monitor_tables, "scion_splits": scion_splits,
 		"cards": observations.map(func(c): return c.id), "note": "One joint comparison; persistent activity and evening habits. Unknown passers remain possible. Activity rates and background contamination are experimental priors, not calibrated guilt probabilities."}]
@@ -639,7 +864,9 @@ static func _factors_core(view: Dictionary, cards: Array, observations: Array, c
 	if core_key != "":
 		if _core_cache.size() >= 2048:
 			SolverBackend.evict_half(_core_cache)
-		_core_cache[core_key] = result[0].duplicate(false)
+		_core_cache[core_key] = {"factor": result[0].duplicate(false), "fo_sig": fo_sig}
+	if is_delta_base:
+		count_delta["base"] = {"factor": result[0], "forced_out_sig": fo_sig, "cards_size": cards.size(), "ids": ids, "env": env, "packed_checked": packed_checked}
 	if not walk_only and result[0].has("maniac"):
 		result[0] = _attach_maniac_readings(result[0], _maniac_bells_and_readings(view, ids, cards))
 	return result
@@ -1572,7 +1799,9 @@ static func _sighting_contests_cs_batch(
 	var nw_err: float = float(Tuning.Workshop.NIGHTWATCH_REPORT_ERROR)
 	var plan: Dictionary = _build_contest_plan(view, ids, env, cards, checked, curse, guard_items,
 		by_person, silent, passed_on, cursed_by, private_ids, disproved, packed_checked, shared_fm, skip_balance)
-	if not skip_balance and not shared_fm.is_empty():
+	# Save _contest_plan even when skip_balance is true so Maniac's _home_variants_batch reuses it
+	# instead of rebuilding it on dark=1 branches (_home_variants_batch only reads req[0]; Lantern).
+	if not shared_fm.is_empty() and not shared_fm.has("_contest_plan"):
 		# Without its `fm`, which is shared_fm itself: a dictionary holding itself is never freed (Codex on #1615).
 		shared_fm["_contest_plan"] = {
 			"c_count": plan.c_count, "card_rem_mask": plan.card_rem_mask,

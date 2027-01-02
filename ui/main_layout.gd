@@ -258,6 +258,8 @@ static func build(m) -> void:
 	m.meeting_view.settled.connect(func(): if m.g != null: m._refresh_all())
 	upper.add_child(m.meeting_view)
 	m.meeting_view.stage.speech.manual_requested.connect(m.open_field_manual)
+	m.meeting_view.stage.card_info = m.card_by_number   # for the caption under a reading
+	m.meeting_view.stage.case_script = func(): return m.g.w.case_script
 	var castbox = VBoxContainer.new()
 	castbox.custom_minimum_size = Vector2(330, 0)
 	upper.add_child(castbox)

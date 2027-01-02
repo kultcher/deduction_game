@@ -1,10 +1,10 @@
 # Voting: hands, tactics and peer pressure (design note)
 
-**Status (Jan 1): step 1 is built, and step 2 is approved to build (Michael).** The rest is exploratory. Every part that changes a vote needs testing before
+**Status (Jan 1): steps 1 and 2 are built.** Peer pressure is left out (Michael). The rest is exploratory. Every part that changes a vote needs testing before
 it goes in: "we don't want to mess with the sim too much without more testing."
 
 **Step 1 is built (Dec 24; #1390, #1396):** the raised hands, waiting, waffling and the two tallies. No vote changes. **Step 2, tactical voting, is
-approved for building** (Michael, Jan 1), with Beadle, after [Beadle's test](#what-the-test-showed-jan-1). Steps 3 and 4 aren't approved to build yet.
+built** (Michael approved it Jan 1), with Beadle, after [Beadle's test](#what-the-test-showed-jan-1). Step 3, peer pressure, is left out (Michael, Jan 1: "Leave out peer pressure"). It and step 4 are in BACKLOG_EXPLORATION.md.
 
 Written by Claude-Vicar from a conversation with Michael, Dec 23. Owners: **Beadle** (the votes), with **Herald** (the
 tally, the hands and the lines). Lines marked *(proposed)* are Vicar's and wait for Michael.
@@ -123,16 +123,18 @@ suspect, who hasn't been nominated yet.** Insight scales it: a duller person mos
 - Jory already has enough, and Nisha hasn't been nominated: Hollis takes his hand down.
 - Nisha has already been nominated today: Hollis commits to Jory.
 
-**How "enough" is counted** *(proposed)*
-- They count **votes already cast, plus the early hands still ahead of them.** Early hands always become votes, so they're
-  safe to count on. For that to hold, a tactical voter never raises a hand early.
+**How "enough" is counted** (as built, Jan 1)
+- They count **votes already cast, plus the early hands still ahead of them.** A tactical voter never raises a hand early, so
+  those hands nearly always become votes. Now and then somebody with a hand up thinks again as the count reaches them. If that leaves the nominee short,
+  whoever dropped out puts their hand back up.
 - "Enough" means the number that puts the nominee on the block, including beating whoever is there now.
 - So dropping out **never saves the nominee**. It keeps their total low, which makes them easier to beat, or to tie, with a
   later nomination. A tie clears the block, so now and then a drop will end in no hanging at all.
 
-**Who never drops out** *(proposed)*
+**Who never drops out** (as built, Jan 1)
 - The nominator.
 - Anyone, once nobody is left who could still nominate their suspect that day.
+- Evil, to save its hand for one of its own, or while one of its own is on the block.
 
 **How big a gap (Michael, Dec 23).** Insight sets it: a sharp person acts on a gap of about 5 points, an average one on 10,
 and a dull one on 20 or more.
@@ -155,7 +157,7 @@ wins barely moved. **Michael approved it for how a vote feels,** not for balance
 
 ---
 
-## 7. Peer pressure (Michael, Dec 23: to investigate)
+## 7. Peer pressure (Michael, Dec 23: to investigate; left out, Jan 1)
 
 - Someone just short of yes who sees many hands already up may go over.
 - Someone just over the line who sees nobody committed may decide on no.
@@ -243,8 +245,8 @@ voter names their suspect only if they've already accused them in public, on thi
 Each step is its own change, and Michael sees the result before the next.
 
 1. **Hands, waiting and waffling, with the two tallies.** Presentation only: no vote changes, and golden stays the same.
-2. **Tactical voting,** with its lines. Approved for building (Michael, Jan 1).
-3. **Peer pressure,** first as a trial on a branch.
+2. **Tactical voting,** with its lines. Built (Michael, Jan 1; `sim/tactical_vote.gd`).
+3. ~~**Peer pressure,** first as a trial on a branch.~~ Left out for now (Michael, Jan 1).
 4. **Wanting a hanging,** if Michael still wants it after 2 and 3.
 
 **Tests for 2 to 4:** the same games with and without the change, for towns of seven and ten, with and without a player.

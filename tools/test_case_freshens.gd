@@ -3,6 +3,8 @@
 ##   - ages: what a case against someone did is set aside for what speaks for them, and only for them;
 ##   - whom a case accuses: the player's, a nominator's; a case that somebody is good accuses nobody;
 ##   - in a real town: citing an old night clue against somebody it speaks for never leaves them less suspected.
+##   - its badge strengthens only what tells against whoever it accuses, too (Michael, Jan 1): Connections.lift_spared.
+##   - and what its clues say together never counts against the person it accuses (Michael, Jan 1): Connections.cases.
 ##   godot --headless --path . --script res://tools/test_case_freshens.gd
 extends SceneTree
 
@@ -27,7 +29,9 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_ages()
 	_accused()
+	_badge()
 	_in_town()
+	_together()
 	print("A case freshens only what tells against its target: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -70,6 +74,23 @@ func _accused() -> void:
 	check(w.living().all(func(l): return (l.shadow if l.is_evil() and l.shadow != null else l).workshop_state.refresh_against["fact:cited"] == {w.living()[1].id: w.day}), "a clue cited in a nomination is brought back against whoever it's aimed at, for everyone who hears")
 
 
+## A night's clues, one cited in a graded case against Ann: what they say against her is lifted, and what they say for her isn't.
+func _badge() -> void:
+	var against := func(who: String, cat: String, presenter: String = "player") -> Dictionary: return {"presenter": presenter, "day": 4, "cards": ["old"], "type": "evil", "target": who, "lift_cat": cat}
+	var shares := func(cases: Array, lean: Dictionary) -> Dictionary:
+		var state: Dictionary = {"day": 4, "cases": cases}
+		return Connections.lifted_shares(Connections.lift_shares(state), Connections.lift_spared(state), ["old", "older"], lean)
+	check(shares.call([against.call("ann", "strong")], {"ann": 0.8, "bob": -0.3}) == {"ann": 1.0, "bob": 1.0}, "a badge strengthens what tells against the accused, and everything about everyone else")
+	check(shares.call([against.call("ann", "strong")], {"ann": -0.8, "bob": 0.3}) == {"bob": 1.0}, "but not what speaks for the accused")
+	var both: Dictionary = shares.call([against.call("ann", "strong"), against.call("bob", "moderate", "cat")], {"ann": -0.8, "bob": -0.3})
+	check(is_equal_approx(both.ann, 2.0 / 3.0) and is_equal_approx(both.bob, 1.0), "another case, against somebody else, still strengthens it at its own badge")
+	var good: Dictionary = against.call("ann", "strong")
+	good["type"] = "good"
+	check(shares.call([good], {"ann": -0.8}) == {"ann": 1.0}, "and a case that Ann is good strengthens what speaks for her")
+	good["accuses"] = ["ann"]
+	check(shares.call([good], {"ann": -0.8}).is_empty(), "a presentation says whom it accuses itself")
+
+
 ## Setup only: a good listener with an old night clue, weighed among the nights' clues, which altogether speak for somebody else alive.
 func _in_town() -> void:
 	var f: Dictionary = Seeds.search(4, func(g):
@@ -107,6 +128,62 @@ func _in_town() -> void:
 	# Measured against what the mention itself took off, so it doesn't depend on how much the clues found here say (playing out differently on #1710).
 	var eased: float = float(before.posterior[f.t.id]) - float(mentioned.posterior[f.t.id])
 	check(eased > 0.0 and float(accused.posterior[f.t.id]) - float(mentioned.posterior[f.t.id]) > 0.5 * eased, "so accused with it they keep most of what only bringing it up would have taken off")
+	# The same clue in a strong case against them: the badge doesn't strengthen what it says for them.
+	var i: Dictionary = f.g._workshop_reason_ctx[f.n.id + ":good"].rctx.inputs[9]
+	var strong := func(accuses: Array) -> float:
+		var st: Dictionary = i.state.duplicate(true)
+		st["cases"] = st.get("cases", []) + [{"key": "case:99", "presenter": "player", "day": int(st.day), "cards": [f.it.cards[0]], "type": "evil", "target": f.t.id, "targets": [f.t.id],
+			"accuses": accuses, "suspicious": false, "challenges": {}, "lift_cat": "strong"}]
+		return Connections.refresh(i.view, i.value, i.weigher, i.held, st).posterior[f.t.id]
+	check(strong.call([f.t.id]) > strong.call([]) + 0.005, "and a strong badge on a case against them doesn't strengthen it in their favour (%.3f, and %.3f if it did)" % [strong.call([f.t.id]), strong.call([])])
 	var others: Array = accused["items"].filter(func(i): return i.key == f.it.key)[0].lean.keys().filter(func(p): return p != f.t.id)
 	var fresher: float = float(item.call(accused).attention) / float(item.call(before).attention)
 	check(fresher > 1.0 and others.all(func(p): return absf(float(item.call(accused).lean[p]) - fresher * float(item.call(before).lean.get(p, 0.0))) < 1e-6), "for everyone else the same clues are fresh, as before")
+
+
+## Setup only: a good listener with two clues against somebody that say less together than added up, as one thing explains both.
+func _together() -> void:
+	var f: Dictionary = Seeds.search(2, func(g):
+		for n in g.w.living_good():
+			var ins: Array = g._workshop_reason_ctx.get(n.id + ":good", {}).get("rctx", {}).get("inputs", [])
+			if ins.size() < 10 or not ins[9].get("result", {}).has("items"):
+				continue
+			var i: Dictionary = ins[9]
+			for t in g.w.living():
+				var on: Array = i.result["items"].filter(func(it): return it.kind == "card" and t != n and float(it.lean.get(t.id, 0.0)) > 0.15)
+				if on.size() < 2:
+					continue
+				var cards: Array = [on[0].cards[0], on[1].cards[0]]
+				if float(_case(i, t.id, cards, []).cases.lean.get(t.id, 0.0)) < -0.03:
+					return {"n": n, "t": t, "i": i, "cards": cards}
+		return {}, 10, Seeds.SEEDS_FROM, 30)
+	check(not f.is_empty(), "a listener with two clues against somebody that overlap")
+	if f.is_empty():
+		return
+	var id: String = f.t.id
+	var none: Dictionary = Connections.refresh(f.i.view, f.i.value, f.i.weigher, f.i.held, f.i.state)
+	var unsaid: Dictionary = _case(f.i, id, f.cards, [])   # the same clues put together, accusing nobody
+	var accused: Dictionary = _case(f.i, id, f.cards, [id])
+	print("  seed %d, %s on %s: %.3f before, %.3f with a case against them, %.3f if what it says together counted" % [f.seed, f.n.id, id, none.posterior[id], accused.posterior[id], unsaid.posterior[id]])
+	check(not accused.cases.lean.has(id), "put together in a case against them, the overlap doesn't count in their favour")
+	check(accused.posterior[id] > unsaid.posterior[id], "so the case leaves them more suspected than it would have")
+	var others: Array = unsaid.cases.lean.keys().filter(func(p): return p != id)
+	check(others.all(func(p): return is_equal_approx(float(unsaid.cases.lean[p]), float(accused.cases.lean.get(p, 0.0)))), "what it says of everyone else is the same")
+	# Told twice, the second adds to the first, and still never counts against its target.
+	var twice: Dictionary = _case(f.i, id, f.cards, [id], 2)
+	check(float(twice.cases.lean.get(id, 0.0)) >= 0.0, "and told again, it's the same")
+	# What an earlier case took off somebody it didn't accuse did count, so a later case against them takes it back (Codex on #1795).
+	var told := func(accuses: Array, keys: Array) -> Dictionary: return {"presenter": "player", "keys": keys, "extra": [], "challenges": {}, "accuses": accuses}
+	var after := func(first: Array, second: Array = ["ann"]) -> Array:
+		var state: Dictionary = Connections.case_step(Connections.case_state([]), told.call(first, ["a", "b"])).next
+		return Connections.case_step(state, told.call(second, ["a", "b", "c"])).terms[1][4]
+	check(after.call(["ann"]) == ["ann"] and after.call(["bob"]).is_empty(), "a second case counts the shared clues as the first one did, by whom the first accused")
+	check(after.call(["ann"], ["bob"]).is_empty(), "and told again against somebody else, they still add nothing about whom the first accused")
+
+
+func _case(i: Dictionary, target: String, cards: Array, accuses: Array, times: int = 1) -> Dictionary:
+	var st: Dictionary = i.state.duplicate(true)
+	for k in times:
+		st["cases"] = st.get("cases", []) + [{"key": "case:%d" % (98 + k), "presenter": "player", "day": int(st.day), "cards": cards if k == 0 else cards.slice(0, 1), "type": "evil", "target": target, "targets": [target],
+			"accuses": accuses, "suspicious": false, "challenges": {}, "lift_cat": ""}]
+	return Connections.refresh(i.view, i.value, i.weigher, i.held, st)

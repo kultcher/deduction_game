@@ -2,7 +2,7 @@
 
 **Status: approved to build (Michael, Dec 24, 2026), in the order of section 11, taking back a claim first. The town's half of step 1, taking a
 claim back, is built (#1468), and so are safety lies (step 2, Dec 26), behind the switch.** Section 13 lists
-what Michael decided. New numbers still go to Michael. Written by Claude-Vicar, with Beadle's and Lantern's input. Facts about today's game were read from the code, not run. What's marked *proposed* is the
+what Michael decided at first, and section 14 what came after. New numbers still go to Michael. Written by Claude-Vicar, with Beadle's and Lantern's input. Facts about today's game were read from the code, not run. What's marked *proposed* is the
 design's working detail, which the leads can adjust as they build. It builds on [secrets_rework.md](secrets_rework.md), sections 2 and 10.1.
 
 ---
@@ -147,7 +147,7 @@ withholds or gives in, as today.
 **What they claim (*proposed*):**
 - a gift the Demon has little reason to kill, with nothing to report. The Martyr is best, then the Sexton ("I haven't tolled it").
   The Veteran also works, though the Demon may take an interest;
-- not usually a first-night gift. The Archivist, Clerk, Surveyor and Rumormonger all have something to tell on the first day, and
+- not usually a first-night gift *(replaced, Dec 26: see section 14)*. The Archivist, Clerk, Surveyor and Rumormonger all have something to tell on the first day, and
   it's nearly always about someone (Beadle);
 - not one that anyone has claimed, as far as they know;
 - one that fits what people saw. Someone seen out at night can't claim a gift that stays home.
@@ -182,11 +182,14 @@ when someone else claims it, four or fewer are left, or they hold a reading the 
 - **How they end:** 5 were contradicted (4 by a sighting, 1 by someone claiming the same gift), 7 were taken back because the town didn't believe them, 4 were taken back to
   share a reading, and 5 were never taken back.
 - **The liars:** 10 were hanged, 9 were killed by the Demon and 2 survived.
-- **What a changed claim says:** good people changed theirs 16 times and evil 20. Of 28 false claims of these three gifts, 21 came from good people.
+- **What a changed claim says:** good people changed theirs 16 times and evil 19. Of 28 false claims of these three gifts, 21 came from good people.
 
 **More gifts to hide behind** (Michael, Dec 29; built, switched off). The Clerk, the Rumormonger and the Surveyor, whose reading is spent by the first day. They keep it back at first. Asked for it before the town, called on or in private, they make up one
 that says only what they already believe, about people they hold at 15% or less, and keep to it; with none to be had, they go on keeping it back. It waits for the judge to allow that a claim of one may be a good person's lie (`SafetyLie.with_readings`), and
-for the new [reveal timing](reveal_timing.md). The Magistrate, the Psychologist and the Monitor come after.
+for the new [reveal timing](reveal_timing.md).
+
+**The Magistrate** (Michael, Jan 1; built, switched off with the rest). A real one learns something after every meeting where a nomination counts, and everyone saw that nomination. So someone hiding behind it keeps those readings back until asked, then says "shared an
+alignment" about each pair it believes in and goes on keeping back the rest. It never says "did not share", since that points at someone. A Lamplighter, Psychologist or Monitor never claims it, since the Demon wants a Magistrate just as much. The Psychologist comes after. The Monitor is left out (Michael, Jan 1).
 
 **A claimed Martyr has a job.** When someone good is about to hang, the town may ask why the Martyr doesn't step in. That's a fair way for the
 player to catch the lie.
@@ -320,3 +323,42 @@ drafting. Draft name: **"Good townsfolk may lie"**, off or on.
 10. **What evil changes its claim to:** its safe spare, then a guess at an unclaimed role, then rarely a double claim (Dec 25; section 4).
 
 **Still to approve:** the new numbers. The main one is how often a false claim comes from someone good (section 11).
+
+## 14. Decided since (through Seneschal)
+
+**Dec 26:**
+- **More roles to hide behind,** chosen at random among those that fit. "They should prefer to avoid giving readings voluntarily, but make one up under pressure."
+- **They also come clean** when someone good is about to hang because of their made-up reading.
+- **Evil can back into bait:** "an evil who starts with a high-kill-priority bluff should also be able to back into a baiting type bluff (if there's no claimed Veteran)."
+- **The Demon values killing a claimed Monitor a little less,** since it names nobody. Built (#1499), in every game.
+- **`SAFETY_LIE_INSTEAD` 1.0 is approved.** Someone's confidence is the chance that they lie.
+
+**Jan 1: "Build, skip Monitor",** on Beadle's two plans. None of this is built yet.
+
+*The details are from Beadle's plans. Michael may have been shown a shorter version.*
+
+*The Psychologist, as a gift to hide behind:*
+- **They never give a pair of statements,** since that accuses somebody.
+- **Mostly they say nothing has come of it yet,** as a real one does before catching a contradiction.
+- **Pressed, they say "nothing I heard was false",** and only of a day when they trust everyone they heard from. Otherwise they keep it back.
+- **The Monitor is left out.**
+
+*Baiting:*
+- **Who:** a confident Veteran, in about 1 in 3 games that have one.
+- **When:** at the first or second day's meeting, with six or more alive, before anyone presses them.
+- **What they claim:** a Seer, Dowser or Augur that nobody has claimed. Never one that a Town Hall record and a claim they've heard rule out, since everyone else would know it was false too.
+- **Their made-up readings** only say that people they trust look good.
+- **A real holder** may keep quiet before the town and tell you in private. Calmer, more discreet people do that, and others speak up at once. It happens only with the switch on. They can't know whether the other claimant is baiting or evil, and neither can you.
+- **They back down** as soon as somebody speaks up for the gift, once they've been attacked, or after two nights with a kill and no attack.
+- **The Demon judges the claim once.** It knows at once if the gift is one of evil's spare bluffs. Otherwise it guesses by its Insight, and the reveal says what it thought.
+- **Evil's version:** rarely, and once a game at most, a Minion caught in a false claim says it was bait, if nobody has claimed the Veteran.
+
+*Still to go to Michael:* every new line (Herald drafts them), and any new number besides the 1 in 3, such as how the judge weighs bait.
+
+**Jan 1: the judge** takes a false claim as likelier to come from someone evil:
+- **4 times** for the Martyr, Sexton and Veteran ("Yes to both");
+- **10 times** for the Clerk, Rumormonger and Surveyor. A reading from someone who claims one of those also gets a 5 in 100 doubt.
+
+**Jan 1: with the switch off,** evil never claims one gift in private and another in public, as good people can't. See [private_and_public_claims.md](private_and_public_claims.md).
+
+**Not confirmed yet:** showing players the switch before baiting is in. It was recommended to Michael. It would come once the first gifts, a fresh count and the wording are done, and Michael has played with it on. Seneschal will ask again before it's shown.

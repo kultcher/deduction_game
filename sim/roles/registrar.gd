@@ -39,6 +39,27 @@ func _roles_prose(roles: Array) -> String:
 	return ", ".join(PackedStringArray(named))
 
 
+## A register's three roles are said once in an answer: the readings after the first leave them out (Michael, Jan 1; playtest 79944).
+## `text` as spoken, its own or passed on, with the lists already in `said` dropped; the ones it says are added. Spoken lines only:
+## a reading's own text, and its card, always have all three.
+static func list_once(text: String, said: Dictionary) -> String:
+	if not "register" in text:
+		return text
+	var re := RegEx.create_from_string("(?i)\\b(?:my|their) register(?: listed three roles: ([^.:;()]+)| \\(([^()]+)\\))")
+	var out: String = ""
+	var from: int = 0
+	for m in re.search_all(text):
+		var bracketed: bool = m.get_start(2) >= 0
+		var roles: Array = Array(m.get_string(2 if bracketed else 1).replace(" and ", " ").split(",")).map(func(r): return str(r).strip_edges().trim_prefix("the "))
+		roles.sort()
+		var key: String = "|".join(PackedStringArray(roles))
+		if bracketed and said.has(key):
+			out += text.substr(from, m.get_start(2) - 2 - from)   # up to the " ("
+			from = m.get_end(2) + 1
+		said[key] = true
+	return out + text.substr(from)
+
+
 func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
 	var C = content()
 	var rlist: String = " / ".join(PackedStringArray(d.get("roles", []).map(func(r): return C.role_name(str(r)))))

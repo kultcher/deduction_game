@@ -161,7 +161,7 @@ first reason that fits:
   1. "A Minion was hanged that day, so the Vindictus couldn't be seen that night, and this says they were."
   2. "The Demon came to their door that night, so it wasn't them."
   3. "There was a murder that night, and you never saw them leave home." (the player's lookout), or "... and this says they were home."
-  4. "This said they weren't the Demon." (a Seer or Gainsayer)
+  4. "This said they weren't the Demon." (a Seer or Gainsayer), or "This found no evil in them." (a Confessor's; Michael, Jan 1)
   5. "This said they might be the Revenant, and a Minion isn't the Demon." (whichever Minion it named)
   6. "Only good people carry a Burden, and this said they did." (or "... one of these two did.")
   7. "It matches the gift they claimed."

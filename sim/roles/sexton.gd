@@ -112,7 +112,7 @@ static func hanging_ahead(w, sx) -> String:
 	var Evil = load("res://sim/evil.gd")
 	var T: Dictionary = Tuning.Roles.SEXTON
 	for x in w.living():
-		if x == sx or load("res://sim/mind.gd").susp(sx, x.id) < T.toll_suspects:
+		if x.id == sx.id or load("res://sim/mind.gd").susp(sx, x.id) < T.toll_suspects:  # by id: evil weighs it with its good self (_bell_to_confide)
 			continue
 		var talk: float = 0.0
 		for e in w.public_log:
@@ -123,12 +123,13 @@ static func hanging_ahead(w, sx) -> String:
 	return ""
 
 
-## Whether `role` has a reading to come tonight by the rules everyone knows: a Chronicler only on the second night (Codex on #1781).
+## Whether `role` has a reading to come tonight by the rules everyone knows: a Chronicler only on the second night (Codex on #1781), a
+## Gravedigger only on a night after a hanging (Beadle, Jan 1).
 static func _reads_tonight(w, role: String) -> bool:
 	if not content().has_role_def(role):
 		return false
 	var def = content().role_def(role)
-	return def.is_ongoing_info() and w.day >= def.min_gift_day and not def.public_claim_spent(w.day)
+	return (def.is_ongoing_info() or (def.kind == "info" and def.requires_execution and w.executed_today != "")) and w.day >= def.min_gift_day and not def.public_claim_spent(w.day)
 
 
 ## Somebody it trusts, and doesn't suspect, whose gift it has heard of and will read again tonight. "" for nobody.
@@ -296,6 +297,83 @@ func _fake_tolled_on(n, nd: int) -> bool:
 	return n != null and n.is_evil() and int(n.dialogue_memory.get("fake_toll_night", -1)) == nd
 
 
+## While the bell holds, it can confide in one person it trusts, so that the bell is used: on the day after, if a hanging that a Scion or Revenant
+## could spoil still looks likely (Michael, Dec 31). One in all, the Demonologist included (Beadle, Jan 1). Evil's fake does the same by the same
+## test, or its silence would give it away. The night it would tell of, or -1. Whether the bell worked doesn't come into it: it can't know.
+func _bell_to_confide(w, n, l_id: String = "") -> int:
+	if w.phase == content().NIGHT or n.dialogue_memory.has("toll_confided") or n.dialogue_memory.get("toll_told_public", false) \
+			or str(load("res://sim/social.gd")._my_role(w, n)) != id or (n.claim_public and n.claimed_role != id):
+		return -1
+	var nd: int = w.sexton_tolled_night if _really_rang(w, n) else (int(n.dialogue_memory.get("fake_toll_night", -1)) if n.is_evil() else -1)
+	if nd < 0 or w.day != nd + 1 or not _spoilers(_script_minions(w)):
+		return -1
+	var who = load("res://sim/mind_shadow.gd").shadow_eval(w, n, func(s): return hanging_ahead(w, s)) if n.is_evil() else hanging_ahead(w, n)
+	return nd if who is String and who != "" and who != l_id else -1
+
+
+## The toll as it tells it. One rung with a broken gift isn't among its readings, but it tells of it all the same: it thinks it rang.
+func _toll_entry(w, n, nd: int) -> Dictionary:
+	for e in n.info_log:
+		if str(e.get("role", "")) == id and int(e.get("data", {}).get("night", -1)) == nd and not e.get("disowned", false):
+			return e
+	return {"role": id, "day": nd, "shared": false, "true": true, "data": {"night": nd}, "text": "I tolled the church bell"}
+
+
+## A bell rung with a broken gift is told to neighbours as a working one is: it can't tell which it was (Michael, Dec 7).
+func unlogged(w, n) -> Array:
+	if n.is_evil() or not _really_rang(w, n):
+		return []
+	var e: Dictionary = _toll_entry(w, n, w.sexton_tolled_night)
+	return [] if e in n.info_log else [e]
+
+
+## Talking with a friend, it confides. The friend keeps it quiet while the bell holds (may_pass_on); if the friend is evil, evil knows.
+func maybe_confide(w, n, l) -> void:
+	if (l.is_evil() and n.is_evil()) or (n.protect_lock and not n.claim_public) or float(n.npc_trust.get(l.id, 0.5)) < Tuning.Social.SEED_TRUST_MIN:
+		return
+	var nd: int = _bell_to_confide(w, n, l.id)
+	if nd < 0:
+		return
+	var fake: bool = n.is_evil() and not _really_rang(w, n)
+	_confided(w, n, l.id, nd, fake)
+	var e: Dictionary = _toll_entry(w, n, nd)
+	load("res://sim/social.gd")._deliver(w, n, l, {"kind": "reading", "entry": e, "about": "", "from": n.id, "key": load("res://sim/gifts.gd").telling_key(e), "lie": fake})
+	if l.is_evil():
+		w.evil_plan["bell_believed"] = nd
+
+
+func _confided(w, n, to: String, nd: int, fake: bool) -> void:
+	n.dialogue_memory["toll_confided"] = {"to": to, "day": w.day, "night": nd}
+	if fake:
+		n.dialogue_memory["toll_story_told"] = nd
+	var whom: String = "the Demonologist" if to == "player" else w.by_id[to].name
+	w.dlog.think(n.id, "lie" if fake else "sexton_confide", "Confides in %s that it rang the bell, so that a hanging today can use it." % whom, {"to": to, "lie": true} if fake else {"to": to})
+
+
+## Asked by the Demonologist about its gift while the bell holds, they can be the one it tells, trusted as far as a friend would have to be. The line
+## is Michael's (Jan 1). Asked again the same day, it says so again.
+func answer_gift_custom(w, n, _first_time: bool, tier: int, lines: Array, facts: Array, mind, _night_name: Callable, _block_name: Callable) -> Dictionary:
+	var told: Dictionary = n.dialogue_memory.get("toll_confided", {})
+	var nd: int = int(told.get("night", -1)) if str(told.get("to", "")) == "player" and int(told.get("day", -1)) == w.day and w.phase != content().NIGHT else -1
+	if nd < 0:
+		nd = _bell_to_confide(w, n)
+		if nd < 0 or tier < 4 or n.trust < Tuning.Social.SEED_TRUST_MIN:
+			return {}
+		_confided(w, n, "player", nd, n.is_evil() and not _really_rang(w, n))
+	var e: Dictionary = _toll_entry(w, n, nd)
+	lines.append(mind.say_voiced(n, "sexton_confide_bell", "I rang the church bell last night. If it held, the Minions' gifts are stopped until nightfall. If we mean to hang someone, today is the day."))
+	facts.append(mind.info_fact(w, n, e))
+	if e in n.info_log:
+		n.dialogue_memory.get_or_add("told_player_readings", {})[str(n.info_log.find(e))] = true
+	n.max_tier = maxi(n.max_tier, tier)
+	return {"lines": lines, "facts": facts}
+
+
+## Whoever it told keeps it to themselves while the bell holds (Beadle, Jan 1).
+func may_pass_on(w, e: Dictionary) -> bool:
+	return w.day >= int(e.get("data", {}).get("night", -2)) + 2
+
+
 ## Asked where they were on a night they were out: "reveal" (tell of the toll and the
 ## gift), "withhold" (refuse to say; never a lie) or "" (not this role's business).
 func honest_outing(w, n, nd: int, mind, public: bool) -> String:
@@ -394,10 +472,8 @@ func on_bluff_public(w, n, lines: Array, facts: Array, mind) -> void:
 	var C = content()
 	var when: String = C.spoken_when(nd, w.day)
 	w.dlog.think(n.id, "lie", "Told the town it tolled the church bell %s, as its Sexton bluff." % when, {"lie": true})
-	lines.append(mind.say_voiced(n, "sexton_toll_public", "I tolled the church bell %s. No minion's work held from then until the next nightfall." % when, {"when": when}))
-	facts.append({"kind": "sighting", "subject": [n.id], "block": n.home_block, "day": nd, "phase": 3,
-		"source": n.id, "duty_claim": true, "duty": "sexton", "public": true,
-		"text": "%s says they tolled the church bell on night %d: minion powers suppressed until the next night." % [n.name, nd]})
+	lines.append(_toll_line(w, n, nd, mind))
+	facts.append(_town_fact(w, n, nd))
 
 
 func on_public_duty_account(w, n, nd: int) -> void:
@@ -414,10 +490,48 @@ func _tell_toll(w, n, lines: Array, facts: Array, mind) -> void:
 		return
 	n.dialogue_memory["toll_told_public"] = true
 	var nd: int = w.sexton_tolled_night
-	var C = content()
-	var when: String = C.spoken_when(nd, w.day)
-	lines.append(mind.say_voiced(n, "sexton_toll_public", "I tolled the church bell %s. No minion's work held from then until the next nightfall." % when, {"when": when}))
-	var where: String = n.history.get(w.time_key(nd, C.NIGHT), "home:" + n.home_block)
-	facts.append({"kind": "sighting", "subject": [n.id], "block": where.substr(where.find(":") + 1), "day": nd, "phase": 3,
+	lines.append(_toll_line(w, n, nd, mind))
+	facts.append(_town_fact(w, n, nd))
+
+
+static func _toll_line(w, n, nd: int, mind) -> Dictionary:
+	var when: String = content().spoken_when(nd, w.day)
+	return mind.say_voiced(n, "sexton_toll_public", "I tolled the church bell %s. No minion's work held from then until the next nightfall." % when, {"when": when})
+
+
+## The card of its telling the town.
+static func _town_fact(w, n, nd: int) -> Dictionary:
+	var where: String = n.history.get(w.time_key(nd, content().NIGHT), "home:" + n.home_block) if _really_rang(w, n) else "home:" + n.home_block
+	return {"kind": "sighting", "subject": [n.id], "block": where.substr(where.find(":") + 1), "day": nd, "phase": 3,
 		"source": n.id, "duty_claim": true, "duty": "sexton", "public": true,
-		"text": "%s says they tolled the church bell on night %d: minion powers suppressed until the next night." % [n.name, nd]})
+		"text": "%s says they tolled the church bell on night %d: minion powers suppressed until the next night." % [n.name, nd]}
+
+
+## Once the bell has worn off, it tells the Demonologist of it when asked about its gift, where it would tell a reading, in the words it has for the
+## town (Michael, Jan 1: "Yes, go ahead with the Sexton fix"). One rung with a broken gift is told of the same, since it can't tell whether the
+## bell worked (Michael, Dec 7), and so is evil's fake. Told already, it says so again, and that's the same card.
+func tell_done(w, n, open: bool, lines: Array, facts: Array, mind) -> bool:
+	var fake: bool = n.is_evil() and not _really_rang(w, n)
+	var nd: int = int(n.dialogue_memory.get("fake_toll_night", -1)) if fake else (w.sexton_tolled_night if _really_rang(w, n) else -1)
+	if nd < 0 or w.day < nd + 2:
+		return false
+	var town: bool = n.dialogue_memory.get("toll_told_public", false)
+	var told: bool = int(n.dialogue_memory.get("toll_told_player", -1)) == nd or str(n.dialogue_memory.get("toll_confided", {}).get("to", "")) == "player"
+	if not (open or town or told):
+		return false
+	lines.append(_toll_line(w, n, nd, mind))
+	if town and not told:
+		var f: Dictionary = _town_fact(w, n, nd)
+		f.erase("public")   # the town's card, said again in private
+		facts.append(f)
+		return true
+	var e: Dictionary = _toll_entry(w, n, nd)
+	facts.append(mind.info_fact(w, n, e))
+	if e in n.info_log:
+		n.dialogue_memory.get_or_add("told_player_readings", {})[str(n.info_log.find(e))] = true
+	if not told:
+		n.dialogue_memory["toll_told_player"] = nd
+		if fake:
+			n.dialogue_memory["toll_story_told"] = nd
+			w.dlog.think(n.id, "lie", "Told you it tolled the church bell on night %d, as its Sexton bluff." % nd, {"lie": true, "night": nd})
+	return true

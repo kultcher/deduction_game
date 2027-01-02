@@ -23,14 +23,13 @@ static func posterior(cx: Dictionary, state: Dictionary, weigher: Dictionary, re
 	if remove:
 		kept["cases"] = state.get("cases", []).filter(func(cs): return cs.get("presenter", "") != "player")
 	var shares := CX.lift_shares(kept)
+	var spared_shares := CX.lift_spared(kept)
 	for item in cx.items:
-		var lift := 0.0
-		for card in item.cards:
-			lift = maxf(lift, shares.get(card, 0.0))
+		var lift := CX.lifted_shares(shares, spared_shares, item.cards, item.lean)
 		for p in item.lean:
 			total[p] = total.get(p, 0.0) + item.lean[p]
-			if lift > 0.0:
-				lifted[p] = lifted.get(p, 0.0) + lift * item.lean[p]
+			if lift.has(p):
+				lifted[p] = lifted.get(p, 0.0) + lift[p] * item.lean[p]
 	var cases := {}
 	for entry in cx.cases.entries:
 		if remove and entry.presenter == "player":
@@ -260,6 +259,10 @@ static func recount(ballots: Array) -> String:
 		for row in b.comparisons.values():
 			if row.known and row.changed:
 				count += 1 if row.without else -1
+		# Those who dropped out with enough without them would have made up the number (sim/tactical_vote.gd).
+		var need: int = maxi(int(b.threshold), high + 1)
+		if count < need:
+			count = mini(need, count + b.get("dropped", []).size())
 		if count >= b.threshold and count >= high:
 			block = b.nominee if count > high else ""
 			high = count

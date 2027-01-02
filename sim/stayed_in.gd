@@ -16,6 +16,16 @@ static func _mind():
 static func _meeting():
 	return load("res://sim/mind_meeting.gd")
 
+## Whether staying in on night `nd` is no answer to "are they the Demon?", because no Demon this could be walks that night: the night before the Demonologist came,
+## which only one that silences uses, or any night of a Hexer's, which works by day. Seen going in then, someone is still a person who went in, and can be told of
+## when asked what was seen; it just isn't a reason to trust them (Lantern, Jan 1; playtest 79944: Odette's "for once I've a reason" for Greta, the Demon).
+static func clears_nobody(w, nd: int) -> bool:
+	var left: Array = C.demons_left({"script_demons": w.case_script.demons,
+		"timeline": {"events": w.public_log.filter(func(e): return str(e.get("kind", "")) == "silenced")}})
+	if nd <= 0:
+		return not left.any(func(d): return C.is_delayed_demon(str(d)))
+	return not left.is_empty() and left.all(func(d): return C.is_day_demon(str(d)))
+
 ## The night `who` says it was out, in this fact of its own, or -1: a watch, a guard, a duty, an errand owned up to or a
 ## bare "I was out", or a reading that a walking gift only has from being out there.
 static func night_claimed(who, f: Dictionary) -> int:

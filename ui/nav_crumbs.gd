@@ -52,7 +52,7 @@ static func crumbs(m) -> Array:
 				m.meeting_view.stage.clear()
 			m.meeting_show_map = false
 			m._refresh_all()})
-		if speaking:
+		if speaking and m.meeting_view.stage.current.get("speaker", "") != m.meeting_view.stage.ASIDE:   # nobody's, in a silence
 			var who: String = _speaker_name(m)
 			out.append({"label": who if who != "" else "Speaker", "current": true, "go": Callable()})
 		return out

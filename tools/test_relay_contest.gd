@@ -280,6 +280,10 @@ func _evil_contest(good_card: Dictionary) -> void:
 	if not good_card.is_empty():
 		var ka: Array = good_card.keys()
 		var kb: Array = f.keys()
+		# A gift that reads by day puts the time of day on its card, whoever passes it on: compared for the gift evil named (good's may be another).
+		ka.erase("phase")
+		if C.ROLES[str(f.role)].get("day", false):
+			ka.append("phase")
 		ka.sort()
 		kb.sort()
 		check(ka == kb, "good's and evil's answer cards carry the same fields: %s vs %s" % [str(ka), str(kb)])
