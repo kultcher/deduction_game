@@ -153,6 +153,9 @@ func vote_pending(player_yes: bool, observe: Callable = Callable()) -> Dictionar
 		else:
 			no.append(v.id)
 	meeting.erase("player_votes_no")
+	for id in load("res://sim/tactical_vote.gd").put_back(yes, no, dropped, 1 if player_yes else 0):
+		dlog.think(id, "vote", "Puts their hand back up on %s: not everyone they counted on voted yes." % nid, {"tactical": "put_back"})
+		public_event("vote_yes", [nid], id)
 	var count = yes.size() + (1 if player_yes else 0)
 	var thr = vote_threshold()
 	var outcome = "fails"

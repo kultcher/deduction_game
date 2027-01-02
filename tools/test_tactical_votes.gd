@@ -2,7 +2,7 @@
 ##   - with enough votes without them, somebody who'd much rather hang someone not yet nominated takes their hand down; short of enough, they vote yes;
 ##   - Insight sets how much rather;
 ##   - not the nominator, nor for somebody already nominated, nor once nobody could nominate them; evil not for one of its own, nor with one of its own on the block;
-##   - nobody who might drop out raises a hand early, so dropping out never saves the nominee;
+##   - nobody who might drop out raises a hand early, and if a hand they counted on comes down they put theirs back up, so dropping out never saves the nominee;
 ##   - they say why, and name the other only if they've accused them before the town already; the nominee and the town owe them no thanks for it;
 ##   - the reveal credits the player with no change of theirs.
 ## The town is a real deal at its first meeting. Whom people suspect, and their Insight, are set by hand, so that what's tested is the rule and not how a seed's vote goes.
@@ -34,6 +34,8 @@ func _init() -> void:
 	if not at.is_empty():
 		_alone(at)
 		_through(at)
+		_let_down(at)
+		_one_reason(at)
 	_recount()
 	print("tactical votes: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -138,6 +140,51 @@ func _through(at: Dictionary) -> void:
 	check(w.by_id[nom].npc_trust.get(v.id, 0.5) <= liked, "the nominee thinks no better of them for it")
 	var ballot: Dictionary = g.influence.events.filter(func(e): return e.kind == "ballot").back().data
 	check(v.id in ballot.dropped and not v.id in ballot.eligible and not ballot.comparisons.has(v.id), "and the reveal counts no change of theirs")
+
+
+## Someone drops out counting on raised hands still to come, and those people think again when the count reaches them. That's set by hand, between two votes.
+func _let_down(at: Dictionary) -> void:
+	for thinks_again in [false, true]:
+		var g = _to_vote().g
+		var w = g.w
+		var nom: String = str(at.res.nominee)
+		var order: Array = w.vote_order(nom)
+		var v = w.by_id[order.filter(func(id): return id in at.res.yes and id != at.res.by and not w.by_id[id].is_evil())[0]]
+		var other: String = w.living().filter(func(x): return not x.id in [v.id, nom, str(at.res.by)] + w.meeting.nominated)[0].id
+		v.traits["insight"] = 1.0
+		_suspects(v, nom, 0.85)
+		_suspects(v, other, 0.99)
+		var hands: Array = MindVote.early_hands(w).filter(func(id): return order.find(id) > order.find(v.id))
+		var res: Dictionary = w.vote_pending(true, func(n, _nominee, _by, _parts):
+			if n == v and thinks_again:
+				for id in hands:
+					if not w.by_id[id].is_evil() and id != at.res.by:
+						w.by_id[id].suspicion[nom] = 0.0)
+		if not thinks_again:
+			check(res.dropped.has(v.id) and int(res.dropped[v.id].ahead) > 0 and str(res.outcome) == "on_block", "counting on %d raised hands, they drop out" % hands.size())
+			continue
+		check(hands.any(func(id): return id in res.no), "(setup) some of those people vote no after all")
+		check(not res.dropped.has(v.id) and v.id in res.yes and not v.id in res.no, "then whoever dropped out puts their hand back up")
+	# Only as many as it takes, the last to drop first.
+	var yes: Array = ["a", "b"]
+	var no: Array = ["c", "d"]
+	var dropped: Dictionary = {"c": {"enough": 4}, "d": {"enough": 4}}
+	check(Tactical.put_back(yes, no, dropped, 1) == ["d"] and yes == ["a", "b", "d"] and no == ["c"] and dropped.keys() == ["c"], "only as many as it takes")
+
+
+## Having dropped out and said why, someone who accepted the Demonologist's case against the nominee doesn't give another reason (Codex on #1810). The
+## accepted case is set by hand.
+func _one_reason(at: Dictionary) -> void:
+	var g = _to_vote().g
+	var w = g.w
+	var v = w.by_id[at.last]
+	var nom: String = str(at.res.nominee)
+	var other: String = w.living().filter(func(x): return not x.id in [v.id, nom, str(at.res.by)] + w.meeting.nominated)[0].id
+	v.dialogue_memory["accepted_cases"] = {nom: {"day": w.day, "key": "case"}}
+	var res: Dictionary = {"nominee": nom, "by": at.res.by, "outcome": "on_block", "count": 5, "threshold": 5, "yes": [], "no": [v.id, nom], "dropped": {v.id: {"suspect": other}}, "filled": {},
+		"voter_parts": {v.id: {"parts": {}, "margin": 1.0, "yes": true}}}
+	var said: Array = MindVote.vote_resistance_lines(w, res).filter(func(l): return str(l.get("speaker", "")) == v.id)
+	check(said.size() == 1, "someone who dropped out gives one reason, not two (%s)" % [said.map(func(l): return str(l.text))])
 
 
 ## The reveal's recount: without the player's influence the count falls short, and whoever dropped out would have made it up.
