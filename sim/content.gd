@@ -454,9 +454,10 @@ const ROLES = {
 }
 
 ## The script: what may be in play in a case. Each list comes from the role table above, so a new role is in the ones it belongs to. No duplicates.
+## Read-only: one shuffled or added to by accident would be wrong for every later game in the same run (Lantern on #1831).
 static var GOOD_ROLES: Array = _listed(func(r): return r.align == "good" and not r.get("benched", false))
 static var MINION_ROLES: Array = _listed(func(r): return r.get("minion", false))
-static var EVIL_ROLES: Array = ROLES.keys().filter(func(id): return ROLES[id].align == "evil" and not ROLES[id].get("minion", false)) + MINION_ROLES
+static var EVIL_ROLES: Array = _locked(ROLES.keys().filter(func(id): return ROLES[id].align == "evil" and not ROLES[id].get("minion", false)) + MINION_ROLES)
 ## Gifts that produce readings to share.
 static var INFO_ROLES: Array = _listed(func(r): return r.kind == "info")
 ## Setup protection: at least two start-knowledge gifts and one strong identifier.
@@ -623,7 +624,11 @@ static func loc_block(l: String) -> String:
 static func _listed(fits: Callable) -> Array:
 	var out: Array = ROLES.keys().filter(func(id): return fits.call(ROLES[id]))
 	out.sort()
-	return out
+	return _locked(out)
+
+static func _locked(list: Array) -> Array:
+	list.make_read_only()
+	return list
 
 static func role_def(r: String):
 	return RoleRegistry.get_def(r)
@@ -631,10 +636,13 @@ static func role_def(r: String):
 static var _having: Dictionary = {}   # property -> {role id: true}
 
 ## Whether the gift `r` has the property `named`, a yes-or-no one of its RoleDef (sim/role_def.gd). Ask this instead of writing out a list of roles, which
-## a new one is easily left out of (Michael, Jan 1: the clean-up). False for "" or for no gift at all.
+## a new one is easily left out of (Michael, Jan 1: the clean-up). False for "" or for no gift at all. A property no role has is an error, so that a misspelt
+## one isn't quietly false for everybody (Lantern on #1831).
 static func gift_has(r, named: String) -> bool:
 	if not _having.has(named):
 		var defs: Dictionary = RoleRegistry.all_defs()
+		if not named in defs["seer"]:
+			push_error("No role has a property called \"%s\" (sim/role_def.gd)" % named)
 		_having[named] = {}
 		for id in defs:
 			if bool(defs[id].get(named)):

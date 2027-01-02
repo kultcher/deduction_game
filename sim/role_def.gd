@@ -53,8 +53,9 @@ var quiet_night_once: bool = false
 var requires_execution: bool = false
 ## Its reading is about somebody's death: what a hanged person was, or how they came to die (the Gravedigger's and the Coroner's).
 var reads_the_dead: bool = false
-## Its reading says somebody holds a particular gift, so what it's worth depends on which gifts are on the script. The
-## Monitor's names one too, and wasn't in the list this came from.
+## Its reading says somebody holds a particular gift, so the judge's table for it checks whether that gift is on the script. Not
+## the Monitor's, though it names one too: its table asks only whether the gift is a Minion's, a Demon's or a townsperson's, the same on any script, and
+## the movement model weighs the rest (Lantern on #1831).
 var names_a_gift: bool = false
 ## Its reading may come in the evening, and then it belongs to the night after: the Martyr's and the Sexton's.
 var evening_or_night: bool = false

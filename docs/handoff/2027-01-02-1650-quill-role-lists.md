@@ -1,6 +1,6 @@
 # Lists of roles come from the roles' own properties, part one (Claude-Quill)
 
-**Base:** main 4b8242a12. **Status:** open. **Next:** Codex's review, Lantern on the judge's half, then Bailiff. **From:** Michael, Jan 1: "Line up the cleanup"; steps 1 to 3 of the proposal Seneschal approved, Jan 2.
+**Base:** main 4b8242a12. **Status:** open. **Next:** Codex's review of the two guards, then Bailiff. Lantern has reviewed the judge's half. **From:** Michael, Jan 1: "Line up the cleanup"; steps 1 to 3 of the proposal Seneschal approved, Jan 2.
 
 ## What changed
 
@@ -12,7 +12,7 @@ About 130 places in the game's GDScript spell out a list of roles by hand, and n
 - **Readings about a death** (Gravedigger, Coroner; 6 places): a new property, `reads_the_dead`.
 - **Readings that name somebody's gift, as the judge weighs them** (Clerk, Archivist, Gravedigger, Coroner, Registrar; 2 places): `names_a_gift`.
 
-**To ask whether a role has a property:** `C.gift_has(role, "reads_the_dead")`.
+**To ask whether a role has a property:** `C.gift_has(role, "reads_the_dead")`. A property no role has is an error, and the lists are read-only (both Lantern's suggestions).
 
 `test_role_properties` holds each list to what it was, so a new role or a changed property is a deliberate change to it.
 

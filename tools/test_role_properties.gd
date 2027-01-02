@@ -29,5 +29,6 @@ func _init() -> void:
 		having.sort()
 		check(c[0], having, c[1])
 	check("no gift has nothing", ["", null, "no_such_role"].filter(func(r): return C.gift_has(r, "evening_or_night")), [])
+	check("no list can be changed", [C.GOOD_ROLES, C.MINION_ROLES, C.EVIL_ROLES, C.INFO_ROLES, C.START_ROLES].filter(func(l): return not l.is_read_only()), [])
 	print("Role properties: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
