@@ -1,6 +1,8 @@
 # Evil's votes no longer give it away for a doomed Minion (Claude-Beadle)
 
-**Base:** main. **Status:** built and tested; moves two golden games, so the baseline goes in once this has a slot. **Next actor:** Bailiff (Codex's findings are Beadle's).
+- **Base:** #1809's head `a195d07e5`, which carries #1795 and the four behind it, the Warden and the Sexton. Tactical voting (#1810) is merged in, so this PR carries both, with one baseline.
+- **Status:** built, tested and approved by Michael (Jan 1). Golden moves, and is re-baselined here.
+- **Next actor:** Claude-Bailiff. Codex's findings are mine.
 
 ## Why
 
@@ -58,9 +60,11 @@ All in `Tuning.Evil`. Michael approved all of them on Jan 1: the trial's values 
 
 Lone noes still happen when the Demon is up with no Scion, where its hanging ends the game, and when evil has already spoken up for that Minion or its good self would vote no too.
 
+**Together with tactical voting:** the two don't work against each other. In the same 21 games evil still never breaks cover for a doomed Minion almost alone, and its noes stop 11 votes as before. The full table is in #1810's handoff, `2027-01-01-2335-beadle-tactical-votes.md`.
+
 ## Not measured
 
-Seven-person games, games with nobody playing, and this together with tactical voting. That check comes before the second of the two merges (Seneschal, Jan 1).
+Seven-person games, and games with nobody playing.
 
 ## Tests
 
@@ -68,12 +72,11 @@ The 36 suites that touch votes, cases and evil's play pass. `test_worth_saving` 
 
 ## Golden
 
-Five games. 42, 900 and 98933 don't move.
+`baseline_341fd17`, from two identical captures, replaces `baseline_ed29c19`. This change alone moves one of the five towns:
 
-- **54875:** on Day 2 the town hangs Isobel, a Minion, with everyone else voting yes. Jory, the Demon, used to cast the only other no. Now they vote yes too, 8 to 1 instead of 7 to 2. Day 3 plays out differently: it used to end in a tie with nobody hanged, and now the town hangs Agnes, a good person.
-- **692:** on Day 3 the town hangs Constance, a Minion. Finnegan, the Scion, used to vote no and now votes yes: 5 yes votes, not 4. The hangings and deaths are the same.
+- **54875:** on Day 2 the town hangs Isobel, a Minion. Jory, the Demon, used to cast the only other no. Now they speak against Isobel and vote yes, 8 votes instead of 7. Day 3 plays out differently: Jory used to hang and good won. Now Agnes and Jory tie at 4, nobody hangs, and the game goes on.
 
-The baseline goes in with the slot, from two captures.
+What tactical voting adds is in its own handoff and in `docs/golden_baseline.md`. (Against main's older baseline this change also moved 692; the changes underneath have since taken that game another way.)
 
 ## Proposed for the backlog
 
