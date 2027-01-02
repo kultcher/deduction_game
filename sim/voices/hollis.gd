@@ -466,6 +466,7 @@ const LINES = {
 	"question_reply_killed": "{name}, then, on the night of their death. That is worth knowing, though it settles nothing by itself.",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject} claims to be the {role}, whose duties lie out of doors at night. It appears to agree.",
+	"question_seen_fits_all": "Each claims a gift whose duties lie out of doors at night. The whole appears to agree.",
 	"question_seen_clash": "{subject} claims to be the {role}. Nothing in that gift requires going out at night. The two do not agree.",
 	"question_seen_unclaimed": "{subject}. As they have claimed no gift, I am not yet certain what to make of it.",
 	"question_reply_named_me": "Me? I must say I find that conclusion unsupported.",

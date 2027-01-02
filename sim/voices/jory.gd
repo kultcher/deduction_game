@@ -467,6 +467,7 @@ const LINES = {
 	"question_reply_killed": "Wait, {name}? Last night? But that's when they... Oh. Right. Thanks for telling me.",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}? Oh, but they said they're the {role}! So they'd be out anyway. Seems to fit!",
+	"question_seen_fits_all": "Busy night! But they each said they've got a night gift, so... seems to fit!",
 	"question_seen_clash": "Wait, {subject}? They said they're the {role}! Since when does the {role} go out at night?",
 	"question_seen_unclaimed": "{subject}? Huh! No idea what to make of that yet. Have they said what they are?",
 	"question_reply_named_me": "Me? No. No! Wrong one.",

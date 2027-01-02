@@ -467,6 +467,7 @@ const LINES = {
 	"question_reply_killed": "{name}, the night they were killed. So where were they going? That's what I'd ask.",
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject} claims to be the {role}. The {role} goes out at night. Seems to match.",
+	"question_seen_fits_all": "Each of them claims a gift that goes out at night. Seems to match.",
 	"question_seen_clash": "{subject} claims to be the {role}. The {role} doesn't go out at night. Doesn't match.",
 	"question_seen_unclaimed": "{subject}. No claim yet, so I'm not sure what to make of it.",
 	"question_reply_named_me": "Me? You're wrong. Check again.",
