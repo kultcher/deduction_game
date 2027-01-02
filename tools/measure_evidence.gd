@@ -14,10 +14,10 @@
 ## --what premises: the same two cards presented by the player under different premises and
 ##   challenges, against holding them unpresented. One row per variant and person.
 ## --what crosschecks: cross-teller pairs a player would present, in the interaction-table
-##   format: an Archivist pair with a clearing Confessor reading, a Dowser count with a
+##   format: an Archivist pair with a clearing Confessor reading, a Dowser's "a Minion" with a
 ##   Confessor reading on one of the group, a Psychologist reading with its two statements.
 ##   The Confessor readings are constructed (true content, a good teller who claims Confessor).
-## --what challenges: an accusing reading (Archivist pair, Dowser count of 1+) against
+## --what challenges: an accusing reading (Archivist pair, Dowser's "a Minion") against
 ##   constructed Confessor readings clearing everyone it accuses, so the grounds contradict
 ##   it. Presented with a lying, misled or failed-gift (impaired) challenge and without.
 ## --what traces: every crime scene searched, every trace found; each trace cited with the
@@ -962,7 +962,7 @@ func _confessor_teller(g, exclude: Array) -> Array:
 	var c = _listener_for(g, exclude)
 	return [c, "confessor"] if c != null else []
 
-## Accusing readings: an Archivist pair, or a Dowser count of one or more. Any teller
+## Accusing readings: an Archivist pair, or a Dowser's "a Minion". Any teller
 ## (an evil one's are its bluffs). [{s, e, accused}]
 func _accusing(g) -> Array:
 	var out: Array = []
@@ -972,7 +972,7 @@ func _accusing(g) -> Array:
 			"archivist":
 				out.append({"s": r.s, "e": r.e, "accused": Array(d.get("pair", []))})
 			"dowser":
-				if int(d.get("count", 0)) >= 1:
+				if bool(d.get("yes", false)):
 					out.append({"s": r.s, "e": r.e, "accused": Array(d.get("group", []))})
 			"seer":
 				if bool(d.get("yes", false)):
@@ -1069,7 +1069,7 @@ func _measure_crosschecks(g) -> void:
 	var w = g.w
 	var night: int = clampi(w.day - 1, 1, 9)
 	for t in TRUSTS:
-		# Archivist pair or Dowser count, with a true Confessor reading clearing one of the
+		# Archivist pair or Dowser's "a Minion", with a true Confessor reading clearing one of the
 		# accused (a good one). The pair then points at the other.
 		for x in _accusing(g):
 			var cleared: Array = x.accused.filter(func(p): return not w.by_id[p].is_evil())

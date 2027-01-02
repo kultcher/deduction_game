@@ -560,7 +560,8 @@ func _night_sightings() -> void:
 			var forgetful: bool = o.role == "confessor" and C.role_def("confessor").saw_nobody(o, day)
 			if night_face_of(wn.id, where) == o.id:
 				# On its watch, whether it meets its own face is the gift's to say, as that night's one report (Michael, Dec 28).
-				if forgetful or (o.role == "nightwatch" and o.out_last_night):
+				# Evil knows its own Changeling when the Demon meets itself, and has nothing to tell (Michael, Jan 1).
+				if forgetful or o.is_evil() or (o.role == "nightwatch" and o.out_last_night):
 					continue
 				# As likely as any glimpse, on a draw of its own, so nobody else's night moves with it.
 				var fr := RandomNumberGenerator.new()
@@ -864,7 +865,7 @@ func _kill(v, by = null, trace_night: int = -1) -> void:
 ## or a Scion has taken the Demon's place (FabricationCheck.believed_true, as_taken). A Magistrate
 ## reads at the day's nomination, before that day's hanging turned anyone.
 func _note_team_then(n, entry: Dictionary) -> void:
-	if evil_plan.is_empty() or not (str(entry.get("role", "")) in ["seer", "dowser", "diviner", "archivist", "magistrate", "nightwatch", "confessor", "gainsayer"]):
+	if evil_plan.is_empty() or not (str(entry.get("role", "")) in ["seer", "dowser", "archivist", "magistrate", "nightwatch", "confessor", "gainsayer"]):
 		return
 	var evil_ids: Array = []
 	var roles: Dictionary = {}
@@ -1058,7 +1059,7 @@ func _morning_coroner_gifts() -> void:
 		Mind.update_from_own_info(self)
 
 func _day_gifts() -> void:
-	for role_id in ["dowser", "diviner", "breathstealer", "revenant"] + C.DAY_DEMONS:
+	for role_id in ["dowser", "breathstealer", "revenant"] + C.DAY_DEMONS:
 		var holder = living_with_role(role_id)
 		if holder != null:
 			C.role_def(role_id).run_day_gift(self, holder, Mind, Evil)

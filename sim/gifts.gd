@@ -4,7 +4,8 @@
 ##   {pair, yes}               Seer: is either the demon
 ##   {pair, role}              Archivist (a minion), Clerk (a gift): one of two holds it
 ##   {pair, secret}            Rumormonger: one of two carries a secret
-##   {nbrs|group, count}       Hearthwitch, Dowser: how many of these are evil
+##   {nbrs, count}             Hearthwitch: how many of these are evil
+##   {group, block, yes}       Dowser: whether any of a crowd is a Minion
 ##   {block, who, out}         Night Watch: one person seen out there, or not; or {block, own_face}: its own face
 ##   {executed, role}          Gravedigger: what the hanged really were
 ##   {block, same} / {count}   Surveyor (block alignment parity), Lamplighter (others out)
@@ -87,13 +88,13 @@ static func clears(e: Dictionary) -> Array:
 		return rdef.clears(d)
 	return []
 
-## What a reading clears people of being, when it isn't everything: "demon" for a Gainsayer's "not the Demon", "minion" for a Diviner's "no Minion", which
+## What a reading clears people of being, when it isn't everything: "demon" for a Gainsayer's "not the Demon", "minion" for a Dowser's "no Minion", which
 ## leaves anyone free to be the Demon (Michael, Dec 24; maintenance report, Dec 28, A7); "" for the rest. A Medium's word of one is worth the same.
 static func clears_only(e: Dictionary) -> String:
 	var item: Dictionary = e.get("data", {}).get("item", {})
 	if str(e.get("role", "")) == "medium" and str(item.get("type", "")) == "reading" and item.get("entry") is Dictionary:
 		return clears_only(item["entry"])
-	return {"gainsayer": "demon", "diviner": "minion"}.get(str(e.get("role", "")), "")
+	return {"gainsayer": "demon", "dowser": "minion"}.get(str(e.get("role", "")), "")
 
 ## Whom the reading says its reader saw out on its block that night (a Night Watch's). To
 ## anyone named, it's a sighting of them (Michael, Dec 24).

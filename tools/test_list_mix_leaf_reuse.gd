@@ -76,7 +76,7 @@ func _new_sinners() -> ScriptDef:
 		"minions": ["changeling", "poisoner", "revenant", "scion"],
 		"name": "New Sinners",
 		"secrets": ["delusional", "ill_omened", "marked", "unrequited"],
-		"town": ["archivist", "clerk", "gravedigger", "lamplighter", "medium", "monitor", "seer", "surveyor", "veteran", "warden", "diviner", "nightwatch", "gainsayer", "martyr", "coroner"],
+		"town": ["archivist", "clerk", "gravedigger", "lamplighter", "medium", "monitor", "seer", "surveyor", "veteran", "warden", "dowser", "nightwatch", "gainsayer", "martyr", "coroner"],
 	})
 
 
@@ -87,7 +87,7 @@ func _new_sinners_maniac() -> ScriptDef:
 		"minions": ["changeling", "poisoner", "revenant", "maniac"],
 		"name": "New Sinners Maniac",
 		"secrets": ["delusional", "ill_omened", "marked", "unrequited"],
-		"town": ["archivist", "clerk", "gravedigger", "lamplighter", "medium", "monitor", "seer", "surveyor", "veteran", "warden", "diviner", "nightwatch", "gainsayer", "martyr", "coroner"],
+		"town": ["archivist", "clerk", "gravedigger", "lamplighter", "medium", "monitor", "seer", "surveyor", "veteran", "warden", "dowser", "nightwatch", "gainsayer", "martyr", "coroner"],
 	})
 
 

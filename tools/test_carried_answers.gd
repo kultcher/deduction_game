@@ -22,7 +22,7 @@ func _run() -> void:
 	var b = others[1]
 	var c = others[2]
 	var read = GameBoard.add_card(g, {"kind": "info", "source": source.id, "subject": [a.id, b.id, c.id], "role": "dowser",
-		"day": 1, "phase": 0, "data": {"group": [a.id, b.id, c.id], "count": 1}, "text": "Dowser read: one registration."})
+		"day": 1, "phase": 0, "data": {"group": [a.id, b.id, c.id], "yes": true, "block": "market"}, "text": "Dowser read: one registration."})
 	var view = Live.view(g)
 	var board = Canvas.new(view)
 	var report_id: String = Live.Evidence.normalize_card(g.board[read - 1]).id

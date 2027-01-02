@@ -19,7 +19,7 @@
 - **Filling the silence.** When the town has learned little by the end of the speaking round, people are readier to come out. Michael counts on this, as so many roles wait for about day 3. **It hurries first-night gifts most, and hardly moves the roles that
   wait for something to happen** (the Warden, and every gift still waiting to fire: Coroner, Sexton, Chronicler, Gravedigger, Medium, Magistrate and Psychologist). Otherwise a quiet first meeting would bring the late roles out on day 1 after all (Beadle's point; Michael agreed, Dec 29).
 - **A quiet first day pushes harder** (Michael, Dec 30: "On Day 1 only, when hardly anyone has claimed, the quiet meeting pushes harder. Nothing changes in a town that's already talking"). When the first meeting goes quiet with fewer than three gifts claimed (Dec 31),
-  most of what holds someone back for its being early falls away, evil included. It doesn't touch the gifts that wait for something or stay hidden, nor one that can't have read yet: a Confessor, Diviner, Augur or Monitor has its first reading on the second night (rule 6; through Seneschal, Jan 1).
+  most of what holds someone back for its being early falls away, evil included. It doesn't touch the gifts that wait for something or stay hidden, nor one that can't have read yet: a Confessor, Augur or Monitor has its first reading on the second night (rule 6; through Seneschal, Jan 1).
 - Someone claims at once if another person claims their gift.
 - Everyone is much readier with four or fewer alive.
 - Someone who has promised to tell the player first waits for that. **The exception is a Veteran who has just survived an attack** (Michael, Dec 31): it tells the town regardless.
@@ -46,7 +46,7 @@
 | **Clerk** | Day 1 or 2 | Always, once one of its two people claims the role it was shown, or both have claimed something else | When the role it names is one the Demon badly wants |
 | **Confessor** | ~Day 3 | | |
 | **Coroner** | Once its person dies, at once | | Doesn't volunteer it while they're alive |
-| **Diviner** | ~Day 3 | Several "yes" readings | |
+| **Dowser** | ~Day 3 | Several "yes" readings | |
 | **Gainsayer** | ~Day 1, for its Demon and Minion facts. Its Burden fact, ~day 3 | The Burden fact, as soon as it's relevant (Michael, Dec 31) | About 2 in 3 hold the Burden fact as a counterclaim until then |
 | **Gravedigger** | ~Day 3 | A surprising result, such as someone the town was sure was evil reading as good | Doesn't volunteer it before it has read a hanging |
 | **Lamplighter** | ~Day 3 | Night sightings will probably press it into it | |
@@ -78,8 +78,6 @@
   - It keeps the extra push to speak up on a quiet Day 1 ("Leave it", Michael, Dec 31).
 
 **The Veteran's attack is built separately** (Michael, Dec 31). Always coming out after surviving one isn't part of the timing version being measured now. It goes in Beadle's batch with the other Warden, Martyr, Sexton and Veteran changes, after the Psychologist's. See [the role](../roles/veteran.md).
-
-**Not covered:** the old Dowser. The Diviner is replacing it and taking its name (Michael, Dec 31), and keeps the Diviner's row above.
 
 ## The Coroner's special rules
 

@@ -96,49 +96,6 @@ func _init() -> void:
 	_check(EvilFrames.frame(w, "minion") == EvilFrames.frame(w, "demon"),
 		"until step 1 the Minion frame is the Demon frame, so the Night Watch waits for it")
 
-	# ---- 4. A1: a broken count with the Demon frame in the group never reads 0, at any group size,
-	# in every lean, and stays within the group and the town's evil.
-	var reader = nw
-	for cap in [1, 2, 3]:
-		for size in [2, 3, 4, 5]:
-			for truth in range(0, mini(size, cap) + 1):
-				# The town's evil at 1 with that one evil in the crowd (the Demon alone with its
-				# frame): no broken count of 1 or more fits, so Michael's fallback, the true count
-				# (Codex on #953).
-				var fallback: bool = cap == 1 and truth == 1
-				for mode in ["neutral", "evil", "good"]:
-					_lean(w, mode)
-					var zero: int = 0
-					var bad: int = 0
-					for i in 300:
-						var c: int = int(st.mistaken_count(w, "test_count", reader, truth, size, cap, func(): return -1, 1))
-						if c == 0:
-							zero += 1
-						if fallback:
-							if c != truth:
-								bad += 1
-						elif c == truth or c < 0 or c > size or c > cap:
-							bad += 1
-					_check(zero == 0, "A1, %s, %d people, town's evil %d, truth %d: never 0 (%d)" % [mode, size, cap, truth, zero])
-					_check(bad == 0, "A1, %s, %d people, town's evil %d, truth %d: %s (%d)" % [mode, size, cap, truth,
-						"the true count, the fallback" if fallback else "never the truth or beyond", bad])
-	# Truth 1 among two people: the only count left is 2, every time.
-	_lean(w, "neutral")
-	var twos: int = 0
-	for i in 200:
-		if int(st.mistaken_count(w, "test_count", reader, 1, 2, 2, func(): return -1, 1)) == 2:
-			twos += 1
-	_check(twos == 200, "A1, two people, truth 1: always 2, never the 0 that clears the frame (%d of 200)" % twos)
-	# Without the frame in the group, 0 is still a broken count (unchanged).
-	var zeros: int = 0
-	for i in 300:
-		if int(st.mistaken_count(w, "test_count", reader, 1, 2, 2, func(): return -1)) == 0:
-			zeros += 1
-	_check(zeros > 0, "without the Demon frame, a broken count of two with truth 1 can still read 0 (%d)" % zeros)
-	# Off: the reader's own earlier draw, untouched.
-	st.mode = "off"
-	_check(int(st.mistaken_count(w, "test_count", reader, 1, 2, 2, func(): return 0, 1)) == 0, "Storyteller off: the reader's own earlier draw")
-
 	w.evil_plan["scapegoat"] = saved_sg
 	print("test_storyteller_frames: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

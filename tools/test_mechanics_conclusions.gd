@@ -26,7 +26,7 @@ func _run() -> void:
 	g.new_case(44814, 10)
 	g.w.dlog.detailed = false
 	var number = GameBoard.add_card(g, {"kind": "info", "role": "surveyor", "source": "greta", "subject": [], "day": 0, "phase": 3, "data": {"count": 1}, "text": "Mechanics Surveyor."})
-	var other = GameBoard.add_card(g, {"kind": "info", "role": "dowser", "source": "odette", "subject": ["greta"], "day": 1, "phase": 1, "data": {"group": ["greta", "hollis"], "count": 1}, "text": "Independent mechanics support."})
+	var other = GameBoard.add_card(g, {"kind": "info", "role": "dowser", "source": "odette", "subject": ["greta"], "day": 1, "phase": 1, "data": {"group": ["greta", "hollis"], "yes": true, "block": "market"}, "text": "Independent mechanics support."})
 	for type in ["notdemon", "secret_mod", "notrole", "lied", "truthful", "misled", "unreliable"]:
 		var conclusion = {"type": type, "a": "greta", "role": "surveyor", "mod": "delusional", "card": number}
 		var filed = GameBoard.file_deduction(g, conclusion, [number, other], true)

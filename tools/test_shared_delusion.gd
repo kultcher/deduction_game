@@ -121,9 +121,9 @@ func _prior(me: String) -> void:
 	print("the deal's own share %.4f; weight %.6f (C#) and %.6f (GDScript)" % [s, cs_w, gd_w])
 	check(absf(cs_w - gd_w) < 1e-9, "C# and GDScript agree on the own-Delusion weight")
 
-## (a) Two Seer readings that agree with each other and with a trusted Dowser's "0".
+## (a) Two Seer readings that agree with each other and with a trusted Dowser's "no Minion".
 func _case_a(me: String, p: Array) -> void:
-	var dow: Dictionary = _reading("a_dow", p[6], "dowser", 1, {"group": [p[2], p[3]], "count": 0, "block": people[2].home})
+	var dow: Dictionary = _reading("a_dow", p[6], "dowser", 1, {"group": [p[2], p[3]], "yes": false, "block": people[2].home})
 	var r1: Dictionary = _reading("a_n1", me, "seer", 1, {"pair": [p[2], p[3]], "yes": false})
 	var r2: Dictionary = _reading("a_n2", me, "seer", 2, {"pair": [p[2], p[3]], "yes": false})
 	var base: Array = [_claim(p[6], "dowser"), dow]
@@ -146,34 +146,35 @@ func _case_a(me: String, p: Array) -> void:
 	var outside: float = float(CaseEval.evaluate(v2, cs, _listener(me, "seer", [r1, r2])).posterior)
 	check(absf(outside - curve[0].delusion) < 1e-6, "(a) own Seer readings held outside the case leave the doubt as it was (%.4f, %.4f)" % [outside, curve[0].delusion])
 
-## (b) A Seer "no" that clashes with a trusted Dowser's "2 evil" in the same pair.
+## (b) The listener's own Dowser "no Minion", against a trusted Archivist who puts the Poisoner in the same pair. (A Seer's "no" did this against the
+## first Dowser's count until Dec 31; its "a Minion" says nothing of the Demon.)
 func _case_b(me: String, p: Array) -> void:
-	var dow: Dictionary = _reading("b_dow", p[6], "dowser", 1, {"group": [p[2], p[3]], "count": 2, "block": people[2].home})
-	var r1: Dictionary = _reading("b_n1", me, "seer", 1, {"pair": [p[2], p[3]], "yes": false})
-	var r: Dictionary = _ask(_view([_claim(p[6], "dowser"), dow, r1], me), _listener(me, "seer", [r1]), me, [r1])
+	var arc: Dictionary = _reading("b_arc", p[6], "archivist", 0, {"pair": [p[2], p[3]], "role": "poisoner"})
+	var r1: Dictionary = _reading("b_n1", me, "dowser", 1, {"group": [p[2], p[3]], "yes": false, "block": people[2].home})
+	var r: Dictionary = _ask(_view([_claim(p[6], "archivist"), arc, r1], me), _listener(me, "dowser", [r1]), me, [r1])
 	print("(b) clashing: %s" % _fmt(r))
 	check(r.delusion > Tuning.Workshop.OWN_DELUSION_PRIOR, "(b) a clash with a trusted reading raises the doubt (%.3f)" % r.delusion)
 
-## (c) The listener's own Dowser "0" against a trusted Seer "yes" naming one of its group.
+## (c) The same, where the Archivist's pair shares only one person with the Dowser's crowd.
 func _case_c(me: String, p: Array) -> void:
-	var seer: Dictionary = _reading("c_seer", p[6], "seer", 1, {"pair": [p[2], p[5]], "yes": true})
-	var r1: Dictionary = _reading("c_n1", me, "dowser", 1, {"group": [p[2], p[3], p[4]], "count": 0, "block": people[2].home})
-	var r: Dictionary = _ask(_view([_claim(p[6], "seer"), seer, r1], me), _listener(me, "dowser", [r1]), me, [r1])
-	print("(c) own Dowser 0 against a Seer yes: %s" % _fmt(r))
+	var arc: Dictionary = _reading("c_arc", p[6], "archivist", 0, {"pair": [p[2], p[5]], "role": "poisoner"})
+	var r1: Dictionary = _reading("c_n1", me, "dowser", 1, {"group": [p[2], p[3], p[4]], "yes": false, "block": people[2].home})
+	var r: Dictionary = _ask(_view([_claim(p[6], "archivist"), arc, r1], me), _listener(me, "dowser", [r1]), me, [r1])
+	print("(c) own Dowser's no against an Archivist: %s" % _fmt(r))
 	check(r.delusion > 0.0 and r.delusion < 0.5, "(c) the doubt stays a doubt (%.3f)" % r.delusion)
 
-## (d) Contradicted three nights running by the same trusted Dowser: the curve. Each night's
+## (d) Contradicted three days running by the same trusted Archivist: the curve. Each night's
 ## "no" agrees with the nights before, so after the first the town's rival explanation (the
-## Dowser is wrong) explains them all at once, while the Delusion pays for each night's draw.
+## Archivist is wrong) explains them all at once, while the Delusion pays for each night's draw.
 func _case_d(me: String, p: Array) -> void:
-	var dow: Dictionary = _reading("d_dow", p[6], "dowser", 1, {"group": [p[2], p[3]], "count": 2, "block": people[2].home})
+	var arc: Dictionary = _reading("d_arc", p[6], "archivist", 0, {"pair": [p[2], p[3]], "role": "poisoner"})
 	var nights: Array = []
 	for k in range(3):
-		nights.append(_reading("d_n%d" % (k + 1), me, "seer", k + 1, {"pair": [p[2], p[3]], "yes": false}))
+		nights.append(_reading("d_n%d" % (k + 1), me, "dowser", k + 1, {"group": [p[2], p[3]], "yes": false, "block": people[2].home}))
 	var curve: Array = []
 	for k in range(4):
 		var own: Array = nights.slice(0, k)
-		var r: Dictionary = _ask(_view([_claim(p[6], "dowser"), dow] + own, me), _listener(me, "seer", own), me, own)
+		var r: Dictionary = _ask(_view([_claim(p[6], "archivist"), arc] + own, me), _listener(me, "dowser", own), me, own)
 		print("(d) %d clashes: %s" % [k, _fmt(r)])
 		curve.append(r.delusion)
 	check(curve[1] > curve[0], "(d) the first clash raises the doubt (%.3f > %.3f)" % [curve[1], curve[0]])

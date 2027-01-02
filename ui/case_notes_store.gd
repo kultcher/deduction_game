@@ -17,13 +17,22 @@ static func case_key(w) -> String:
 
 ## The same key from its parts, for a case read back from a log (ui/archive/log_import.gd).
 static func key_of(seed_value: int, size: int, script: Dictionary) -> String:
-	var script_text: String = JSON.stringify(script) if not script.is_empty() else ""
+	return _key(seed_value, size, JSON.stringify(script) if not script.is_empty() else "")
+
+static func _key(seed_value: int, size: int, script_text: String) -> String:
 	# A renamed role keeps its first id here, so a case played before the rename keeps its key, and its notes with it.
 	for old in ScriptDef.RENAMED_IDS:
-		if old == "wakeman":
-			continue   # the Night Watch it became was there before it, and every case with one is keyed by that
+		if old in ["wakeman", "diviner"]:
+			continue   # the Night Watch and the Dowser they became were there before them, and every case with one is keyed by that
 		script_text = script_text.replace("\"%s\"" % ScriptDef.RENAMED_IDS[old], "\"%s\"" % old)
 	return "case_%d_%d_%08x" % [seed_value, size, script_text.hash() & 0xffffffff]
+
+## The key a case had while its script's Dowser was still the Diviner (Dec 24 to 31), or "" for a case without one. Loading such a script now gives the
+## Dowser, so its notes are looked for here too (Codex on #1771).
+static func diviner_key(w) -> String:
+	if w.case_script == null or not "dowser" in w.case_script.town:
+		return ""
+	return _key(w.seed_value, w.npcs.size(), JSON.stringify(w.case_script.to_dict()).replace("\"dowser\"", "\"diviner\""))
 
 static func path_for(key: String, dir: String = NOTES_DIR) -> String:
 	return "%s/%s.txt" % [dir, key]
@@ -34,10 +43,12 @@ static func path_for(key: String, dir: String = NOTES_DIR) -> String:
 static func legacy_path_for(seed_value: int, dir: String = NOTES_DIR) -> String:
 	return "%s/case_%d.txt" % [dir, seed_value]
 
-static func load_notes(key: String, dir: String = NOTES_DIR, legacy_seed: int = -1) -> String:
+static func load_notes(key: String, dir: String = NOTES_DIR, legacy_seed: int = -1, earlier_key: String = "") -> String:
 	if not _active(dir) or key == "":
 		return ""
 	var path: String = path_for(key, dir)
+	if earlier_key != "" and not FileAccess.file_exists(path) and FileAccess.file_exists(path_for(earlier_key, dir)):
+		DirAccess.rename_absolute(ProjectSettings.globalize_path(path_for(earlier_key, dir)), ProjectSettings.globalize_path(path))
 	if legacy_seed >= 0 and not FileAccess.file_exists(path) and FileAccess.file_exists(legacy_path_for(legacy_seed, dir)):
 		DirAccess.rename_absolute(ProjectSettings.globalize_path(legacy_path_for(legacy_seed, dir)), ProjectSettings.globalize_path(path))
 	var f := FileAccess.open(path, FileAccess.READ)

@@ -34,15 +34,16 @@ func _init() -> void:
 	var listener = goods[0]
 	var teller = goods[1]
 	var other = w.npcs.filter(func(m): return m != listener and m != teller)[0]
-	# 1. A Dowser's count of nobody evil in a group of just the listener: it knows that.
-	var known: Dictionary = _assess(g, listener, teller, {"group": [listener.id], "count": 0}, {})
+	var third = w.npcs.filter(func(m): return not (m in [listener, teller, other]))[0]
+	# 1. A Confessor who found the listener pure: it knows that.
+	var known: Dictionary = _assess(g, listener, teller, {"target": listener.id, "good": true}, {}, "confessor")
 	check(known.tier == "known" and known.source == "fact", "a reading clearing the listener itself is a known fact (%s)" % str(known))
-	# 2. A Dowser's count of one evil in a group of just `other`: by belief, by how strongly the
+	# 2. A Martyr whose declaration for `other` failed, so they were evil (the first Dowser's count did this until Dec 31): by belief, by how strongly the
 	#    listener suspects them.
 	#    The listener's own chances (its last refresh) are what it believes; passed directly here.
-	var high: Dictionary = _assess(g, listener, teller, {"group": [other.id], "count": 1}, {other.id: 0.9})
-	var mid: Dictionary = _assess(g, listener, teller, {"group": [other.id], "count": 1}, {other.id: 0.75})
-	var low: Dictionary = _assess(g, listener, teller, {"group": [other.id], "count": 1}, {other.id: 0.3})
+	var high: Dictionary = _assess(g, listener, teller, {"target": other.id, "evil": true}, {other.id: 0.9}, "martyr")
+	var mid: Dictionary = _assess(g, listener, teller, {"target": other.id, "evil": true}, {other.id: 0.75}, "martyr")
+	var low: Dictionary = _assess(g, listener, teller, {"target": other.id, "evil": true}, {other.id: 0.3}, "martyr")
 	print("agreement at a chance of 0.9 / 0.75 / 0.3: %.3f / %.3f / %.3f" % [float(high.agreement), float(mid.agreement), float(low.agreement)])
 	check(high.tier == "moderate" and mid.tier == "small", "a listener 90%% sure the person named is evil is moderately confirmed, 75%% sure slightly (%s / %s)" % [high.tier, mid.tier])
 	check(float(high.agreement) > float(mid.agreement) and float(mid.agreement) > float(low.agreement), "the stronger the belief, the more the reading agrees with it")
@@ -55,30 +56,30 @@ func _init() -> void:
 		tier_ok = tier_ok and r.tier == want
 	check(tier_ok, "tiers follow the cutoffs, not a scale")
 	# 3. Its own reading confirms nothing about its teller.
-	var own: Dictionary = _assess(g, listener, listener, {"group": [other.id], "count": 1}, {other.id: 0.9})
+	var own: Dictionary = _assess(g, listener, listener, {"group": [other.id, third.id], "yes": true, "block": "market"}, {other.id: 0.9})
 	check(own.tier == "none", "the listener's own reading confirms nothing (%s)" % str(own))
 	# 4. A Lamplighter's count of walkers: no world can fail it (the table doesn't check the
 	#    count), so it confirms nothing by its content, however little the listener knows.
 	var lamp: Dictionary = _assess(g, listener, teller, {"count": 2}, {}, "lamplighter")
 	check(lamp.tier == "none", "a reading no world can fail confirms nothing (%s)" % str(lamp))
 	# 5. The listener's own readings count (Shared.prepare keeps their ids as attention_reports):
-	#    it dowsed `other` and found one evil; `teller` says the same. Its own reading could have
+	#    it dowsed `other` and a third person and found a Minion; `teller` says the same. Its own reading could have
 	#    been poisoned, so this is strong belief rather than a known fact, but it agrees far more
 	#    than the same reading heard by a listener without one.
 	var g0 = Game.new()
 	g0.log_dir = "user://test_logs"
 	g0.new_case(692, 7)
-	var bare: Dictionary = _assess(g0, g0.w.by_id[listener.id], g0.w.by_id[teller.id], {"group": [other.id], "count": 1}, {})
+	var bare: Dictionary = _assess(g0, g0.w.by_id[listener.id], g0.w.by_id[teller.id], {"group": [other.id, third.id], "yes": true, "block": "market"}, {})
 	var g2 = Game.new()
 	g2.log_dir = "user://test_logs"
 	g2.new_case(692, 7)
 	var l2 = g2.w.by_id[listener.id]
 	var t2 = g2.w.by_id[teller.id]
-	l2.info_log.append({"day": 1, "phase": 0, "role": "dowser", "shared": false, "true": true, "data": {"group": [other.id], "count": 1}, "text": "dowsing"})
+	l2.info_log.append({"day": 1, "phase": 0, "role": "dowser", "shared": false, "true": true, "data": {"group": [other.id, third.id], "yes": true, "block": "market"}, "text": "dowsing"})
 	var plan2: Dictionary = _prepare(g2, l2)
 	var own_ids: Array = plan2.prepared.listener.knowledge.get("attention_reports", []) if plan2.get("ready", false) else []
 	print("own report ids after prepare: %s" % str(own_ids))
-	var corrob: Dictionary = _assess(g2, l2, t2, {"group": [other.id], "count": 1}, {})
+	var corrob: Dictionary = _assess(g2, l2, t2, {"group": [other.id, third.id], "yes": true, "block": "market"}, {})
 	print("agreement without / with its own matching reading: %.3f / %.3f" % [float(bare.agreement), float(corrob.agreement)])
 	check(not own_ids.is_empty() and float(corrob.agreement) > float(bare.agreement) + 0.2 and corrob.tier in ["moderate", "known"], "another's reading matching the listener's own confirms it (%s, against %s without)" % [str(corrob), str(bare)])
 	# 6. Role-naming good-info readings (Clerk, Registrar yes) do not confirm on coarse alignment
@@ -345,7 +346,7 @@ func _martyr_proof() -> void:
 ## it holds, with its chances that some people are evil set to `chances`.
 func _assess(g, listener, teller, data: Dictionary, chances: Dictionary, role := "dowser") -> Dictionary:
 	var w = g.w
-	var entry: Dictionary = {"day": 0 if role == "clerk" else 1, "phase": 3 if role in ["clerk", "gravedigger", "registrar"] else 2, "role": role, "shared": true, "true": true, "data": data,
+	var entry: Dictionary = {"day": 0 if role == "clerk" else 1, "phase": 3 if role in ["clerk", "gravedigger", "registrar", "confessor"] else 2, "role": role, "shared": true, "true": true, "data": data,
 		"text": "dowsing %s" % str(data)}
 	if teller == listener:
 		listener.info_log.append(entry)
@@ -354,7 +355,7 @@ func _assess(g, listener, teller, data: Dictionary, chances: Dictionary, role :=
 		Mind.apply_info(w, listener, teller, entry, 0.8)
 	var plan: Dictionary = _prepare(g, listener)
 	if not plan.get("ready", false):
-		return {"tier": "unprepared", "agreement": 0.0, "source": ""}
+		return {"tier": "unprepared", "agreement": 0.0, "source": "", "issues": plan.get("issues", [])}
 	var view: Dictionary = plan.prepared.view
 	var who: Dictionary = Jury._eval_listener(plan.prepared.listener, plan.prepared.listener.knowledge.get("own_reports", []))
 	var cards: Array = view.cards.filter(func(c):

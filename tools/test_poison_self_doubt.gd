@@ -25,7 +25,7 @@ func check(ok: bool, label: String) -> void:
 	print(("PASS: " if ok else "FAIL: ") + label)
 
 
-## The listener (a Dowser here) read "none of Hollis and Merrin is evil" on day 1. `told`: the
+## The listener (a Dowser here) read "no Minion between Hollis and Merrin" on day 1. `told`: the
 ## other cards she hears, [teller, role, day, phase, data].
 func _game(own: Array, told: Array, poisoner: bool = true):
 	Caches.clear_all()
@@ -86,8 +86,8 @@ func _run(g) -> Dictionary:
 	return out
 
 
-const OWN = [[1, {"group": ["hollis", "merrin"], "count": 0}]]
-const CLASH = ["nisha", "seer", 1, 3, {"pair": ["hollis", "merrin"], "yes": true}]
+const OWN = [[1, {"group": ["hollis", "merrin"], "yes": false, "block": "market"}]]
+const CLASH = ["nisha", "archivist", 0, 3, {"pair": ["hollis", "merrin"], "role": "poisoner"}]   # a Seer's "yes" on them wouldn't clash: the Dowser's "no" leaves the Demon free
 const AGAINST_NISHA = ["odette", "seer", 1, 3, {"pair": ["nisha", "agnes"], "yes": true}]
 
 
@@ -120,7 +120,7 @@ func _init() -> void:
 	print("suspected teller: Howell rises %.4f (trusted: %.4f); Nisha %.3f" % [rise_sus, rise_trusted, sus[2].post.nisha])
 	check(rise_sus < rise_trusted, "a teller already suspected explains the clash better, so the reading gives way less (%.4f vs %.4f)" % [rise_sus, rise_trusted])
 	# 4. A teller who agrees: the reading fits, so the doubt barely shows.
-	var agree: Array = [["nisha", "seer", 1, 3, {"pair": ["hollis", "merrin"], "yes": false}]]
+	var agree: Array = [["nisha", "archivist", 0, 3, {"pair": ["odette", "agnes"], "role": "poisoner"}]]
 	SourceDoubt.poison_self_doubt = false
 	var calm_off: Dictionary = _run(_game(OWN, agree))
 	SourceDoubt.poison_self_doubt = true
@@ -215,7 +215,7 @@ func _init() -> void:
 			later = c.duplicate(true)
 	later["id"] = "probe-later-reading"
 	later["role"] = "dowser"
-	later["data"] = {"group": ["hollis", "merrin"], "count": 0}
+	later["data"] = {"group": ["hollis", "merrin"], "yes": false, "block": "market"}
 	later["night"] = 3
 	later["observed_at"] = {"day": 3, "phase": "night"}
 	p10.prepared.view.cards.append(later)
@@ -270,11 +270,11 @@ func _medium_case() -> void:
 ## chance its own reading was wrong, from the clash with what else it holds. Delusional on, as
 ## seed 692's script has it.
 func _judged_case() -> void:
-	var agree: Array = [["nisha", "seer", 1, 3, {"pair": ["hollis", "merrin"], "yes": false}]]
+	var agree: Array = [["nisha", "archivist", 0, 3, {"pair": ["odette", "agnes"], "role": "poisoner"}]]
 	var calm: Dictionary = _run(_game(OWN, agree))
 	var one: Dictionary = _run(_game(OWN, [CLASH]))
-	# Two trusted tellers with different gifts (several Seers would contradict one another).
-	var many: Array = [CLASH, ["odette", "archivist", 1, 3, {"pair": ["hollis", "merrin"], "role": "poisoner"}]]
+	# Two trusted tellers with different gifts (several Archivists would contradict one another).
+	var many: Array = [CLASH, ["odette", "chronicler", 2, 3, {"trio": ["hollis", "merrin", "agnes"]}]]
 	var crowd: Dictionary = _run(_game(OWN, many))
 	var c1: float = float(calm.judged.get(1, -1.0))
 	var o1: float = float(one.judged.get(1, -1.0))
