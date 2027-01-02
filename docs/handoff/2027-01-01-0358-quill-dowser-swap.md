@@ -15,9 +15,9 @@
 
 Two in `test_own_gift_doubt`, both new, with no fault found in the judge. The PR lists every check whose meaning changed.
 
-## Three suites that don't mention the Dowser
+## Four suites that don't mention the Dowser
 
-`test_reading_lie`, `test_demon_lives` and `test_sighting_false_share` failed in CI because the towns they find changed. Nothing was wrong with the judge. Their setups now ask for the situation each tests; the PR says how.
+`test_reading_lie`, `test_demon_lives`, `test_back_reason` and `test_sighting_false_share` failed in CI because the towns they find changed. Nothing was wrong with the judge. Their setups now ask for the situation each tests; the PR says how.
 
 ## Golden
 
