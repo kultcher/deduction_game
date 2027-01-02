@@ -74,6 +74,13 @@ func _run() -> void:
 	var faded: StyleBox = UITheme.grey_nine("ui/plaque_cream", 58, [12, 10, 12, 10])
 	var px: Color = faded.texture.get_image().get_pixel(40, 29)
 	check(px.s < 0.02 and UITheme.nine("ui/plaque_cream", 58, [12, 10, 12, 10]).texture.get_image().get_pixel(40, 29).s > 0.1, "the dead's plaque has no colour, and the living's keeps its own")
+	# The dead keep your mark's border round it: "Keep alignment color even when dead" (Michael, Jan 2; playtest 11604).
+	for art in ["cream_good", "cream_evil", "gold_good", "gold_evil"]:
+		var alive_px: Image = UITheme.nine("ui/plaque_" + art, 58, [12, 10, 12, 10]).texture.get_image()
+		var dead_px: Image = UITheme.nine("ui/plaque_" + art + "_dead", 58, [12, 10, 12, 10]).texture.get_image()
+		var vivid := func(y: int) -> float: return alive_px.get_pixel(40, y).s * alive_px.get_pixel(40, y).v
+		var edge: int = range(5, 9).reduce(func(best, y): return y if vivid.call(y) > vivid.call(best) else best, 5)
+		check(absf(dead_px.get_pixel(40, edge).h - alive_px.get_pixel(40, edge).h) < 0.03 and dead_px.get_pixel(40, edge).s > 0.3 and dead_px.get_pixel(40, 29).s < 0.02, "a dead %s plaque: the border's colour, and none inside it" % art)
 	check(CastList.guess_lean("good") == "good" and CastList.guess_lean("evil") == "evil" and CastList.guess_lean("?") == "", "a good or evil guess leans its way; no guess, no tint")
 	var gift: String = C.GOOD_ROLES[0]
 	check(CastList.guess_lean(gift) == "good" and CastList.guess_lean("demon") == "evil", "a gift guess counts as good, a Demon guess as evil")

@@ -74,6 +74,20 @@ func _initialize() -> void:
 		var text: String = str(cards.back().get("text", ""))
 		_check(saw.substr(1) in text and (unseen.is_empty() or line in text), "which says both (%s)" % text)
 		_check(cards.back().get("subject", []) == seen and cards.back().kind == ("vigil" if seen.is_empty() else "sighting"), "and is evidence only of who was seen")
+		# The profile's "About them" lists it for each resident, seen or not (Michael, Jan 2; playtest 11604).
+		_check(cards.back().get("not_seen", []) == unseen, "it keeps who wasn't seen apart from that")
+		var panel = preload("res://ui/profile_panel.gd").new()
+		root.add_child(panel)
+		panel.setup(g, preload("res://ui/case_state.gd").new())
+		panel.tab = 2
+		for id in residents:
+			panel.show_person(id)
+			_check("#%d " % cards.back().n in panel.body.get_parsed_text(), "%s's page lists the lookout (%s)" % [g.w.by_id[id].name, "seen leaving" if id in seen else "not seen leaving"])
+		var elsewhere: Array = g.w.living().filter(func(n): return n.home_block != "square")
+		if not elsewhere.is_empty():
+			panel.show_person(elsewhere[0].id)
+			_check(not "#%d " % cards.back().n in panel.body.get_parsed_text(), "and nobody's who lives elsewhere")
+		panel.queue_free()
 	# Someone who goes out and is killed there was still seen leaving (Michael, Dec 29; playtest 90566). Placed on the night just past: who
 	# walked, and that they and a neighbour at home are dead.
 	var w = g.w

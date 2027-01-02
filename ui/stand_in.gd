@@ -25,6 +25,12 @@ const PLAQUES := {"ui/plaque_cream": Color("f1e4c4"), "ui/plaque_gold": Color("e
 ## Your good or evil mark is the border's colour (ui/cast_list.gd).
 const MARKS := {"_good": Color("3f63ad"), "_evil": Color("b3262b")}
 static func plaque(rel: String, content: Array) -> StyleBoxFlat:
+	if rel.ends_with("_dead"):
+		var faded: StyleBoxFlat = plaque(rel.trim_suffix("_dead"), content)
+		if faded != null:
+			var grey: float = faded.bg_color.get_luminance()
+			faded.bg_color = Color(grey, grey, grey)
+		return faded
 	for mark in MARKS:
 		if rel.ends_with(mark):
 			var marked: StyleBoxFlat = plaque(rel.trim_suffix(mark), content)

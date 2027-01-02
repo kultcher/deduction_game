@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """The townsfolk panel's plaques with their gold border in blue or red: your good or evil mark (Michael, Jan 1; playtest 79944).
+The dead's keep that border round a colourless plaque (`_dead`; Michael, Jan 2; playtest 11604).
 Recolours the gold band of assets/ui/plaque_{cream,gold}.png, from the dark outline in to the dark inner line. Run from the
 repo's root."""
 import colorsys
@@ -33,3 +34,9 @@ for name in ["cream", "gold"]:
             r, g, b, a = px[x, y]
             o[x, y] = (*[round(c * 255) for c in colorsys.hsv_to_rgb(hue, sat, max(r, g, b) / 255.0 * dim)], a)
         out.save(f"assets/ui/plaque_{name}_{mark}.png")
+        for x in range(w):
+            for y in range(h):
+                if (x, y) not in band:
+                    r, g, b, a = px[x, y]
+                    o[x, y] = (*[round(0.299 * r + 0.587 * g + 0.114 * b)] * 3, a)
+        out.save(f"assets/ui/plaque_{name}_{mark}_dead.png")

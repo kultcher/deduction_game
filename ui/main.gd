@@ -1555,10 +1555,19 @@ func _sync_travel_button() -> void:
 		travel_button.set_meta("block", zb)
 	_sync_shortcut(zb if show else "")
 
-## The second step beside "Travel to <block>": what you'd do at the building picked there.
+## The second step beside "Travel to <block>": what you'd do at the building picked there, or talking to the person picked there. Whichever was
+## picked last: picking a person lets go of the building (_pick_person).
+func _shortcut(zb: String) -> Dictionary:
+	if zb != "" and _loc_pick != "" and g.w.loc_block(_loc_pick) == zb:
+		return Actions.place_shortcut(self, _loc_pick)
+	return Actions.person_shortcut(self, _day_pick, zb)
+
+func _pick_person(id: String) -> void:
+	_day_pick = id
+	_loc_pick = ""
+
 func _sync_shortcut(zb: String) -> void:
-	var picked: String = _loc_pick if zb != "" and _loc_pick != "" and g.w.loc_block(_loc_pick) == zb else ""
-	var shortcut: Dictionary = Actions.place_shortcut(self, picked)
+	var shortcut: Dictionary = _shortcut(zb)
 	shortcut_step.visible = not shortcut.is_empty()
 	if shortcut.is_empty():
 		return
@@ -1574,10 +1583,14 @@ func _sync_shortcut(zb: String) -> void:
 	shortcut_button.tooltip_text = tip if tip != "" else TermDefs.control_tip("Visit")
 
 func _on_shortcut_pressed() -> void:
-	if _cmd_busy or g == null or _loc_pick == "":
+	if _cmd_busy or g == null:
 		return
-	var shortcut: Dictionary = Actions.place_shortcut(self, _loc_pick)
+	var shortcut: Dictionary = _shortcut(map.zoom_block)
 	if shortcut.is_empty() or shortcut.get("disabled", false):
+		return
+	if shortcut.has("talk"):
+		var who: String = shortcut["talk"]
+		preload("res://ui/talk_confirm.gd").request(self, g, who, func(): Actions.talk_to_person(self, who))
 		return
 	var cmds: Array = shortcut["cmds"]
 	preload("res://ui/travel_confirm.gd").request(self, g, g.w.loc_block(_loc_pick), func(): _run_seq(cmds))
@@ -1661,7 +1674,7 @@ func _on_town_person_clicked(id: String) -> void:
 	if _cmd_busy:
 		return
 	var selected: String = "" if cast_list.selected == id else id
-	_day_pick = id   # their profile stays up either way
+	_pick_person(id)   # their profile stays up either way
 	cast_list.selected = selected
 	map.selected_npc = selected
 	if selected != "":
@@ -1706,7 +1719,7 @@ func _on_map_clicked(kind: String, id: String) -> void:
 				Actions.refresh(self)
 			return
 	if kind == "npc":
-		_day_pick = id
+		_pick_person(id)
 		_select_person(id)
 		if g.state == "day": Actions.refresh(self)
 		if g.state == "night":
