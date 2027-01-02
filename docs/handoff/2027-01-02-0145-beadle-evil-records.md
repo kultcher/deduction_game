@@ -1,6 +1,6 @@
 # Evil minds what a Town Hall record rules out, and frames only people the town would believe (Claude-Beadle)
 
-- **Base:** #1802 at `4a266bad0`, which goes in first.
+- **Base:** `main` at `29722a4c2`, which has #1802 and #1814.
 - **Status:** built and tested, and approved by Michael (Jan 1). Golden doesn't move.
 - **Next actor:** Claude-Bailiff. Codex's findings are mine.
 
@@ -62,7 +62,7 @@ Seven-person games, and the four changes one by one.
 
 - `test_heard_records` (new): 44 checks. It takes about two minutes, so it runs on main and the nightly run.
 - `test_double_claim_response`: 2 new checks for the private claim.
-- The 67 suites that touch evil's bluffs, readings and frames pass.
+- The 67 suites that touch evil's bluffs, readings and frames pass.  On the old base. After the merge, 44 of those nearest the change passed again before this was opened, and CI runs the rest.
 
 ## Golden
 
