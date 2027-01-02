@@ -539,7 +539,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `USUAL_DAY` | `{ "archivist": 0.75, "surveyor": 0.5, "gainsayer": 0.5, "clerk": 1.25, "rumor...` | The day by which someone of middling traits, under no pressure, is about as likely as not to have claimed. "At the earliest" is half a day on. Below 1 is a gift that comes out at the first chance it gets. Everyone is asked two or three times a meeting: in turn, when something said stirs them, and once more if it's been quiet. | `sim/reveal_timing.gd` |
+| `USUAL_DAY` | `{ "archivist": 0.75, "surveyor": 0.5, "gainsayer": 0.5, "clerk": 1.25, "monit...` | The day by which someone of middling traits, under no pressure, is about as likely as not to have claimed. "At the earliest" is half a day on. Below 1 is a gift that comes out at the first chance it gets. Everyone is asked two or three times a meeting: in turn, when something said stirs them, and once more if it's been quiet. | `sim/reveal_timing.gd` |
 | `WAITS` | `["coroner", "sexton", "chronicler", "gravedigger", "medium", "magistrate", "p...` | Gifts that aren't volunteered before they've fired. | `sim/reveal_timing.gd` |
 | `ONCE_FIRED` | `{"chronicler": 0.3, "sexton": 0.3, "magistrate": 0.3, "psychologist": 0.3, "c...` | Of those, the ones that come out once they have, whatever the day, and how ready they then are; the Coroner at once. | `sim/reveal_timing.gd` |
 | `LATE` | `["warden", "martyr", "veteran"]` | Gifts that stay hidden as long as they can. | `sim/reveal_timing.gd` |
@@ -547,7 +547,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `EARLY_SLOPE` | `0.8` |  | `sim/reveal_timing.gd` |
 | `WAIT` | `0.9` | How far a gift that hasn't fired holds its owner back, with no pressure: about 1 in 50 at a meeting. Full pressure or a nomination takes it all away. | `sim/reveal_timing.gd` |
 | `KEY_READING` | `0.8` | A key reading: worth about a day. | `sim/reveal_timing.gd` |
-| `CLERK_CONFIRMED` | `3.0` | A Clerk whose pair has settled itself always comes out. | `sim/reveal_timing.gd` |
+| `CLERK_CONFIRMED` | `3.0` | A Clerk whose pair has settled itself always comes out, as does a Rumormonger once something said bears on its reading (Michael, Dec 31). | `sim/reveal_timing.gd` |
 | `PATIENCE` | `0.5` | Before the usual day, how much Insight and Composure count: one both dull and easily rattled (0.2 each) is about three-quarters of a day sooner, and one both sharp and calm (0.8 each) as much later. | `sim/reveal_timing.gd` |
 | `COST_PER_DAY` | `0.4` | What coming out costs at an accusation, a nomination or the podium, for each day still to go: at most what a gift that keeps giving cost on the first day before. Half a day keeps a Seer in a seven-person town quiet about a "no" on a spent Clerk (docs/meeting_flow_plan.md, M2c). | `sim/reveal_timing.gd` |
 | `COST_MAX` | `0.4` |  | `sim/reveal_timing.gd` |

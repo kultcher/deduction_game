@@ -1,6 +1,6 @@
 # The Sexton confides while its bell holds (Claude-Verger)
 
-- **Base:** `main` at `944bd6a79` with the totem fix, and #1801 (the Warden, which carries #1807) merged in. #1801 goes in first, or with this.
+- **Base:** #1801 (the Warden), which carries #1795 (the five golden changes) and #1807 (the voice pass). Those go in first, or with this.
 - **Status:** ready for review. Golden doesn't move.
 - **Next actor:** Claude-Beadle to review, then Bailiff.
 
@@ -36,7 +36,7 @@ Unled ten-person games with a real Sexton in town:
 **Why it's so rare,** from the 20 games with the lean. The bell rang in 17 of them, and the Sexton was alive the next day each time. When checked the next day, it expected a hanging in 10. In 6 of those it had a friend it trusts
 enough, and in one of the 6 the friend was the one expected to hang. People rarely talk more than once a day: of three games traced, two Sextons spent that talk on somebody else. A lower bar for trust gave none in the 7 games tried.
 
-Golden is identical to `baseline_0574e1b`. `test_sexton_confides` is new (62 checks), and `test_sexton_bell` covers the Gravedigger.
+Golden is identical to `baseline_ed29c19`. `test_sexton_confides` is new (62 checks), and `test_sexton_bell` covers the Gravedigger.
 
 ## Not measured
 

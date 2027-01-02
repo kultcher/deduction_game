@@ -46,6 +46,8 @@ const AVERAGE = {"credibility": 0.5, "npc_trust": 0.5, "confidence": 0.5, "insig
 ##     the case is to a listener who hears its cards as it would (the Test juror's badge;
 ##     Quill, Nov 19). `after` is the same either way.
 ## `profile.believes_lies`: readings this listener takes for lies once it hears the case, which calls them that (WorkshopCanvas.if_believed).
+## `profile.unspared`: what the clues say of the accused counts even where they say less together than apart, which a real listener never holds against a
+## case (Connections.cases; Michael, Jan 1).
 ## `profile.stands_for`: board numbers of the filed case `value` is a changed copy of (case_pulls.gd takes a card out): it's
 ## judged in that case's place, as if that case had been put this way.
 ## `profile.without`: cards this listener has never heard of, in any case of the player's, before or after (case_pulls.gd: what a
@@ -261,7 +263,8 @@ static func _listener(g, p: Dictionary, day: int) -> Dictionary:
 		"confidence": float(p.confidence), "insight": float(p.insight), "reasoning_mode": "full",
 		"confidence_mode": "scale", "theories": {}, "source_doubt": {}, "known_claims": {},
 		"own_outings": {}, "role_beliefs": {}, "disowned_reports": [],
-		"connections": {"day": day, "core": {}, "nominations": []}}.merged({"believes_lies": p.believes_lies} if p.has("believes_lies") else {})
+		"connections": {"day": day, "core": {}, "nominations": []}.merged({"unspared": true} if p.get("unspared", false) else {})} \
+		.merged({"believes_lies": p.believes_lies} if p.has("believes_lies") else {})
 
 
 ## What everyone heard in public, from its teller: each card the case cites that is already

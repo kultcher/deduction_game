@@ -589,7 +589,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 	var reb_at: int = lines.size()  # said before any gift reveal or confession
 	var reb_after_account: int = -1  # or just after their account of that same night
 	# 1. A gift that walks at night explains being seen out.
-	if not day_first and not out_items.is_empty() and framed_night < 0 and C.ROLES.get(role, {}).get("night_walk", false):
+	if not day_first and not out_items.is_empty() and framed_night < 0 and C.ROLES.get(role, {}).get("night_walk", false) and _gift_explains(w, d, role, out_items):
 		var parts = {"facing_the_rope": C.DEFENCE_ROPE, "strength": maxf(0.2, out_weight)}
 		var safety: float = _meeting().block_safety(w, d)
 		if safety > 0.0:
@@ -1040,6 +1040,19 @@ static func defence_line(w, n) -> Dictionary:
 	elif c < 0.34:
 		fallback = "P-please. I've done nothing."
 	return say_voiced(n, "defence_line", fallback)
+
+
+## Whether `d`'s gift, or the one evil bluffs, took them out on every night these have them out. "I was out because I'm the Medium" says too much of a night
+## that gift stays home (playtest 79944, seq 537: the first night, with nobody dead yet to sit with; Michael, Jan 1), or one they were out on an errand or called
+## out by the Confessor. By the same checks as when they're pressed about a night. Nothing that names a night: as before, it may explain it.
+static func _gift_explains(w, d, role: String, out_items: Array) -> bool:
+	var Press = load("res://sim/mind_press.gd")
+	for x in out_items:
+		var p: PackedStringArray = str(x.get("eid", "")).split(":")
+		var nd: int = int(p[3]) if p.size() >= 5 and p[0] == "sighting" else (int(p[2]) if p.size() >= 4 and p[0] == "info" and p[3] == "nightwatch" else -1)
+		if nd >= 0 and not (Press.bluff_duty_covers(w, d, role, nd) if d.is_evil() else Press._gift_outing(w, d, nd)):
+			return false
+	return true
 
 
 ## After "I was out because I'm the <gift>": a good defender seen on a block its gift's walk that
