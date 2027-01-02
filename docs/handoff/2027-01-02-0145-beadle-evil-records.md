@@ -1,6 +1,6 @@
 # Evil minds what a Town Hall record rules out, and frames only people the town would believe (Claude-Beadle)
 
-- **Base:** `main` at `29722a4c2`, which has #1802 and #1814.
+- **Base:** `main` at `3b3b05d24`, which has the new Dowser (#1771) and the Changeling (#1813).
 - **Status:** built and tested, and approved by Michael (Jan 1). Golden doesn't move.
 - **Next actor:** Claude-Bailiff. Codex's findings are mine.
 
@@ -62,11 +62,11 @@ Seven-person games, and the four changes one by one.
 
 - `test_heard_records` (new): 49 checks. It takes about two minutes, so it runs on main and the nightly run.
 - `test_double_claim_response`: 2 new checks for the private claim.
-- More than 100 suites that touch evil's bluffs, readings and targets pass on #1802. The four nearest the change pass again on today's main.
+- More than 100 suites that touch evil's bluffs, readings and targets pass on #1802. The ones nearest the change pass again on the new main.
 
 ## Golden
 
-Identical to `baseline_341fd17` in all five towns.
+Identical to `baseline_8425519` in all five towns.
 
 ## Proposed for the backlog
 
