@@ -21,3 +21,4 @@ ways of making a judgement's key disagreed. Main gives the same 391.
 
 - Town 1002 with lies on: 391 warnings before, 0 after, with the same public record and the same number of judgements made and reused.
 - `test_sexton_silence`, `test_good_liars` and `test_connections_cache` pass.
+- Golden is identical to `baseline_8425519` in all five towns, on this merged with main.
