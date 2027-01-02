@@ -9,6 +9,7 @@
 ## is unchanged for callers.
 extends "res://sim/social_tavern.gd"
 
+const RevealTiming = preload("res://sim/reveal_timing.gd")
 const PlayerWords = preload("res://sim/player_words.gd")
 const ValueTally = preload("res://sim/value_tally.gd")  # the sweep's source tracker (log-only)
 
@@ -100,7 +101,10 @@ static func scene_walk_night(scene: Dictionary) -> int:
 ## Whether evil `s` saw `b` from somewhere it has said it wasn't: it has told `l`, the Demonologist or the town that it was home that night. Telling
 ## it would give the lie away, so it keeps it back, as it does at the meeting (MindMeeting._public_sighting_allowed). In private nothing stopped it
 ## (playtest 97629: Lian told Kiran they'd stayed home, and in the same talk that Merritt was out on the Market; Kiran went from 26 to 81 on them).
+## Nor does evil tell of anyone it saw on a night it says it forgot who confessed to it (Confessor.saw_nobody; Michael, Jan 1).
 static func _away_from_story(s, l, b: Dictionary) -> bool:
+	if s.is_evil() and C.role_def("confessor").saw_nobody(s, int(b["day"])):
+		return true
 	if not s.is_evil() or b["block"] == s.home_block:
 		return false
 	var account: Dictionary = s.dialogue_memory.get("night_accounts", {}).get(str(b["day"]), {})
@@ -402,9 +406,9 @@ static func _pick_item(w, s, l):
 ## The gift topic came up: one openness score picks the tier, as with the Demonologist
 ## (`MindDialogue._target_tier`): below TIER_VAGUE nothing, then a hint, then the gift (a
 ## full-tier answer is the gift too; their readings travel as their own items). The score
-## uses trust in this listener and a random draw in place of the daily mood. On day 1, until
-## they've told someone and while the town has had fewer than CONFIDE_MAX_PER_GAME confidings,
-## the confidant bonus is added: a confided claim warms the pair (see `_deliver`).
+## uses trust in this listener and a random draw in place of the daily mood. Until
+## they've told someone, the need to tell one person is added: "The longer someone goes without revealing in public, the more they look for one person
+## to tell in private" (Michael, Dec 29; docs/design/reveal_timing.md). A confided claim warms the pair (see `_deliver`).
 static func _gift_disclosure(w, s, l, topic: Dictionary, bond: float):
 	var role: String = str(topic.role)
 	var jitter: float = (w.rng.randf() - 0.5) * 2.0 * Tuning.Social.SHARE_GIFT_JITTER
@@ -415,9 +419,12 @@ static func _gift_disclosure(w, s, l, topic: Dictionary, bond: float):
 		"day": Tuning.Dialogue.OPENNESS_DAY_SLOPE * (w.day - 1), "base": Tuning.Dialogue.OPENNESS_BASE_OFFSET + Tuning.Social.SHARE_GIFT_PEER_OFFSET, "roll": jitter}
 	if C.has_role_def(role):
 		C.role_def(role).score_disclosure_tier(w, s, parts)
-	var confide: bool = w.day <= 1 and not s.confided and w.confides_made < Tuning.Social.CONFIDE_MAX_PER_GAME
-	if confide:
-		parts["confidant"] = Tuning.Social.SHARE_ROLE_CONFIDE_BONUS
+	var need: float = RevealTiming.need_to_tell(w, s)
+	if need > 0.0:
+		parts["confidant"] = need
+	# The first neighbour told warms to them, whether or not the player already knows the gift: "it shouldn't be dependent on what the player
+	# knows" (Michael, Dec 31, through Seneschal). The need above does look at the player. A gift the town knows never comes up here (_pick_item).
+	var confide: bool = not s.confided
 	var openness: float = 0.0
 	for v in parts.values():
 		openness += float(v)
@@ -659,7 +666,6 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 			if not public and not item.get("relay", false) and item.get("about", "") == s.id:
 				s.confided = true
 				if item.get("confide", false):
-					w.confides_made += 1
 					# Trusted with a secret, the listener warms to them; the confider a little too.
 					ValueTally.set_npc(l, s.id, clampf(l.npc_trust.get(s.id, 0.5) + Tuning.Social.CONFIDE_TRUST_LISTENER, 0.0, 1.0), "confided in (listener)")
 					ValueTally.set_npc(s, l.id, clampf(s.npc_trust.get(l.id, 0.5) + Tuning.Social.CONFIDE_TRUST_TELLER, 0.0, 1.0), "confided in (teller)")

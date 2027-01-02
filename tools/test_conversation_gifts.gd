@@ -764,6 +764,29 @@ func _test_2_2_keep_request_fatigue_and_protect_lock() -> void:
 	_check(n.pressed_today == 3, "accepting Question-3 secrecy deal does not increment pressed_today to 4")
 	_check(is_equal_approx(n.trust, before_trust + 0.03) and not res["facts"].is_empty(), "accepting secrecy deal grants +0.03 gift-share rapport without fatigue drop")
 
+	# Keeping their word, they set no new condition: what they'd keep back, they just keep (Michael, Jan 1; playtest 79944,
+	# Isobel). The same town each way: a real Seer with its own first-night reading, guarded about it and not afraid today. The
+	# draw says yes to asking for a promise, so only what they're doing differs.
+	var guarded := func(seer_town):
+		for who in seer_town.w.living_good():
+			if who.role == "seer" and not who.info_log.is_empty() and float(who.traits.get("privacy", 0.0)) > 0.5 and not Mind._afraid(seer_town.w, who):
+				return {"n": who.id}
+		return {}
+	var asks: Dictionary = {}
+	for keeping in [true, false]:
+		var found: Dictionary = preload("res://tools/fixture_seeds.gd").search_deal(guarded, 10)
+		_check(not found.is_empty(), "a town with a guarded Seer who has a reading")
+		if found.is_empty():
+			break
+		var w = found.g.w
+		var seer = w.by_id[found.n]
+		w.decision_draw_override = func(_d, _p, _w, topic, _t, _e, draw, _n): return 0.0 if topic == "confidence_request" else draw
+		var r: Dictionary = Mind.keep_request(w, seer, 3) if keeping else Mind.answer_gift(w, seer, 3, false)
+		asks[keeping] = r.has("request")
+		if keeping:
+			_check(r.facts.any(func(f): return f.get("withheld", false)) and seer.request_day != w.day, "keeping their word, they name the gift and say they'll keep the reading: %s" % [r.lines.map(func(l): return l.text)])
+	_check(asks == {true: false, false: true}, "a promise kept asks for none in return; asked the ordinary way, they do (%s)" % [asks])
+
 	# Hard protect_lock blocks voluntary public claim unless nominated, high pressure, or <= 4 alive.
 	n.claim_public = false
 	n.protect_lock = true
@@ -784,17 +807,18 @@ func _test_knob1_tapered_role_reluctance_and_day_slope() -> void:
 	var w = g.w
 	var dummy = w.living_good()[0]
 
+	# In private; before the town each gift has its own usual day (RevealTiming, test_reveal_timing).
 	# Ongoing info taper: -0.40 (D1) -> -0.20 (D2) -> absent/0.0 (D3+)
 	var seer_def = C.role_def("seer")
 	w.day = 1
 	var p_d1: Dictionary = {}
-	seer_def.score_public_claim(w, dummy, p_d1)
+	seer_def.score_disclosure_tier(w, dummy, p_d1)
 	w.day = 2
 	var p_d2: Dictionary = {}
-	seer_def.score_public_claim(w, dummy, p_d2)
+	seer_def.score_disclosure_tier(w, dummy, p_d2)
 	w.day = 3
 	var p_d3: Dictionary = {}
-	seer_def.score_public_claim(w, dummy, p_d3)
+	seer_def.score_disclosure_tier(w, dummy, p_d3)
 	_check(
 		is_equal_approx(float(p_d1.get("gift_keeps_giving", 0.0)), -0.40)
 		and is_equal_approx(float(p_d2.get("gift_keeps_giving", 0.0)), -0.20)
@@ -806,13 +830,13 @@ func _test_knob1_tapered_role_reluctance_and_day_slope() -> void:
 	var vet_def = C.role_def("veteran")
 	w.day = 1
 	var v_d1: Dictionary = {}
-	vet_def.score_public_claim(w, dummy, v_d1)
+	vet_def.score_disclosure_tier(w, dummy, v_d1)
 	w.day = 2
 	var v_d2: Dictionary = {}
-	vet_def.score_public_claim(w, dummy, v_d2)
+	vet_def.score_disclosure_tier(w, dummy, v_d2)
 	w.day = 3
 	var v_d3: Dictionary = {}
-	vet_def.score_public_claim(w, dummy, v_d3)
+	vet_def.score_disclosure_tier(w, dummy, v_d3)
 	_check(
 		is_equal_approx(float(v_d1.get("hides_from_demon", 0.0)), -0.50)
 		and is_equal_approx(float(v_d2.get("hides_from_demon", 0.0)), -0.30)
@@ -824,13 +848,13 @@ func _test_knob1_tapered_role_reluctance_and_day_slope() -> void:
 	var warden_def = C.role_def("warden")
 	w.day = 1
 	var wd_d1: Dictionary = {}
-	warden_def.score_public_claim(w, dummy, wd_d1)
+	warden_def.score_disclosure_tier(w, dummy, wd_d1)
 	w.day = 2
 	var wd_d2: Dictionary = {}
-	warden_def.score_public_claim(w, dummy, wd_d2)
+	warden_def.score_disclosure_tier(w, dummy, wd_d2)
 	w.day = 3
 	var wd_d3: Dictionary = {}
-	warden_def.score_public_claim(w, dummy, wd_d3)
+	warden_def.score_disclosure_tier(w, dummy, wd_d3)
 	_check(
 		is_equal_approx(float(wd_d1.get("hides_from_demon", 0.0)), -0.50)
 		and is_equal_approx(float(wd_d2.get("hides_from_demon", 0.0)), -0.35)
@@ -839,7 +863,7 @@ func _test_knob1_tapered_role_reluctance_and_day_slope() -> void:
 	)
 
 	# Monte Carlo check: public claim rate rises substantially from Day 1 to Day 2 to Day 3.
-	dummy.role = "veteran"
+	dummy.role = "confessor"   # its usual day is the third
 	dummy.claim_public = false
 	dummy.protect_lock = false
 	dummy.pressure = 0.1
@@ -851,7 +875,7 @@ func _test_knob1_tapered_role_reluctance_and_day_slope() -> void:
 		for _i in range(250):
 			if Mind._public_claim_decision(w, dummy) != "":
 				counts[d] += 1
-	_check(counts[1] < counts[2] and counts[2] < counts[3] and counts[3] >= 120,
+	_check(counts[1] < counts[2] and counts[2] < counts[3] and counts[3] >= 75,
 		"Public claim probability climbs across Days 1-3 (%d -> %d -> %d / 250)" % [counts[1], counts[2], counts[3]])
 
 

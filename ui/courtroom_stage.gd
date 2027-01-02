@@ -28,6 +28,8 @@ const Renderer = preload("res://ui/rich_text_renderer.gd")
 const FormattedLabel = preload("res://ui/formatted_text_label.gd")
 const PortraitBadge = preload("res://ui/portrait_badge.gd")
 const PuppetPortrait = preload("res://ui/puppet_portrait.gd")
+const HintCaption = preload("res://ui/hint_caption.gd")
+const DayView = preload("res://ui/day_conversation_view.gd")
 
 const REVEAL_PER_SECOND = 90.0
 const FADE_SECONDS = 0.15
@@ -35,6 +37,8 @@ const HOLD_BASE = 2.0          # auto-advance: seconds a fully shown line stays 
 const HOLD_PER_CHAR = 0.03
 const HOLD_MAX = 9.0
 const MERGE_MAX = 420          # one speaker's consecutive lines share a window up to this many characters
+const MERGE_MAX_NARROW = 120    # in a narrow view, where the window holds five or six short rows
+const GAP_CHARS = 45           # what the gap between two lines takes of that: about a row of words
 const SETTINGS_PATH = "user://settings.cfg"
 
 ## The widest and narrowest a chime-in's column gets. Every column in a row is one width, so the
@@ -65,6 +69,7 @@ var _rigs_coming: Dictionary = {}  # person id -> whether it's still wanted, whi
 var _puppet_frames: int = 0        # frames until the new puppet has drawn itself and can be shown
 var _reduced = null                # as last told, or null for the saved setting
 var speaker_label: Label
+var name_rule: ColorRect   # the gold rule under the name
 var speech: FormattedLabel
 var muted_banner: Label
 var status_pill: Label
@@ -82,6 +87,15 @@ var room_grid: GridContainer   # the strip in a narrow view: two columns, each l
 var room: Dictionary = {}      # what the strip is showing: {heading, people}
 var bubble: PanelContainer
 var controls: HFlowContainer
+
+const ASIDE = "aside"   # the speaker of a window nobody speaks in: a line of narration, with no portrait or name
+
+## Card number -> card, and the case's script, for the caption under a reading (ui/hint_caption.gd).
+var card_info: Callable
+var case_script: Callable
+
+func _caption_for(log: Array) -> String:
+	return HintCaption.for_numbers(log.filter(func(e): return e.get("k", "") == "card").map(func(e): return int(e.get("n", 0))), card_info, case_script.call() if case_script.is_valid() else null)
 
 var queue: Array = []          # {speaker, name, text, expression, log}; log-only entries have speaker ""
 var current: Dictionary = {}
@@ -198,9 +212,12 @@ void fragment() {
 	var content = VBoxContainer.new()
 	content.add_theme_constant_override("separation", 8)
 	bubble.add_child(content)
-	speaker_label = Label.new()
-	speaker_label.add_theme_font_size_override("font_size", 24)
+	# The name and its rule as the daytime window has them (Michael, Dec 31).
+	var plate: Array = DayView.name_plate()
+	speaker_label = plate[0]
+	name_rule = plate[1]
 	content.add_child(speaker_label)
+	content.add_child(name_rule)
 	speech = FormattedLabel.new()
 	speech.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	speech.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -290,6 +307,8 @@ func push(events: Array) -> int:
 		var k: String = str(e.get("k", ""))
 		if k == "card" and not last.is_empty() and chunk.is_empty():
 			last.log.append(e)
+			if _caption_for([e]) != "":
+				last.said += 2   # its caption needs the room
 			continue
 		# A bundled answer is said through its representative's row: the log keeps it, the
 		# stage doesn't bring it forward.
@@ -298,27 +317,36 @@ func push(events: Array) -> int:
 			continue
 		chunk.append(e)
 		last = {}
+		if k == "narration" and e.get("aside", false):
+			queue.append({"speaker": ASIDE, "name": "", "text": str(e.get("text", "")), "expression": "neutral", "log": chunk, "said": 1})
+			added += 1
+			chunk = []
+			continue
 		if k != "speech":
 			continue
 		var id: String = str(e.get("speaker", ""))
 		if id == "" or id == "player":
 			continue
-		var text: String = str(e.get("text", ""))
 		var expr: String = str(e.get("expression", "neutral")) if int(e.get("expression_strength", 1)) > 0 else "neutral"
-		var tail: Dictionary = queue.back() if not queue.is_empty() else {}
-		if not tail.is_empty() and tail.speaker == id and chunk.size() == 1 and not _silent(tail.text) and not _silent(text) \
-				and tail.text.length() + text.length() + 1 <= MERGE_MAX and not e.has("room") and tail.get("room", {}).is_empty():
-			tail.text += "\n" + text
-			tail.expression = expr
-			tail.log.append_array(chunk)
-			last = tail
-		else:
-			last = {"speaker": id, "name": str(e.get("name", id)), "text": text, "expression": expr, "log": chunk,
-				"room": e.get("room", {}), "room_hold": e.get("room_hold", false)}
-			queue.append(last)
-			_load_rig(id)
-			added += 1
-		chunk = []
+		# The reports in one line are set apart like separate lines, over as many windows as they need; the log has the line once,
+		# with the first of them. A line with the room's answers under it keeps to one window.
+		var texts: Array = [DayView.spaced(e)] if e.has("room") else e.get("parts", [str(e.get("text", ""))])
+		for text in texts:
+			var tail: Dictionary = queue.back() if not queue.is_empty() else {}
+			if not tail.is_empty() and tail.speaker == id and chunk.size() <= 1 and not _silent(tail.text) and not _silent(text) \
+					and tail.text.length() + text.length() + GAP_CHARS * int(tail.said) <= (MERGE_MAX_NARROW if narrow() else MERGE_MAX) and not e.has("room") and tail.get("room", {}).is_empty():
+				tail.text += DayView.LINE_GAP + text
+				tail.said += 1
+				tail.expression = expr
+				tail.log.append_array(chunk)
+				last = tail
+			else:
+				last = {"speaker": id, "name": str(e.get("name", id)), "text": text, "expression": expr, "log": chunk, "said": 1,
+					"room": e.get("room", {}), "room_hold": e.get("room_hold", false)}
+				queue.append(last)
+				_load_rig(id)
+				added += 1
+			chunk = []
 	if not chunk.is_empty():
 		queue.append({"speaker": "", "log": chunk})
 	if current.is_empty():
@@ -433,7 +461,8 @@ func _fit_pill() -> void:
 		tall -= 26.0
 		style.content_margin_top -= 26.0
 	status_pill.visible_ratio = 0.0 if tight else 1.0
-	speaker_label.visible = not tight
+	speaker_label.visible = not tight and str(current.get("speaker", "")) != ASIDE
+	name_rule.visible = speaker_label.visible
 	var votes_h: float = 0.0
 	if votes_line.text != "":
 		votes_h = votes_line.get_theme_font("font").get_multiline_string_size(votes_line.text, HORIZONTAL_ALIGNMENT_CENTER, wide - 24.0, 14).y + 8.0
@@ -503,6 +532,8 @@ func _next() -> void:
 	if puppet_host != null:
 		puppet_host.set_mood(expr)
 		puppet_host.on_line()
+	elif id == ASIDE:
+		_set_portrait(null, true)
 	else:
 		_set_portrait(VNPortraits.texture(id, expr), prev_speaker != id)
 		_bring_puppet()
@@ -510,10 +541,23 @@ func _next() -> void:
 	speaker_label.text = current.name
 	if status_for.is_valid():
 		set_status(status_for.call(id))
+	_fit_pill()
 	speaker_label.add_theme_color_override("font_color", UITheme.ink_of(C.npc_color(id)))
 	speech.reset_hover()
 	speech.clear()
+	if id == ASIDE:
+		speech.push_paragraph(HORIZONTAL_ALIGNMENT_CENTER)
+		speech.push_italics()
 	renderer.append_to(speech, formatter.format_text(current.text, {"surface": "paper", "speaker_id": id, "font_size": 20, "icon_size": 20}))
+	var cap: String = _caption_for(current.log)
+	if cap != "":
+		speech.add_text("\n")
+		speech.push_italics()
+		renderer.append_to(speech, formatter.format_text(cap, {"surface": "paper", "font_size": 15, "icon_size": 15, "base_color": Color("7d7468")}))
+		speech.pop()
+	if id == ASIDE:
+		speech.pop()
+		speech.pop()
 	_reveal_total = speech.get_total_character_count()
 	_reveal_position = 0.0
 	speech.visible_characters = 0

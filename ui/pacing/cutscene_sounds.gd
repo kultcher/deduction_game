@@ -98,13 +98,15 @@ func _tick_tear(tr) -> void:
 	# Each tear plays as it starts, however close together (they skip the click cooldown: Codex
 	# on #1136). Several due in one frame (a click jumping to the end) sound as one.
 	var due := 0
+	var slow := false
 	for i in tr._tears.size():
 		if not _tears_heard.has(i) and tr.t >= float(tr._tears[i].from):
 			_tears_heard[i] = true
 			due += 1
+			slow = float(tr._tears[i].get("to", 0.0)) - float(tr._tears[i].from) > 0.2   # the kill's first rips (Michael, Jan 1)
 	if due > 0:
 		# The execution's three slow tears play full; the kill's flurry of seven, softer.
-		Sfx.cue(_host, "tear" if tr.mode == "execution" else "tear_fast", 1.0, true)
+		Sfx.cue(_host, "tear" if tr.mode == "execution" or slow else "tear_fast", 1.0, true)
 
 
 func _play_pitched(kind: String, pitch: float) -> void:

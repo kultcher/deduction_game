@@ -40,28 +40,6 @@ func public_claim_spent(night: int) -> bool:
 	return night > 2
 
 
-## Before night 2 has fired, hide strongly so it doesn't claim empty-handed and draw a Demon
-## kill (Michael, Nov 29); once the reading is in (Day 3+), claim freely like a one-shot gift.
-func score_public_claim(w, n, parts: Dictionary) -> void:
-	var has_reading: bool = n != null and n.info_log.any(func(e): return str(e.get("role", "")) == "chronicler")
-	if w.day <= 2 and not has_reading:
-		var ongoing: float = ongoing_info_claim_term(w.day)
-		if ongoing != 0.0:
-			parts["gift_keeps_giving"] = ongoing
-		parts["chronicler_pre_fire"] = Tuning.Roles.CHRONICLER_PRE_FIRE_HIDE
-	else:
-		parts["one_shot_gift"] = Tuning.Roles.ONE_SHOT_GIFT_CLAIM
-
-
-func score_reveal_cost(w, n, parts: Dictionary) -> void:
-	var has_reading: bool = n != null and n.info_log.any(func(e): return str(e.get("role", "")) == "chronicler")
-	if w.day <= 2 and not has_reading:
-		var ongoing: float = ongoing_info_claim_term(w.day)
-		if ongoing != 0.0:
-			parts["gift_keeps_giving"] = -ongoing
-		parts["chronicler_pre_fire"] = -Tuning.Roles.CHRONICLER_PRE_FIRE_HIDE
-
-
 ## Private disclosure matches ongoing-info roles (like Seer) before night 2 so a Chronicler
 ## stays guarded with strangers yet can still confide in a trusted friend (NPC-to-NPC gossip
 ## never relays `role_claim`, and player gossip hides its source via `hides_source`). Once the

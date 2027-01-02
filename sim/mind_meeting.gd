@@ -7,6 +7,7 @@
 ## `sim/mind_meeting_base.gd`. `Mind` keeps forwarding wrappers for the main entry points.
 extends "res://sim/mind_meeting_base.gd"
 
+const RevealTiming = preload("res://sim/reveal_timing.gd")
 const TakeBack = preload("res://sim/take_back.gd")
 const CaughtOut = preload("res://sim/caught_out.gd")
 const PlayerWords = preload("res://sim/player_words.gd")
@@ -63,13 +64,15 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		var facts: Array = []
 		flush_beliefs(w, n)  # a speaker reacts to everything said before their turn
 		Evil.recheck_lies(w, n)  # and a liar looks again at what it meant to say
+		# Evil's Veteran decides here, once the ward's news is out, whether last night's attack was on it (Michael, Dec 31).
+		var attacked: bool = C.role_def("veteran").claim_stopped_attack(w, n)
 		var reacting: bool = st["reactive"].has(n.id)
 		_rebut_lies(w, st, n, lines, facts)  # a lie about it just told: answered first
 		# With "Good townsfolk may lie" on, a claim can be taken back for another, once a game (Michael, Dec 24; sim/take_back.gd).
 		var change: Dictionary = TakeBack.wants(w, n) if w.good_lies else {}
 		if not change.is_empty():
 			TakeBack.take_back(w, n, change.now, change.why, lines, facts, change.how, change.rival)
-		elif not n.claim_public and _public_claim_decision(w, n) != "":
+		elif not n.claim_public and (attacked or _public_claim_decision(w, n) != ""):
 			# Under pressure, someone good may name a modest gift in place of its own ("Good townsfolk may lie"; Michael, Dec 26).
 			var lie: String = load("res://sim/safety_lie.gd").instead(w, n)
 			if lie != "":
@@ -309,7 +312,8 @@ static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 ## `decide_now`, as when asked (mind_answers: lie outright or stonewall, the same weights): on a
 ## lie it says home and rebuts a true sighting; else it leaves it to its defences. The decision
 ## stands for that night, so it is taken once.
-static func says_home(w, v, nd: int, decide_now: bool = false) -> bool:
+## `town`: by what it has told the town alone, for another NPC's use.
+static func says_home(w, v, nd: int, decide_now: bool = false, town: bool = false) -> bool:
 	# A routine walk it has owned explains every night it could have walked: nothing to deny (Michael, Dec 22).
 	if load("res://sim/borrowed_face.gd").routine_covers(w, v, nd):
 		return false
@@ -317,7 +321,7 @@ static func says_home(w, v, nd: int, decide_now: bool = false) -> bool:
 	if not v.is_evil():
 		return home
 	var acct: Dictionary = v.dialogue_memory.get("night_accounts", {}).get(str(nd), {})
-	if not acct.is_empty():
+	if not acct.is_empty() and (acct.get("public", false) or not town):
 		return str(acct.get("kind", "")) == "alibi" and bool(acct.get("home", false))
 	if C.has_role_def(v.claimed_role) and C.role_def(v.claimed_role).uses_night_duty_alibi(w, v, nd, not home):
 		return false
@@ -573,6 +577,7 @@ static func _public_sighting_allowed(w, n, b: Dictionary, ignore_beloved: bool =
 	# (Except the made-up one that backs its Demon's walking claim; Michael, Dec 22.)
 	if n.is_evil() and Evil.is_teammate(w, n, b.who) and not b.get("backs", false): return false
 	if not ignore_beloved and Burdens.withholds_info_on_beloved(w, n, [str(b.who)], "a sighting"): return false
+	if C.role_def("confessor").saw_nobody(n, int(b.day)): return false   # evil that says it forgot who confessed that night (Michael, Jan 1)
 	var pre_def = C.role_def(n.claimed_role)
 	if pre_def != null:
 		var pre_gate: int = pre_def.check_public_sighting_pregate(w, n, b, _mind())
@@ -848,23 +853,16 @@ static func switch_taken_bluff(w, n) -> bool:
 ## untold fabrications of the old gift go, from its log and from those held back a day, and
 ## its shadow (its good self) drops their evidence and takes the new gift as its own, with
 ## its reading cursor moved back past what was removed.
-## keep_told: readings of the old cover it has already told stay (in its log and its shadow's);
-## only the untold ones go (the Martyr's declaration, Codex on #641).
-static func _change_bluff(w, n, old: String, new: String, keep_told: bool = false) -> void:
+static func _change_bluff(w, n, old: String, new: String) -> void:
 	if C.has_role_def(old):
 		C.role_def(old).drop_kept(n)
 	var cursor: int = int(n.shadow_seen.get("fake", 0)) if n.shadow_seen is Dictionary else 0
 	var keep: Array = []
 	var removed_before: int = 0
-	var told: Array = []
 	var dropped: Array = []  # [reading, whether anyone could know of it]
 	for i in range(n.info_log.size()):
 		var e: Dictionary = n.info_log[i]
 		if e.get("fake", false) and e.get("role", "") == old:
-			if keep_told and e.get("shared", false):
-				told.append([e.get("day", -1), e.get("data", {})])
-				keep.append(e)
-				continue
 			if i < cursor:
 				removed_before += 1
 			dropped.append([e, Evil._lie_committed(n, i)])
@@ -885,7 +883,7 @@ static func _change_bluff(w, n, old: String, new: String, keep_told: bool = fals
 	w.evil_plan["bluffs"][n.id] = new
 	if n.shadow != null:
 		var s = n.shadow
-		var drop: Callable = func(e): return e.get("fake", false) and e.get("role", "") == old and not ([e.get("day", -1), e.get("data", {})] in told)
+		var drop: Callable = func(e): return e.get("fake", false) and e.get("role", "") == old
 		for e in s.info_log:
 			if drop.call(e):
 				s.ledger.erase(_mind().info_eid(s.id, e))
@@ -893,12 +891,18 @@ static func _change_bluff(w, n, old: String, new: String, keep_told: bool = fals
 		s.applied_info = s.info_log.size()
 		s.role = new if C.ROLES.has(new) and C.ROLES[new]["align"] == "good" else ""
 	Evil.backfill_start_reading(w, n, new)
+	if C.has_role_def(new):
+		C.role_def(new).on_taken_as_cover(w, n)
 
 ## A Minion's one roll per game on whether it's looking to double-claim at all (Michael, Nov 20).
 static func double_claim_draw(w, l) -> float:
 	var intent := RandomNumberGenerator.new()
 	intent.seed = hash([w.seed_value, l.id, "minion_double_claim_intent"])
-	return intent.randf()
+	var draw: float = intent.randf()
+	# A test can set it, like any decision draw (Codex on #1763).
+	if w.decision_draw_override.is_valid():
+		return w.decision_draw_override.call(w.day, w.phase, l.id, "minion_double_claim_intent", "", "", draw, 0)
+	return draw
 
 ## A Minion that hears a claim may take that gift as its own bluff: a deliberate double
 ## claim (Michael, Nov 19). Never the Demon or a Scion, never once it has claimed, nor if a
@@ -911,6 +915,8 @@ static func choose_double_claim(w, l, rival, role: String) -> bool:
 	if role == "" or C.ROLES.get(role, {}).get("kind", "") == "evil":
 		return false
 	if role == "monitor" and Evil.has_shared_window_sighting(w, l):
+		return false
+	if not MartyrDeclare.may_bluff(w, role):
 		return false
 	# Never against a teammate's claim (Michael's playtest, Nov 22): the double claim is there to
 	# discredit a good claimant; against an ally it only hangs one of them.
@@ -971,17 +977,17 @@ static func _public_claim_decision(w, n, bump: float = 0.0) -> String:
 	var kind: String = C.ROLES[role]["kind"]
 	var parts = {
 		"openness": (0.5 - trait_of(n, "privacy")) * Tuning.Meeting.PUBLIC_CLAIM_OPENNESS_SLOPE,
-		"day": Tuning.Meeting.PUBLIC_CLAIM_DAY_SLOPE * (w.day - 1),
 		"pressure": n.pressure * Tuning.Meeting.PUBLIC_CLAIM_PRESSURE_SLOPE * (1.0 - Tuning.Meeting.PUBLIC_CLAIM_COMPOSURE_DAMP * trait_of(n, "composure")),
-		"base": Tuning.Meeting.PUBLIC_CLAIM_BASE,
 	}
-	# Gifts that pay off night after night are worth protecting early; one-shot first-night
-	# gifts have less to lose by coming out.
+	# Each gift has its own usual day (RevealTiming; Michael, Dec 29). One without comes out on the old timing, readier each day.
+	if not RevealTiming.has(role):
+		parts["day"] = Tuning.Meeting.PUBLIC_CLAIM_DAY_SLOPE * (w.day - 1)
+		parts["base"] = Tuning.Meeting.PUBLIC_CLAIM_BASE
 	C.role_def(role).score_public_claim(w, n, parts)
 	var opening: float = _testimony_openness(w, n)
 	if opening != 0.0:
 		parts["reactive" if opening > 0.0 else "crowd_fade"] = opening
-	var silence: float = _silence_bonus(w, n)
+	var silence: float = _silence_bonus(w, n) * RevealTiming.silence_share(role)
 	if silence > 0.0:
 		parts["silence"] = silence
 	# Called on by the Demonologist ("Call on"): a light push, like a little more pressure.
@@ -1058,7 +1064,9 @@ static func _info_intent(w, n, e: Dictionary, audience: String = "player") -> Di
 		when = ("This " + C.PHASES[e["phase"]].to_lower()) if e["day"] == w.day else "On %s, in the %s" % [C.spoken_day(int(e["day"])), C.PHASES[e["phase"]].to_lower()]
 	elif body.ends_with(" " + spoken) and not _possessive_night(body, spoken):
 		body = body.substr(0, body.length() - spoken.length() - 1) # the lead already says when
-	return {"kind": "report", "statement": "%s, %s." % [when, body], "event_id": info_eid(n.id, e)}
+	if str(e.get("role", "")) == "confessor":
+		body = C.role_def("confessor").without_night(body)
+	return {"kind": "report", "statement": "%s, %s." % [when, Dialogue._continue_after(when + ",", body)], "event_id": info_eid(n.id, e)}
 
 ## Whether the reading's closing "last night" is someone's own ("home on their last night", the
 ## Medium's): not the night it happened, so the lead's "Last night" doesn't replace it. Stripping

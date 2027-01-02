@@ -3,7 +3,7 @@
 **Status: promoted to ready (Michael, Dec 6, 2026).** The Changeling takes the fourth
 Default Minion slot, so it's dealt in normal games; the Dec 6 sweep showed it plays like an
 ordinary Minion. The player declaration ([changeling_declaration.md](changeling_declaration.md))
-stays on hold. It began as an exploration with Michael (Nov 30), on the backlog as "The
+stays on hold. **How it should work now is in [the role document](../roles/changeling.md);** this note is how it got there. It began as an exploration with Michael (Nov 30), on the backlog as "The
 Changeling (Minion)", with a playable mock (#769, `mock/changeling`, Dec 6). Written by Claude-Vicar.
 
 **Decided for the mock (Michael, Dec 6):** the most aggressive model, to test first.
@@ -15,7 +15,7 @@ Changeling (Minion)", with a playable mock (#769, `mock/changeling`, Dec 6). Wri
     probably the face, so the others seen that night were probably really there
     (`docs/belief_model.md`, "One stolen face a night").
 - **No limits on whose face or how often:** the "never the Demon's face" suggestion (section 4)
-  and "a face only once" are both off.
+  and "a face only once" are both off. (Later: never a teammate's. The Demon's only rarely; Michael, Jan 1, 2027.)
 - **It walks on night 0 too.**
 - **Traces stay as they are for now,** as "an interesting alternative to existing clue
   profiles".
@@ -143,11 +143,11 @@ different days, it just read a little strangely. Also worth looking at how often
 
 The first came on day 1 in 12 games, day 2 in 19, day 3 in 10 and later in 8. Good people say it in half of all games, so if evil hardly did, it would become a sign of innocence.
 
-## 6. Open for Michael
+## 6. What was open, and what came of it
 
-1. **The weakness:** 3.1 (a), (b) or the middle path, with or without 3.2.
-2. **Whose faces:** teammates or not.
-3. **Every night, or by choice.**
+1. **The weakness:** 3.2. It leaves its own street as itself (Michael, Dec 12).
+2. **Whose faces:** not a teammate's, apart from the Demon's, rarely (Michael, Jan 1, 2027).
+3. **Every night, or by choice:** every night.
 4. ~~**Whether it goes on the backlog**~~: yes, `[open]`, owners Beadle and Lantern (Michael,
    Nov 30).
 

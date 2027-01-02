@@ -83,7 +83,7 @@ poisoned, Delusional or lying.
 
 ## Hiding and revealing
 
-**When it reveals (Michael, Dec 29):** Day 3 at the earliest, sooner with a "yes", and more so with several that point at one person. This replaces the earlier aim of about day 2.5. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+**When it reveals (Michael, Dec 29):** Day 3 at the earliest, sooner with a "yes", and more so with several that point at one person. This replaces the earlier aim of about day 2.5. See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd`.
 
 - **Hide until it has at least two readings.** It's a major threat to the Demon, and a prime target once
   revealed. Waiting too long risks dying before its information is out.

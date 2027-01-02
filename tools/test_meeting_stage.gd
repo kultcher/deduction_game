@@ -44,6 +44,8 @@ func _run() -> void:
 	await process_frame
 	_test_portraits(scene)
 	await _test_stage()
+	await _test_like_daytime()
+	await _test_silence()
 	await _test_puppets()
 	await _test_block_panel()
 	await _test_meeting(scene)
@@ -70,6 +72,90 @@ func _test_block_panel() -> void:
 	await process_frame
 	_check(panel.face.photo.size.x > 30.0 and panel.face.photo.texture != null, "the portrait is laid out at once (%s)" % panel.face.photo.size)
 	panel.queue_free()
+
+## The meeting's window is the daytime one (Michael, Dec 31): the name centred in the header face over the gold rule,
+## and a gap between the lines someone says in a row, which still fit.
+func _test_like_daytime() -> void:
+	var day = preload("res://ui/day_conversation_view.gd").new()
+	root.add_child(day)
+	for wide in [974.0, 486.0]:
+		var holder = Control.new()
+		holder.size = Vector2(wide, 720.0 if wide > 900.0 else 520.0)
+		root.add_child(holder)
+		var stage = CourtroomStage.new()
+		holder.add_child(stage)
+		await process_frame
+		var said: Array = ["I watched the mill on the second night, from the lane, until the bell went.", "Howell went out. I didn't see Constance leave.",
+			"I don't know what to make of it yet, but it's not nothing.", "You asked me about Greta before. I've not changed my mind: I trust her.", "Ask Howell where that walk went."]
+		stage.push(said.map(func(t): return _speech("isolde", "Isobel", t)))
+		await process_frame
+		var a: Label = stage.speaker_label
+		var b: Label = day.speaker
+		_check(a.get_theme_font("font") == b.get_theme_font("font") and a.get_theme_font_size("font_size") == b.get_theme_font_size("font_size")
+			and a.horizontal_alignment == b.horizontal_alignment, "at %d wide the name is set as the daytime window sets it" % int(wide))
+		_check(stage.name_rule.visible == a.visible and stage.name_rule.color == day.name_rule.color and stage.name_rule.custom_minimum_size == day.name_rule.custom_minimum_size, "over the same gold rule")
+		if wide > 900.0:   # the narrow window holds one line of this length at a time
+			_check(said[0] + "\n\n" + said[1] in stage.current.text, "an empty line parts two lines said in a row")
+		var heard: Array = []
+		var over: Array = []
+		for i in said.size():
+			if stage.current.is_empty():
+				break
+			await process_frame
+			if stage.speech.get_content_height() > stage.speech.size.y:
+				over.append([stage.current.text, stage.speech.get_content_height(), stage.speech.size.y])
+			heard.append_array(Array(stage.current.text.split("\n\n")))
+			stage.advance()
+			stage.advance()
+		_check(heard == said, "a long run is all said, in order (%d of %d)" % [heard.size(), said.size()])
+		var one: Dictionary = _speech("isolde", "Isobel", " ".join(PackedStringArray(said)))
+		one["parts"] = said
+		var logged: Array = []
+		stage.logged.connect(func(evs): logged.append_array(evs))
+		stage.push([one])
+		var together: Array = []
+		for i in said.size():
+			if stage.current.is_empty():
+				break
+			together.append_array(Array(stage.current.text.split("\n\n")))
+			stage.advance()
+			stage.advance()
+		_check(together == said and logged == [one], "several reports in one line are set apart the same way, and the log has the line once")
+		_check(over.is_empty(), "and each window of it fits without scrolling (%s)" % [over])
+		holder.queue_free()
+	day.queue_free()
+
+## A quiet meeting: the silence has a window of its own, with nobody in it (Michael, Jan 1; playtest 79944).
+func _test_silence() -> void:
+	var holder = Control.new()
+	holder.size = Vector2(1200, 700)
+	root.add_child(holder)
+	var stage = CourtroomStage.new()
+	holder.add_child(stage)
+	await process_frame
+	var hush: Dictionary = {"k": "narration", "text": "There's a moment of uneasy silence…", "aside": true}
+	stage.push([_speech("isolde", "Isobel", "Nothing from me."), hush, _speech("isolde", "Isobel", "Well, someone ought to say something.")])
+	stage.advance()
+	stage.advance()
+	_check(hush.text in stage.speech.get_parsed_text() and not stage.speaker_label.visible and not stage.name_rule.visible and stage.portrait.texture == null and stage.puppet_host == null, "the silence is shown with no name or portrait")
+	stage.advance()
+	stage.advance()
+	_check(stage.speaker_label.visible and stage.speaker_label.text == "Isobel" and stage.portrait.texture != null and not hush.text in stage.speech.get_parsed_text(), "and the next speaker comes forward as usual")
+	holder.queue_free()
+	# In play: once, and only where the speaking order runs again. What each speaker finds to say is left to the game.
+	var told: int = 0
+	var found: Dictionary = preload("res://tools/fixture_seeds.gd").search(1, func(quiet): return {"at": quiet})
+	var g = found.g
+	g.events.clear()
+	g._testimony = preload("res://sim/mind.gd").testimony_start(g.w)
+	g._testimony["spoken"] = 0
+	g._testimony["i"] = g._testimony["speakers"].size()   # everyone has had their turn, and said nothing
+	while not g._testimony.is_empty():
+		preload("res://game/game_meeting.gd")._testimony_turn(g)
+	for e in g.events:
+		told += int(e.get("aside", false))
+	_check("uneasy silence" in preload("res://game/game.gd").render(g.events, true) and not "uneasy silence" in preload("res://game/game.gd").render(g.events), "the log has it")
+	_check(told == 1, "the town's silence is told once (%d)" % told)
 
 func _test_stage() -> void:
 	var holder = Control.new()

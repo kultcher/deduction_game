@@ -6,6 +6,7 @@ const Activity = preload("res://workshop/live_activity.gd")
 const History = preload("res://workshop/live_history.gd")
 const Maniac = preload("res://workshop/maniac.gd")
 const CoronerList = preload("res://workshop/coroner_list.gd")
+const MediumTold = preload("res://workshop/medium_told.gd")
 const Chronology = preload("res://workshop/chronology.gd")
 const Domain = preload("res://workshop/world_domain.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
@@ -559,6 +560,13 @@ static func _pack_eval_inputs(view: Dictionary, ids: Array, cards: Array, knowle
 				if rdef.role_group_key == "pair" and rdef.role_target_pool == "minion":
 					# Who was hanged since: one of them may have been the Demon then, and today's Demon the Scion (Michael, Dec 25 and 27).
 					card_ints[off + 11] = hanged_since(view, ids, c_night if c_night >= 0 else int(card.get("observed_at", {}).get("day", -1)))
+			elif MediumTold.gift(card) != "":
+				# The dead person held this gift (medium_told.gd), as a Gravedigger's reading of one person says.
+				flags |= (1 << 7)
+				card_ints[off + 15] = 1
+				card_ints[off + 16] = int(id_idx.get(str(data.dead), -1))
+				card_ints[off + 17] = 0
+				card_ints[off + 18] = _intern_role(role_map, MediumTold.gift(card))
 			elif role_str == "chronicler":
 				# Its three hold a Minion of the case's beginning, so it says who the first Demon can't have been.
 				for tp in data.get("trio", []):
@@ -1247,15 +1255,14 @@ static func burden_claim_factors(view: Dictionary, cards: Array) -> Array:
 	return out
 
 ## The town grows doubtful of a Sexton that never tolls (Michael, Nov 30, BACKLOG "Sexton
-## bluffs"; option (a), Dec 4). A real Sexton tolls once, deciding each night from what anyone
-## can see (Sexton.toll_parts_for: the living, the dead, a hanging that day), and tells the town
-## at a meeting once the bell has worn off (from the second morning after). So a listener
-## expects a claimed Sexton who lived to tell (to the meeting two days after each night) through
-## nights 1 .. day - 3 to have told of a
-## toll by now with chance 1 - P, P the product over those nights of (1 - that night's chance).
-## A claimant who hasn't told of one is weighed by it: the worlds where they're evil take 1 / P
-## (an evil bluffer may say anything), which is P on the worlds where they're the real Sexton.
-## No new constant: the chances are the sim's own toll weighing, read from the public record.
+## bluffs"; option (a), Dec 4). A real Sexton tolls once, and tells the town at a meeting once the
+## bell has worn off (from the second morning after). So a listener expects a claimed Sexton who
+## lived to tell (to the meeting two days after each night) through nights 1 .. day - 3 to have told
+## of a toll by now with the chance the sim gives for those nights (Sexton.rung_by): from what anyone
+## can see (the living, the dead, a hanging that day) and the script, since a Sexton that thinks
+## waits for a night that matters (Michael, Dec 31). That's never quite certain, so a real one that
+## rings late isn't damned for it. A claimant who hasn't told of one is weighed by it: the worlds
+## where they're evil take 1 / P (an evil bluffer may say anything), P the chance it hasn't rung.
 ## [who, factor, statement tick, false] per claimant, as burden_claim_factors.
 static func sexton_silence_factors(view: Dictionary, cards: Array) -> Array:
 	var out: Array = []
@@ -1286,7 +1293,6 @@ static func sexton_silence_factors(view: Dictionary, cards: Array) -> Array:
 	var deaths: Dictionary = tl.get("deaths", {})
 	var executions: Dictionary = tl.get("executions", {})
 	var n_people: int = ids.size()
-	var slope: float = Tuning.Mind.SIGMOID_SLOPE
 	var srcs: Array = first_tick.keys()
 	srcs.sort()
 	for src in srcs:
@@ -1294,7 +1300,7 @@ static func sexton_silence_factors(view: Dictionary, cards: Array) -> Array:
 		for e in tl.get("events", []):
 			if str(e.get("kind", "")) == "silenced" and src in e.get("subjects", []):
 				silenced[int(e.get("at", {}).get("day", -1))] = true
-		var p_none: float = 1.0
+		var nights: Array = []  # those whose toll it would have told of by now
 		for night in range(1, day - 2):
 			# A toll on this night is told at a meeting from day night + 2 on. The night counts
 			# only once such a meeting has passed with the claimant alive and free to speak: dead
@@ -1314,13 +1320,10 @@ static func sexton_silence_factors(view: Dictionary, cards: Array) -> Array:
 			for pid in ids:
 				if int(deaths.get(pid, 2147483647)) > night:
 					living += 1
-			var parts: Dictionary = SextonRole.toll_parts_for(living, n_people - living, not executions.get(str(night), []).is_empty())
-			var total: float = 0.0
-			for k in parts:
-				total += float(parts[k])
-			p_none *= 1.0 - 1.0 / (1.0 + exp(-total * slope))
-		if p_none < 1.0 - 1e-9 and p_none > 0.0:
-			out.append([ids.find(src), 1.0 / p_none, int(first_tick[src]), false])
+			nights.append({"living": living, "dead": n_people - living, "executed_today": not executions.get(str(night), []).is_empty()})
+		var rung: float = SextonRole.rung_by(nights, view.get("script_minions", []))
+		if rung > 1e-9 and rung < 1.0:
+			out.append([ids.find(src), 1.0 / (1.0 - rung), int(first_tick[src]), false])
 	return out
 
 ## The hangings after a Seer reading's night that a Scion's rise could follow: [hanged index,

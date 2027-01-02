@@ -23,6 +23,7 @@ test_augur_rework
 test_augur_wording
 test_badge_text
 test_beliefs
+test_bell_and_curse
 test_better_hanged_settled
 test_block_reading_subjects
 test_bluff_slots
@@ -62,6 +63,7 @@ test_codex_fixes
 test_common_knowledge_homes
 test_confessed_night
 test_confessor_rework
+test_confessor_sightings
 test_connections_cases
 test_connections_why
 test_contest_batch_parity
@@ -114,6 +116,7 @@ test_experimental_role_cards
 test_face_switch_cache
 test_factor_norm_handles
 test_failed_kill_memory
+test_false_dead_secret
 test_false_minion
 test_field_manual
 test_first_case
@@ -157,6 +160,7 @@ test_influence_evidence
 test_influence_record
 test_influence_reveal
 test_invented_sightings
+test_joined_cards
 test_judge_for_profile
 test_judgement_boost
 test_juror_claims
@@ -179,6 +183,7 @@ test_lied_about_other
 test_lied_gossip
 test_lied_nominate
 test_lied_rebuttal
+test_live_activity_night_slice_cache
 test_live_activity_per_night_cache
 test_location_art
 test_location_solver
@@ -199,6 +204,7 @@ test_map_return
 test_map_scene_marks
 test_map_shortcuts
 test_marked_role_weight
+test_martyr_bluff
 test_martyr_failed_save
 test_mechanics_claims
 test_mechanics_conclusions
@@ -206,8 +212,11 @@ test_mechanics_defences
 test_mechanics_relays
 test_mechanics_sharing
 test_mechanics_sightings
+test_medium_claim_kept
+test_medium_learned_card
 test_medium_picks
 test_medium_relay_challenge
+test_medium_told
 test_meeting_gossip
 test_meeting_green
 test_meeting_m2a
@@ -284,7 +293,9 @@ test_prior_mapping
 test_private_share_boost
 test_profile_entries
 test_proven_good_never_evil
+test_psychologist_bluff
 test_psychologist_pair
+test_psychologist_picks
 test_public_claims
 test_public_nights
 test_public_revisions
@@ -296,6 +307,7 @@ test_readings_agree
 test_reason_attribution_per_target
 test_refusal_answer
 test_refusal_juror
+test_register_once
 test_registrar_claims
 test_registrar_incriminate
 test_registrar_scion
@@ -309,6 +321,7 @@ test_repeat_answers
 test_response_bundles
 test_reveal_card
 test_reveal_solver_hold
+test_reveal_timing
 test_revenant_non_curse
 test_revenant_votes
 test_review_fixes
@@ -332,6 +345,7 @@ test_selection_highlights
 test_self_clash_challenge
 test_self_doubt_poisoner
 test_self_doubt_reveal
+test_sexton_bell
 test_sexton_fake_toll
 test_sexton_silence
 test_sexton_toll_tour
@@ -387,13 +401,16 @@ test_uncertain_yes
 test_unrequited_counterclaim
 test_veteran_home_block
 test_veteran_not_poisoned
+test_veteran_stopped_attack
 test_vote_callouts
 test_vote_hands
 test_vote_shape
+test_vouch_confided
 test_walker_read
 test_walker_self_conviction
 test_ward_thanks
 test_warden_challenge
+test_warden_door_choice
 test_warden_quiet_route
 test_warden_save_worth
 test_warden_saves

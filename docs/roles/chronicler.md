@@ -55,7 +55,7 @@ It doesn't, and the player can't ask it to.
 
 ## Hiding and revealing
 
-**When it reveals (Michael, Dec 29):** Not volunteered before it has its reading. Under real pressure, above all a nomination, most still claim it. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+**When it reveals (Michael, Dec 29):** Not volunteered before it has its reading. Under real pressure, above all a nomination, most still claim it. See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd`.
 
 - **Before night 2 it hides hard** (Nov 29). It has nothing to tell yet, and a claim would only draw the Demon. It may still confide in a friend it trusts.
 - **From day 3 it has little to lose.** Its one reading is in, so it should tell the town as readily as a first-night gift (Nov 29).
@@ -152,7 +152,7 @@ less likely to be killed than someone who has claimed nothing.
 
 | Constant | Value | What it does |
 |---|---|---|
-| `Roles.CHRONICLER_PRE_FIRE_HIDE` | -1.2 | How much more it holds back before its reading |
+| `Reveal.WAIT` | 0.9 | How much any gift that waits holds back before its first reading |
 | `Roles.ONE_SHOT_GIFT_CLAIM` | 0.3 | How much readier it is to claim after it |
 | `Storyteller.MISTAKEN_PLAUSIBLE_SHARE` | 0.5 | How often a poisoned reading helps evil when the lean doesn't decide |
 | `Storyteller.PROVES_ITSELF_WEIGHT` | 0.1 | How often the Martyr, or someone proven good, is left in as a choice |

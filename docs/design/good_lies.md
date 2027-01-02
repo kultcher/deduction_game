@@ -30,7 +30,7 @@ available. Someone hiding for safety doesn't volunteer the lie.
 
 - **A good person's claim is always true.** They can refuse, hint, or hide where they were, but never name a false gift.
 - **Hardly anyone takes back a public claim.** It happens only in last words, when a condemned person whose claim wasn't their real answer
-  corrects it. Evil swaps a bluff only before claiming it, or to declare as the Martyr.
+  corrects it. Evil swaps a bluff only before claiming it.
 - **Evil sometimes double-claims on purpose,** taking a gift someone else has claimed. So not every double claim is one it wants to escape.
 - **The judge can't make sense of a change** (Lantern confirms). Two different gifts claimed by one person, or one gift claimed by two, can't both
   be honest. So with nothing else changed, anyone who switched would look like a certain liar, and liars are evil. One part is ready:

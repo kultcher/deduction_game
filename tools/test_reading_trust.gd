@@ -19,6 +19,14 @@ func _check(ok: bool, label: String) -> void:
 		fails += 1
 		push_error(label)
 
+## Whether `id` was evil when log entry `seq` was written. The Revenant's curse can turn someone later in the game, and their good self's trust before that counts as good's.
+func _evil_then(w, id: String, seq: int) -> bool:
+	var evil: bool = id in w.initial_evil_ids
+	for e in w.dlog.entries:
+		if int(e.seq) < seq and str(e.target) == id and str(e.type) in ["turned", "freed"]:
+			evil = str(e.type) == "turned"
+	return evil
+
 func _init() -> void:
 	var size: Dictionary = {"small": Tuning.Trust.READING_TRUST_SMALL, "moderate": Tuning.Trust.READING_TRUST_MODERATE, "known": Tuning.Trust.READING_TRUST_KNOWN}
 	var gains: int = 0
@@ -60,7 +68,7 @@ func _init() -> void:
 			if seen.has(k):
 				dup += 1
 			seen[k] = true
-			if g.w.by_id.has(a) and g.w.by_id[a].is_evil():
+			if g.w.by_id.has(a) and _evil_then(g.w, a, int(e.seq)):
 				evil_gain += 1
 			if a == t:
 				own += 1

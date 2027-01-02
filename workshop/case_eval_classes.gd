@@ -1097,7 +1097,7 @@ static var batch_swaps: Dictionary = {"batched": 0, "routed_out": 0, "with_route
 
 static func _report_content_affects_fits(card: Dictionary, cards: Array) -> bool:
 	var r: String = str(card.get("role", ""))
-	if r in ["gainsayer", "seer", "gravedigger", "coroner", "registrar", "martyr", "sexton", "veteran", "lamplighter", "magistrate"]:
+	if r in ["gainsayer", "seer", "gravedigger", "coroner", "registrar", "martyr", "sexton", "veteran", "lamplighter", "magistrate"] or MediumTold.gift(card) != "":
 		return true
 	if r in CoronerList.NAMES and cards.any(func(c): return not c.get("quoted", false) and CoronerList.told(c) and CoronerList.whole(c.data)):
 		return true   # it may be missing from the list

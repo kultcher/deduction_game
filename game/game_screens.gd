@@ -644,6 +644,25 @@ static func named_in(g, id: String) -> Array:
 				var rtxt: String = ("holds one of %s" if bool(d.get("yes", false)) else "holds none of %s") % rnames
 				out.append("%s (#%d: %s's Registrar reading, night %d)" % [rtxt, c["n"], src, c.get("day", 1)])
 			continue
+		if role_id == "medium":
+			# What a Medium learned the dead never told: their gift or Burden, and for an Unrequited, whom they loved (Michael, Dec 30 and 31).
+			var it: Dictionary = d.get("item", {}) if d.get("item") is Dictionary else {}
+			var dead_id: String = str(d.get("dead", ""))
+			var learned: String = ""
+			if not g.w.by_id.has(dead_id):
+				continue
+			if dead_id == id and str(it.get("type", "")) == "gift":
+				learned = "the " + C.role_name(str(it.get("role", "")))
+			elif str(it.get("type", "")) == "burden" and str(it.get("secret", "")) == "unrequited" and g.w.by_id.has(str(it.get("beloved", ""))):
+				if dead_id == id:
+					learned = "loved %s (Unrequited)" % g.w.by_id[it.beloved].name
+				elif str(it.get("beloved", "")) == id:
+					learned = "%s loved them (Unrequited)" % g.w.by_id[dead_id].name
+			elif dead_id == id and str(it.get("type", "")) == "burden":
+				learned = C.secret_name(str(it.get("secret", "")))
+			if learned != "":
+				out.append("%s (#%d: %s's Medium reading, night %d)" % [learned, c["n"], src, c.get("day", 1)])
+			continue
 		var pair: Array = d.get("pair", [])
 		if not (id in pair):
 			continue

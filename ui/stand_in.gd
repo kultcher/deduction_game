@@ -22,7 +22,16 @@ static func needed() -> bool:
 
 ## A flat plaque in the missing one's colour (its writing is chosen to be read on that colour), or null for any other frame.
 const PLAQUES := {"ui/plaque_cream": Color("f1e4c4"), "ui/plaque_gold": Color("e6c36a"), "ui/plaque_red": Color("9e2f28"), "ui/plaque_grey": Color("b9b09c")}
+## Your good or evil mark is the border's colour (ui/cast_list.gd).
+const MARKS := {"_good": Color("3f63ad"), "_evil": Color("b3262b")}
 static func plaque(rel: String, content: Array) -> StyleBoxFlat:
+	for mark in MARKS:
+		if rel.ends_with(mark):
+			var marked: StyleBoxFlat = plaque(rel.trim_suffix(mark), content)
+			if marked != null:
+				marked.border_color = MARKS[mark]
+				marked.set_border_width_all(3)
+			return marked
 	if not PLAQUES.has(rel):
 		return null
 	var out := StyleBoxFlat.new()

@@ -463,6 +463,10 @@ const LINES = {
 	"question_reply_contradict": "{target}? You do surprise me. I can't see it.",
 	"question_reply_neutral": "Interesting. I'll keep that in my pocket.",
 	"question_reply_killed": "{name}, on that night of all nights. I rather wish I hadn't asked. Thank you, though.",
+	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
+	"question_seen_fits": "{subject}? The {role} keeps late hours, so it seems to fit their story. Dull, but it fits.",
+	"question_seen_clash": "{subject}? Funny. They're meant to be the {role}, and the {role} gets to sleep in a bed.",
+	"question_seen_unclaimed": "{subject}? Not sure what to make of that yet. They've been keeping their cards close.",
 	"question_reply_named_me": "Me? Now I'm flattered and wounded at once. You can't mean it.",
 	"question_reply_named_me_good": "Me? How kind. I'll remember that, you know.",
 	"question_reply_vote_yes": "Good. I'll be watching to see if you mean it.",

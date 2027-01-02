@@ -21,6 +21,7 @@ const Defence = preload("res://sim/mind_defence.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const Gifts = preload("res://sim/gifts.gd")
 
 var checks := 0
 var fails := 0
@@ -49,6 +50,9 @@ func _pick(g) -> Dictionary:
 	plain.sort_custom(func(a, b): return int(Podium.options(w, a).gift != "") > int(Podium.options(w, b).gift != ""))
 	if seer.is_empty() or plain.size() < 2 or ev.is_empty() or Podium.options(w, plain[0]).gift == "" \
 			or load("res://sim/mind_defence.gd").look_elsewhere(w, plain[0], _card(seer[0], plain[0], plain[1]), seer[0].id).is_empty():
+		return {}
+	# Nobody else's reading may name the nominee: the defence would answer that one, not the one set here.
+	if w.npcs.any(func(x): return x != seer[0] and x.info_log.any(func(e): return plain[0].id in Gifts.implicated(e))):
 		return {}
 	return {"seer": seer[0].id, "plain": plain[0].id, "other": plain[1].id, "evil": ev[0].id}
 
@@ -194,6 +198,10 @@ func _just_answered(g, seer, n, ev) -> void:
 	var e := {"day": 1, "role": "seer", "data": {"pair": [n.id, ev.id], "yes": true}, "text": "test reading", "true": true, "shared": true}
 	seer.info_log = seer.info_log.filter(func(x): return int(x.day) != 1)  # in place of the night's real one
 	seer.info_log.append(e)
+	# The only reading there is to answer: which others have been told by now is the deal's, and any of them might weigh more.
+	for m in w.npcs:
+		if m != seer:
+			m.info_log = []
 	for l in w.living():
 		if l != seer:
 			Mind.apply_info(w, l, seer, e, Mind.heard_weight(l, seer), "", false, true)

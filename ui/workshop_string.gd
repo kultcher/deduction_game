@@ -79,6 +79,11 @@ func _read_still() -> void:
 static func dye(kind: String) -> Color:
 	return DYES.get(kind, DYES[""])
 
+## A link's colour: paler when the case uses neither of its cards (view.outside).
+func _dyed(edge: Dictionary) -> Color:
+	var color: Color = dye(edge.kind)
+	return Color(color.lerp(Color(0.62, 0.57, 0.5), 0.55), 0.75) if view.outside.has(edge.from) and view.outside.has(edge.to) else color
+
 # ---------------------------------------------------------------- where a string hangs
 
 ## A link's two tacks: top to bottom between cards one above the other, side to side between neighbours.
@@ -180,15 +185,17 @@ func render() -> void:
 	for h in hung:
 		if h[0].from + ">" + h[0].to == _over:   # pointed at: a soft light along it
 			_strip(under, h[3], _width() * 3.4, Color(1.0, 0.93, 0.75, 0.75), _tacks["soft"].get_rid())   # wide enough to show on a short one (Herald on #1505)
-		_string(under, h[3], dye(h[0].kind))
+		_string(under, h[3], _dyed(h[0]))
 	for h in hung:
 		var pts: PackedVector2Array = h[3]
 		# Each end lies over its own card, up to the tack.
-		_string(over, _within(pts, h[1]), dye(h[0].kind))
+		_string(over, _within(pts, h[1]), _dyed(h[0]))
 		var back := pts.duplicate()
 		back.reverse()
-		_string(over, _within(back, h[2]), dye(h[0].kind))
-		_arrow(pts, h[2], dye(h[0].kind))
+		_string(over, _within(back, h[2]), _dyed(h[0]))
+		match points(h[0]):
+			"to": _arrow(pts, h[2], _dyed(h[0]))
+			"from": _arrow(back, h[1], _dyed(h[0]))
 		labels.append({"edge": h[0], "at": pts[int(pts.size() * (0.44 if view.zoom > 0.6 else 0.32))], "color": dye(h[0].kind).lightened(0.15)})
 	if view.linking != "" and view.hit.has(view.linking):
 		var from: Vector2 = _hold_from()
@@ -274,6 +281,18 @@ func _string(ci: RID, pts: PackedVector2Array, color: Color) -> void:
 func _shadow(pts: PackedVector2Array, ci: RID = under, lift := 1.0) -> void:
 	_make()
 	_strip(ci, pts, _width() * 0.95, Color(0, 0, 0, 0.42), _tacks["soft"].get_rid(), Vector2(2.0, 5.0) * view.zoom * lift)
+
+## Which end of a link its arrow is by: "to", "from", or "" for none. Two cards joined together count whichever way they were drawn, so they have
+## none (Michael, Jan 1; playtest 54238), and a card joined to a challenge always points into it. One card that contradicts another still points at it.
+func points(edge: Dictionary) -> String:
+	if edge.kind == "contradicts":
+		return "to"
+	var a: String = str(view.model.nodes[edge.from].kind)
+	var b: String = str(view.model.nodes[edge.to].kind)
+	var cards: Array = view.model.CARD_KINDS   # a profile, a trace chain and a whereabouts card join as any other does
+	if a in cards and b in cards:
+		return ""
+	return "from" if a == "modifier" and b in cards else "to"
 
 ## A small folded-paper arrow threaded on the string, near the card it leads to.
 func _arrow(pts: PackedVector2Array, card: Rect2, color: Color) -> void:

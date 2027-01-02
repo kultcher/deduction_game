@@ -53,7 +53,7 @@ Read it as you would the Seer's own word, with two people to doubt instead of on
 
 ## Hiding and revealing *(proposed)*
 
-**When it reveals (Michael, Dec 29):** Not volunteered before it has a reading, though under real pressure, above all a nomination, most still claim it. After that day 3 at the earliest, and longer if it has learned nothing worth sharing. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+**When it reveals (Michael, Dec 29):** Not volunteered before it has a reading, though under real pressure, above all a nomination, most still claim it. After that day 3 at the earliest, and longer if it has learned nothing worth sharing. See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd`.
 
 - **It has nothing to tell before a murder.**
 - **What the dead knew is worth telling soon,** because nobody else can. If the Medium is killed first, it's lost for good.
@@ -110,9 +110,14 @@ The most useful comes first:
 
 **Leaning evil,** it's something true that misleads: first what speaks only against good people, then a reading that clears someone evil, then whatever gives least away.
 
-**With none of that left,** it learns that they were home on their last night, once, if they were. After that, nothing new.
+**With none of that left,** it learns, each once:
+1. **Their gift,** if the town never heard of it: they never claimed it, and no reading of theirs or door they guarded has been told. A gift somebody evil is claiming comes first, or last of these leaning evil.
+2. **A Burden they knew they held** and never told the town: Marked, Ill-Omened, or Unrequited with the name of the one they loved (Dec 30). An even choice between this and the gift otherwise.
+3. **That they were home** on their last night, if they were.
 
-An evil person's hearth gives their made-up readings, never names a teammate they saw out, and gives a false distrust of whoever evil is pushing. It never says they were home.
+After that, nothing new.
+
+An evil person's hearth gives their made-up readings, never names a teammate they saw out, and gives a false distrust of whoever evil is pushing. It never gives their gift or a Burden, or says they were home.
 
 **Broken gift.**
 - **Leaning evil, and about half the time otherwise,** one of evil's made-up messages below, if it's false and doesn't clear the person evil is framing as the Demon.
@@ -146,9 +151,12 @@ The hints it can give are "a night-sight gift", "a gift of the dead" and "a gift
 | Someone evil is framing, seen out near the murder | 1.5 |
 | Nothing new, if they'd told readings | 0.8 |
 | Someone good they openly distrusted | 0.8 |
+| A gift, or a Burden, that they never told the town | 0.8 |
 | They were home | 0.4 |
 
 - **After its first frame,** it offers another only about half the time.
+- **Which gift or Burden** (`sim/false_dead_secret.gd`): what the dead told evil in private, if anything. Otherwise the one evil's frame has claimed, so the frame looks like a liar, which counts as a frame. Otherwise a guess that crosses nobody evil knows of.
+  Never one a teammate claims or means to claim, and never one the town knows of already. It's said once, and nobody evil says otherwise later.
 
 ## The values
 
@@ -168,10 +176,10 @@ The hints it can give are "a night-sight gift", "a gift of the dead" and "a gift
 
 # Part 3. Where they differ
 
-*Michael answered all five of the draft's questions on Dec 29. Rows 1 to 4 and 6 are built (Dec 29; Part 2 describes them).*
+*Michael answered all five of the draft's questions on Dec 29. All six rows are built; Part 2 describes them.*
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 5 | With nothing better left, it can learn their real gift, or a Burden they never told. Evil can bluff the same. | It says "nothing they hadn't already told us", which isn't true. | Quill, with Beadle (the bluff), Lantern (the judge) and Herald (the words) |
+| 5 | With nothing better left, it can learn their real gift, or a Burden they never told. Evil can bluff the same. | **Built** (Dec 31). | Quill, with Beadle (the bluff), Lantern (the judge) and Herald (the words, approved by Michael Dec 31) |
 
 **The order when little is left** *(small call, Vicar)*: their gift or Burden comes before "they were home", which comes before nothing at all.

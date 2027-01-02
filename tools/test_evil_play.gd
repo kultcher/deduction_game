@@ -141,6 +141,8 @@ func _medium_hearths() -> void:
 		victim.suspicion = {}
 		victim.info_log = []
 		victim.warden_log = {}
+		victim.claimed_role = victim.role   # their gift is no news (row 5's own checks are test_medium_picks')
+		victim.claim_public = true
 	older.death_cause = "demon"
 	older.death_day = 1
 	recent.death_cause = "demon"

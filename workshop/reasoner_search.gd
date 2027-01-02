@@ -7,6 +7,7 @@ const WatchReports = preload("res://workshop/watch_reports.gd")
 const Recency = preload("res://sim/recency.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Solver = preload("res://workshop/solver.gd")
+const MediumTold = preload("res://workshop/medium_told.gd")
 const Graph = preload("res://workshop/case_graph.gd")
 const TimeModel = preload("res://workshop/chronology.gd")
 const Domain = preload("res://workshop/world_domain.gd")
@@ -406,6 +407,9 @@ static func _ordered_live_candidates(view: Dictionary, cards: Array, value: Dict
 		# The Gainsayer's burden not in play: worlds must say which burden they hold.
 		if role == "gainsayer" and str(card.get("data", {}).get("secret", "")) != "":
 			needs_holders = true
+		if MediumTold.burden(card) != "":
+			needs_marked = needs_marked or MediumTold.burden(card) == "marked"
+			needs_holders = needs_holders or MediumTold.burden(card) != "marked"
 			if str(card.data.secret) == "marked":
 				needs_marked = true
 		var fb: int = Solver.Roles.forbidden_burdens(card)

@@ -8,6 +8,7 @@ const Seeds = preload("res://tools/fixture_seeds.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const Evil = preload("res://sim/evil.gd")
 const Mind = preload("res://sim/mind.gd")
+const LiveEvidence = preload("res://workshop/live_evidence.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const C = preload("res://sim/content.gd")
 
@@ -32,7 +33,7 @@ func _saw(who, night: int) -> Dictionary:
 	return {"kind": "saw", "who": who.id, "block": who.home_block, "day": night, "phase": C.NIGHT, "how": "window", "text": ""}
 
 
-## Killed by the Demon on `day`, knowing nothing but what's given. Injected, to look at the choice alone.
+## Killed by the Demon on `day`, knowing nothing but what's given, with their gift told to the town already. Injected, to look at the choice alone.
 func _kill(m, day: int, sightings: Array = [], readings: Array = []) -> void:
 	m.alive = false
 	m.death_cause = "demon"
@@ -41,6 +42,8 @@ func _kill(m, day: int, sightings: Array = [], readings: Array = []) -> void:
 	m.info_log = readings
 	m.warden_log = {}
 	m.told_to = {}
+	m.claimed_role = m.role
+	m.claim_public = true
 	for id in m.suspicion:
 		m.suspicion[id] = 0.0
 
@@ -48,6 +51,82 @@ func _kill(m, day: int, sightings: Array = [], readings: Array = []) -> void:
 func _lean(w, lean: String) -> void:
 	w.storyteller.mode = lean
 	w.storyteller.lean = lean
+
+
+## Their real gift, or a Burden they never told, once nothing better is left (Michael, Dec 29 and 30; row 5). The Burdens are given by hand; the
+## words are Michael's (Dec 31).
+func _untold(w, med, a, b, c, evil, hears: Callable) -> void:
+	var rd = C.role_def("medium")
+	var nm: Callable = func(id): return w.by_id[id].name
+	var said := func(it: Dictionary) -> Array: return [rd.medium_text(w, a, it), rd.short_text({"dead": a.id, "item": it}, "", nm)]
+	a.history.erase(w.time_key(1, C.NIGHT))   # home on their last night
+	var at := "communing with the dead at %s's hearth, " % a.name
+	_kill(a, 2, [_saw(c, 1)])
+	a.claim_public = false
+	a.claimed_role = ""
+	check(hears.call(a).type == "sighting", "what they saw comes before their gift")
+	var gift: Dictionary = hears.call(a)
+	check(gift == {"type": "gift", "role": a.role, "lie": false}, "then the gift they never told (%s)" % gift)
+	check(said.call(gift) == [at + "I learned their true gift: they were the %s" % C.role_name(a.role), "Late %s was the %s" % [a.name, C.role_name(a.role)]], "in Michael's words")
+	check(hears.call(a).type == "home" and hears.call(a).type == "nothing", "then that they were home, and nothing more")
+	# The town knows a gift from more than a claim.
+	_kill(a, 2, [], [{"role": a.role, "day": 0, "shared": true, "text": "", "data": {}}])
+	a.claim_public = false
+	check(hears.call(a).type == "home", "a gift the town knows by what it showed them isn't news")
+	_kill(a, 2)
+	a.claimed_role = "seer" if a.role != "seer" else "clerk"
+	check(hears.call(a).type == "gift", "one they lied about is")
+
+	for x in [["marked", "Marked"], ["ill_omened", "Ill-Omened"], ["unrequited", ""]]:
+		_kill(a, 2)
+		a.secret_mod = x[0]
+		a.burden_self_known = true
+		a.beloved = c.id if x[0] == "unrequited" else ""
+		var it: Dictionary = hears.call(a)
+		var want: Array = [at + "I learned what they never told us: they were %s" % x[1], "Late %s was %s" % [a.name, x[1]]] if x[1] != "" else \
+			[at + "I learned what they never told us: they were Unrequited, and it was %s they loved" % c.name, "Late %s loved %s (Unrequited)" % [a.name, c.name]]
+		check(it.type == "burden" and it.secret == x[0] and str(it.get("beloved", "")) == a.beloved and said.call(it) == want, "a Burden they never told: %s" % said.call(it)[1])
+		var kept: Dictionary = LiveEvidence.report_data("medium", {"dead": a.id, "item": it}).item
+		check(kept.get("secret", "") == x[0] and str(kept.get("beloved", "")) == a.beloved, "and the board keeps what it says")
+		check(hears.call(a).type == "home", "once")
+		_kill(a, 2)
+		a.secret_public = true
+		check(hears.call(a).type == "home", "not one the town had heard of")
+		a.secret_public = false
+	_kill(a, 2)
+	a.secret_mod = "delusional"
+	a.burden_self_known = false
+	check(hears.call(a).type == "home", "nor that they were Delusional, which they never knew")
+	a.secret_mod = ""
+	a.beloved = ""
+
+	# Whose hearth, and which comes first.
+	_kill(a, 1)
+	_kill(b, 2)
+	a.claim_public = false
+	med.medium_visited = []
+	check(rd.pick_targets(w, med, Mind) == a.id, "of two victims with nothing else to tell, the one whose gift isn't known")
+	a.secret_mod = "marked"
+	a.burden_self_known = true
+	evil.claimed_role = a.role
+	evil.claim_public = true
+	check(hears.call(a).type == "gift", "a gift someone evil is claiming comes before a Burden")
+	_kill(a, 1)
+	a.claim_public = false
+	_lean(w, "evil")
+	check(hears.call(a).type == "burden", "and leaning evil, after it")
+	_lean(w, "neutral")
+	evil.claimed_role = ""
+	evil.claim_public = false
+	a.secret_mod = ""
+	# Someone evil's hearth never gives either.
+	_kill(evil, 2)
+	evil.claim_public = false
+	check(not rd._known(w, evil).any(func(it): return it.type in ["gift", "burden"]), "an evil victim's hearth gives neither")
+	evil.alive = true
+	evil.death_cause = ""
+	evil.death_day = -1
+	evil.claimed_role = ""
 
 
 ## The town suspects `ids` and nobody else (injected).
@@ -109,6 +188,8 @@ func _run() -> void:
 	_kill(a, 2)
 	a.history[w.time_key(1, C.NIGHT)] = "night:" + str(a.home_block)
 	check(hears.call(a).type == "nothing", "nor that they were home, if they were out")
+
+	_untold(w, med, a, b, c, evil, hears)
 
 	# Whose hearth: the one with the most to tell, not the latest.
 	_kill(a, 1, [_saw(evil, 0)])

@@ -135,12 +135,11 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `WARDEN_HIDE_CLAIM_FLOOR` | `-0.35` |  | `sim/role_def.gd` |
 | `ONGOING_INFO_EARLY_CLAIM` | `-0.4` | Nov 10: was -0.45 (case 12926's day-1 wall) | `sim/mind_podium.gd`, `sim/role_def.gd`, `sim/roles/coroner.gd` |
 | `ONGOING_INFO_CLAIM_D2` | `-0.2` |  | `sim/role_def.gd`, `sim/roles/coroner.gd` |
-| `ONE_SHOT_GIFT_CLAIM` | `0.3` |  | `sim/role_def.gd`, `sim/roles/chronicler.gd`, `sim/roles/coroner.gd` |
-| `CHRONICLER_PRE_FIRE_HIDE` | `-1.2` | Extra hide weight for Chronicler before its Night-2 reading fires, so it doesn't claim empty-handed on Days 1–2 and draw a Demon kill (Michael, Nov 29). | `sim/roles/chronicler.gd` |
+| `ONE_SHOT_GIFT_CLAIM` | `0.3` |  | `sim/role_def.gd`, `sim/roles/chronicler.gd` |
 | `CONFESSOR` | `{ "early_vouch_cost": 0.6, }` | Per-role tuning blocks (`sim/roles/*.gd`) A hidden Confessor coming forward to vouch for one it called (sim/confessor_excuse.gd): early_vouch_cost counts against it on the second day (and before), half on the third, nothing from the fourth (Michael, Nov 29: more withholding early; value approved by him). | `sim/confessor_excuse.gd` |
-| `SEER` | `{ "red_herring_defence_eff": -0.12, "focus_base": 0.3, "focus_insight_scale":...` |  | `sim/roles/magistrate.gd`, `sim/roles/registrar.gd`, `sim/roles/seer.gd` |
+| `SEER` | `{ "red_herring_defence_eff": -0.12, "focus_base": 0.3, "focus_insight_scale":...` |  | `sim/roles/magistrate.gd`, `sim/roles/registrar.gd`, `sim/roles/seer.gd`, `sim/roles/sexton.gd` |
 | `WARDEN` | `{ "quiet_night_effect": -0.15, "quiet_night_claim_weight": 0.06, "pick_noise"...` |  | `sim/roles/warden.gd` |
-| `DOWSER` | `{ # A bluffing Dowser's count (sim/roles/dowser.gd generate_bluff_reading; tr...` |  | `sim/roles/diviner.gd`, `sim/roles/dowser.gd` |
+| `DOWSER` | `{ # A bluffing Dowser's count (sim/roles/dowser.gd generate_bluff_reading; tr...` |  | `sim/roles/diviner.gd`, `sim/roles/dowser.gd`, `sim/roles/warden.gd` |
 | `HEARTHWITCH` | `{ }` |  | **Removal candidate:** no tracked call site in the audit |
 | `CLERK` | `{ # How much slower a careful Clerk is to claim before the town while it hasn...` |  | `sim/roles/clerk.gd`, `sim/world.gd` |
 | `GAINSAYER` | `{ # A Marked soul is named only when the Mark doesn't register as the Demon, ...` | The Gainsayer (docs/roles/gainsayer.md; Michael, Dec 24; experimental). | `sim/roles/gainsayer.gd` |
@@ -149,11 +148,11 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `NIGHTWATCH` | `{ "req_already_wondering": 0.3, }` |  | `sim/roles/nightwatch.gd` |
 | `RUMORMONGER` | `{ }` |  | **Removal candidate:** no tracked call site in the audit |
 | `MEDIUM` | `{ "relay_reading_scale": 0.6, "dead_suspicion_min": 0.35, }` |  | `sim/roles/medium.gd` |
-| `VETERAN` | `{ "quiet_night_effect": -0.06, "quiet_night_claim_weight": 0.025, }` |  | `sim/roles/veteran.gd` |
-| `MARTYR` | `{ "trust_min": 0.45, "sure_start": 0.60, "sure_end": 0.40, "spent_gift": 0.1,...` | The Martyr's public declaration (docs/design/martyr_rework.md; Michael, Nov 22 and 28; thresholds approved by Michael Nov 29, via Seneschal; retuned Dec 1). At the meeting's end, once a hanging is decided, a good Martyr declares for the condemned when it trusts them at least trust_min and believes them good at least the bar: sure_start with the whole town, falling in a line to sure_end as the living fall to four. The bar rises by spent_gift for a condemned whose claimed gift was first-night-only, falls by it for an ongoing reader, and falls by a player-credibility bump when the player votes no (player_no_base at starting credibility 0.5, scaling linearly to player_no_max at 0.9, clamped at 0 below). Never for one of its top_suspects most suspected, once it thinks them suspect_from or more likely evil (Michael, Dec 10): early on, with suspicion spread thin, it stays open to anyone it trusts; late, a near tie rules out both. An evil NPC given the Martyr as its bluff plans a declaration on a good nominee bluff_chance of the time (once per nominee and day), and votes no so it still can; one that has claimed nothing grabs the Martyr on the spot grab_chance of the time (Michael's lever (b), Nov 29: rare). | `sim/martyr_declare.gd` |
-| `SEXTON` | `{ "toll_few_left": 0.35, "toll_per_dead": 0.1, # Telling of the toll. The bel...` |  | `sim/roles/sexton.gd` |
+| `VETERAN` | `{ "quiet_night_effect": -0.06, "quiet_night_claim_weight": 0.025, "bluff_stop...` |  | `sim/roles/veteran.gd` |
+| `MARTYR` | `{ "trust_min": 0.45, "sure_start": 0.60, "sure_end": 0.40, "spent_gift": 0.1,...` | The Martyr's public declaration (docs/design/martyr_rework.md; Michael, Nov 22 and 28; thresholds approved by Michael Nov 29, via Seneschal; retuned Dec 1). At the meeting's end, once a hanging is decided, a good Martyr declares for the condemned when it trusts them at least trust_min and believes them good at least the bar: sure_start with the whole town, falling in a line to sure_end as the living fall to four. The bar rises by spent_gift for a condemned whose claimed gift was first-night-only, falls by it for an ongoing reader, and falls by a player-credibility bump when the player votes no (player_no_base at starting credibility 0.5, scaling linearly to player_no_max at 0.9, clamped at 0 below). Never for one of its top_suspects most suspected, once it thinks them suspect_from or more likely evil (Michael, Dec 10): early on, with suspicion spread thin, it stays open to anyone it trusts; late, a near tie rules out both. An evil NPC given the Martyr as its bluff settles once per nominee and day whether to declare for a good one, and votes no so it still can (Michael, Dec 31). One that stops to think (as evil checks its other lies) always means to for a frame, and otherwise only if the vote is close: just enough hands, or up to close_over more. With a claimed Gravedigger alive it goes ahead only bluff_gravedigger of the time at average_confidence (the cast's mean), rising by bluff_gravedigger_confidence per point of Confidence. A careless one means to bluff_chance of the time. | `sim/martyr_declare.gd` |
+| `SEXTON` | `{ "toll_few_left": 0.35, "toll_per_dead": 0.1, # One that thinks saves the be...` |  | `sim/roles/sexton.gd` |
 | `REGISTRAR` | `{ "public_threat_bonus": 0.75, # the Demon's extra interest in a claimed Regi...` |  | `sim/roles/registrar.gd` |
-| `PSYCHOLOGIST` | `{ "conversation_nudge": 0.5, }` |  | `sim/roles/psychologist.gd` |
+| `PSYCHOLOGIST` | `{ "conversation_nudge": 0.5, ## Evil's bluff (docs/roles/psychologist.md, Par...` |  | `sim/roles/psychologist.gd` |
 | `SURVEYOR_SAME_WITH_DEMON` | `0.65` | A Surveyor bluffer speaking of the block its frame shares with the Demon says "same" this often, "mixed" the rest (Michael, Dec 22), against 35% beside any other teammate. On a block of just the two it never says "mixed" (surveyor.gd mixed_points_at_demon). | `sim/roles/surveyor.gd` |
 | `HEXER` | `{"phase_probs": [0.25, 0.4, 0.6], "threat_slope": 0.3, "busy_slope": 0.08, "o...` | The Hexer, a day-killing demon (sim/roles/daykiller.gd): its chance to hex where it stands, by phase, before threat and crowd; the evening floor so it isn't trapped by its own schedule. | `sim/roles/daykiller.gd`, `workshop/live_activity_factors.gd` |
 | `REVENANT` | `{ "place_totem_probs": [0.45, 0.6, 1.0], "curse_voter_eff": 0.15, "evil_vote_...` |  | `sim/roles/revenant.gd` |
@@ -166,7 +165,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `SIGMOID_SLOPE` | `4.0` |  | `sim/mind.gd`, `workshop/role_constraints.gd` |
+| `SIGMOID_SLOPE` | `4.0` |  | `sim/mind.gd`, `sim/roles/sexton.gd` |
 | `PARANOIA_PER_DEAD` | `0.07` |  | `sim/mind.gd` |
 | `PARANOIA_COMPOSURE_DAMP` | `0.6` |  | `sim/mind.gd` |
 | `CONFIDENCE_SCALE_BASE` | `1.4` |  | `sim/mind.gd` |
@@ -332,8 +331,6 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SHARE_ROLE_CLAIM_SLOPE` | `1.8` |  | **Removal candidate:** no tracked call site in the audit |
 | `SHARE_ROLE_CLAIM_BOND_FLOOR` | `0.45` | was 0.55 (Nov 5) | **Removal candidate:** no tracked call site in the audit |
 | `SHARE_ROLE_CLAIM_MIN_WEIGHT` | `0.05` |  | **Removal candidate:** no tracked call site in the audit |
-| `SHARE_ROLE_CONFIDE_BONUS` | `0.15` | added to the gift roll's openness | `sim/social.gd` |
-| `CONFIDE_MAX_PER_GAME` | `2` |  | `sim/social.gd` |
 | `SHARE_GIFT_TOPIC_BASE` | `0.3` | The gift topic in NPC talk (Social._gift_disclosure, Nov 8): how often it comes up, and the roll's spread (the Demonologist's version uses a daily mood of +-OPENNESS_JITTER). | `sim/social.gd` |
 | `SHARE_GIFT_TOPIC_OPENNESS` | `0.5` |  | `sim/social.gd` |
 | `SHARE_GIFT_TOPIC_INDISCRETION` | `0.2` |  | `sim/social.gd` |
@@ -430,7 +427,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SUPPORT_PILE_ON_MIN_SUSP` | `0.35` | Was 0.45, set before the Dec 16 acting layer lowered everyone's suspicion; the vote's own bar came down then and this one didn't (Beadle, Dec 23; Muse on 38229 and 84166: hardly anyone spoke against a nominee). | `sim/mind_support.gd` |
 | `SUPPORT_PILE_ON_BASE` | `-0.8` |  | `sim/mind_support.gd` |
 | `SUPPORT_PILE_ON_SLOPE` | `4.0` |  | `sim/mind_support.gd` |
-| `PROTECT_VALUE_ONGOING` | `1.2` | What the nominee's role is still worth (RoleDef.score_protect_value). | `sim/role_def.gd` |
+| `PROTECT_VALUE_ONGOING` | `1.2` | What the nominee's role is still worth (RoleDef.score_protect_value). | `sim/role_def.gd`, `sim/roles/warden.gd` |
 | `PROTECT_VALUE_PROTECTION` | `0.8` |  | `sim/role_def.gd` |
 | `PROTECT_VALUE_SPENT` | `0.15` |  | `sim/role_def.gd`, `sim/roles/chronicler.gd` |
 | `PROTECT_VALUE_OTHER` | `0.4` |  | `sim/role_def.gd` |
@@ -455,7 +452,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `VOLUNTEER_SIGHTING_BASE` | `1.2` |  | `sim/mind_meeting.gd` |
 | `PUBLIC_CLAIM_BASE` | `-0.35` |  | `sim/mind_meeting.gd` |
 | `PUBLIC_CLAIM_OPENNESS_SLOPE` | `1.2` |  | `sim/mind_meeting.gd`, `sim/mind_podium.gd` |
-| `PUBLIC_CLAIM_DAY_SLOPE` | `0.4` |  | `sim/mind_meeting.gd` |
+| `PUBLIC_CLAIM_DAY_SLOPE` | `0.4` |  | `sim/mind_meeting.gd`, `sim/reveal_timing.gd` |
 | `PUBLIC_CLAIM_PRESSURE_SLOPE` | `0.8` |  | `sim/mind_meeting.gd`, `sim/mind_podium.gd` |
 | `PUBLIC_CLAIM_COMPOSURE_DAMP` | `0.5` |  | `sim/mind_meeting.gd`, `sim/mind_podium.gd` |
 | `CALL_ON_PRESSURE_BUMP` | `0.3` | "Call on" (docs/design/withheld_readings.md, Michael, Nov 22): the light pressure an NPC the Demonologist calls on feels, in pressure units: it adds to the "say it before the town?" decision as that much more pressure would, and lowers the bar for volunteering a night sighting by as much. | `sim/mind_call_on.gd`, `sim/mind_withheld.gd` |
@@ -537,6 +534,32 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `VOTE_DISTRUST_NOMINATOR_OFFSET` | `-0.15` |  | `sim/mind_vote.gd` |
 | `VOTE_PREFERS_BLOCK_OFFSET` | `-0.4` |  | `sim/mind_vote.gd` |
 | `VOTE_SELF_NOMINATION_MARGIN` | `0.02` |  | `sim/mind_vote.gd` |
+
+## Reveal
+
+| Constant | Value | Note | Used in |
+| --- | --- | --- | --- |
+| `USUAL_DAY` | `{ "archivist": 0.75, "surveyor": 0.5, "gainsayer": 0.5, "clerk": 1.25, "rumor...` | The day by which someone of middling traits, under no pressure, is about as likely as not to have claimed. "At the earliest" is half a day on. Below 1 is a gift that comes out at the first chance it gets. Everyone is asked two or three times a meeting: in turn, when something said stirs them, and once more if it's been quiet. | `sim/reveal_timing.gd` |
+| `WAITS` | `["coroner", "sexton", "chronicler", "gravedigger", "medium", "magistrate", "p...` | Gifts that aren't volunteered before they've fired. | `sim/reveal_timing.gd` |
+| `ONCE_FIRED` | `{"chronicler": 0.3, "sexton": 0.3, "magistrate": 0.3, "psychologist": 0.3, "c...` | Of those, the ones that come out once they have, whatever the day, and how ready they then are; the Coroner at once. | `sim/reveal_timing.gd` |
+| `LATE` | `["warden", "martyr", "veteran"]` | Gifts that stay hidden as long as they can. | `sim/reveal_timing.gd` |
+| `ON_THE_DAY` | `-0.2` | How ready one is on its usual day: 3 in 10 each time it's asked. Each day before takes off EARLY_SLOPE, so that it hardly comes out sooner by itself; each day after adds Meeting.PUBLIC_CLAIM_DAY_SLOPE. | `sim/reveal_timing.gd` |
+| `EARLY_SLOPE` | `0.8` |  | `sim/reveal_timing.gd` |
+| `WAIT` | `0.9` | How far a gift that hasn't fired holds its owner back, with no pressure: about 1 in 50 at a meeting. Full pressure or a nomination takes it all away. | `sim/reveal_timing.gd` |
+| `KEY_READING` | `0.8` | A key reading: worth about a day. | `sim/reveal_timing.gd` |
+| `CLERK_CONFIRMED` | `3.0` | A Clerk whose pair has settled itself always comes out. | `sim/reveal_timing.gd` |
+| `PATIENCE` | `0.5` | Before the usual day, how much Insight and Composure count: one both dull and easily rattled (0.2 each) is about three-quarters of a day sooner, and one both sharp and calm (0.8 each) as much later. | `sim/reveal_timing.gd` |
+| `COST_PER_DAY` | `0.4` | What coming out costs at an accusation, a nomination or the podium, for each day still to go: at most what a gift that keeps giving cost on the first day before. Half a day keeps a Seer in a seven-person town quiet about a "no" on a spent Clerk (docs/meeting_flow_plan.md, M2c). | `sim/reveal_timing.gd` |
+| `COST_MAX` | `0.4` |  | `sim/reveal_timing.gd` |
+| `CONFIDE_FIRST_DAY` | `0.15` | The need to tell one person in private (added to the gift roll's openness in NPC talk; Social._gift_disclosure): this much for each day the gift has stayed hidden, up to the most, until it has told someone. It replaces a push of 0.15 on day 1 alone, for two people a game. The first day keeps that 0.15 (Michael, Dec 31), so the need runs 0.15, 0.2, then 0.3. | `sim/reveal_timing.gd` |
+| `CONFIDE_PER_DAY` | `0.1` |  | `sim/reveal_timing.gd` |
+| `CONFIDE_MAX` | `0.3` |  | `sim/reveal_timing.gd` |
+| `SECRECY` | `0.5` | How often someone willing to tell the Demonologist asks for secrecy first, with a gift the Demon wants most (a Seer's); two-thirds of it for a Gravedigger's, a third for a Lamplighter's, never for a gift that's spent or worth little to it. Pressure wears it away. | `sim/mind_dialogue.gd` |
+| `SILENCE_OTHERS` | `0.5` | How much of a quiet meeting's push reaches the gifts that keep reading, and those that wait or stay hidden. First-night gifts feel all of it. | `sim/reveal_timing.gd` |
+| `SILENCE_LATE` | `0.15` |  | `sim/reveal_timing.gd` |
+| `QUIET_CLAIMS` | `2` | When the first day's meeting goes quiet with at most this many gifts claimed, everyone holds back this much less for its being early (Michael, Dec 30: "On Day 1 only, when hardly anyone has claimed"; up to a third claim, Dec 31). Not the gifts that wait for something, nor those that stay hidden or can't have read yet. | `sim/reveal_timing.gd` |
+| `QUIET_EASES` | `0.8` |  | `sim/reveal_timing.gd` |
+| `SURE_SHARE` | `0.67` | A hanging the town was sure of: this share of the votes. | `sim/reveal_timing.gd` |
 
 ## Dialogue
 
@@ -740,8 +763,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `LOOSE_FRAME_NIGHTS` | `2` |  | `sim/evil.gd` |
 | `FABRICATION_CHECK_MARGIN` | `0.10` |  | `sim/fabrication_check.gd` |
 | `LIE_GAINS_LITTLE` | `0.02` | Truth when the lie gains little (Michael, Dec 18): a fresh made-up reading that would lift the town's chance that evil's frame is evil by less than this is swapped for a true reading of its gift, when evil knows one that's safe for its team (FabricationCheck._truth_instead). | `sim/fabrication_check.gd` |
-| `FABRICATION_NOTICE_BASE` | `0.3` |  | `sim/evil_frames.gd`, `sim/fabrication_check.gd`, `sim/invented_sightings.gd`, `sim/roles/chronicler.gd` |
-| `FABRICATION_NOTICE_INSIGHT` | `0.6` |  | `sim/evil_frames.gd`, `sim/fabrication_check.gd`, `sim/invented_sightings.gd`, `sim/roles/chronicler.gd` |
+| `FABRICATION_NOTICE_BASE` | `0.3` |  | `sim/evil_frames.gd`, `sim/fabrication_check.gd`, `sim/invented_sightings.gd`, `sim/martyr_declare.gd`, `sim/roles/chronicler.gd` |
+| `FABRICATION_NOTICE_INSIGHT` | `0.6` |  | `sim/evil_frames.gd`, `sim/fabrication_check.gd`, `sim/invented_sightings.gd`, `sim/martyr_declare.gd`, `sim/roles/chronicler.gd` |
 | `TOWN_NEARLY_SURE` | `0.75` | The town is nearly sure someone is evil once its good people average this. Then a liar tells no made-up sighting unless it's cornered, and none joins its story (sim/invented_sightings.gd). Michael, Dec 29. | `sim/invented_sightings.gd` |
 | `QUIET_LIE_BLAME_GIFT` | `0.5` | Asked for a made-up reading it was keeping quiet, with nothing better to tell, the chance a liar tells it and says its gift may have been turned (Michael, Dec 11: "like a 50/50 chance"). | `sim/evil.gd` |
 | `FRAME_MEMORY_BASE` | `0.2` |  | `sim/evil.gd` |
@@ -757,11 +780,11 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `EVIL_VOTE_TIE_CONF_SCALE` | `0.5` |  | `sim/evil.gd` |
 | `EVIL_VOTE_NATURAL_BASE` | `0.35` |  | `sim/evil.gd` |
 | `EVIL_VOTE_NATURAL_CONF_SCALE` | `0.2` |  | `sim/evil.gd` |
-| `KILL_INFO_CLAIM` | `3.0` | Demon kill target scoring | `sim/evil.gd`, `sim/roles/seer.gd` |
+| `KILL_INFO_CLAIM` | `3.0` | Demon kill target scoring | `sim/evil.gd`, `sim/reveal_timing.gd`, `sim/roles/seer.gd` |
 | `KILL_CLAIM_BY_ROLE` | `{"lamplighter": 2.0, "psychologist": 2.0, "monitor": 2.0, "magistrate": 2.0, ...` | What a publicly claimed gift is worth to the Demon, where it isn't KILL_INFO_CLAIM (Michael, Nov 20). A claimed info gift scores KILL_INFO_CLAIM unless listed; a gift that isn't info scores only if listed. The Sexton's counts while its bell is unrung (it can stop a Scion rising). The Monitor and the Magistrate came down from 3.0 (Michael, Dec 26: the Monitor "doesn't name people", so "it's not quite as dangerous to evil", and the Magistrate to "a similar priority level"). | `sim/evil.gd`, `sim/safety_lie.gd` |
 | `KILL_CLERK_PAIR_SHARE` | `0.5` | What someone a Clerk's pair names is worth to the Demon, as a share of claiming the named gift themselves: "a bit more" (Michael, Dec 26). Half of it while either of the two could be the one. Value approved by Michael, Dec 29. | `sim/evil.gd` |
 | `KILL_IDENTIFIER_ROLES` | `["seer", "augur", "dowser", "diviner", "confessor", "nightwatch"]` | Gifts that can point at the Demon or clear people get one shared bonus on top (Michael, Nov 20). The Night Watch is wanted as much as a Seer: "Match the Seer" (Michael, Dec 28, in place of Nov 29's 3.5, when it learned of everyone who passed). | `sim/evil.gd` |
-| `KILL_IDENTIFIER_BONUS` | `1.0` |  | `sim/evil.gd`, `sim/roles/seer.gd` |
+| `KILL_IDENTIFIER_BONUS` | `1.0` |  | `sim/evil.gd`, `sim/reveal_timing.gd`, `sim/roles/seer.gd` |
 | `KILL_SPENT_INFO_CLAIM` | `0.0` |  | `sim/evil.gd` |
 | `KILL_GAINSAYER_HELD_SHARE` | `0.5` | A claimed Gainsayer still keeping a fact back, once the town has heard there's more, is worth this share of a claimed Seer to the Demon (Beadle, adopted by Michael, Dec 24; the share accepted by him as a starting point, Dec 25). | `sim/evil.gd` |
 | `KILL_GIFT_SPENT` | `-2.0` | Off for someone whose claimed gift is used up for good (Michael, Dec 22): a cost, not a last resort, since a kill still takes away a voice and a vote. Not the Veteran or the Sexton, whose own rules say when they're worth killing (Evil.gift_used_up). | `sim/evil.gd` |

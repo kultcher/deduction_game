@@ -36,6 +36,27 @@ func _run() -> void:
 	_check(cv0.speaker.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER and cv0.speaker.get_theme_font("font") == preload("res://ui/theme.gd").headline_font() and cv0.name_rule.visible, "the name is centred in the header face, with its rule")
 	cv0.show_item("", null, "Someone wants a word.")
 	_check(not cv0.name_rule.visible, "no rule under an empty name")
+	# Several reports in one answer are set apart like separate lines, in the same words (Michael, Dec 31). The first is put in by hand; the
+	# game's own answers follow.
+	cv0.begin("greta", "Greta")
+	var two: Dictionary = Mind.say_all({"id": "greta", "name": "Greta"}, ["I saw Kiran at the well.", "I saw Howell at the mill.", "There were others."])
+	_check(two.text == "I saw Kiran at the well. I saw Howell at the mill. There were others." and " ".join(PackedStringArray(two.parts)) == two.text and two.parts.size() == 3, "the words are the same, cut where each report begins: %s" % [two])
+	_check(not Mind.say_all({"id": "greta", "name": "Greta"}, ["I saw Kiran."]).has("parts"), "one report is one line")
+	cv0.consume([two.merged({"k": "speech"})])
+	_check("well.\n\nI saw Howell at the mill.\n\nThere were others." in cv0.speech.get_parsed_text(), "the window leaves a gap before each: %s" % cv0.speech.get_parsed_text())
+	# A good soul under no spell, who saw somebody this morning and is open with you, asked that evening.
+	var found: Dictionary = preload("res://tools/fixture_seeds.gd").search_deal(func(g2):
+		for who in g2.w.living_good():
+			if who.secret_mod == "" and who.beliefs.any(func(b): return b.kind == "saw" and b.day == g2.w.day and b.phase == C.MORNING and b.who != who.id):
+				return {"n": who.id}
+		return {})
+	_check(not found.is_empty(), "a town where someone good saw somebody on the first morning")
+	if not found.is_empty():
+		var teller = found.g.w.by_id[found.n]
+		found.g.w.phase = C.EVENING
+		teller.dialogue_memory["conversation"] = {"opened_up": true}
+		var day_line: Dictionary = Mind.MindAnswers.answer_today(found.g.w, teller).lines[0]
+		_check(day_line.get("parts", []).size() >= 2 and " ".join(PackedStringArray(day_line.get("parts", []))) == day_line.text, "asked about their day, they set where they were apart from whom they saw, in the same words: %s" % [day_line])
 	# Every playable townsperson resolves to their own large portrait.
 	for cast_member in C.CAST:
 		var id: String = cast_member.id

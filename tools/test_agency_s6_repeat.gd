@@ -8,9 +8,11 @@
 ##   next day       re-assessed; today it adds only the case's joint value (about 0 for most
 ##                  cases), under the strength-scaled lift only what faded overnight. Either
 ##                  way well below the first presentation, and never past it in total.
-## "Well below" is against day 1's move, unless the cited evidence itself came to weigh over half as much again overnight. Then it's
-##   against the same case first presented on day 2, in a replay (Lantern, Dec 29). Seed 100000 on the new Night Watch: the cited evidence
-##   against Dorian doubled in weight (0.44 to 0.90) as the town learned more: the repeat added +0.032, a first hearing that day +0.204.
+## "Well below" is against day 1's move, unless the cited evidence itself came to weigh over half as much again overnight. Then it's against
+##   what that evidence already does to the same listeners just before the repeat: how much less they'd suspect the target without it or the
+##   case. Seed 100000 on the new Night Watch: the evidence against Dorian doubled in weight (0.44 to 0.90) as the town learned more.
+##   It was against a replay that put the case first on day 2 (Lantern, Dec 29), but in another town the gift holder may have told that reading
+##   already, so it was no first hearing (Verger's Warden change, #1773: a day-2 "first" hearing added 6 points, not 21).
 extends SceneTree
 
 const S = preload("res://tools/agency_scenarios.gd")
@@ -78,19 +80,24 @@ func _deal(seed_v: int) -> bool:
 	if not S.advance_to_meeting(g, 2):
 		return true
 	lids = lids.filter(func(l): return g.w.by_id[l].alive)
+	var before: Dictionary = {}
+	var rests: float = S.mean(lids.map(func(l): return _rests_on(g, l, target, d.ids)))
+	for l in lids:
+		before[l] = _posterior(g, l, target)
 	var next: Dictionary = S.present(g, d.filed.num, target, lids)
 	var m1: float = S.mean(assessed.filter(func(l): return l in lids).map(func(l): return absf(first[l].shift)))
 	var m3: float = S.mean(lids.map(func(l): return next[l].shift))
 	var worth2: float = S.mean(lids.map(func(l): return _worth(g, l, target, d.ids)))
 	var bar: float = maxf(0.02, 0.5 * m1)
 	var against: String = "the first presentation (mean |%.3f|)" % m1
+	var moved: float = m3
 	if m3 > bar and worth2 > 1.5 * worth1:
-		# The cited evidence itself gained weight overnight, so day 1's move is no longer what the case is worth: the yardstick is
-		# the same case put to the same town for the first time on day 2.
-		var fresh: float = _first_on_day_2(seed_v, lids)
-		bar = maxf(bar, 0.5 * fresh)
-		against = "the same case first presented on day 2 (mean %+.3f; its evidence weighs %.2f, day 1 %.2f)" % [fresh, worth2, worth1]
-	check(m3 <= bar, "seed %d: the next-day repeat (mean %+.3f) stays well below %s" % [seed_v, m3, against])
+		# The cited evidence itself gained weight overnight, so day 1's move is no longer what the case is worth: the yardstick is what
+		# the evidence already does to these listeners today. Both sides are in the judge's chances.
+		moved = S.mean(lids.map(func(l): return _posterior(g, l, target) - before[l]))
+		bar = maxf(0.02, 0.5 * rests)
+		against = "what its evidence already did to them that day (mean %+.3f; it weighs %.2f, day 1 %.2f)" % [rests, worth2, worth1]
+	check(moved <= bar, "seed %d: the next-day repeat (mean %+.3f) stays well below %s" % [seed_v, moved, against])
 	print("  seed %d: target %s, %d cards, badge %s; first |%.3f|, same meeting 0, next day %+.3f, against %s" % [seed_v, target, d.ids.size(), S.badge(g, d.filed.compiled), m1, m3, against])
 	return true
 
@@ -120,15 +127,22 @@ func _file(seed_v: int) -> Dictionary:
 	return {"g": g, "filed": filed, "target": c.target, "ids": c.ids, "lids": S.listeners(g, [c.target, holder.id])}
 
 
-## The mean move among `lids` when the deal is replayed with day 1's presentation left out and the case is first put to them on day 2;
-## 0 when the replay doesn't fit (which leaves the bar where it was).
-func _first_on_day_2(seed_v: int, lids: Array) -> float:
-	var d: Dictionary = _file(seed_v)
-	if d.is_empty() or not S.advance_to_meeting(d.g, 2):
+func _posterior(g, lid: String, target: String) -> float:
+	return float(g._workshop_evaluations.get(lid + ":good", {}).get("proposal", {}).get("connections", {}).get("posterior", {}).get(target, 0.0))
+
+
+## How much of `lid`'s suspicion of `target` rests on the case: their chance now, less the same judgement without its cards or the player's cases.
+func _rests_on(g, lid: String, target: String, ids: Array) -> float:
+	var inputs: Array = g._workshop_reason_ctx.get(lid + ":good", {}).get("rctx", {}).get("inputs", [])
+	var now: float = _posterior(g, lid, target)
+	check(inputs.size() > 9 and is_equal_approx(float(inputs[9].result.posterior.get(target, -1.0)), now), "%s's judgement can be read again" % lid)
+	if inputs.size() <= 9:
 		return 0.0
-	var there: Array = lids.filter(func(l): return d.g.w.by_id[l].alive)
-	var r: Dictionary = S.present(d.g, d.filed.num, d.target, there)
-	return S.mean(there.map(func(l): return r[l].shift))
+	var i: Dictionary = inputs[9]
+	var state: Dictionary = i.state.duplicate()
+	state["cases"] = state.get("cases", []).filter(func(c): return str(c.get("presenter", "")) != "player")
+	var without: Dictionary = Connections.refresh(i.view, i.value, i.weigher, i.held.filter(func(id): return id not in ids), state)
+	return now - float(without.posterior.get(target, 0.0))
 
 
 ## What the evidence the case cites is worth to `lid` against `target`, in log-odds (as in test_agency_s2_days).

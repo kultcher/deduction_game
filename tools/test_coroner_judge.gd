@@ -40,13 +40,14 @@ func _init() -> void:
 
 
 ## Where listeners end up: a Seer the list names looks better than one it leaves out (Michael, Dec 25). Every good listener in the towns of a fixed
-## cohort, the first ten seeds: 8 listeners in 4 towns, about 8 points apart on average. Over 60 seeds (32 listeners, 16 towns) the one left out was suspected about 14 points more, on
+## cohort, the first 30 seeds: 16 listeners, about 15 points apart on average. (Ten seeds gave 8 until people held their gifts back longer, which changed who
+## was alive and had heard enough to ask on day 2; Beadle, Jan 1.) Over 60 seeds, before that (32 listeners, 16 towns) the one left out was suspected about 14 points more, on
 ## average, with the Demon having to be alive and without; it came out level for 4 listeners, and the other way for one (100001's Edda, by 3 points: see
 ## _weighed) with it, none without (Lantern, Dec 30).
 func _listed_or_missing() -> void:
 	var gaps: Array = []
 	var turned: Array = []
-	for sd in range(Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + 10):
+	for sd in range(Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + 30):
 		var g = Seeds.play_to_meeting(sd, 2, 7, dealt_from())
 		if g == null:
 			continue
@@ -75,11 +76,11 @@ func _listed_or_missing() -> void:
 			gaps.append(missing - listed)
 			if missing < listed - 0.0005:
 				turned.append("%d %s: %.3f listed, %.3f missing" % [sd, l.id, listed, missing])
-	check(gaps.size() >= 8, "listeners to ask in a fixed ten seeds (%d)" % gaps.size())
+	check(gaps.size() >= 8, "listeners to ask in a fixed 30 seeds (%d)" % gaps.size())
 	if gaps.is_empty():
 		return
 	var mean: float = gaps.reduce(func(a, b): return a + b, 0.0) / gaps.size()
-	check(mean > 0.05, "listeners suspect a Seer more when the list leaves them out, by %.0f points on average (expected about 8 here)" % (100.0 * mean))
+	check(mean > 0.05, "listeners suspect a Seer more when the list leaves them out, by %.0f points on average (expected about 15 here)" % (100.0 * mean))
 	check(turned.size() <= 1, "and at most one of them the other way: %s" % str(turned))
 
 

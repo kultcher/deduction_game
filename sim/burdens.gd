@@ -361,7 +361,10 @@ static func evil_silence_claim(w, n) -> Dictionary:
 	var p: float = Tuning.Burden.MARKED_SHARE.public * (Tuning.Burden.SILENCE_START + Tuning.Burden.SILENCE_PER_DAY * silent_days(w)) * (1.0 - _evil().caution(w, n))
 	var r := RandomNumberGenerator.new()
 	r.seed = hash([w.seed_value, w.day, n.id, "burden_silence_claim"])
-	if r.randf() >= p:
+	var draw: float = r.randf()
+	if w.decision_draw_override.is_valid():   # a test sets it, as any decision draw (Codex on #1769)
+		draw = w.decision_draw_override.call(w.day, w.phase, n.id, "burden_silence_claim", "marked", "", draw, 0)
+	if draw >= p:
 		return {}
 	if not w.evil_plan.has("burden_bluffs"):
 		w.evil_plan["burden_bluffs"] = {}

@@ -476,6 +476,51 @@ static func _reply(w, n, q: String, how: String, target: String) -> Dictionary:
 	return _mind().say_voiced(n, "question_reply_neutral", "Hm. I'll bear that in mind.", {"target": name})
 
 
+## What n says to the player's Lookout `card`, shown to answer "Did you see anyone?": about one person who went out, against what they've told the
+## town they are, never as a case against them (Michael, Jan 1; playtest 54238: Greta called one card "your pieces"). Somebody whose gift gives no
+## reason to be out comes first, then somebody who hasn't claimed one, then somebody whose gift explains it; of those alike, whoever n suspects most.
+## Whoever it didn't see leave is left out, as they could have slipped out unseen. {} when nobody living but n was seen.
+static func seen_reply(w, n, card: Dictionary) -> Dictionary:
+	if str(card.get("source", "")) != "player" or str(card.get("kind", "")) != "sighting" or not card.get("vigil", false):
+		return {}
+	var night: int = int(card.get("day", -1))
+	var told: Dictionary = {}
+	for pc in w.standing_claims():
+		told[str(pc.get("who", ""))] = str(pc.get("role", ""))
+	var best: Dictionary = {}
+	for id in card.get("subject", []):
+		if str(id) == n.id or not w.by_id.has(str(id)) or not w.by_id[str(id)].alive:
+			continue
+		var role: String = told.get(str(id), "")
+		var kind: String = "unclaimed"
+		var called: String = ""
+		# Out to their beloved's door whatever their gift, until the spell breaks before the town (Claude-Bailiff on #1778).
+		if str(id) in w.burden_claims.get("unrequited:public", []) and not preload("res://sim/borrowed_face.gd")._visits_ended(w.by_id[str(id)], night):
+			kind = "fits"
+			called = C.secret_name("unrequited")
+		elif C.ROLES.has(role):
+			kind = "fits" if _takes_out(w, role, night) else "clash"
+			called = C.role_name(role)
+		var rank: float = {"clash": 4.0, "unclaimed": 2.0, "fits": 0.0}[kind] + level(w, n, str(id))
+		if best.is_empty() or rank > best.rank:
+			best = {"id": str(id), "kind": kind, "role": called, "rank": rank}
+	if best.is_empty():
+		return {}
+	var name: String = w.by_id[best.id].name
+	var plain: String = {"fits": "%s? The %s would be out at night. It seems to fit." % [name, best.role],
+		"clash": "%s? They say they're the %s. That doesn't explain being out at night." % [name, best.role],
+		"unclaimed": "%s? I'm not sure what to make of that yet." % name}[best.kind]
+	return _mind().say_voiced(n, "question_seen_" + best.kind, plain, {"subject": name, "role": best.role})
+
+
+## Whether a gift could have taken its holder out on `night`, by the town's rules (BorrowedFace.walks_on: no Confessor on the first night,
+## say, nor a Warden before its first guard; Claude-Bailiff on #1778). A gift that walks only some nights could have, any night.
+static func _takes_out(w, role: String, night: int) -> bool:
+	if bool(C.ROLES.get(role, {}).get("night_walk", false)):
+		return preload("res://sim/borrowed_face.gd").walks_on(w, role, night)
+	return preload("res://workshop/lamp_answer.gd").walks(role)
+
+
 ## The kill-score part for the Demon tonight: it spares the one the player named as sure to be good
 ## when the Demon asked, that day (Michael, Dec 16). 0 otherwise.
 static func kill_part(w, n) -> float:

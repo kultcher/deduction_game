@@ -466,6 +466,10 @@ const LINES = {
 	"question_reply_contradict": "{target}? Can't see it, myself.",
 	"question_reply_neutral": "Right. I'll chew on that.",
 	"question_reply_killed": "{name}, was it? Out on the very night it happened. Poor soul. I'm obliged to you for telling me.",
+	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
+	"question_seen_fits": "{subject}, was it? Well, the {role} would be out and about. Seems to match up.",
+	"question_seen_clash": "{subject}? Now, that's odd. They say they're the {role}, and that's no night work.",
+	"question_seen_unclaimed": "{subject}, was it? Not sure what to make of that yet, with them keeping so quiet about themselves.",
 	"question_reply_named_me": "Me? You'll want to look again.",
 	"question_reply_named_me_good": "Me? Well, that's good of you. I'll not forget it.",
 	"question_reply_vote_yes": "Good. That's settled, then. I'll hold you to it.",

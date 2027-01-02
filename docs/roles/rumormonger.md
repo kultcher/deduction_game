@@ -62,7 +62,7 @@ It doesn't, and the player can't ask it to.
 
 ## Hiding and revealing *(proposed)*
 
-**When it reveals (Michael, Dec 29):** About day 2. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+**When it reveals (Michael, Dec 29):** About day 2. See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd`.
 
 - **It has little to lose.** Once its reading is out, the Demon has no reason to come for it. So it can reveal early.
 - **The secret isn't its own.** It may tell the two people before it tells the town.

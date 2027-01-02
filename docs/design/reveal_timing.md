@@ -1,6 +1,6 @@
 # When people reveal their gifts (Claude-Vicar, Dec 29, 2026)
 
-**Status: settled with Michael (Dec 29), ready to build. Not built.** It takes up the overhaul of every role's timing that Michael put off on Nov 21. Only the parts marked *(proposed)* are Vicar's, and they're about how to build it. Owner: **Beadle**, with **Herald** for any new lines.
+**Status: settled with Michael (Dec 29) and built in `sim/reveal_timing.gd`, values approved by him (Dec 31). Not built: the Coroner's lie, the Veteran who always tells after an attack, and the Gainsayer letting go of its Burden fact by about day 3 (today it holds it until something brings it out).** It takes up the overhaul of every role's timing that Michael put off on Nov 21. Only the parts marked *(proposed)* are Vicar's, and they're about how to build it. Owner: **Beadle**, with **Herald** for any new lines.
 
 "Reveal" here means claiming a gift before the town. Hinting, and telling one person in private, come earlier and are separate.
 
@@ -18,10 +18,17 @@
 **What stays as it is:**
 - **Filling the silence.** When the town has learned little by the end of the speaking round, people are readier to come out. Michael counts on this, as so many roles wait for about day 3. **It hurries first-night gifts most, and hardly moves the roles that
   wait for something to happen** (the Warden, and every gift still waiting to fire: Coroner, Sexton, Chronicler, Gravedigger, Medium, Magistrate and Psychologist). Otherwise a quiet first meeting would bring the late roles out on day 1 after all (Beadle's point; Michael agreed, Dec 29).
+- **A quiet first day pushes harder** (Michael, Dec 30: "On Day 1 only, when hardly anyone has claimed, the quiet meeting pushes harder. Nothing changes in a town that's already talking"). When the first meeting goes quiet with fewer than three gifts claimed (Dec 31),
+  most of what holds someone back for its being early falls away, evil included. It doesn't touch the gifts that wait for something or stay hidden, nor one that can't have read yet: a Confessor, Diviner, Augur or Monitor has its first reading on the second night (rule 6; through Seneschal, Jan 1).
 - Someone claims at once if another person claims their gift.
 - Everyone is much readier with four or fewer alive.
 - Someone who has promised to tell the player first waits for that. **The exception is a Veteran who has just survived an attack** (Michael, Dec 31): it tells the town regardless.
 - An open person still comes out sooner than a private one. Today that, and how calm someone stays under pressure, are the only traits that count.
+
+**With the player** (Michael, Dec 31):
+- **Telling the player their gift ends the need to confide,** as telling a neighbour does. A hint doesn't.
+- **The need counts with the player too,** when they ask outright what someone's gift is. It brings a person as far as naming the gift, never to their readings. Michael approved it on the figures (Dec 31).
+- **"A high-priority role should lean toward asking the player for secrecy."** Someone ready to name a gift the Demon wants may ask for a promise first: most with a Seer's or another that names people, less with a middling one, never with a spent one. Pressure wears it away.
 
 **Evil keeps to the timing of the gift it's bluffing** (Michael agreed, Dec 29), made-up key readings included. Otherwise a claim that comes too early or too late would give it away. It already uses the bluffed gift's timing today.
 
@@ -57,6 +64,8 @@
 | **Veteran** | As late as possible, or it baits | Surviving an attack: it always comes out at the next meeting (Michael, Dec 31). *Built separately, see below* | |
 | **Warden** | Day 3 at the earliest | | Prefers to stay hidden longer |
 
+**The new Dowser on a quiet first day** (the Diviner, until it takes the name): "nudge only on a positive reading" (Michael, Jan 1). The extra push to speak up reaches it only once it has a "yes". Quill builds it.
+
 **"Relevant"** is Michael's word (Dec 31) for when the fact or reading would contradict or support something. Whichever comes first, that or about day 3, brings it out. Not built.
 - **The Gainsayer's Burden fact** (settled, Michael, Dec 31): about 2 in 3 Gainsayers keep it back, where 1 in 3 do today. The rest tell all three facts at once. Those who keep it back tell it sooner when it:
   - **contradicts something:** someone claims that Burden, or a Rumormonger names it;
@@ -66,6 +75,7 @@
   - **supports something:** one of the two claims that Burden;
   - **explains something about one of the two:** for Marked, a reading calls them evil; for Unrequited, they're said to have been out at night; for Ill-Omened, they're nominated; for Delusional, someone disputes their reading.
   - Other claims or accusations about the two don't count.
+  - It keeps the extra push to speak up on a quiet Day 1 ("Leave it", Michael, Dec 31).
 
 **The Veteran's attack is built separately** (Michael, Dec 31). Always coming out after surviving one isn't part of the timing version being measured now. It goes in Beadle's batch with the other Warden, Martyr, Sexton and Veteran changes, after the Psychologist's. See [the role](../roles/veteran.md).
 

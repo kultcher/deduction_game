@@ -373,7 +373,7 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 
 **Batch 4 (decided Dec 7, built in #858): a broken reading under the evil lean.** It reports what the dead would say as an evil bluffer.
 
-**Dec 29 (Michael), built:** the Storyteller picks whose hearth, and what's learnt there: the most useful thing left, or leaning evil something true that misleads. A sighting the dead told the town is never repeated, and they can be learnt to have been home when nothing better is left. A broken message that isn't evil's puts a good person who was home out, someone suspected first. The order is in [the role](../roles/medium.md#making-the-reading).
+**Dec 29 (Michael), built:** the Storyteller picks whose hearth, and what's learnt there: the most useful thing left, or leaning evil something true that misleads. A sighting the dead told the town is never repeated, and when nothing better is left, their gift or an untold Burden can be learnt (Dec 30), then that they were home. A broken message that isn't evil's puts a good person who was home out, someone suspected first. The order is in [the role](../roles/medium.md#making-the-reading).
 
 ## Monitor
 
@@ -430,7 +430,8 @@ Walks to a block each night and learns of one person who was out there, or one w
 
 **Batch 5 (decided Dec 7, built in #860), under the evil lean:** a broken one pairs two true statements, preferring high-impact ones.
 
-**Decided, not yet built (Michael, Dec 30):** the Storyteller picks a working one's pair: a false statement beside one the town can check or, leaning evil, one just as believable that nobody can back up. With only one statement heard, there's no reading. See [the role](../roles/psychologist.md).
+**A working one's pair (Michael, Dec 30; built):** beside the false statement, something true the town can check. Leaning evil, something true that nobody can back up, from someone the town
+trusts about as much. With fewer than two statements heard there's no reading at all. The details are in [psychologist.md](../roles/psychologist.md).
 
 ## Registrar
 
@@ -548,7 +549,9 @@ Walks to a block each night and learns of one person who was out there, or one w
 
 ## The phantom Changeling
 
-**Dec 12 (Michael):** the Storyteller may plant a double sighting that suggests a Changeling when none is walking: on an evil lean with a share of 0.35 (`PHANTOM_CHANGELING_SHARE`, a new constant), and about 0.1 on a neutral lean. It's allowed when the real Changeling is dead. On the murder block, it shows the Demon frame instead. Decided; Quill builds.
+**Dec 12 (Michael):** the Storyteller may plant a double sighting that suggests a Changeling when none is walking: on an evil lean with a share of 0.35 (`PHANTOM_CHANGELING_SHARE`, a new constant), and about 0.1 on a neutral lean. It's allowed when the real Changeling is dead. On the murder block, it shows the Demon frame instead. Built in #958, and lost when the new Night Watch replaced the old one (#1642), since it now names only one person.
+
+**Jan 1 (Michael): it comes back in a new form.** A broken Night Watch sometimes says it met its own face, when no Changeling walked. The rates stay: about 1 in 3 when leaning evil, and 1 in 10 when neutral. Not built; Quill. See [the role](../roles/changeling.md).
 
 ## Burdens
 

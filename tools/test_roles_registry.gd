@@ -483,6 +483,8 @@ func _test_final_roles_hooks() -> void:
 	w.day = 1
 	var PR = preload("res://sim/roles/psychologist.gd")
 	PR.record_heard(w, psych, vet.id, {"kind": "alibi", "source": vet.id, "subject": [vet.id], "home": true, "block": vet.home_block, "day": 0, "phase": C.NIGHT, "text": "home"}, false)
+	_check(C.role_def("psychologist").generate_reading(w, psych, {}, Mind).is_empty(), "with one statement heard, the Psychologist has no reading (Michael, Dec 30)")
+	PR.record_heard(w, psych, sexton.id, {"kind": "alibi", "source": sexton.id, "subject": [sexton.id], "home": true, "block": sexton.home_block, "day": 0, "phase": C.NIGHT, "text": "home"}, false)
 	var psych_nf: Dictionary = C.role_def("psychologist").generate_reading(w, psych, {}, Mind)
 	_check(psych_nf.get("data", {}).get("mode", "") == "none_false" and int(psych_nf.get("data", {}).get("day_heard", -1)) == 1, "Psychologist generate_reading reports none_false when all heard statements are true")
 	PR.record_heard(w, psych, martyr.id, {"kind": "sighting", "source": martyr.id, "subject": [rumor.id], "block": rumor.home_block, "day": 0, "phase": C.NIGHT, "text": "saw"}, true, "lying")
@@ -517,15 +519,19 @@ func _test_final_roles_hooks() -> void:
 
 	# 5. Mind disclosure, alibis, press, defence & Domain.gift_time hooks (Parts 1-3)
 	w.day = 1
-	var seer_claim_parts: Dictionary = {}
-	C.role_def("seer").score_public_claim(w, rumor, seer_claim_parts)
-	_check(is_equal_approx(seer_claim_parts.get("gift_keeps_giving", 0.0), Tuning.Roles.ONGOING_INFO_EARLY_CLAIM), "Ongoing info RoleDef sets gift_keeps_giving = -0.45 on Day 1")
-	var clerk_claim_parts: Dictionary = {}
-	C.role_def("clerk").score_public_claim(w, rumor, clerk_claim_parts)
-	_check(is_equal_approx(clerk_claim_parts.get("one_shot_gift", 0.0), 0.3), "First-night RoleDef sets one_shot_gift = 0.3")
-	var martyr_claim_parts: Dictionary = {}
-	C.role_def("martyr").score_public_claim(w, martyr, martyr_claim_parts)
-	_check(is_equal_approx(martyr_claim_parts.get("hides_from_demon", 0.0), -0.5) and not martyr_claim_parts.has("martyr_chosen"), "Martyr RoleDef sets hides_from_demon, and no chosen bonus (its secret choice is retired)")
+	# In private the shared terms stand; before the town every gift but the Dowser has its own usual day (RevealTiming; Michael, Dec 29).
+	var seer_parts: Dictionary = {}
+	C.role_def("seer").score_disclosure_tier(w, rumor, seer_parts)
+	_check(is_equal_approx(seer_parts.get("gift_keeps_giving", 0.0), Tuning.Roles.ONGOING_INFO_EARLY_CLAIM), "a gift that keeps giving is held back in private on Day 1")
+	var clerk_parts: Dictionary = {}
+	C.role_def("clerk").score_disclosure_tier(w, rumor, clerk_parts)
+	_check(is_equal_approx(clerk_parts.get("one_shot_gift", 0.0), 0.3), "a first-night gift is readier")
+	var martyr_parts: Dictionary = {}
+	C.role_def("martyr").score_disclosure_tier(w, martyr, martyr_parts)
+	_check(is_equal_approx(martyr_parts.get("hides_from_demon", 0.0), -0.5) and not martyr_parts.has("martyr_chosen"), "a Martyr hides from the Demon, with no chosen bonus (its secret choice is retired)")
+	var before_town: Dictionary = {}
+	C.role_def("seer").score_public_claim(w, rumor, before_town)
+	_check(before_town.has("usual_day") and not before_town.has("gift_keeps_giving"), "before the town it goes by its usual day")
 	_check(C.role_def("clerk").names_good_role_in_pair() and not C.role_def("archivist").names_good_role_in_pair(), "Clerk RoleDef names_good_role_in_pair is true only for good pair ROLE_IN_GROUP")
 	_check("keeping watch" in C.role_def("nightwatch").pressed_night_line(w, rumor, {"block": rumor.home_block}, 1, "on night 1", true, C.block_name), "Night Watch RoleDef formats pressed_night_line")
 	_check(Domain.gift_time({"role": "dowser", "observed_at": {"day": 1, "phase": "morning"}}) and not Domain.gift_time({"role": "dowser", "observed_at": {"day": 1, "phase": "night"}}), "Domain.gift_time delegates Dowser day-only timing to RoleDef")

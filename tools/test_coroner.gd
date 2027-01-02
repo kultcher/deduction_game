@@ -35,6 +35,7 @@ func _init() -> void:
 	_choosing()
 	_reading()
 	_confiding()
+	_goes_first()
 	_player()
 	_off_list()
 	_proven_right()
@@ -208,6 +209,27 @@ func _confiding() -> void:
 	# Said of someone dead, on a day said aloud (maintenance report, Dec 28, A10).
 	var retold: String = C.third_person(load("res://sim/gifts.gd").retold_text(w, h[0].entry))
 	check(retold == "they chose %s, before the meeting on the first day" % f.s.name, "passed on, it reads as what they did: %s" % retold)
+
+## A Coroner whose choice evil has heard dies before the one it chose (Michael, Dec 29). Whom it told is placed; nobody else's gift is known.
+func _goes_first() -> void:
+	const Evil = preload("res://sim/evil.gd")
+	var f: Dictionary = _deal()
+	var w = f.w
+	var n = f.n
+	var d = w.demon()
+	n.coroner_target = f.s.id
+	n.coroner_day = 1
+	check(Evil.public_claim_value("coroner", 1) == Evil.public_claim_value("gravedigger", 1), "having named nobody, it's worth a Gravedigger to the Demon")
+	check(Evil.coroner_first(w, d, f.s.id) == "", "whom it chose is its secret: the Demon knows nothing of it")
+	n.npc_trust[d.id] = 0.95
+	w.decision_draw_override = func(_d, _p, _who, topic, _t, _e, draw, _n): return 0.0 if topic == "coroner_confide" else draw
+	check(C.role_def("coroner").maybe_confide(w, n, d), "it tells the Demon, whom it trusts")
+	w.decision_draw_override = Callable()
+	check(Evil.coroner_first(w, d, f.s.id) == n.id, "about to kill the one it chose, the Demon kills the Coroner first")
+	var third = w.living_good().filter(func(m): return m != n and m != f.s)[0]
+	check(Evil.coroner_first(w, d, third.id) == "", "it changes nothing about anyone else")
+	n.alive = false
+	check(Evil.coroner_first(w, d, f.s.id) == "", "nor once the Coroner is dead")
 
 ## Someone who trusts the Coroner, hearing its list on someone the Demonologist helped hang, trusts the Demonologist more if they were evil and less if they
 ## were an innocent friend, as from a Gravedigger (Codex on #1517). Placed: the hanging, and what the listener believes.

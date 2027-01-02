@@ -178,6 +178,14 @@ static func _choose(w, s, d, ctx: Dictionary) -> Dictionary:
 	return shadow_choice
 
 
+## What `d` told `s` of its gift in private, in its own words, or {}. Nothing to vouch for if the town has known since before today: "they told me before
+## today" says no more than everyone heard (playtest 54238: Lian vouched for Jory's Clerk, which Jory had claimed before the town the day before).
+static func confided_early(w, s, d) -> Dictionary:
+	var kc: Dictionary = s.known_claims.get(d.id, {})
+	if str(kc.get("via", "")) != d.id or w.public_claims.any(func(pc): return str(pc.who) == d.id and str(pc.role) == str(kc.get("role", "")) and int(pc.day) < w.day):
+		return {}
+	return kc
+
 static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 	var dang: float = danger(w, s, d, ctx)
 	var sus: float = MindMeeting.susp(s, d.id)
@@ -197,7 +205,7 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 		if _mind().decide(w, s, "support_alibi", a_parts, "Say I saw %s stay in that night?" % d.id):
 			return {"move": "exonerate", "side": "for", "how": "alibi", "beliefs": alibis}
 	# 2. Vouch: they confided their gift before today, and I trust them.
-	var kc: Dictionary = s.known_claims.get(d.id, {})
+	var kc: Dictionary = confided_early(w, s, d)
 	if not kc.is_empty() and not load("res://sim/safety_lie.gd").keeps_secret(d, s) and int(kc.get("first_claimed_day", 99)) <= w.day - 1 and trust >= Tuning.Meeting.VOUCH_MIN_TRUST and sus < Tuning.Meeting.VOUCH_MAX_SUSP:
 		var v_parts: Dictionary = {"base": Tuning.Meeting.VOUCH_BASE,
 			"believes_good": ((1.0 - sus) - Tuning.Meeting.SUPPORT_GOOD_PIVOT) * Tuning.Meeting.SUPPORT_GOOD_SLOPE * dang,

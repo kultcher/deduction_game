@@ -37,6 +37,33 @@ func _run() -> void:
 	var strings = view.strings
 	_check(model.links.size() >= 6 and strings.labels.size() == model.links.size(), "every link has its string (%d)" % model.links.size())
 	_check(not strings.is_processing() and strings._landing.is_empty(), "a case that's opened is at rest: no tack lands by itself")
+	# Two cards joined together have no arrow, and a card joined to a challenge points into it however it was drawn (Michael, Jan 1; playtest 54238).
+	var cards: Array = model.nodes.keys().filter(func(id): return model.nodes[id].kind == "evidence")
+	var premise: String = model.nodes.keys().filter(func(id): return model.nodes[id].kind == "premise")[0]
+	model.nodes["call"] = {"id": "call", "kind": "modifier"}
+	for c in [[cards[0], cards[1], "supports", ""], [cards[1], cards[0], "supports", ""], [cards[0], "call", "supports", "to"], ["call", cards[0], "supports", "from"],
+			[cards[0], premise, "supports", "to"], [cards[0], cards[1], "contradicts", "to"]]:
+		_check(strings.points({"from": c[0], "to": c[1], "kind": c[2]}) == c[3], "%s to %s, %s: the arrow is %s" % [model.nodes[c[0]].kind, model.nodes[c[1]].kind, c[2], "by the second" if c[3] == "to" else ("by the first" if c[3] == "from" else "left off")])
+	model.nodes.erase("call")
+	# A card nothing ties to the premise looks set aside, and says so on hover; once it's tied in, it doesn't (Michael, Dec 31).
+	var kept: Array = model.links.duplicate()
+	model.links = []
+	view.queue_redraw()
+	await process_frame
+	await process_frame
+	_check(view.outside.has(cards[0]) and not view.outside.has(premise), "a loose card is set aside, and the premise never is")
+	_check(view._get_tooltip(view.hit[cards[0]].position + Vector2(20, 12)).begins_with(view.OUTSIDE), "its hover says so")
+	_check(strings._dyed({"from": cards[0], "to": cards[1], "kind": "supports"}) != strings.dye("supports"), "a string between two such cards is paler")
+	model.links = [{"from": cards[0], "to": premise, "kind": "supports"}]
+	view.queue_redraw()
+	await process_frame
+	await process_frame
+	_check(not view.outside.has(cards[0]) and view.outside.has(cards[1]) and not view._get_tooltip(view.hit[cards[0]].position + Vector2(20, 12)).contains(view.OUTSIDE), "tied to the premise, it's in the case")
+	_check(strings._dyed(model.links[0]) == strings.dye("supports"), "and its string is the usual colour")
+	model.links = kept
+	view.queue_redraw()
+	await process_frame
+	await process_frame
 
 	# Hangs between its tacks, below the straight line, and keeps clear of the card it leaves.
 	var e: Array = strings.ends(Rect2(0, 500, 300, 200), Rect2(600, 0, 300, 200))

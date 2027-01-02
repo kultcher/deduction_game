@@ -43,6 +43,8 @@ public partial class SolverBridge : RefCounted
     public static int GetRegisteredHandleCount() => SolverContext.RegisteredHandleCount;
     public static int GetRegisteredMovementFactorCount() => SolverContext.RegisteredMovementFactorCount;
     public static int GetRegisteredCompiledCaseCount() => SolverContext.RegisteredCompiledCaseCount;
+    public static void LiveSetNightSliceCacheEnabled(bool enabled) => SolverContext.NightSliceCacheEnabled = enabled;
+    public static long[] LiveGetNightSliceCacheStats() => SolverContext.GetNightSliceCacheStats();
     public static int GetWorldEntryByteSize() => Unsafe.SizeOf<WorldEntry>();
     public static double GetGdFloor1e30() => SolverContext.GdFloor1e30;
 

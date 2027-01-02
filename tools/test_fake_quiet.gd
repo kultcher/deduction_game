@@ -43,7 +43,8 @@ func _init() -> void:
 ## A game at nightfall on day 2 or later: the ordinary Demon, a living Minion, a dead soul, five or more
 ## alive, `role` neither in play nor claimed, and nobody evil badly needs dead. `keep`, when given, is
 ## one more condition on the world and the Minion; `script` makes the script it's dealt from.
-func _find(role: String, by_demon: bool, keep: Callable = Callable(), script = null) -> Dictionary:
+## A town whose deal alone rules it out isn't played. `from`: the first seed to try.
+func _find(role: String, by_demon: bool, keep: Callable = Callable(), script = null, from: int = Seeds.SEEDS_FROM) -> Dictionary:
 	return Seeds.search(2, func(g):
 		var guard := 0
 		while g.state != "night" and g.state != "over" and guard < 200:
@@ -66,7 +67,7 @@ func _find(role: String, by_demon: bool, keep: Callable = Callable(), script = n
 			return {}
 		if Evil._fake_quiet_homes(w, d, m, role).is_empty() or (keep.is_valid() and not keep.call(w, m)):
 			return {}
-		return {"m": m.id}, 7, Seeds.SEEDS_FROM, 60, script)
+		return {"m": m.id}, 7, from, 200, script, func(g): return str(g.w.demon().role) == "demon" and not g.w.npcs.any(func(n): return n.role == role))
 
 
 ## Whether anyone good could still be the Augur to evil: not its Demon frame, nor known for another gift. _conditions needs one.
@@ -77,7 +78,9 @@ func _could_be_augur(w, d) -> bool:
 
 func _case(role: String, by_demon: bool) -> void:
 	var tag: String = "%s bluff%s" % [C.role_name(role), ", the Demon's own" if by_demon else ""]
-	var found: Dictionary = _find(role, by_demon, func(w, _m): return _could_be_augur(w, w.demon()))
+	# A Demon bluffing the Warden needs a good person it isn't framing on the dead one's block: about 1 deal in 50, so its search starts nearer one.
+	var from: int = Seeds.SEEDS_FROM + (90 if role == "warden" and by_demon else 0)
+	var found: Dictionary = _find(role, by_demon, func(w, _m): return _could_be_augur(w, w.demon()), null, from)
 	check(not found.is_empty(), "%s: a deal for it (setup only)" % tag)
 	if found.is_empty():
 		return
@@ -161,9 +164,10 @@ func _poisoner() -> void:
 		return
 	var block: String = w.by_id[first].home_block
 	# Injected: the Poisoner's target lives on the dead soul's block.
-	var target: String = w.living_good()[1].id
+	# Someone evil isn't framing, so there's a save to claim there (Michael, Dec 31).
+	var target: String = w.living_good().slice(1).filter(func(l): return not EvilFrames.is_frame(w, l.id))[0].id
 	w.by_id[target].home_block = block
-	var elsewhere: Array = w.living_good().filter(func(l): return not l.home_block in [block, m.home_block])
+	var elsewhere: Array = w.living_good().filter(func(l): return not l.home_block in [block, m.home_block] and not EvilFrames.is_frame(w, l.id))
 	check(not elsewhere.is_empty() and goes.call(elsewhere[0].id) != "", "Poisoner: out on another block, it still can")
 	# Injected: a dead soul on another block, so the Demon has somewhere else to go. It may be dead already.
 	var other = elsewhere[0]

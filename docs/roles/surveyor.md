@@ -71,7 +71,7 @@ It doesn't, and the player can't ask it to.
 
 ## Hiding and revealing
 
-**When it reveals (Michael, Dec 29):** Usually day 1. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+**When it reveals (Michael, Dec 29):** Usually day 1. See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd`.
 
 It holds one reading, and once that's out it has nothing more for the Demon to fear. So it's likely to reveal on
 **day 1**. "Same" clears people, and "mixed" on a small block is close to an accusation.

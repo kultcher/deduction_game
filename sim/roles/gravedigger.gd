@@ -263,8 +263,8 @@ func generate_bluff_reading(w, _n, plan: Dictionary, _s: String, _mate, _asked: 
 			role = load("res://sim/false_minion.gd").for_hanged(w, _n, ex, w.day)
 		if role != "":
 			why = "named %s, hanged and good, as a Minion" % ex.id
-		elif ex.claimed_role != "" and ex.claimed_role != "none":
-			role = ex.claimed_role
+		elif _claim_known(_n, ex) != "":
+			role = _claim_known(_n, ex)
 			why = "confirmed the hanged %s's true claim, to seem honest" % ex.id
 		else:
 			role = w.pick(_unclaimed_gifts(w, _n, plan))
@@ -299,6 +299,12 @@ func fake_medium_reading(w, _n, dd, _s: String, _sg, _d, _goods: Array, _other: 
 	return {"entry": e, "why": "made up a reading from the late Gravedigger %s that %s was the %s" % [dd.id, ex.id, content().role_name(rl)], "frames": not ex.is_evil()}
 
 
+## The gift the hanged claimed, as evil `n` knows of it: before the town, or to evil in private. Never one they told only the player: "what the player knows should never directly affect NPC-to-NPC interactions" (Michael, Dec 31).
+static func _claim_known(n, ex) -> String:
+	var role: String = load("res://sim/evil.gd").known_role(n if n != null and n.is_evil() else null, ex)
+	return "" if role == "none" else role
+
+
 ## Another role for the hanged: their own claim, or a good role on the script
 ## (FabricationCheck: a better lie).
 func bluff_alternatives(w, _n, _plan: Dictionary, _s: String, _mate, entry: Dictionary) -> Array:
@@ -309,15 +315,16 @@ func bluff_alternatives(w, _n, _plan: Dictionary, _s: String, _mate, entry: Dict
 	var ex = w.by_id[ex_id]
 	var cur: String = str(d.get("role", ""))
 	var roles: Array = []
-	if ex.claimed_role != "" and ex.claimed_role != "none" and ex.claimed_role != cur:
-		roles.append(ex.claimed_role)
+	var own: String = _claim_known(_n, ex)
+	if own != "" and own != cur:
+		roles.append(own)
 	for r in _unclaimed_gifts(w, _n, _plan):
 		if r != cur and not (r in roles):
 			roles.append(r)
 	var out: Array = []
 	for r in roles:
 		out.append({"entry": {"data": {"executed": ex_id, "role": r}, "text": "I learned that %s, whom we hanged, was the %s" % [ex.name, content().role_name(r)]},
-			"why": ("confirms %s's own claim, %s" if r == ex.claimed_role else "names %s the %s") % [ex_id, r]})
+			"why": ("confirms %s's own claim, %s" if r == own else "names %s the %s") % [ex_id, r]})
 	# Their own claim first, if they made one; then a few good roles.
-	var claim: Array = out.slice(0, 1) if (ex.claimed_role != "" and ex.claimed_role != "none" and ex.claimed_role != cur) else []
+	var claim: Array = out.slice(0, 1) if (own != "" and own != cur) else []
 	return claim + cap_alternatives(w, out.slice(claim.size()), 6 - claim.size())

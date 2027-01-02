@@ -463,6 +463,10 @@ const LINES = {
 	"question_reply_contradict": "{target}? Can't say I see it.",
 	"question_reply_neutral": "Hm. I'll add it to the pile of things I've been told.",
 	"question_reply_killed": "{name}. I asked hoping for scandal, and I got that instead. Thank you, I suppose.",
+	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
+	"question_seen_fits": "{subject}. The {role}, out at night, as the {role} would be. It seems to fit. How disappointing.",
+	"question_seen_clash": "{subject}? The {role}, or so they tell us. What a curious hour for the {role} to be out.",
+	"question_seen_unclaimed": "{subject}? I'm not sure what to make of that yet. Do let me know if it gets interesting.",
 	"question_reply_named_me": "Me? That's a bold choice. And a wrong one.",
 	"question_reply_named_me_good": "Me? How unexpectedly decent of you. I won't forget it.",
 	"question_reply_vote_yes": "Good. I'll hold you to that. I do keep track.",

@@ -334,7 +334,7 @@ static func answer_about_role(w, n, role: String) -> Dictionary:
 		else:
 			lines.append(Mind.say_voiced(n, "role_query_unknown", "I couldn't tell you who the %s is." % rn, {"role": rn}))
 	else:
-		var line_dict: Dictionary = Mind.say(n, " ".join(PackedStringArray(voiced_chunks)))
+		var line_dict: Dictionary = Mind.say_all(n, voiced_chunks)
 		line_dict["statement"] = text
 		lines.append(line_dict)
 	return {"lines": lines, "facts": facts}

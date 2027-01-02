@@ -6,8 +6,8 @@
 ## on top of the case's own push and lift, landing between a reminder and a disclosure.
 ## Inorganic, by design: on a real deal's day-3 meeting, one good listener with no readings of
 ## their own has Insight set to 0.1 (so their old cards have faded), and a case is filed from up
-## to two of their held cards that have faded most (attention below 0.8) and lean toward the same
-## person. Two copies of the deal (deterministic from the seed):
+## to two of their held cards that have faded most (attention below 0.8), that the player holds too,
+## and that lean toward the same person. Two copies of the deal (deterministic from the seed):
 ##   - "faded": the case is presented as things stand;
 ##   - "fresh": the same cards are first brought back to that listener's mind
 ##     (Recency.refresh_cards, the game's own refresh, as a citation does), then presented.
@@ -116,6 +116,7 @@ func _copy(seed_v: int, refresh: bool):
 		var filed: Dictionary = S.file_case(g, pick.ids, pick.target)
 		if int(filed.num) <= 0:
 			continue
+		check(pick.ids.all(func(id): return id in filed.compiled.get("cards", [])), "seed %d: the case cites every card it was built from" % seed_v)
 		if refresh:
 			# The control: the same cards brought back to this listener's mind first.
 			Recency.refresh_cards(g.w, a, pick.ids)
@@ -127,13 +128,17 @@ func _copy(seed_v: int, refresh: bool):
 	return null
 
 
-## Up to two of the listener's held card items that have faded (attention below FADED) and lean
+## Up to two of the listener's held card items that the player can cite, that have faded (attention below FADED) and lean
 ## most toward one living person (not the listener): {target, ids, att}, or {} if none.
 func _faded_cards(g, a) -> Dictionary:
 	var items: Array = g._workshop_evaluations.get(a.id + ":good", {}).get("proposal", {}).get("connections", {}).get("items", [])
+	# A card only the listener was told isn't on the board, so a case can't cite it or bring it back to mind (#1737: seed 100004,
+	# a confessed errand told to Merritt alone).
+	var board: Array = S.WorkshopCanvas.view(g).get("cards", []).map(func(c): return str(c.id))
 	var by_target: Dictionary = {}
 	for it in items:
-		if str(it.get("kind", "")) != "card" or float(it.get("attention", 1.0)) >= FADED or it.get("cards", []).size() != 1:
+		if str(it.get("kind", "")) != "card" or float(it.get("attention", 1.0)) >= FADED or it.get("cards", []).size() != 1 \
+				or not str(it.cards[0]) in board:
 			continue
 		for t in it.get("lean", {}):
 			var l: float = float(it.lean[t])

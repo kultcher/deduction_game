@@ -68,8 +68,10 @@ func _init() -> void:
 				given[on] = n.workshop_state.get("reasons", {}).duplicate(true)
 			# A reason taken together is worth what its own card did, as the game ranks it (_that_moved_them), not what the heaviest clue beside it did:
 			# that one may be a reason already, above it (Beadle on #1692: 100000, Agnes on Lian).
+			# From where the clues start, as the game measures it: each death leaves fewer who could be the Demon, so everyone alive is likelier to be,
+			# and that's no reason to give (Lantern, on #1771: 100005, Howell on Merritt, 29% as dealt and 32% by day 2, before any clue).
 			var worth := func(r: Dictionary, t: String) -> float:
-				var start: Dictionary = {"evil": float(ins[9].result.prior[t])}
+				var start: Dictionary = {"evil": float(ins[9].result.squash_from[t])}
 				var did = RA._own_gift_lie_drop({"cx": ins[9]}, t, start, str(r.role)) if str(r.channel) == "role_clash" and str(r.role) == str(ins[6].knowledge.get("own_role", "")) \
 					else RA._connections_drop({"cx": ins[9]}, str(r.card_id), t, start) if str(r.channel) == "joint_contradiction" else RA._heaviest_drop(r, {"cx": ins[9]}, t, start)
 				return 1.0 if did == null else float(did)
@@ -77,7 +79,7 @@ func _init() -> void:
 				for t in said[on]:
 					for r in said[on][t]:
 						# Unless it did most of what there is to a faint suspicion.
-						var rise: float = RA.CaseEval.shift(float(ins[9].result.prior[t]), float(ins[9].result.get("judge_posterior", ins[9].result.posterior)[t]))
+						var rise: float = RA.CaseEval.shift(float(ins[9].result.squash_from[t]), float(ins[9].result.get("judge_posterior", ins[9].result.posterior)[t]))
 						if worth.call(r, t) < IDLE and (worth.call(r, t) <= 0.0 or worth.call(r, t) < Tuning.Workshop.REPLY_MAIN_CAUSE * rise):
 							idle[on].append("%d %s on %s: %s" % [s, n.id, t, r.why_public])
 			for t in said[true]:

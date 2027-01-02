@@ -5,6 +5,8 @@
 ## knowledge they held).
 extends "res://sim/role_def.gd"
 
+const BURDENS_TOLD: Array = ["marked", "ill_omened", "unrequited"]   # those their holder knows of
+
 static var _gifts_script
 static var _evil_script
 
@@ -66,6 +68,12 @@ func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
 			return "%s: home, night %d" % [dead, it.get("night", 0)]
 		"guard":
 			return "%s guarded %s, night %d" % [dead, nm.call(it.get("who", "")), it.get("night", 0)]
+		"gift":   # these and the spoken lines below are Michael's (Dec 31)
+			return "%s was the %s" % [dead, content().role_name(str(it.get("role", "")))]
+		"burden":
+			if str(it.get("secret", "")) == "unrequited":
+				return "%s loved %s (Unrequited)" % [dead, nm.call(it.get("beloved", ""))]
+			return "%s was %s" % [dead, content().SECRET_MODS[str(it.secret)].name]
 	return "%s: nothing to tell" % dead
 
 
@@ -137,8 +145,8 @@ static func _storyteller_picks(w) -> bool:
 	return w.storyteller != null and w.storyteller.is_active()
 
 
-## What the dead knew and never told the town, in the old fixed order: readings, night sightings, doors they guarded, whom they distrusted, and last that they
-## were home. A good person's harmless made-up reading (SafetyLie.is_made_up) isn't something they knew. "mark" keeps
+## What the dead knew and never told the town, in the old fixed order: readings, night sightings, doors they guarded, whom they distrusted, their gift
+## and Burden, and last that they were home. A good person's harmless made-up reading (SafetyLie.is_made_up) isn't something they knew. "mark" keeps
 ## one from being heard twice, and "index" is the reading's place in their log. Nothing is marked here.
 static func _known(w, dead) -> Array:
 	var C = content()
@@ -172,6 +180,16 @@ static func _known(w, dead) -> Array:
 			best = k
 	if best != "" and not dead.told_to.has("medium|susp:" + best):
 		out.append({"type": "suspicion", "about": best, "mark": "medium|susp:" + best})
+	# Their gift, and a Burden they knew they held, when the town never heard of it (Michael, Dec 29 and 30; docs/roles/medium.md, Part 3, row 5). A reading of
+	# theirs that's been told, or a door they guarded, has named the gift already. Someone Delusional never knew it.
+	if not dead.told_to.has("medium|gift") and not _gift_told(w, dead):
+		out.append({"type": "gift", "role": dead.role, "lie": false, "mark": "medium|gift"})
+	if not dead.told_to.has("medium|burden") and str(dead.secret_mod) in BURDENS_TOLD and dead.burden_self_known and not dead.secret_public:
+		var burden: Dictionary = {"type": "burden", "secret": str(dead.secret_mod), "lie": false, "mark": "medium|burden"}
+		if burden.secret == "unrequited":
+			burden["beloved"] = str(dead.beloved)
+		if burden.secret != "unrequited" or w.by_id.has(str(dead.beloved)):
+			out.append(burden)
 	# Home on their last night, when it's true, once: only evil's bluff said so before, which gave it away (Michael, Dec 29).
 	var last: int = maxi(0, dead.death_day - 1)
 	if not dead.told_to.has("medium|home") and not _evil().really_out(w, dead, last):
@@ -179,11 +197,21 @@ static func _known(w, dead) -> Array:
 	return out
 
 
+## Whether the town has heard what `dead`'s gift was: they claimed it, or something it showed them has been told.
+static func _gift_told(w, dead) -> bool:
+	return (dead.claim_public and str(dead.claimed_role) == str(dead.role)) or w.public_claims.any(func(c): return str(c.who) == dead.id and str(c.role) == str(dead.role)) \
+		or dead.info_log.any(func(e): return e.get("shared", false) and str(e.get("role", "")) == str(dead.role)) or dead.told_to.keys().any(func(k): return str(k).begins_with("medium|guard:"))
+
+
 ## How much the Storyteller wants a Medium to learn `item`, best highest (Michael, Dec 29): the most useful thing left for the town to act on now. Leaning
 ## evil, something true that misleads, which a dead person honestly believed. An order, not a measure: only which is higher counts.
 static func _worth(w, item: Dictionary) -> float:
 	if item.type == "home":
 		return 0.5   # whatever the lean, only when nothing better is left; still worth a visit (Codex on #1682)
+	if item.type in ["gift", "burden"]:
+		# After anything they saw or read, and before that they were home (Vicar's order). A gift someone evil is claiming catches them; leaning evil, it comes after the other.
+		var claimed: bool = item.type == "gift" and w.living().any(func(m): return m.is_evil() and m.claim_public and str(m.claimed_role) == str(item.role))
+		return 0.7 if not claimed else (0.6 if w.storyteller.lean == w.storyteller.EVIL else 0.8)
 	var rank: Array = w.storyteller.town_rank(w)
 	var points: Array = []   # the living it speaks against
 	var frees: Array = []   # and for
@@ -272,6 +300,11 @@ func medium_text(w, dead, it: Dictionary) -> String:
 			return "communing with the dead at %s's hearth, I learned they saw %s out on %s %s" % [dead.name, w.by_id[it["who"]].name, C.block_name(it["block"]), C.spoken_when(int(it["night"]), -1)]
 		"suspicion":
 			return "communing with the dead at %s's hearth, I felt their distrust of %s" % [dead.name, w.by_id[it["about"]].name]
+		"gift":
+			return "communing with the dead at %s's hearth, I learned their true gift: they were the %s" % [dead.name, C.role_name(str(it["role"]))]
+		"burden":
+			var what: String = "Unrequited, and it was %s they loved" % w.by_id[it["beloved"]].name if str(it["secret"]) == "unrequited" else str(C.SECRET_MODS[str(it["secret"])].name)
+			return "communing with the dead at %s's hearth, I learned what they never told us: they were %s" % [dead.name, what]
 		"nothing":
 			return "communing with the dead at %s's hearth, I learned nothing they hadn't already told us" % dead.name
 		"guard":

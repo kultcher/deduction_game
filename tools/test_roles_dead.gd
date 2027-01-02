@@ -629,7 +629,7 @@ func _test_sexton_honest_about_toll_night() -> void:
 	var parts_over: Dictionary = {}
 	w.day = 3
 	C.role_def("sexton").score_public_claim(w, sx, parts_over)
-	_check(parts_wait.get("toll_wait", 0.0) < 0.0 and parts_over.get("toll_over", 0.0) > 0.0, "meeting claim waits while the bell holds, then leans open")
+	_check(parts_wait.get("not_fired_yet", 0.0) < 0.0 and parts_over.get("gift_has_fired", 0.0) > 0.0, "meeting claim waits while the bell holds, then leans open")
 
 
 # ---- test_chunk3_coroner_registrar

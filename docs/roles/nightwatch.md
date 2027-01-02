@@ -81,7 +81,7 @@ What it means:
 
 ## Hiding and revealing *(proposed)*
 
-**When it reveals (Michael, Dec 29):** About day 3, sooner if it sees someone at the murder, or someone out whose claimed gift stays home. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+**When it reveals (Michael, Dec 29):** About day 3, sooner if it sees someone at the murder, or someone out whose claimed gift stays home. See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd`.
 
 - **It holds back early,** like the Seer, and the Demon wants it dead as much as a Seer (Dec 28).
 - **It has to explain itself sooner than the Seer does,** because people may see it out.

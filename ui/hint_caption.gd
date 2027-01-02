@@ -7,12 +7,27 @@ extends RefCounted
 
 const C = preload("res://sim/content.gd")
 
+const CardModel = preload("res://game/card_model.gd")
 const LEAD = "Gifts it could be: "
 
-## The caption for card `card`, or "" when it isn't a role hint.
+## A reading about everyone living on a block (the Surveyor's), with who they are, living or dead (Michael, Jan 1; playtest 79944).
+## Where people live is the town's common knowledge.
+static func residents(card: Dictionary) -> String:
+	if str(card.get("kind", "")) != "info" or not C.has_role_def(str(card.get("role", ""))):
+		return ""
+	var block: String = C.role_def(str(card.role)).residents_block(card.get("data", {}))
+	if block == "":
+		return ""
+	var names: Array = C.CAST.filter(func(c): return CardModel.homes.get(c.id, "") == block).map(func(c): return c.name)
+	names.sort()
+	if names.size() < 2:
+		return ""
+	return "%s and %s live on %s." % [", ".join(PackedStringArray(names.slice(0, -1))), names[-1], C.block_name(block)]
+
+## The caption for card `card`, or "" when it isn't a role hint or a reading about a block's residents.
 static func caption(card: Dictionary, case_script = null) -> String:
 	if str(card.get("kind", "")) != "hint":
-		return ""
+		return residents(card)
 	var pk: String = str(card.get("package", ""))
 	if not C.HINT_PACKAGES.has(pk):
 		return ""

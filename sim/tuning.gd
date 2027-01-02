@@ -233,9 +233,6 @@ class Roles:
 	const ONGOING_INFO_EARLY_CLAIM = -0.4  # Nov 10: was -0.45 (case 12926's day-1 wall)
 	const ONGOING_INFO_CLAIM_D2 = -0.2
 	const ONE_SHOT_GIFT_CLAIM = 0.3
-	## Extra hide weight for Chronicler before its Night-2 reading fires, so it doesn't claim
-	## empty-handed on Days 1–2 and draw a Demon kill (Michael, Nov 29).
-	const CHRONICLER_PRE_FIRE_HIDE = -1.2
 
 	## Per-role tuning blocks (`sim/roles/*.gd`)
 	## A hidden Confessor coming forward to vouch for one it called (sim/confessor_excuse.gd):
@@ -268,6 +265,7 @@ class Roles:
 		# A save the Warden believes in, as a reason to claim at the meeting (Michael, Nov 20;
 		# 0.3 approved Nov 20). It offsets most of the Warden's hiding floor.
 		"save_claim_bonus": 0.3,
+		"bluff_save_mate": 0.25,      # evil's Warden claims its save at a suspected teammate's door, when one fits (Michael, Dec 31)
 	}
 
 	const DOWSER = {
@@ -360,6 +358,7 @@ class Roles:
 	const VETERAN = {
 		"quiet_night_effect": -0.06,
 		"quiet_night_claim_weight": 0.025,
+		"bluff_stopped_attack": 0.4,  # evil's Veteran claims the attack a Warden turned away (Michael, Dec 31: 2 times in 5)
 	}
 
 	## The Martyr's public declaration (docs/design/martyr_rework.md; Michael, Nov 22 and 28;
@@ -373,10 +372,12 @@ class Roles:
 	## Never for one of its top_suspects most suspected, once it thinks them suspect_from or more likely
 	## evil (Michael, Dec 10): early on, with suspicion spread thin, it stays open to anyone it trusts;
 	## late, a near tie rules out both.
-	## An evil NPC given the Martyr as its bluff plans a declaration on a good nominee
-	## bluff_chance of the time (once per nominee and day), and votes no so it still can; one
-	## that has claimed nothing grabs the Martyr on the spot grab_chance of the time (Michael's
-	## lever (b), Nov 29: rare).
+	## An evil NPC given the Martyr as its bluff settles once per nominee and day whether to declare for a
+	## good one, and votes no so it still can (Michael, Dec 31). One that stops to think (as evil checks its
+	## other lies) always means to for a frame, and otherwise only if the vote is close: just enough hands,
+	## or up to close_over more. With a claimed Gravedigger alive it goes ahead only bluff_gravedigger of the
+	## time at average_confidence (the cast's mean), rising by bluff_gravedigger_confidence per point of
+	## Confidence. A careless one means to bluff_chance of the time.
 	const MARTYR = {
 		"trust_min": 0.45,
 		"sure_start": 0.60,
@@ -387,12 +388,27 @@ class Roles:
 		"player_no_base": 0.03,
 		"player_no_max": 0.12,
 		"bluff_chance": 0.3,
-		"grab_chance": 0.1,
+		"close_over": 1,
+		"bluff_gravedigger": 0.2,
+		"bluff_gravedigger_confidence": 0.4,
+		"average_confidence": 0.58,
 	}
 
 	const SEXTON = {
 		"toll_few_left": 0.35,
 		"toll_per_dead": 0.1,
+		# One that thinks saves the bell for a night that matters (Michael, Dec 31; the numbers, Jan 1: "Approve both", as a starting point).
+		"toll_waits": 0.6,      # how hard it holds on, on a night with nothing to ring for
+		"toll_hanging": 0.8,    # somebody it suspects may hang tomorrow; for evil's fake, its Poisoner struck a reader
+		"toll_reading": 0.45,   # somebody it trusts reads tonight
+		"toll_suspects": 0.3,   # how likely evil it must think whoever may hang
+		"toll_talked_of": 0.3,  # and how much the town has talked against them: two or three accusations
+		"toll_trust": 0.6,      # how far it trusts that reader
+		# How the town expects a real one to ring (rung_by), from 28 ten-person games: the share of Sextons that wait, and of nights with each reason to ring.
+		"toll_sharp_share": 0.45,
+		"toll_hanging_nights": 0.25,
+		"toll_reading_nights": 0.3,
+		"toll_sure_at_most": 0.9,  # never surer than this that a real one has rung (Lantern)
 		# Telling of the toll. The bell is not public: the Sexton keeps it quiet while the
 		# suppression runs (the toll night and the day after), then is open about it from
 		# the morning after that. Pressure, a nomination or the podium make them tell early.
@@ -401,8 +417,6 @@ class Roles:
 		"reveal_early_nominated": 1.6,
 		"reveal_early_podium": 0.9,
 		"reveal_early_trust": 0.8,
-		"claim_wait": 2.5,       # meeting claim term while the bell still holds
-		"claim_after_toll": 1.4,  # meeting claim term once it has worn off
 	}
 
 	const REGISTRAR = {
@@ -419,6 +433,12 @@ class Roles:
 
 	const PSYCHOLOGIST = {
 		"conversation_nudge": 0.5,
+		## Evil's bluff (docs/roles/psychologist.md, Part 3, rows 3 and 5). How often it names the lie of a teammate hanged that day, or past
+		## saving, when it heard one: "usually", 3 times in 4 (Michael, Dec 31).
+		"bluff_bus_chance": 0.75,
+		## With nobody to bus or frame, how often it says nothing was false: "about 1 night in 4 on Day 1, and 1 in 10 after" (Michael, Dec 31).
+		"bluff_none_false_day1": 0.25,
+		"bluff_none_false_later": 0.1,
 	}
 
 	## A Surveyor bluffer speaking of the block its frame shares with the Demon says "same" this often, "mixed"
@@ -714,11 +734,6 @@ class Social:
 	const SHARE_ROLE_CLAIM_BOND_FLOOR = 0.45  # was 0.55 (Nov 5)
 	# tuning-index: removal-candidate
 	const SHARE_ROLE_CLAIM_MIN_WEIGHT = 0.05
-	## Day-1 confidant (Nov 8, BotC's "find one person to trust"): until they've told someone,
-	## and only on day 1, an NPC will tell a less-trusted listener their gift, and is likelier
-	## to. Target: once or twice a game. The pair warms to each other.
-	const SHARE_ROLE_CONFIDE_BONUS = 0.15        # added to the gift roll's openness
-	const CONFIDE_MAX_PER_GAME = 2
 	## The gift topic in NPC talk (Social._gift_disclosure, Nov 8): how often it comes up, and
 	## the roll's spread (the Demonologist's version uses a daily mood of +-OPENNESS_JITTER).
 	const SHARE_GIFT_TOPIC_BASE = 0.3
@@ -1072,6 +1087,59 @@ class Meeting:
 
 
 # ---------------------------------------------------------------- 7. One-on-One Dialogue, Pressing & Disclosure
+## When each gift comes out before the town (sim/reveal_timing.gd; Michael, Dec 29, docs/design/reveal_timing.md).
+class Reveal:
+	## The day by which someone of middling traits, under no pressure, is about as likely as not to have claimed. "At the earliest" is half a day on. Below 1
+	## is a gift that comes out at the first chance it gets. Everyone is asked two or three times a meeting: in turn, when something said stirs them, and once
+	## more if it's been quiet.
+	const USUAL_DAY = {
+		"archivist": 0.75, "surveyor": 0.5, "gainsayer": 0.5, "clerk": 1.25, "rumormonger": 2.0, "monitor": 2.0,
+		"confessor": 3.0, "diviner": 3.0, "gravedigger": 3.0, "lamplighter": 3.0, "nightwatch": 3.0, "registrar": 3.0,
+		"seer": 3.5, "augur": 3.5, "medium": 3.5, "warden": 4.0, "martyr": 6.0, "veteran": 6.0,
+		"chronicler": 3.0, "coroner": 3.0, "magistrate": 3.0, "psychologist": 3.0, "sexton": 3.0}
+	## Gifts that aren't volunteered before they've fired.
+	const WAITS = ["coroner", "sexton", "chronicler", "gravedigger", "medium", "magistrate", "psychologist"]
+	## Of those, the ones that come out once they have, whatever the day, and how ready they then are; the Coroner at once.
+	const ONCE_FIRED = {"chronicler": 0.3, "sexton": 0.3, "magistrate": 0.3, "psychologist": 0.3, "coroner": 0.7}
+	## Gifts that stay hidden as long as they can.
+	const LATE = ["warden", "martyr", "veteran"]
+	## How ready one is on its usual day: 3 in 10 each time it's asked. Each day before takes off EARLY_SLOPE, so that it hardly comes out sooner by itself;
+	## each day after adds Meeting.PUBLIC_CLAIM_DAY_SLOPE.
+	const ON_THE_DAY = -0.2
+	const EARLY_SLOPE = 0.8
+	## How far a gift that hasn't fired holds its owner back, with no pressure: about 1 in 50 at a meeting. Full pressure or a nomination takes it all away.
+	const WAIT = 0.9
+	## A key reading: worth about a day.
+	const KEY_READING = 0.8
+	## A Clerk whose pair has settled itself always comes out.
+	const CLERK_CONFIRMED = 3.0
+	## Before the usual day, how much Insight and Composure count: one both dull and easily rattled (0.2 each) is about three-quarters of a day sooner, and
+	## one both sharp and calm (0.8 each) as much later.
+	const PATIENCE = 0.5
+	## What coming out costs at an accusation, a nomination or the podium, for each day still to go: at most what a gift that keeps giving cost on the
+	## first day before. Half a day keeps a Seer in a seven-person town quiet about a "no" on a spent Clerk (docs/meeting_flow_plan.md, M2c).
+	const COST_PER_DAY = 0.4
+	const COST_MAX = 0.4
+	## The need to tell one person in private (added to the gift roll's openness in NPC talk; Social._gift_disclosure): this much for each day the gift
+	## has stayed hidden, up to the most, until it has told someone. It replaces a push of 0.15 on day 1 alone, for two people a game. The first day
+	## keeps that 0.15 (Michael, Dec 31), so the need runs 0.15, 0.2, then 0.3.
+	const CONFIDE_FIRST_DAY = 0.15
+	const CONFIDE_PER_DAY = 0.1
+	const CONFIDE_MAX = 0.3
+	## How often someone willing to tell the Demonologist asks for secrecy first, with a gift the Demon wants most (a Seer's); two-thirds of it for a
+	## Gravedigger's, a third for a Lamplighter's, never for a gift that's spent or worth little to it. Pressure wears it away.
+	const SECRECY = 0.5
+	## How much of a quiet meeting's push reaches the gifts that keep reading, and those that wait or stay hidden. First-night gifts feel all of it.
+	const SILENCE_OTHERS = 0.5
+	const SILENCE_LATE = 0.15
+	## When the first day's meeting goes quiet with at most this many gifts claimed, everyone holds back this much less for its being early (Michael,
+	## Dec 30: "On Day 1 only, when hardly anyone has claimed"; up to a third claim, Dec 31). Not the gifts that wait for something, nor those that stay hidden or can't have read yet.
+	const QUIET_CLAIMS = 2
+	const QUIET_EASES = 0.8
+	## A hanging the town was sure of: this share of the votes.
+	const SURE_SHARE = 0.67
+
+
 class Dialogue:
 	const OPENNESS_BASE_OFFSET = -0.72
 	const OPENNESS_PRIVACY_WEIGHT = 1.0

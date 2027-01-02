@@ -18,6 +18,26 @@ extends "res://sim/mind_ledger.gd"
 static func say(n, text: String) -> Dictionary:
 	return {"speaker": n.id, "name": n.name, "text": Dialogue.apply_tics(n.id, text, _tic_memory(n))}
 
+## Several reports said as one line. The words are `say`'s; `parts` is the same text cut where each report begins, so a
+## dialogue window can set them apart (Michael, Dec 31: "it's easy to miss some lines").
+static func say_all(n, texts: Array) -> Dictionary:
+	var line: Dictionary = say(n, " ".join(PackedStringArray(texts)))
+	var parts: Array = []
+	var from: int = 0
+	var due: int = 0   # where the next report should begin; a trimmed verbal habit can bring it forward a little
+	for i in range(1, texts.size()):
+		due += str(texts[i - 1]).length()
+		var at: int = line.text.find(" " + str(texts[i]).left(12), maxi(from + 1, due - 24)) if str(texts[i]) != "" else -1
+		if at > 0:   # not found: how it opens was trimmed too, so it stays with the one before
+			parts.append(line.text.substr(from, at - from))
+			from = at + 1
+			due = from
+		else:
+			due += 1
+	if not parts.is_empty():
+		line["parts"] = parts + [line.text.substr(from)]
+	return line
+
 ## Tic counts live with the speaker's dialogue memory; a bare speaker record (tools, UI
 ## previews) has none, so nothing is capped for it.
 static func _tic_memory(n) -> Dictionary:

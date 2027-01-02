@@ -117,6 +117,9 @@ func _good_contest() -> Dictionary:
 	# Injected: the dead telling it privately before dying, through the gossip delivery itself (play
 	# produces private tellings; the search can't also require one to this listener).
 	Social._deliver(w, dd, knows, {"kind": "reading", "entry": real, "about": "", "from": dd.id, "key": "reading:%d:%s" % [night, str(real["role"])]})
+	# Nor has the fresh listener heard of that night already (reset for the test): in some deals the dead had told it too.
+	for k in RelayContest.held_versions(fresh, dd.id, night, str(e.get("role", ""))):
+		fresh.ledger.erase(k)
 	# The fresh listener trusts the teller more than the answer (set for the test: the siding rule).
 	fresh.npc_trust[n.id] = 0.9
 	fresh.npc_trust[knows.id] = 0.3
@@ -208,7 +211,7 @@ func _find_true_relay() -> Dictionary:
 				var alt: Dictionary = RelayContest._evil_version(w, evil[0], dd, str(dd.role), nt)
 				if alt.is_empty() or RelayContest.same_data(alt["entry"], e):
 					continue
-				return {"ok": true, "evil": evil[0].id, "dead": dd.id, "night": nt}
+				return {"ok": true, "evil": evil[0].id, "dead": dd.id, "night": nt, "alt": alt}
 		return {}, 7, FixtureSeeds.SEEDS_FROM, 40)
 
 
@@ -252,6 +255,8 @@ func _evil_contest(good_card: Dictionary) -> void:
 	if w.evil_plan.has("relay_contests"):
 		w.evil_plan.erase("relay_contests")
 	m.silenced = false
+	# The very answer the search found it has, as one it has settled on: drawn afresh, it finds nothing that fits about one time in four.
+	w.evil_plan["dead_inventions"] = {"%s:%s" % [m.id, dd.id]: {"on": true, "night": night, "entry": found["alt"]["entry"], "why": str(found["alt"]["why"])}}
 	contest_draw = 0.99
 	var c0: Dictionary = RelayContest.find(w, teller, dd, e, true)
 	check(c0.is_empty() or str(c0.get("who", "")) != m.id, "the draw says no: evil doesn't answer")

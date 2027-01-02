@@ -119,7 +119,7 @@ static func uses_table_chance_content(card: Dictionary) -> bool:
 	var role_id: String = str(card.get("role", ""))
 	if is_save(card):
 		return true
-	if role_id in ROLE_CONTENT_FIXED or role_id == "chronicler":
+	if role_id in ROLE_CONTENT_FIXED or role_id == "chronicler" or MediumTold.burden(card) != "":
 		return false
 	var rdef = Solver.C.role_def(role_id)
 	if rdef != null and rdef.shape == "SECRET_PAIR":
@@ -141,6 +141,8 @@ static func chance_content(view: Dictionary, card: Dictionary) -> float:
 		return _chance_content_fixed(view, card)
 	if role_id == "chronicler":
 		return _chance_chronicler(view)
+	if MediumTold.burden(card) != "":
+		return _chance_rumormonger(view, MediumTold.as_rumour(card).data)
 	var rdef = Solver.C.role_def(role_id)
 	if rdef != null and rdef.shape == "SECRET_PAIR":
 		return _chance_rumormonger(view, card.get("data", {}))
@@ -158,7 +160,7 @@ static func chance_content(view: Dictionary, card: Dictionary) -> float:
 		]
 		if role_id == "confessor" and bool(card.get("data", {}).get("forgot", false)):
 			cc_ref.append(Solver.confessor_meet_mask(view, card))
-		if role_id in ["clerk", "archivist", "gravedigger", "coroner", "registrar"]:
+		if role_id in ["clerk", "archivist", "gravedigger", "coroner", "registrar"] or MediumTold.gift(card) != "":
 			cc_ref.append([view.get("script_town", []), view.get("script_minions", []), view.get("script_demons", [])])
 		var cc_key: String = SolverBackend.cache_key(cc_ref)
 		if _chance_content_cache.has(cc_key):

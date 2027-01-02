@@ -29,6 +29,7 @@ const Deduction = preload("res://sim/deduction.gd")
 const Evil = preload("res://sim/evil.gd")
 const CaseMetrics = preload("res://game/case_metrics.gd")
 const CardModel = preload("res://game/card_model.gd")
+const Registrar = preload("res://sim/roles/registrar.gd")
 const RecentSightings = preload("res://game/recent_sightings.gd")
 const WorkshopBridge = preload("res://game/workshop_bridge.gd")
 const WorkshopOwnership = preload("res://game/workshop_ownership.gd")
@@ -177,6 +178,10 @@ var last_events: Array = []
 func _ev(e: Dictionary) -> void:
 	if e.has("text"):
 		e["text"] = C.natural_nights(e["text"])
+		if e.has("parts"):   # the same text, cut up (Mind.say_all)
+			e["parts"] = e["parts"].map(func(t): return C.natural_nights(t))
+			if " ".join(PackedStringArray(e["parts"])) != e["text"]:
+				e.erase("parts")
 	events.append(e)
 
 func _headline(kind: String, text: String, subtitle: String = "") -> void:
@@ -207,9 +212,13 @@ func _line(x) -> void:
 		# The unvoiced statement rides along for logs and tests; the UI shows the text.
 		var text: String = str(x["text"])
 		# What the whole town hears names the Demonologist, not "you" (Michael, Nov 29).
+		var parts: Array = x.get("parts", [])
 		if state in ["meeting", "nomination"] or bool(x.get("public", false)):
 			text = C.public_nights(C.natural_nights(text))
+			parts = parts.map(func(t): return C.public_nights(C.natural_nights(t)))
 		var event = {"k": "speech", "speaker": x["speaker"], "name": x["name"], "text": text, "statement": x.get("statement", x["text"])}
+		if parts.size() > 1:
+			event["parts"] = parts   # where a dialogue window leaves a gap (Mind.say_all)
 		if x.has("expression"):
 			event["expression"] = x["expression"]
 			event["expression_strength"] = x.get("expression_strength", 1)
@@ -223,18 +232,28 @@ func _line(x) -> void:
 		_narr(str(x))
 
 func _lines(arr: Array) -> void:
+	var registers: Dictionary = {}   # per speaker, the registers they've read out in this answer
 	for x in arr:
+		if x is Dictionary and "register" in str(x.get("text", "")):
+			var said: Dictionary = registers.get_or_add(str(x.get("speaker", "")), {})
+			x = x.duplicate()
+			x["statement"] = x.get("statement", x["text"])
+			if x.has("parts"):
+				var in_parts: Dictionary = said.duplicate()
+				x["parts"] = x["parts"].map(func(t): return Registrar.list_once(t, in_parts))
+			x["text"] = Registrar.list_once(str(x["text"]), said)
 		_line(x)
 
 ## Cards told to you in confidence: card number -> the NPC who asked you to keep it quiet.
 var confidences = {}
 
 
-static func render(evs: Array) -> String:
+## `asides`: the game's own log has them (the meeting's silence); a command's text answer leaves them out.
+static func render(evs: Array, asides: bool = false) -> String:
 	var lines = PackedStringArray()
 	var pending: Array = []
 	for e in evs:
-		if e["k"] == "headline":
+		if e["k"] == "headline" or (e.get("aside", false) and not asides):
 			continue # UI side channel; never flush/reorder the existing log or card tags.
 		if e["k"] == "card":
 			if not (e["n"] in pending):

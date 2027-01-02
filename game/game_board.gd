@@ -32,6 +32,10 @@ static func _break_confidences(g, nums: Array) -> void:
 		g._narr("%s stiffens. You promised to keep that between you." % n.name)
 
 
+## Profile receipts are numbered down from here, below zero, so they never clash with the board.
+const PROFILE_RECEIPT_BASE = 10000
+
+
 static func _facts(g, facts: Array) -> void:
 	for f in facts:
 		if f.get("silent", false):
@@ -98,7 +102,6 @@ static func add_profile_receipt(g, fact: Dictionary) -> int:
 	var disc: Dictionary = _disclosure(g, fact)
 	if fact.get("source", "") == "town":
 		disc = {"day": 0, "phase": 0, "via": "town", "public": true}
-	const PROFILE_RECEIPT_BASE = 10000
 	if g._profile_card_keys.has(key):
 		var existing_num: int = g._profile_card_keys[key]
 		_disclose(g.profile_receipts[-existing_num - PROFILE_RECEIPT_BASE - 1], disc)
@@ -127,7 +130,6 @@ static func add_profile_receipt(g, fact: Dictionary) -> int:
 
 
 static func receipt_by_number(g, num: int) -> Dictionary:
-	const PROFILE_RECEIPT_BASE = 10000
 	if num >= 1 and num <= g.board.size():
 		return g.board[num - 1]
 	var idx: int = -num - PROFILE_RECEIPT_BASE - 1

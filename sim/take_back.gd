@@ -94,6 +94,8 @@ static func _fits(w, n, role: String) -> bool:
 		return false
 	if (role == "monitor" or C.ROLES[role].get("night_walk", false)) and _evil().has_shared_window_sighting(w, n):
 		return false
+	if not load("res://sim/martyr_declare.gd").may_bluff(w, role):
+		return false
 	return seen_out(w, n).keys().all(func(nd): return would_cover(w, n, role, nd))
 
 ## A gift from evil's pool, which nobody good was dealt, that nobody it knows of claims.
@@ -289,6 +291,7 @@ static func _new_cover(w, n, was: String, now: String) -> void:
 		var seen: Dictionary = seen_out(w, n)
 		for nd in range(def.min_gift_day, w.day):
 			_evil().backfill_reading(w, n, now, nd, str(seen.get(nd, "")))
+	def.on_taken_as_cover(w, n)
 
 static func _think_once(w, n, text: String, cause: String) -> void:
 	var key: String = "take_back_stands:%s" % cause

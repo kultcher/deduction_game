@@ -34,6 +34,9 @@ haunts, a third of the time each**.
 - **If they're good,** the Confessor learns that.
 - **If they're evil,** it forgets who came. It still knows *where* it heard the confession.
 - **A Marked good person** can be forgotten too.
+- **On a night it forgets, it sees nobody else either** (Michael, Jan 1). A sighting from the same night it can't remember
+  sounds odd, as in playtest 79944.
+- **It never reports seeing the person it called,** whether or not it remembers them (Michael, Jan 1).
 - **The person summoned remembers nothing.** They go in a trance, believe they stayed home, and honestly say so. This is what
   lets evil bluff the gift: otherwise anyone named could confirm or deny it.
 - **Someone who walks anyway goes to the summons first,** then carries on with their usual walk. That includes evil on its
@@ -85,7 +88,7 @@ honest guess. For evil, it's a lie that hides its night's work. The real Confess
 
 ## Hiding and revealing
 
-**When it reveals (Michael, Dec 29):** About day 3. See [reveal_timing.md](../design/reveal_timing.md). Not built.
+**When it reveals (Michael, Dec 29):** About day 3. See [reveal_timing.md](../design/reveal_timing.md). Built in `sim/reveal_timing.gd`.
 
 - **It holds back early,** and more than it first did (Nov 29).
 - **It comes forward for someone it called** when they're in real danger, more readily as the days pass (Nov 29).
@@ -129,7 +132,8 @@ Each night from the first, before the Demon's kill lands:
    plays no part.
 2. **Where:** their workplace a third of the time, otherwise one of their two haunts, evenly.
 3. **Both walk there,** and either can be seen on the way. The person summoned sees nobody, unless they were out on their own
-   errand as well. The Confessor doesn't also report seeing the person it called (Dec 23; #1307).
+   errand as well. The Confessor doesn't also report seeing the person it called (Dec 23; #1307), nor a
+   Changeling wearing their face. If it forgets who came, it sees nobody at all that night (Jan 1).
 4. **A Marked soul** is forgotten 65% of the time, 80% when the Storyteller leans evil, 50% when it leans good.
 
 **If the gift is broken:**
@@ -211,6 +215,8 @@ Delusional, so it never does.
   reading for that night says otherwise, and then it says nothing. For anyone else, it names whoever its made-up reading names,
   or answers from the place it couldn't remember, as a real Confessor would.
 - **It has a cover for its own walks:** asked about a night it was out, it can say it was hearing a confession.
+- **A night it says it forgot, it tells of nobody it saw** (Jan 1), in private, to the town or when asked, and it makes up no
+  sighting. What it really saw, it still knows.
 - **Then it checks itself,** as a Seer bluffer does, and can hold a reading back.
 - **An evil Lamplighter** may shape its count to back a teammate bluffing the Confessor.
 
@@ -238,7 +244,7 @@ Medium's 60% are written into the code, not in `tuning.gd`.
 | `Evil.BLUFF_BLEND_PROB` | 0.35 | How often a Minion bluffer blends in, and how often a Demon or Scion bluffer doesn't |
 | `Evil.KILL_INFO_CLAIM`, `KILL_IDENTIFIER_BONUS` | 3.0, 1.0 | What its claim is worth to the Demon and Poisoner |
 
-**Tests:** `test_confessor_rework`, `test_confessor_summons`, `test_confessor_excuse`.
+**Tests:** `test_confessor_rework`, `test_confessor_summons`, `test_confessor_excuse`, `test_confessor_sightings`.
 
 ---
 
@@ -253,3 +259,5 @@ Nothing is open.
 
 *Row 4, on whom it summons: it stays random (Michael, Dec 25). A summons isn't really the Confessor's choice, and it keeps a strong gift in
 check.*
+
+*A night it forgets, it sees nobody else, and a fake one tells of nobody: built Jan 1, from Michael's playtest 79944.*

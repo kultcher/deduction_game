@@ -91,7 +91,7 @@ What it's worth depends on what else could explain the quiet night (Michael, Dec
 ## Evil's side
 
 - **An evil Warden fakes saves** on quiet nights (Nov 20), with the same words as a real one.
-- **The Demon can fake the quiet night** (Dec 22): once a game, behind a teammate's Warden or Veteran bluff, it may walk to a dead person's home and kill nobody.
+- **The Demon can fake the quiet night** (Dec 22): once a game, behind a teammate's Warden or Veteran bluff, it may walk to a dead person's home and kill nobody. It doesn't when the only save to claim is one evil won't claim, so it fakes one less often than it did: "Yes, keep it" (Michael, Dec 31).
 - **It drops a save** where it has heard the player's ward stood (Dec 22).
 - **It chooses whose save to claim** (Michael, Dec 31):
   - never either of evil's frames, since a save speaks for the person guarded;
@@ -105,8 +105,8 @@ What it's worth depends on what else could explain the quiet night (Michael, Dec
 ## Choosing a door
 
 The highest score wins, with some chance in it:
-- **Whether they've claimed an information gift before the town,** less how far it suspects them. A first-night gift that's spent counts the same as a Seer.
-- **Trust, for or against.** A private confidence counts only as trust.
+- **Whether they've claimed an information gift,** before the town or to it in private, less how far it suspects them. One with readings still to come counts in full, on any day; a first-night gift that's spent counts about an eighth of that, and a Gravedigger's about a third.
+- **Trust, for or against.**
 - **Suspicion, against.**
 - **Your word:** a case that someone is good makes it likelier to guard them.
 
@@ -139,9 +139,10 @@ As in Part 1, for a save. A guard on a night with no death also places the Demon
 **Poisoning it.** From the second night, the Poisoner favours a suspected Warden. It can also plan with the Demon to break the guard and kill an information gift on the same night.
 
 **Bluffing it.**
-- **It makes up whose door it guarded,** when it's first asked: somebody at random on the block where it really was, or anybody if it stayed in.
-- **Every quiet night is a save at that door,** believed as a real Warden would believe it.
-- **Nothing stops the door being its Demon frame's,** which speaks for the very person evil is trying to hang.
+- **It makes up whose door it guarded,** when it first needs one, on the block where it really was, or anywhere if it stayed in. A night somebody died, that's anyone there.
+- **On a quiet night it picks whose save to claim** (Michael, Dec 31): a teammate the town suspects, 1 time in 4 when one fits; otherwise the good person the town has talked against least.
+- **It never claims to have saved a frame.** If only a frame or a teammate fits, or you asked it to guard a frame, it says it was at that door but tells of no save. The Demon doesn't fake a quiet night for a save like that.
+- **It believes its save as a real Warden would.** Once it has settled a night's story, it keeps to it.
 
 ## The values
 
@@ -154,27 +155,24 @@ As in Part 1, for a save. A guard on a night with no death also places the Demon
 | `Roles.WARDEN_TELL_TRUST` | 0.6 | How far it must trust someone to tell them it saved them |
 | `Roles.WARDEN_HIDE_CLAIM_FLOOR` | -0.35 | The least it holds back from claiming, on any day |
 | `Roles.WARDEN.save_claim_bonus` | 0.3 | How much a save pushes it to claim |
+| `Roles.WARDEN.bluff_save_mate` | 0.25 | How often a bluffer claims to have saved a suspected teammate, when one fits |
 | `Evil.KILL_CLAIM_BY_ROLE` | 3.0 | What a claim is worth to the Demon |
 | `Evil.KILL_LIKELY_WARDED` | -0.8 | How much a known Warden protects information gifts |
 | `Evil.POISON_WARDEN_OTHER` | 1.2 | What a suspected Warden adds for the Poisoner |
 | `Evil.FAKE_QUIET_CHANCE` | 0.4 | How likely the Demon is to fake a quiet night, on each night it could |
 
-**Tests:** `test_warden_saves`, `test_warden_save_worth`, `test_warden_quiet_route`, `test_warden_challenge`.
+**Tests:** `test_warden_saves`, `test_warden_save_worth`, `test_warden_quiet_route`, `test_warden_challenge`, `test_warden_door_choice`.
 
 ---
 
 # Part 3. Where they differ
 
-*Michael agreed with all three of the draft's suggestions on Dec 31. None is built.*
+*Michael agreed with all three of the draft's suggestions on Dec 31. Rows 1 and 3, whose door it guards and whose save evil claims, are built. Row 2 isn't.*
 
 | | Should | Does today | Who |
 |---|---|---|---|
-| 1 | Choosing a door, it leans towards gifts with more to learn, and counts what it's been told in private. | Any information gift claimed before the town counts the same, spent or not. A private confidence counts only as trust. | Beadle |
 | 2 | When the person it guarded dies, it keeps quiet at first, then owns up in private to someone it trusts, or before the town under pressure. | It says so only when asked about its gift or its nights. | Beadle, with Herald for any new line |
-| 3 | Evil's Warden never claims to have saved a frame. It claims a teammate under suspicion 1 time in 4, when it could have guarded them, and otherwise a good person the town trusts. | Somebody at random on the block where it was, or anybody if it stayed in. | Beadle |
 
-**Verger builds all three,** under Beadle. The 1 in 4 in row 3 is a starting point for testing (Michael, Dec 31).
-
-**On row 3:** the door still has to fit where the bluffer was seen that night, and the story mustn't change once told.
+**Verger builds it,** under Beadle. It waits for reveal timing. The 1 in 4 for a teammate's save is a starting point for testing (Michael, Dec 31).
 
 *When it reveals is part of [reveal_timing.md](../design/reveal_timing.md), also Beadle's.*

@@ -469,6 +469,10 @@ const LINES = {
 	"question_reply_contradict": "{target}? No, no, I can't see it at all.",
 	"question_reply_neutral": "Oh, that'll keep me up tonight. I'll think on it.",
 	"question_reply_killed": "{name}! Abroad on the very night death came for them! Oh, if only they'd stayed in!",
+	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
+	"question_seen_fits": "{subject}, out in that awful dark! But the {role} must walk it, so they say. It seems to fit!",
+	"question_seen_clash": "{subject}?! But they told us they were the {role}! What could call the {role} out into the dark?",
+	"question_seen_unclaimed": "{subject}! Out there! Oh, I don't know what to make of it yet, and I don't like not knowing!",
 	"question_reply_named_me": "Me?! Of all the souls in this town? You can't mean that!",
 	"question_reply_named_me_good": "Me? Oh, you've no idea what that means to me. I won't forget it.",
 	"question_reply_vote_yes": "Then I'll hold you to it, come what may.",
