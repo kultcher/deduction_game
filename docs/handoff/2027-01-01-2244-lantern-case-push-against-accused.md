@@ -1,7 +1,7 @@
 # A case's own push never counts against the person it accuses
 
-- **Base:** `claude/badge-against-accused` (#1784), which this is stacked on. #1789 (at 50abcadb4) and #1790 (at 03e455932) are merged in, to share one golden baseline (Michael, Jan 1). Merging this brings both in.
-- **Status:** ready for review. Golden is re-baselined as `baseline_ed29c19`, for all three.
+- **Base:** `claude/badge-against-accused` (#1784), which this is stacked on. #1788 (at 74203de97), #1789 (at 50abcadb4) and #1790 (at 03e455932) are merged in, with main at 7a23a9efd. All five merge together through this PR, with one golden baseline and one complete run (Michael, Jan 1: "Merge all five together").
+- **Status:** ready for review. Golden is re-baselined as `baseline_ed29c19`, for all five.
 - **Next actor:** Codex, then Bailiff.
 
 **Michael, Jan 1** (through Seneschal): "Sure, let's fix the overlap." A case's own push never counts against the person it accuses, and new clues that clear someone still count in full.
@@ -16,7 +16,9 @@
 
 **Measured:** in 24 bot games played with the badge fix, a case lowered suspicion of its target by more than a point in 7 of 386 hearings. By arithmetic on those games, this leaves 6, all of them new clues that clear the accused. Lian would stay at about 22%.
 
-**Golden:** all five towns move, by up to 9.8 points of suspicion, and a few lines on day 3 differ in 900 and 98933. Every vote, hanging and death is the same. `docs/golden_baseline.md` says what each of the three PRs moved.
+**Golden:** all five towns move, by up to 9.8 points of suspicion, and a few lines on day 3 differ in 900 and 98933. Every vote, hanging and death is the same. That's against #1784's. `docs/golden_baseline.md` says what each of the five PRs moved.
+
+**It also fixes a failure of #1788's:** in town 100015, `test_agency_s4_add_cards` had four cards moving listeners less than two (+5.85 against +6.57 points), because of this same overlap in one listener. With this it's +7.02.
 
 **Tests:** `test_case_freshens` (five new checks), `test_connections_cases`, `test_connections`.
 

@@ -70,8 +70,8 @@ to Argon".
 
 ### Current baseline (Jan 1, three changes together): `baseline_ed29c19`
 
-`tools/golden/baseline_ed29c19/` is a local Linux capture of `claude/case-push-against-accused` at `ed29c19`, captured twice and identical. It covers three PRs, which Michael agreed could share one (Jan 1). Each was also captured
-alone against `baseline_c87b87f`. Nobody's vote, hanging or death changes in any town.
+`tools/golden/baseline_ed29c19/` is a local Linux capture of `claude/case-push-against-accused` at `ed29c19`, captured twice and identical. Captured twice again with main at `7a23a9efd` and the last test fixes merged in, it's the same. It covers five PRs, which Michael agreed to merge together
+(Jan 1). #1788 and #1784 moved what the two entries below say (`baseline_e0f9a04`, then `baseline_c87b87f`; neither was ever main's). The other three were each captured alone against `baseline_c87b87f`, and change nobody's vote, hanging or death.
 - **A case's own push never counts against the person it accuses (#1795):** moves all five towns.
   - **900 (7 NPCs):** suspicion moves by up to 9.8 points. On day 3 Jory also backs Odette against Constance, and Isobel gives their reason for nominating in one line, not two.
   - **98933 (10 NPCs):** by up to 6.1 points. On day 3 Howell speaks against Edda, where Bartholomew did, and speaks up for Agnes, where nobody did.
