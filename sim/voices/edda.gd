@@ -469,6 +469,8 @@ const LINES = {
 	# Shown last night's Lookout: someone it saw go out, against what they've claimed (Michael, Jan 1; playtest 54238).
 	"question_seen_fits": "{subject}, was it? Well, the {role} would be out and about. Seems to match up.",
 	"question_seen_fits_all": "Well, by their own word, that's night work for every one of them. Seems to match up.",
+	"question_seen_none_fits": "All home in bed, then. Matches what they've said.",
+	"question_seen_none_clash": "All home? {subject} calls themselves the {role}. That's no work for staying in.",
 	"question_seen_clash": "{subject}? Now, that's odd. They say they're the {role}, and that's no night work.",
 	"question_seen_unclaimed": "{subject}, was it? Not sure what to make of that yet, with them keeping so quiet about themselves.",
 	"question_reply_named_me": "Me? You'll want to look again.",

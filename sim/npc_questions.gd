@@ -481,6 +481,8 @@ static func _reply(w, n, q: String, how: String, target: String) -> Dictionary:
 ## reason to be out comes first, then somebody who hasn't claimed one, then somebody whose gift explains it; of those alike, whoever n suspects most.
 ## Whoever it didn't see leave is left out, as they could have slipped out unseen. {} when nobody living but n was seen.
 static func seen_reply(w, n, card: Dictionary) -> Dictionary:
+	if str(card.get("source", "")) == "player" and str(card.get("kind", "")) == "vigil":
+		return _none_seen_reply(w, n, card)
 	if str(card.get("source", "")) != "player" or str(card.get("kind", "")) != "sighting" or not card.get("vigil", false):
 		return {}
 	var night: int = int(card.get("day", -1))
@@ -517,6 +519,38 @@ static func seen_reply(w, n, card: Dictionary) -> Dictionary:
 		"clash": "%s? They say they're the %s. That doesn't explain being out at night." % [name, best.role],
 		"unclaimed": "%s? I'm not sure what to make of that yet." % name}[best.kind]
 	return _mind().say_voiced(n, "question_seen_" + best.kind, plain, {"subject": name, "role": best.role})
+
+
+## What n says to a Lookout that saw nobody go out (Michael, Jan 1): somebody living there claims a gift that goes out every night, and should have
+## been out; else it fits what they've claimed. {} when nobody living there has claimed a gift, or when it's less plain than that: a burden's
+## errand should have had somebody out, or a claim that doesn't fit was made by somebody now dead.
+static func _none_seen_reply(w, n, card: Dictionary) -> Dictionary:
+	var night: int = int(card.get("day", -1))
+	var told: Dictionary = {}
+	for pc in w.standing_claims():
+		told[str(pc.get("who", ""))] = str(pc.get("role", ""))
+	var Face = preload("res://sim/borrowed_face.gd")
+	var claimed: bool = false
+	var unclear: bool = false
+	var best = null
+	for m in w.npcs:
+		if m == n or m.home_block != str(card.get("block", "")) or (not m.alive and int(m.death_day) < night):
+			continue
+		var role: String = told.get(m.id, "")
+		var errand: bool = m.id in w.burden_claims.get("unrequited:public", []) and not Face._visits_ended(m, night)
+		var due: bool = C.has_role_def(role) and not C.role_def(role).walks_some_nights and Face.walks_on(w, role, night)
+		if due and m.alive:
+			if best == null or level(w, n, m.id) > level(w, n, best.id):
+				best = m
+		elif due or errand:
+			unclear = true
+		claimed = claimed or (m.alive and C.ROLES.has(role))
+	if best != null:
+		var called: String = C.role_name(told[best.id])
+		return _mind().say_voiced(n, "question_seen_none_clash", "Nobody? %s says they're the %s. They should have been out." % [best.name, called], {"subject": best.name, "role": called})
+	if claimed and not unclear:
+		return _mind().say_voiced(n, "question_seen_none_fits", "Nobody went out? That fits what they've claimed.", {})
+	return {}
 
 
 ## Whether a gift could have taken its holder out on `night`, by the town's rules (BorrowedFace.walks_on: no Confessor on the first night,

@@ -222,6 +222,8 @@ static func _compose(id: String, intent: Dictionary, context: Dictionary, memory
 		return result
 	if kind == "doubted" and context.get("visual", false) and Voices.VOICES[id].has("doubted_visual"):
 		cue = "doubted_visual"
+	elif kind == "friend" and context.get("bond_first", false) and Voices.VOICES[id].has("friend_suspected"):
+		cue = "friend_suspected"   # an opening that leads into the fear, for a voice whose usual ones don't (Michael, Jan 1)
 	var count_key = audience + ":" + cue
 	var choices: Array = Voices.VOICES[id][cue]
 	var extra: String = choices[int(counts.get(count_key, 0)) % choices.size()]
