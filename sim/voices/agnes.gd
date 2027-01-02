@@ -137,7 +137,6 @@ const LINES = {
 	"gallows_confirm_role": "You know what I am, neighbors—I'm the {role}.",
 	"gallows_parting_suspect": "When I'm gone, keep a close eye on {suspect}.",
 	"trace_fit_locations": "Half the village goes by {places} in a week. Turning up {item} is no reason to lay a killing at my door.",
-	"trace_fit_connection": "Being neighborly with {victim} doesn't make me a murderer, and you know better than to think so.",
 	"trace_not_me": "Well, that doesn't match my rounds at all.",
 	"trace_point_haunt": "If you're asking around {loc}, check on {target}. They spend plenty of spare hours there.",
 	"trace_point_work": "{target} works over at {loc}, so that trace fits their day as well as anyone's.",

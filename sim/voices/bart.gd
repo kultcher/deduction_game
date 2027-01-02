@@ -136,7 +136,6 @@ const LINES = {
 	"gallows_confirm_role": "As I've said, I am the {role}.",
 	"gallows_parting_suspect": "I still suspect {suspect}.",
 	"trace_fit_locations": "Folk come and go through {places} all day. Finding {item} doesn't put blood on my hands.",
-	"trace_fit_connection": "Knowing {victim} isn't a crime.",
 	"trace_not_me": "Not my trade, and not my habit.",
 	"trace_point_haunt": "Try {target}. Spends plenty of idle hours around {loc}.",
 	"trace_point_work": "{target} works at {loc}. Fits that mark.",

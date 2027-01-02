@@ -137,7 +137,6 @@ const LINES = {
 	"gallows_confirm_role": "My role claim was accurate: I am the {role}.",
 	"gallows_parting_suspect": "When this is done, look first to the likeliest suspect: {suspect}.",
 	"trace_fit_locations": "Foot traffic across {places} covers half the town; finding {item} singles me out no more than anyone.",
-	"trace_fit_connection": "Having known {victim} is common ground, not proof of murder.",
 	"trace_not_me": "That trace sits outside both my work and my off-hours.",
 	"trace_point_haunt": "If you are filtering by {loc}, include {target}; they spend recurring off-hours there.",
 	"trace_point_work": "{target} works at {loc}, which directly matches this trace.",

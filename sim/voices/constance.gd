@@ -136,7 +136,6 @@ const LINES = {
 	"gallows_confirm_role": "I have told you the truth of my office: I am the {role}.",
 	"gallows_parting_suspect": "Mark my final judgment: look to {suspect}.",
 	"trace_fit_locations": "A number of people frequent {places} each week. Finding {item} falls well short of implicating me.",
-	"trace_fit_connection": "Prior acquaintance with {victim} does not constitute evidence of guilt.",
 	"trace_not_me": "That detail does not correspond to my routine.",
 	"trace_point_haunt": "If {loc} is what concerns you, speak with {target}, who is often to be found there.",
 	"trace_point_work": "{target} works at {loc}; that accords with this trace.",

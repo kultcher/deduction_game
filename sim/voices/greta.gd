@@ -136,7 +136,6 @@ const LINES = {
 	"gallows_confirm_role": "I told you to your faces: I'm the {role}.",
 	"gallows_parting_suspect": "When you see you've hanged an innocent woman, look hard at {suspect}.",
 	"trace_fit_locations": "Half the town traipses through {places} in a week. Waving {item} at me doesn't prove a killing.",
-	"trace_fit_connection": "Knowing {victim} or living nearby doesn't put a knife in my hand.",
 	"trace_not_me": "Nothing to do with my work or where I spend my hours.",
 	"trace_point_haunt": "If you're checking {loc}, look at {target}. They're always hanging round there off shift.",
 	"trace_point_work": "{target} works down at {loc}; fits that trace plain enough.",

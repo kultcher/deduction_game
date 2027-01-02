@@ -137,7 +137,6 @@ const LINES = {
 	"gallows_confirm_role": "I already told you the truth—I'm the {role}!",
 	"gallows_parting_suspect": "Please don't waste tomorrow too: look at {suspect}!",
 	"trace_fit_locations": "Wait, half the village goes through {places} every week! Finding {item} doesn't mean I killed anyone, I swear!",
-	"trace_fit_connection": "Just knowing {victim} or calling on their block doesn't make me a killer, does it?",
 	"trace_not_me": "Oh, thank goodness, that doesn't match my habits at all.",
 	"trace_point_haunt": "Not to point fingers, sorry, but if you're checking {loc}, {target} hangs around there in their free time a lot.",
 	"trace_point_work": "Um, {target} actually works at {loc}, if you're checking who fits that.",

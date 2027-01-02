@@ -137,7 +137,6 @@ const LINES = {
 	"gallows_confirm_role": "You already had my role: I'm the {role}. Don't waste tomorrow's vote too.",
 	"gallows_parting_suspect": "Stay focused after I'm gone and check {suspect}.",
 	"trace_fit_locations": "Plenty of people move through {places} every week. {item} doesn't tie me to a killing.",
-	"trace_fit_connection": "Living near {victim} or knowing them proves nothing.",
 	"trace_not_me": "Doesn't match my work or my route.",
 	"trace_point_haunt": "Check {target} if you're working {loc}. They spend off-hours there.",
 	"trace_point_work": "{target} works at {loc}. Check them.",
