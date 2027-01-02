@@ -1185,10 +1185,10 @@ player's case; it doesn't search for theories.**
     for Moderate, all of it for Strong and above. A player's presentation carries the badge
     the player saw; an NPC's nomination is graded on all of the nominator's cited cards, including evidence not yet on the player's board, where available to the grader. Those cards are not granted to the player (#1768). A citation with no
     graded case behind it (a meeting accusation, a relay) gets no lift and only refreshes
-    attention. The lift halves each day as the case fades. **Decided, not built** (Michael, Jan 1): the badge will strengthen only what tells against
-    the accused, and leave suspicion of everyone else as it was. It replaces the Dec 24 ruling that the badge lifts all of a night's evidence.
-  - **Overlapping clues, decided, not built** (Michael, Jan 1: "Sure, let's fix the overlap"): a case's own overlapping clues never count against
-    the person it accuses, unless the case brings a listener something new that clears them. Lantern builds it after the badge.
+    attention. The lift halves each day as the case fades. For the person the
+    case accuses, it strengthens only what tells against them (Michael, Jan 1); everyone else gets all of a night's evidence lifted, as he ruled on Dec 24.
+  - **Overlapping clues** (Michael, Jan 1: "Sure, let's fix the overlap"; #1795): a case's own overlapping clues never count against
+    the person it accuses, unless the case brings a listener something new that clears them.
   - **The declaration** decides how movement is read: before one, each night alone;
     Walker, all nights as one movement connection; Hexer, each night alone plus the
     Hexer's day connection. On a known Hexer script with a possible Maniac, the nights

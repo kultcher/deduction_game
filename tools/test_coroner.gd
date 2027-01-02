@@ -203,6 +203,7 @@ func _confiding() -> void:
 	f.s.death_cause = "demon"
 	MindMeeting._late_relay(w, friend, [], said)
 	check(said.any(func(x): return x.kind == "info" and str(x.get("role", "")) == "coroner"), "and tells the town once they're dead, the Coroner being dead too")
+	check(w.relayed_readings.any(func(r): return r.by == friend.id and r.src == n.id and str(r.entry.get("role", "")) == "coroner"), "and it's kept as one the town has heard")
 	w.decision_draw_override = Callable()
 	n.alive = true
 	check(_passes(w, friend, third), "and may speak of it once they're dead")

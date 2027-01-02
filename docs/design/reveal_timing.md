@@ -1,6 +1,6 @@
 # When people reveal their gifts (Claude-Vicar, Dec 29, 2026)
 
-**Status: settled with Michael (Dec 29) and built in `sim/reveal_timing.gd`, values approved by him (Dec 31). Not built: the Coroner's lie, the Veteran who always tells after an attack, and the Gainsayer letting go of its Burden fact by about day 3 (today it holds it until something brings it out).** It takes up the overhaul of every role's timing that Michael put off on Nov 21. Only the parts marked *(proposed)* are Vicar's, and they're about how to build it. Owner: **Beadle**, with **Herald** for any new lines.
+**Status: settled with Michael (Dec 29) and built in `sim/reveal_timing.gd`, values approved by him (Dec 31). The Veteran who always tells after an attack is built too (Jan 1). Not built: the Coroner's lie.** It takes up the overhaul of every role's timing that Michael put off on Nov 21. Only the parts marked *(proposed)* are Vicar's, and they're about how to build it. Owner: **Beadle**, with **Herald** for any new lines.
 
 "Reveal" here means claiming a gift before the town. Hinting, and telling one person in private, come earlier and are separate.
 
@@ -61,13 +61,13 @@
 | **Seer** | Day 3 at the earliest | A "yes", and more so several that point at one person | |
 | **Sexton** | Once it has walked | | Doesn't volunteer it before then |
 | **Surveyor** | Day 1 | | |
-| **Veteran** | As late as possible, or it baits | Surviving an attack: it always comes out at the next meeting (Michael, Dec 31). *Built separately, see below* | |
+| **Veteran** | As late as possible, or it baits | Surviving an attack: it always comes out at the next meeting (Michael, Dec 31). *Built separately (Jan 1), see below* | |
 | **Warden** | Day 3 at the earliest | | Prefers to stay hidden longer |
 
 **The new Dowser on a quiet first day** (the Diviner, until it takes the name): "nudge only on a positive reading" (Michael, Jan 1). The extra push to speak up reaches it only once it has a "yes". Quill builds it.
 
-**"Relevant"** is Michael's word (Dec 31) for when the fact or reading would contradict or support something. Whichever comes first, that or about day 3, brings it out. Not built.
-- **The Gainsayer's Burden fact** (settled, Michael, Dec 31): about 2 in 3 Gainsayers keep it back, where 1 in 3 do today. The rest tell all three facts at once. Those who keep it back tell it sooner when it:
+**"Relevant"** is Michael's word (Dec 31) for when the fact or reading would contradict or support something. Whichever comes first, that or about day 3, brings it out. Built in `sim/burden_relevance.gd`. Evil bluffing either gift goes by the same. Someone who has already spoken at a meeting speaks up again when it comes up.
+- **The Gainsayer's Burden fact** (settled, Michael, Dec 31): about 2 in 3 Gainsayers keep it back, where 1 in 3 used to. The rest tell all three facts at once. Those who keep it back tell it sooner when it:
   - **contradicts something:** someone claims that Burden, or a Rumormonger names it;
   - **supports something:** someone claims a different Burden, or a Rumormonger names one.
 - **The Rumormonger's reading** (settled, Michael, Dec 31: "Rumormonger list looks good"). It comes out sooner when it:
