@@ -12,7 +12,7 @@ on:
         description: "Games per cell"
         default: "2000"
       cells:
-        description: 'JSON list of cells: {"npcs": 7|10, "mode": "passive"|"bot"|"bot_pre_m4"|"no_present"|"present_vote" (bot modes may end _nocross / _nodeclare), "insight": 1.0, "force_demon": "daykiller" (optional), "only_demon": true (optional: that demon type alone on the script), "force_minion": "maniac" (optional), "storyteller": "off"|"neutral"|"evil"|"good" (optional; play is auto), "script": "default" (optional: The Usual Sinners instead of dynamic scripts), "procs": autoplay processes per shard (default 2 for 10 NPCs, 4 for 7), "games_per_proc": restart autoplay after this many games (default 2 for 10 NPCs, 0 = never for 7), "probe": comma-separated read-only probes (optional, e.g. "res://tools/probes/agency_reply.gd")}'
+        description: 'JSON list of cells: {"npcs": 7|10, "mode": "passive"|"bot"|"bot_pre_m4"|"no_present"|"present_vote" (bot modes may end _nocross / _nodeclare), "insight": 1.0, "force_demon": "daykiller" (optional), "only_demon": true (optional: that demon type alone on the script), "force_minion": "maniac" (optional), "storyteller": "off"|"neutral"|"evil"|"good" (optional; play is auto), "script": "default" (optional: The Usual Sinners instead of dynamic scripts), "good_lies": true (optional: Good townsfolk may lie), "procs": autoplay processes per shard (default 2 for 10 NPCs, 4 for 7), "games_per_proc": restart autoplay after this many games (default 2 for 10 NPCs, 0 = never for 7), "probe": comma-separated read-only probes (optional, e.g. "res://tools/probes/agency_reply.gd")}'
         default: '[{"npcs":7,"mode":"passive"},{"npcs":10,"mode":"passive"},{"npcs":7,"mode":"bot","insight":1.0},{"npcs":10,"mode":"bot","insight":1.0}]'
       costs:
         description: 'Seconds per game per core on a runner, by "<npcs>_<mode>" (sizes the shards)'
@@ -84,6 +84,10 @@ jobs:
               script = str(c.get("script", "dynamic")) or "dynamic"
               if script not in ("dynamic", "default"):
                   raise SystemExit("bad cell %r: script must be dynamic or default (The Usual Sinners)" % (c,))
+              lies = c.get("good_lies", False)
+              if not isinstance(lies, bool):
+                  raise SystemExit("bad cell %r: good_lies must be true or false" % (c,))
+              lies = "true" if lies else ""
               cost = float(costs.get("%d_%s" % (npcs, mode), costs.get("%d_bot" % npcs, 220)))
               procs = int(c.get("procs", 2 if npcs == 10 else 4))
               gpp = int(c.get("games_per_proc", 2 if npcs == 10 else 0))
@@ -93,8 +97,8 @@ jobs:
               for i in range(k):
                   a = seed0 + i * size; b = min(seed0 + games, a + size)
                   if a < b:
-                      name = "%d_%s_%s%s%s%s%s%s_%d" % (npcs, mode, ("%g" % ins), ("_" + force + ("_only" if only else "") if force else ""), ("_minion_" + minion if minion else ""), ("_st_" + st if st else ""), ("_sinners" if script == "default" else ""), ("_probe" if probe else ""), a)
-                      shards.append({"name": name, "npcs": npcs, "mode": mode, "insight": ins, "force_demon": force, "only_demon": only, "force_minion": minion, "storyteller": st, "script": script, "first": a, "last": b, "procs": procs, "games_per_proc": gpp, "probe": probe})
+                      name = "%d_%s_%s%s%s%s%s%s%s_%d" % (npcs, mode, ("%g" % ins), ("_" + force + ("_only" if only else "") if force else ""), ("_minion_" + minion if minion else ""), ("_st_" + st if st else ""), ("_sinners" if script == "default" else ""), ("_lies" if lies else ""), ("_probe" if probe else ""), a)
+                      shards.append({"name": name, "npcs": npcs, "mode": mode, "insight": ins, "force_demon": force, "only_demon": only, "force_minion": minion, "storyteller": st, "script": script, "good_lies": lies, "first": a, "last": b, "procs": procs, "games_per_proc": gpp, "probe": probe})
           if len(shards) > int(os.environ["MAX_SHARDS"]):
               raise SystemExit("%d shards exceed max_shards; raise target_hours or lower games" % len(shards))
           print("%d shards" % len(shards))
@@ -139,6 +143,7 @@ jobs:
           FORCE_MINION: ${{ matrix.force_minion }}
           STORYTELLER: ${{ matrix.storyteller }}
           SCRIPT: ${{ matrix.script }}
+          GOOD_LIES: ${{ matrix.good_lies }}
           PROCS: ${{ matrix.procs }}
           GAMES_PER_PROC: ${{ matrix.games_per_proc }}
           PROBE: ${{ matrix.probe }}
@@ -172,6 +177,15 @@ jobs:
               FORCE_ARGS+=(--script default)
             else
               echo "::error::this ref's sweep_shard.py has no --script; it can't sweep The Usual Sinners"; exit 1
+            fi
+          fi
+          # And --good-lies. A ref whose sweep_shard.py lacks it would play with good lies off and
+          # label the games as an ordinary cell, so that shard fails instead.
+          if [ -n "$GOOD_LIES" ]; then
+            if python3 tools/sweep_shard.py --help 2>/dev/null | grep -q -- "--good-lies"; then
+              FORCE_ARGS+=(--good-lies)
+            else
+              echo "::error::this ref's sweep_shard.py has no --good-lies; it can't play with good lies on"; exit 1
             fi
           fi
           # The same for --games-per-proc, which refs from before Nov 28 lack: pass it only when the

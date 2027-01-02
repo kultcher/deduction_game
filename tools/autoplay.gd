@@ -21,6 +21,7 @@
 ## default: it reads the town), off (no Storyteller), neutral (choices drawn evenly from its own
 ## stream), evil or good (lean that way on every night and choice). Michael's three-way test
 ## (Nov 29) plus the neutral arm. A mode other than auto is part of the sweep cell's name.
+## --good-lies plays with "Good townsfolk may lie" on, the gifts with readings included (sim/safety_lie.gd). It's part of the cell's name.
 ## Balance sweep (docs/balance_sweep.md): --dynamic deals each case from
 ## ScriptBuilder.dynamic seeded by the case seed, so a game is reproducible from its seed.
 ## --starter deals the starter script (ScriptDef.starter_script), which is for 7 people only.
@@ -83,6 +84,7 @@ const SweepRecord = preload("res://tools/sweep_record.gd")
 const SweepTaps = preload("res://tools/sweep_taps.gd")
 const ValueTally = preload("res://sim/value_tally.gd")
 const Storyteller = preload("res://sim/storyteller.gd")
+const SafetyLie = preload("res://sim/safety_lie.gd")
 const VoteShape = preload("res://tools/vote_shape.gd")
 const EvidenceStats = preload("res://tools/evidence_stats.gd")
 const ProbeOut = preload("res://tools/probes/probe_out.gd")
@@ -144,6 +146,7 @@ var force_town: Array = []     # --force-town ID[,ID]: deal these town gifts, ad
 var only_demon = false          # --only-demon: the forced demon type is the only one on the script
 var force_minion = ""         # --force-minion ID: deal this minion, adding it to the script
 var storyteller_mode = ""     # --storyteller MODE (sim/storyteller.gd); "" = play's default
+var good_lies: bool = false   # --good-lies: "Good townsfolk may lie", as built in full (Michael's off-and-on test, Jan 1)
 var force_demon = ""          # --force-demon ID: deal this demon type, with the Demon also on the script (demon types step 3)
 var m4 = true
 var _demon_key = ""
@@ -196,6 +199,9 @@ func _init() -> void:
 		quit(2)
 		return
 	Storyteller.mode_override = storyteller_mode
+	good_lies = args.has("good-lies")
+	if good_lies:
+		SafetyLie.with_readings = true  # the gifts with readings too, whatever play's default is
 	m4 = not args.has("pre-m4")
 	no_present = args.has("no-present")
 	present_and_vote = args.has("present-and-vote")
@@ -349,6 +355,7 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 		if not gift in case_script.town:
 			case_script.town.append(gift)
 		case_script.forced = case_script.forced + [gift]
+	g.good_lies = good_lies
 	_out(g.new_case(seed_v, npc_count, case_script))
 	if sweep_taps:
 		SweepTaps.attach(g)
@@ -827,6 +834,9 @@ func _mode_name() -> String:
 		forced += "_starter" if starter else "_sinners"
 	elif not experimental.is_empty():
 		forced += "_exp_" + "_".join(PackedStringArray(["town", "minions", "demons"].filter(func(side): return side in experimental)))
+	# Last, good people lying: off and on play the same seeds and stay apart (Seneschal, Jan 2).
+	if good_lies:
+		forced += "_lies"
 	if passive: return "passive" + forced
 	var base: String = "bot" if m4 else "bot_pre_m4"
 	if no_present: base = "no_present"

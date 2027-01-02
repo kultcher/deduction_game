@@ -33,7 +33,7 @@ def record_mode(a):
     so runner-written failure records fall in the same cell as the games (Codex, #138)."""
     st = getattr(a, "storyteller", "")
     return a.mode + force_suffix(a) + \
-        ("_st_" + st if st and st != "auto" else "") + script_suffix(a)
+        ("_st_" + st if st and st != "auto" else "") + script_suffix(a) + lies_suffix(a)
 
 
 def force_suffix(a):
@@ -48,13 +48,18 @@ def script_suffix(a):
     return "_sinners" if getattr(a, "script", "dynamic") == "default" else ""
 
 
+def lies_suffix(a):
+    """"_lies" for a cell with "Good townsfolk may lie" on (--good-lies), last, as autoplay's _mode_name names it."""
+    return "_lies" if getattr(a, "good_lies", False) else ""
+
+
 def cell_name(a):
     # The forced demon type and Minion are in the name, so a local run never reuses another setting's records.
     force = force_suffix(a)
     st = getattr(a, "storyteller", "")
     if st and st != "auto":
         force += "_st_" + st
-    force += script_suffix(a)
+    force += script_suffix(a) + lies_suffix(a)
     return "%d_%s_%s%s" % (a.npcs, a.mode, ("%.2f" % a.insight).rstrip("0").rstrip("."), force)
 
 
@@ -160,6 +165,8 @@ class Worker:
                 cmd += ["--force-minion", self.a.force_minion]
             if getattr(self.a, "storyteller", ""):
                 cmd += ["--storyteller", self.a.storyteller]
+            if getattr(self.a, "good_lies", False):
+                cmd.append("--good-lies")
             if getattr(self.a, "probe", ""):
                 # Read-only agency probes (tools/probes/probe_out.gd; Michael, Dec 14): rows go to
                 # <out>/probe/<probe>_<seed>.jsonl and never change the game or its record.
@@ -277,6 +284,8 @@ def main():
     ap.add_argument("--script", default="dynamic", choices=["dynamic", "default"],
                     help="dynamic: deal each case from ScriptBuilder.dynamic (the sweep's usual); "
                     "default: The Usual Sinners, the curated script; its records' mode ends _sinners")
+    ap.add_argument("--good-lies", action="store_true",
+                    help="\"Good townsfolk may lie\" on, the gifts with readings included; its records' mode ends _lies")
     ap.add_argument("--probe", default="",
                     help="comma-separated read-only probe scripts (autoplay --probe), e.g. res://tools/probes/agency_reply.gd")
     ap.add_argument("--insight", type=float, default=1.0)
