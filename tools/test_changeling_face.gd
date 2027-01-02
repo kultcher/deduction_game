@@ -1,7 +1,7 @@
 ## Whose face the Changeling wears (Michael, Jan 1; docs/roles/changeling.md, Part 3, rows 1 to 3):
 ##   - not someone who wouldn't look odd out at night, if it thinks of it: evil's other frame then, or the most suspected with no reason to be out;
 ##   - the Demon's, for one night, in about 1 game in 20 where the Demon claims a gift that walks;
-##   - the Demon's on a Vindictus's dark night evil knows of, when the town suspects the Demon;
+##   - the Demon's on a Vindictus's dark night evil knows of, when the town suspects the Demon and it has claimed a gift that walks;
 ##   - and a Demon who meets itself has nothing to tell.
 ## A real deal found by its cast. Claims, the dark night and what people think are set here.
 ##   godot --headless --path . --script res://tools/test_changeling_face.gd
@@ -109,13 +109,22 @@ func _run() -> void:
 	check(gift.pick_face(w, cl).face == a.id, "weighed once a game")
 
 	# 3. A Vindictus's dark night.
-	demon.claim_public = false
-	demon.claimed_role = ""
+	_claim(w, demon, "lamplighter")
 	w.dark_nights[2] = {"demon": demon.id, "marked": false, "hanged": ""}
 	check(gift.pick_face(w, cl).face == a.id, "a dark night, the Demon not suspected: as ever")
 	for n in w.npcs:
 		n.suspicion[demon.id] = 0.5
-	check(gift.pick_face(w, cl).face == demon.id, "the town suspecting the Demon, it wears the Demon's face")
+	demon.claim_public = false
+	demon.claimed_role = ""
+	check(gift.pick_face(w, cl).face == a.id, "the town suspecting the Demon, which has claimed nothing: as ever (Beadle on #1813)")
+	demon.claimed_role = "lamplighter"
+	check(gift.pick_face(w, cl).face == a.id, "...or has named a gift that walks in private only")
+	_claim(w, demon, "clerk")
+	check(gift.pick_face(w, cl).face == a.id, "...or claims one that stays home")
+	_claim(w, demon, "medium")
+	check(gift.pick_face(w, cl).face == a.id, "...or the Medium, before the Demon has killed anybody")
+	_claim(w, demon, "lamplighter")
+	check(gift.pick_face(w, cl).face == demon.id, "once it has claimed one that walks, the Changeling wears its face")
 	w.dark_nights[2].marked = true
 	check(gift.pick_face(w, cl).face == a.id, "not on one evil doesn't know of, after a Marked soul's hanging")
 	w.dark_nights[2].marked = false

@@ -76,17 +76,19 @@ static func thinks_of(w, n, about: String) -> bool:
 ## The Demon's face, rarely (Michael, Jan 1), or {}:
 ##   - once a game at most, on the first night after the Demon has claimed a gift that walks, so that being seen out has its excuse;
 ##   - on a Vindictus's dark night evil knows of (Evil.knows_dark), when the town suspects the Demon: it can't be seen that night, so whoever was
-##     seen can't be it.
+##     seen can't be it. Only once it has publicly claimed a gift that walks that night (Beadle on #1813, Jan 2; waiting for Michael): with no
+##     such claim it says it was home, and the sighting makes it look a liar.
 func demon_face(w, n) -> Dictionary:
 	var d = w.demon()
 	if d == null or d == n or not d.alive:
 		return {}
+	var explained: bool = d.claim_public and load("res://sim/borrowed_face.gd").walks_on(w, str(d.claimed_role), w.day)
 	if load("res://sim/evil.gd").knows_dark(w, w.day):
 		var ST = load("res://sim/storyteller.gd")
-		if w.hidden_on(w.day, d.id) and ST.is_suspected(ST.town_rank(w), d.id) and thinks_of(w, n, "dark:%d" % w.day):
+		if explained and w.hidden_on(w.day, d.id) and ST.is_suspected(ST.town_rank(w), d.id) and thinks_of(w, n, "dark:%d" % w.day):
 			return {"face": d.id, "why": "the Demon can't be seen tonight, so anyone who sees its face will think it somebody else"}
 		return {}
-	if not w.evil_plan.has("demon_face_weighed") and d.claim_public and load("res://sim/borrowed_face.gd").walks_on(w, str(d.claimed_role), w.day):
+	if explained and not w.evil_plan.has("demon_face_weighed"):
 		w.evil_plan["demon_face_weighed"] = w.day
 		var r := RandomNumberGenerator.new()
 		r.seed = hash([w.seed_value, "changeling_demon_face"])
