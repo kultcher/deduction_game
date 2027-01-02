@@ -3,6 +3,7 @@ simply strong isn't taken for one, and a deal played several times counts once.
 
     python3 tools/test_sweep_report.py
 """
+import argparse
 import json
 from pathlib import Path
 import random
@@ -11,6 +12,7 @@ import tempfile
 import unittest
 
 import sweep_report as sr
+import sweep_shard
 
 GIFTS = ["seer", "dowser", "clerk", "medium", "warden", "augur"]
 
@@ -80,6 +82,22 @@ class CounterTests(unittest.TestCase):
             g = self.games(n=1)[0]
             path.write_text("\n".join(json.dumps(x) for x in [g, dict(g, sha="b"), dict(g, sha="b")]))
             self.assertEqual((len(sr.load_runs(path)), len(sr.load(path))), (2, 1))
+
+    def test_good_lies_cells(self):
+        # The runner names a cell as autoplay does, and the report reads the name back.
+        a = argparse.Namespace(mode="bot", npcs=10, insight=1.0, script="default", good_lies=True, storyteller="evil")
+        self.assertEqual(sweep_shard.record_mode(a), "bot_st_evil_sinners_lies")
+        self.assertEqual(sweep_shard.cell_name(a), "10_bot_1_st_evil_sinners_lies")
+        self.assertEqual(sr.cell_label((10, sweep_shard.record_mode(a), 1.0)), "10 NPCs, bot insight 1.0, Storyteller evil, The Usual Sinners, good lies on")
+        self.assertEqual((sr.cell_suffix("bot_sinners_lies"), sr.cell_suffix("bot_lies")), ("_sinners_lies", "_lies"))
+        off = [dict(g, winner=w) for g, w in zip(self.games(n=3), ["good", "good", "evil"])]
+        lied = {"claims": {"martyr": {"good": 1, "evil": 2, "true": 0}}, "liars": 1, "made_up_told": 0, "took_back": 1, "hanged": 0, "killed_at_night": 1}
+        on = [dict(g, mode="bot_lies", winner=w, good_lies=lied) for g, w in zip(off, ["good", "evil", "good"])]
+        summary, out = {}, []
+        sr.good_lies_section([(10, "bot_lies", 1.0)], {(10, "bot", 1.0): off, (10, "bot_lies", 1.0): on}, out, summary)
+        row = summary["good_lies"]["10 NPCs, bot insight 1.0, good lies on"]
+        self.assertEqual([row[k] for k in ["pairs", "off", "on", "only_off", "only_on", "liars", "took_back"]], [3, 2, 2, 1, 1, 3, 3])
+        self.assertEqual(row["claims"], {"martyr": {"good": 3, "evil": 6, "true": 0}})
 
 
 if __name__ == "__main__":

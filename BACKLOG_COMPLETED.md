@@ -12,6 +12,21 @@ session notes are kept for the record; code pointers may have moved since.
 
 ## Closed, Jan 1, 2027 (recorded by Claude-Vicar)
 
+- **Count-aware voting, and the vote's presentation** (Michael, Dec 20).
+  - **A more reactive tally:** voters watch how others intend to vote and change their decisions.
+  - **A new kind of voter:** one who is willing to hang this person but not confident they're
+    evil. They vote only until the minimum to put the nominee on the block is met. If it's already
+    met, they withdraw their vote, to keep the nomination beatable.
+
+  **Design note:** [docs/design/voting.md](docs/design/voting.md) (Michael and Vicar, Dec 23). Exploratory: anything that
+  changes a vote is tested first. Presentation comes first, then tactical voting. **Step 1 is built (Dec 24; #1390, #1396):** raised
+  hands, waffling and two tallies, with no change to votes. **Step 2, tactical voting, is approved for building** (Michael, Jan 1),
+  with Beadle. **This item is finished once that and the fix to how evil votes are in.** Peer pressure is left out (Michael, Jan 1:
+  "Leave out peer pressure") and is in BACKLOG_EXPLORATION.md, with "wanting a hanging".
+
+  Owners **Beadle** (votes), with **Herald** (the tally's presentation). `[decided: direction]`
+  - **Closed Jan 1:** tactical voting and the fix to evil's votes are built (#1802, #1810). The voices for the three tactical lines are still with Herald, for Michael.
+
 - **The Revenant frame's follow-ups,** after a playtest (moved here from Smarter evil, Michael, Dec 21):
   the Revenant that "stops defending" itself, or "provokes". Not chosen yet (Michael, Dec 18). Owner
   **Beadle**. `[tentative]`
