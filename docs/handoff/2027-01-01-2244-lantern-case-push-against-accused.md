@@ -12,6 +12,8 @@
 
 **What it costs:** that listener goes on counting the overlapping clues separately, so they end a little surer of the accused than they strictly should be.
 
+**On the board:** a case whose clues fit somebody else better used to read Contradicts when its cards together spoke for the person it accused. It now reads Negligible, which is how the town takes it. "Points elsewhere" still shows beside it: that hint goes by what the clues say, with nobody spared, at the cost of one more judgement for a weak accusation (`test_points_elsewhere`, which CI caught).
+
 **Measured:** in 24 bot games played with the badge fix, a case lowered suspicion of its target by more than a point in 7 of 386 hearings. By arithmetic on those games, this leaves 6, all of them new clues that clear the accused. Lian would stay at about 22%.
 
 **Golden:** all five towns move, by up to 9.8 points of suspicion, and a few lines on day 3 differ in 900 and 98933. Every vote, hanging and death is the same. `docs/golden_baseline.md` says what each of the three PRs moved.

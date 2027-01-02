@@ -1985,6 +1985,8 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	var kept_before: int = int(cache_stats.hits)
 	var part: int = Profiler.open("baseline")
 	var run: Dictionary = begin(view, case_data, listener)
+	if core_state.get("unspared", false):
+		run["unspared"] = true   # see cases()
 	Profiler.close(part)
 	var others: Array = run.others
 	var baseline: Dictionary = run.baseline
@@ -2832,6 +2834,8 @@ static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Di
 	# The set the core judges together grows as cases that touch it merge in.
 	var state: Dictionary = case_state([] if own.get("impossible", false) else own.get("seed", []) + own.get("members", []))
 	var total: Dictionary = {}
+	# Only the Workshop's "points elsewhere" asks what the clues say with nobody spared (ProfileJudge, `unspared`).
+	var spares: bool = not run.get("unspared", false)
 	for cs in case_plan(case_list, item_list, run.listener, day, CASE_FADE, (func(c): return buy_in_rate(run, by_key, values, c)) if buy_in else Callable()):
 		var step: Dictionary = case_step(state, cs)
 		var entry: Dictionary = {"key": cs.key, "presenter": cs.presenter, "day": cs.day, "weight": cs.weight, "rate": cs.rate, "merged": step.merged, "cards": 0,
@@ -2851,7 +2855,7 @@ static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Di
 			for p in run.others:
 				var says: float = float(joint.lean[p])
 				# What an earlier case of theirs said of somebody it accused never counted below nothing, so no less than that is taken off (below).
-				if term.size() > 4 and p in cs.accuses:
+				if spares and term.size() > 4 and p in cs.accuses:
 					says = maxf(says, 0.0)
 				added[p] = float(added.get(p, 0.0)) + float(term[0]) * says
 		if impossible:
@@ -2864,7 +2868,7 @@ static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Di
 				# A case's own push never counts against the person it accuses (Michael, Jan 1: "a case should never make someone less suspicious of its
 				# target"). Its clues can say less together than added up, when one thing explains them all: that they're evil. Putting them
 				# together took that back off, and a good case left people trusting its target more (#1751: seed 100441, Lian on Constance).
-				if x < 0.0 and p in cs.accuses:
+				if spares and x < 0.0 and p in cs.accuses:
 					continue
 				# Premise centring, option B: the case's cards together count in full on its
 				# targets (every person it argues about) and at PREMISE_BYSTANDER_SHARE on
