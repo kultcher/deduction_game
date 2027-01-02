@@ -117,6 +117,10 @@ func vote_pending(player_yes: bool, observe: Callable = Callable()) -> Dictionar
 	var order: Array = vote_order(nid)
 	# A scripted case's vote (the tutorial): just enough of its voters vote yes for its outcome.
 	var scripted_yes = ScriptedCase.scripted_yes(self, nid, player_yes)
+	# Tactical voting (docs/design/voting.md, section 6; Michael, Jan 1).
+	var hands: Array = load("res://sim/mind_vote.gd").early_hands(self) if scripted_yes == null else []
+	var dropped: Dictionary = {}   # took their hand down, with enough without them
+	var filled: Dictionary = {}    # voted yes only for want of enough
 	for vid in order:
 		if vid == "player":
 			continue  # declared up front; counted as the hand passes your seat
@@ -134,6 +138,15 @@ func vote_pending(player_yes: bool, observe: Callable = Callable()) -> Dictionar
 		# Read the exact refresh before the next vote or the nominee's trust changes.
 		if observe.is_valid() and not v.is_evil() and meeting.vote_parts.has(vid):
 			observe.call(v, nid, nm["by"], meeting.vote_parts[vid])
+		if cast:
+			var at: int = order.find(vid)
+			var ahead: int = hands.filter(func(h): return order.find(h) > at).size()
+			var t: Dictionary = load("res://sim/tactical_vote.gd").weigh(self, v, nid, nm["by"], yes.size() + (1 if player_yes else 0), ahead)
+			if not t.is_empty():
+				(dropped if t.drops else filled)[v.id] = t
+				if t.drops:
+					cast = false
+					dlog.think(v.id, "vote", "Drops out on %s: %d in and %d sure to come make the %d needed, and it would sooner hang %s (%.2f more)." % [nid, t.counted, t.ahead, t.enough, t.suspect, t.gap], {"tactical": t})
 		if cast:
 			yes.append(v.id)
 			public_event("vote_yes", [nid], v.id)
@@ -155,7 +168,8 @@ func vote_pending(player_yes: bool, observe: Callable = Callable()) -> Dictionar
 			outcome = "short_of_block"
 	var res = {"nominee": nid, "by": nm["by"], "yes": yes, "no": no, "player_yes": player_yes, "count": count,
 		"threshold": thr, "order": order, "outcome": outcome, "block": meeting["block"], "block_count": meeting["block_count"],
-		"prev_block": prev_block, "prev_block_count": prev_block_count, "voter_parts": meeting.get("vote_parts", {}).duplicate(true)}
+		"prev_block": prev_block, "prev_block_count": prev_block_count, "voter_parts": meeting.get("vote_parts", {}).duplicate(true),
+		"dropped": dropped, "filled": filled}
 	meeting.erase("vote_parts")
 	meeting["results"].append(res)
 	meeting["pending"] = {}
@@ -171,9 +185,9 @@ func vote_pending(player_yes: bool, observe: Callable = Callable()) -> Dictionar
 			if v != nid and by_id.has(v):
 				ValueTally.set_npc(nominee_npc, v, clampf(nominee_npc.npc_trust.get(v, 0.5) - Tuning.Social.TRUST_VOTED_AGAINST, 0.0, 1.0), "voted to hang me")
 		for v in no:
-			if v != nid and by_id.has(v):
+			if v != nid and by_id.has(v) and not dropped.has(v):   # a hand lowered for tactics stood up for nobody
 				ValueTally.set_npc(nominee_npc, v, clampf(nominee_npc.npc_trust.get(v, 0.5) + Tuning.Social.TRUST_VOTED_FOR, 0.0, 1.0), "voted to spare me")
-	Social.vote_agreement_trust(self, nid, yes, no)
+	Social.vote_agreement_trust(self, nid, yes, no.filter(func(x): return not dropped.has(x)))
 	if player_yes:
 		var t = by_id[nid]
 		if nm["by"] != "player":

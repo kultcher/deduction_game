@@ -941,6 +941,12 @@ class Meeting:
 	const LATE_RELAY_TELLER_MARK = 0.02
 	const MAX_VOTE_RESISTANCE_SPEAKERS = 2
 	const VOTE_RESISTANCE_CLOSE_MARGIN = 0.35
+	## Voting tactically (sim/tactical_vote.gd): how much more someone must suspect a person who can still be nominated today than the one on trial before they
+	## take their hand down, by Insight (Michael, Dec 23: about 5 points for the sharp, 10 for the average, 20 for the dull); and how many of them may speak.
+	const TACTICAL_GAP_SHARP = 0.05
+	const TACTICAL_GAP_AVERAGE = 0.10
+	const TACTICAL_GAP_DULL = 0.20
+	const TACTICAL_VOTE_SPEAKERS = 3
 	## Raised hands at a vote, for the screen only (Michael, Dec 23; MindVote.early_hands and wafflers):
 	## how far past their bar someone must be, whichever way the player votes, to raise a hand before
 	## the count; how near it, on either side, someone wavers; and at most how many waver at one vote.
