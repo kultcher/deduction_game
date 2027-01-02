@@ -311,8 +311,8 @@ internal static class LiveActivityKernel
         public int AliveDemonMask;
         public int ExecDay = int.MaxValue;
         /// <summary>The quiet-night guards for each side of the succession (AttachGuards), or null.</summary>
-        public GuardSet PreGuards;
-        public GuardSet PostGuards;
+        public GuardSet? PreGuards;
+        public GuardSet? PostGuards;
         public double[] PreGood = Array.Empty<double>();
         public double[] PreMinion = Array.Empty<double>();
         public double[] PreDemon = Array.Empty<double>();
@@ -323,8 +323,8 @@ internal static class LiveActivityKernel
         public SceneTableData[] PostScenes = Array.Empty<SceneTableData>();
         /// <summary>The divisors for PreGood and PostGood in BaseScore, or null for those (a
         /// Night Watch list's broken branch takes its sound branch's; SetListNorm).</summary>
-        public double[] NormPreGood;
-        public double[] NormPostGood;
+        public double[]? NormPreGood;
+        public double[]? NormPostGood;
     }
 
     internal sealed class CompiledMovementFactor
@@ -356,10 +356,10 @@ internal static class LiveActivityKernel
         public HexSuccession[] HexSuccessions = Array.Empty<HexSuccession>();
         /// <summary>Sightings that could be invented (AttachContests): per person, null or the
         /// sighters whose word about them is weighed by their alignment in each world.</summary>
-        public SightingContest[] Contests = Array.Empty<SightingContest>();
+        public SightingContest?[] Contests = Array.Empty<SightingContest?>();
         public double ContestTruth;
         /// <summary>Warden guards on quiet nights (AttachGuards), or null.</summary>
-        public GuardSet Guards;
+        public GuardSet? Guards;
         /// <summary>A Night Watch list that is sound or broken as a whole (AttachListMix;
         /// BACKLOG "A Night Watch list that wrongly names the listener", Michael, Nov 18).
         /// -1 for none. Otherwise, in a world where the watcher is good, the list is sound with
@@ -369,8 +369,8 @@ internal static class LiveActivityKernel
         /// already lets an evil teller say anything. The factor's own profiles go unused.</summary>
         public int ListMixWatcher = -1;
         public double ListMixBroken;
-        public CompiledMovementFactor ListMixNext;
-        public CompiledMovementFactor ListMixAlt;
+        public CompiledMovementFactor? ListMixNext;
+        public CompiledMovementFactor? ListMixAlt;
         /// <summary>The chance a broken list says these words, as often as an honest one would,
         /// from what an outsider could know (the contests' balance), computed in
         /// LiveActivity._list_mix. The branches already score on one scale (NormGood).</summary>
@@ -378,7 +378,7 @@ internal static class LiveActivityKernel
         /// <summary>The divisor for ProfGood in BaseScore, or null for ProfGood. A broken branch
         /// (and every factor under it) divides by its sound branch's good profiles, so the two
         /// branches score on one scale in every component (Codex on #273).</summary>
-        public double[] NormGood;
+        public double[]? NormGood;
         /// <summary>The list was told while the curse could have converted its watcher
         /// (LiveActivity._told_cursed): in a world where the watcher is the converted person, it
         /// takes the evil-teller path, as the sighting contest does (Codex on #273).</summary>
@@ -401,13 +401,13 @@ internal static class LiveActivityKernel
         public int ListMixOmenMask;
         /// <summary>A night after a hanging that may have been one nobody could be seen on (the Vindictus;
         /// Michael, Dec 24; LiveActivity._dark_mix), or null. The factor's own profiles go unused.</summary>
-        public DarkMixData Dark;
+        public DarkMixData? Dark;
         /// <summary>Who passed the list or count on, where it was heard only second-hand (LiveActivity.packed_passers;
         /// Michael, Dec 23): in a world where they're all evil it's their invention, and takes the evil teller's
         /// path. 0 for one heard from its reader.</summary>
         public int ListMixPassers;
         /// <summary>A script with a Maniac on it: which Minion, if any, does the killing (AttachManiac), or null.</summary>
-        public ManiacData Maniac;
+        public ManiacData? Maniac;
         /// <summary>Monitor `walked == true` role-crossing tables attached via AttachMonitorTables.</summary>
         public MonitorTableData[] MonitorTables = Array.Empty<MonitorTableData>();
     }
@@ -430,8 +430,8 @@ internal static class LiveActivityKernel
         public ManiacBell[] Bells = Array.Empty<ManiacBell>();
         /// <summary>The same evidence with the hunter home on some nights, as the "demon" column: for the Demon by
         /// [bell + 1][the Maniac], and for the Maniac by [bell + 1]. Null means no night at home, this factor itself.</summary>
-        public CompiledMovementFactor[][] DemonHome = Array.Empty<CompiledMovementFactor[]>();
-        public CompiledMovementFactor[] Hunter = Array.Empty<CompiledMovementFactor>();
+        public CompiledMovementFactor?[][] DemonHome = Array.Empty<CompiledMovementFactor?[]>();
+        public CompiledMovementFactor?[] Hunter = Array.Empty<CompiledMovementFactor?>();
         public int[] SceneNights = Array.Empty<int>();
         /// <summary>A third cited trace's weights, by scene, or empty.</summary>
         public double[][] W3 = Array.Empty<double[]>();
@@ -476,8 +476,8 @@ internal static class LiveActivityKernel
     /// Minion; or, with TypeShare, the whole town with another Demon (Next) and with the Vindictus (Alt).</summary>
     internal sealed class DarkMixData
     {
-        public CompiledMovementFactor Next;
-        public CompiledMovementFactor Alt;
+        public CompiledMovementFactor? Next;
+        public CompiledMovementFactor? Alt;
         public int[] Hanged = Array.Empty<int>();
         /// <summary>Who could have risen as a Scion had the hanged soul been the Demon; 0 where none could.</summary>
         public int Heirs;
@@ -557,8 +557,8 @@ internal static class LiveActivityKernel
         /// <summary>With quiet-night guards (AttachGuards): per subset m (index m - 1), the
         /// demon profile without those sightings for each guard subset T (index T - 1); and
         /// the same per converted sighter j. Null without guards.</summary>
-        public double[][] GuardAlt;
-        public double[][][] ConvGuardAlt;
+        public double[][]? GuardAlt;
+        public double[][][]? ConvGuardAlt;
     }
 
     internal sealed class HexSuccession
@@ -2067,7 +2067,7 @@ internal static class LiveActivityKernel
             bool visits = profKind == ProfOrdinary;
             // [night][evening] sums: the profile's paths, and (visits) each beloved's visit.
             double[][] ord = new double[nNights][];
-            double[][][] vis = visits ? new double[nNights][][] : null;
+            double[][][]? vis = visits ? new double[nNights][][] : null;
             for (int n = 0; n < nNights; n++)
             {
                 int night = nights[n];
@@ -2089,9 +2089,9 @@ internal static class LiveActivityKernel
                     }
                     ord[n][e] = sum;
                 }
-                if (!visits)
+                if (!visits || vis == null)
                     continue;
-                vis![n] = new double[nB][];
+                vis[n] = new double[nB][];
                 for (int bi = 0; bi < nB; bi++)
                 {
                     int b = beloveds[bi];
@@ -2120,7 +2120,7 @@ internal static class LiveActivityKernel
             for (int haunt = 0; haunt < BlockCount; haunt++)
             {
                 double w0 = profW / (double)BlockCount;
-                if (!visits)
+                if (!visits || vis == null)
                 {
                     double weight = w0;
                     for (int n = 0; n < nNights; n++)
@@ -2156,7 +2156,7 @@ internal static class LiveActivityKernel
                             fo = foN[n];
                             fv = 0.0;
                             for (int e = 0; e < BlockCount; e++)
-                                fv += (e == haunt ? 0.7 : 0.1) * vis![n][bi][e];
+                                fv += (e == haunt ? 0.7 : 0.1) * vis[n][bi][e];
                         }
                         if (night >= breakNight)
                         {
@@ -3158,11 +3158,13 @@ internal static class LiveActivityKernel
     public static void AttachContests(int factorHandle, int[] ints, double[] doubles)
     {
         var factor = SolverContext.GetMovementFactor(factorHandle);
+        if (factor == null)
+            return;
         int iPos = 0;
         int dPos = 0;
         int count = ints[iPos++];
         factor.ContestTruth = doubles[dPos++];
-        factor.Contests = new SightingContest[factor.PeopleCount];
+        factor.Contests = new SightingContest?[factor.PeopleCount];
         for (int c = 0; c < count; c++)
         {
             int person = ints[iPos++];
@@ -3220,10 +3222,12 @@ internal static class LiveActivityKernel
     /// (CompiledMovementFactor.ListMixOmenMask).</summary>
     public static void AttachListMix(int factorHandle, int watcher, double broken, double altScale, bool toldCursed, int nextHandle, int altHandle, bool evilTakesAlt, bool soundZero, int omenMask, int passers = 0)
     {
-        SolverContext.GetMovementFactor(factorHandle).ListMixPassers = passers;
-        SolverContext.GetMovementFactor(factorHandle).ListMixOmenMask = omenMask;
-        SolverContext.GetMovementFactor(factorHandle).ListMixToldCursed = toldCursed;
         var factor = SolverContext.GetMovementFactor(factorHandle);
+        if (factor == null)
+            return;
+        factor.ListMixPassers = passers;
+        factor.ListMixOmenMask = omenMask;
+        factor.ListMixToldCursed = toldCursed;
         factor.ListMixEvilTakesAlt = evilTakesAlt;
         factor.ListMixSoundZero = soundZero;
         factor.ListMixWatcher = watcher;
@@ -3237,7 +3241,7 @@ internal static class LiveActivityKernel
     /// <summary>Score <paramref name="f"/> and everything under it on <paramref name="src"/>'s
     /// scale: the same divisors in BaseScore, the direct profiles and each succession
     /// split's.</summary>
-    private static void SetListNorm(CompiledMovementFactor f, CompiledMovementFactor src)
+    private static void SetListNorm(CompiledMovementFactor? f, CompiledMovementFactor? src)
     {
         if (f == null || src == null)
             return;
@@ -3260,6 +3264,8 @@ internal static class LiveActivityKernel
     public static void AttachDarkMix(int factorHandle, int nextHandle, int altHandle, int[] ints, double[] doubles)
     {
         var factor = SolverContext.GetMovementFactor(factorHandle);
+        if (factor == null)
+            return;
         int h = ints[1];
         var dark = new DarkMixData
         {
@@ -3315,6 +3321,8 @@ internal static class LiveActivityKernel
     public static void AttachManiac(int factorHandle, int[] ints, double[] doubles)
     {
         var factor = SolverContext.GetMovementFactor(factorHandle);
+        if (factor == null)
+            return;
         int n = factor.PeopleCount;
         int i = 0;
         int d = 0;
@@ -3345,13 +3353,13 @@ internal static class LiveActivityKernel
                 mz.HuntMasks[b][m] = mask;
             }
         }
-        mz.DemonHome = new CompiledMovementFactor[mz.Bells.Length + 1][];
-        mz.Hunter = new CompiledMovementFactor[mz.Bells.Length + 1];
-        CompiledMovementFactor At(int h) => h < 0 ? null : SolverContext.GetMovementFactor(h);
+        mz.DemonHome = new CompiledMovementFactor?[mz.Bells.Length + 1][];
+        mz.Hunter = new CompiledMovementFactor?[mz.Bells.Length + 1];
+        CompiledMovementFactor? At(int h) => h < 0 ? null : SolverContext.GetMovementFactor(h);
         for (int b = 0; b <= mz.Bells.Length; b++)
         {
             mz.Hunter[b] = At(ints[i++]);
-            mz.DemonHome[b] = new CompiledMovementFactor[n];
+            mz.DemonHome[b] = new CompiledMovementFactor?[n];
             for (int p = 0; p < n; p++)
                 mz.DemonHome[b][p] = At(ints[i++]);
         }
@@ -3391,6 +3399,8 @@ internal static class LiveActivityKernel
     private static double ManiacScore(WorldEntry world, CompiledMovementFactor factor, bool dayType = false)
     {
         var mz = factor.Maniac;
+        if (mz == null)
+            return DirectScore(world, factor, dayType);
         int demon = world.DemonOrMinusOne;
         int evil = world.Evil;
         int conv = world.ConvertedOrMinusOne;
@@ -3619,6 +3629,8 @@ internal static class LiveActivityKernel
     private static double HunterScore(WorldEntry world, CompiledMovementFactor factor, int m, int bell, bool dayType, double personProduct)
     {
         var mz = factor.Maniac;
+        if (mz == null)
+            return 0.0;
         int demon = world.DemonOrMinusOne;
         double result = (dayType ? HexFactor(world, factor, -1, 0, m, bell) : 1.0) * personProduct;
         for (int s = 0; s < factor.SceneTables.Length; s++)
@@ -3638,7 +3650,8 @@ internal static class LiveActivityKernel
     /// shows as many (its second is always a passer's). `home`: the Demon, who kept in, or -1 for a Hexer, who may have passed by.</summary>
     private static double ManiacScene(WorldEntry world, CompiledMovementFactor factor, SceneTableData st, double[] w3, int m, int home)
     {
-        if (st.SceneTraceCount < 2)
+        var mz = factor.Maniac;
+        if (mz == null || st.SceneTraceCount < 2)
             return 0.0;
         int evil = world.Evil;
         int conv = world.ConvertedOrMinusOne;
@@ -3648,8 +3661,8 @@ internal static class LiveActivityKernel
         if (st.SceneTraceCount == 2)
         {
             double own = st.TwoCited ? w1 * st.W2[m] : w1;
-            double demonShows = factor.Maniac.ExtraTrace * PasserChance(evil, conv, demon, -1, st, eps);
-            double alone = 1.0 - factor.Maniac.ExtraTrace * PasserChance(evil, conv, m, home, st, eps);
+            double demonShows = mz.ExtraTrace * PasserChance(evil, conv, demon, -1, st, eps);
+            double alone = 1.0 - mz.ExtraTrace * PasserChance(evil, conv, m, home, st, eps);
             return own * alone / Math.Max(demonShows, 1e-12);
         }
         double p1 = PasserExpectedWeight(evil, conv, m, st, st.W1, eps, factor.TraceUnknownWeight, home);
@@ -3915,7 +3928,7 @@ internal static class LiveActivityKernel
 
     internal static double MonitorScoreWorld(
         WorldEntry world, MonitorTableData[] tables, bool dayType,
-        int priorDemon = -1, int priorUntil = 0, int maniac = -2, int bell = -1, ManiacData mz = null)
+        int priorDemon = -1, int priorUntil = 0, int maniac = -2, int bell = -1, ManiacData? mz = null)
     {
         if (tables.Length == 0)
             return 1.0;
@@ -3993,7 +4006,7 @@ internal static class LiveActivityKernel
     }
 
     /// <summary>Collects bitmask of people whose Marked status is read by MonitorTables in a factor tree.</summary>
-    internal static int MonitorMarkedMask(CompiledMovementFactor factor)
+    internal static int MonitorMarkedMask(CompiledMovementFactor? factor)
     {
         if (factor == null)
             return 0;
@@ -4025,6 +4038,8 @@ internal static class LiveActivityKernel
     public static void AttachGuards(int factorHandle, int[] ints, double[] doubles)
     {
         var factor = SolverContext.GetMovementFactor(factorHandle);
+        if (factor == null)
+            return;
         int k = ints[0];
         var g = new GuardSet { Sources = new int[k], Targets = new int[k], Nights = new int[k], R = new double[k] };
         for (int j = 0; j < k; j++)
@@ -4236,8 +4251,10 @@ internal static class LiveActivityKernel
 
     /// <summary>ScoreWorldCore, mixed over each Night Watch list being sound or broken
     /// (CompiledMovementFactor.ListMixWatcher).</summary>
-    private static double ScoreMixed(WorldEntry world, CompiledMovementFactor factor)
+    private static double ScoreMixed(WorldEntry world, CompiledMovementFactor? factor)
     {
+        if (factor == null)
+            return 1.0;
         if (factor.Dark != null)
             return ScoreDark(world, factor.Dark);
         if (factor.ListMixWatcher < 0)
@@ -4353,7 +4370,7 @@ internal static class LiveActivityKernel
         double m = 1.0;
         foreach (var hk in factor.HexKills)
         {
-            if (maniac >= 0 && Hunts(factor.Maniac, maniac, bell, hk.Night))
+            if (maniac >= 0 && factor.Maniac != null && Hunts(factor.Maniac, maniac, bell, hk.Night))
                 continue;
             int dIdx = priorIdx >= 0 && hk.Night < priorUntil ? priorIdx : curIdx;
             int goodAlive = System.Numerics.BitOperations.PopCount((uint)(hk.AliveMask & ~evil));
@@ -4458,13 +4475,13 @@ internal static class LiveActivityKernel
         double[] profMinion,
         double[] profDemon,
         double[] profConverted,
-        SightingContest[] contests,
-        SightingContest[] balance,
+        SightingContest?[]? contests,
+        SightingContest?[]? balance,
         double contestTruth,
         bool dayType,
-        GuardSet guards,
+        GuardSet? guards,
         int unreqIdx,
-        double[] profUnreq)
+        double[]? profUnreq)
     {
         double pVal;
         int align;   // 0 good, 1 minion, 2 demon, 3 converted: the contest's Alt column
@@ -4487,12 +4504,12 @@ internal static class LiveActivityKernel
         }
         else
         {
-            pVal = i == unreqIdx ? profUnreq![i] : profGood[i];
+            pVal = i == unreqIdx && profUnreq != null ? profUnreq[i] : profGood[i];
             align = 0;
         }
-        if (contests != null && i < contests.Length && contests[i] != null)
+        if (contests != null && i < contests.Length && contests[i] is SightingContest ct
+            && balance != null && i < balance.Length && balance[i] is SightingContest bal)
         {
-            var ct = contests[i];
             int m = 0;
             int convJ = -1;   // a sighter converted by the curse in this world
             for (int j = 0; j < ct.Sighters.Length; j++)
@@ -4509,14 +4526,14 @@ internal static class LiveActivityKernel
                 double altV = ct.ConvAlt[convJ][mc - 1][align];
                 if (align == 2 && guards != null && ct.ConvGuardAlt != null && ct.ConvGuardAlt[convJ] != null && ct.ConvGuardAlt[convJ][mc - 1] != null)
                     altV = GuardedMix(guards, evilMask, convIdx, demonIdx, altV, Column(ct.ConvGuardAlt[convJ][mc - 1]), -1);
-                pVal = contestTruth * pVal + (1.0 - contestTruth) * balance[i].ConvC[convJ][mc - 1] * altV;
+                pVal = contestTruth * pVal + (1.0 - contestTruth) * bal.ConvC[convJ][mc - 1] * altV;
             }
             else if (m != 0)
             {
                 double altV = ct.Alt[m - 1][align];
                 if (align == 2 && guards != null && ct.GuardAlt != null)
                     altV = GuardedMix(guards, evilMask, convIdx, demonIdx, altV, Column(ct.GuardAlt[m - 1]), -1);
-                pVal = contestTruth * pVal + (1.0 - contestTruth) * balance[i].C[m - 1] * altV;
+                pVal = contestTruth * pVal + (1.0 - contestTruth) * bal.C[m - 1] * altV;
             }
         }
         return pVal;
@@ -4535,13 +4552,13 @@ internal static class LiveActivityKernel
         SceneTableData[] sceneTables,
         double eps,
         double unkWeight,
-        SightingContest[] contests = null,
+        SightingContest?[]? contests = null,
         double contestTruth = 1.0,
         bool dayType = false,
-        GuardSet guards = null,
-        double[] normGood = null,
+        GuardSet? guards = null,
+        double[]? normGood = null,
         int unreqIdx = -1,
-        double[] profUnreq = null)
+        double[]? profUnreq = null)
     {
         double[] divisor = normGood ?? profGood;
         double result = 1.0;

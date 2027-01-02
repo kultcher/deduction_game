@@ -394,8 +394,8 @@ internal static class CaseEvalKernel
         // says how many specs after those are the case's readings taken as bare claims (the
         // declaration-only check, CaseEval._fits_over), split on by a bit of their own (#1245).
         // Without the marker the array is the case's alone, as before.
-        int[] bgSpecs = null;
-        int[] toldSpecs = null;
+        int[]? bgSpecs = null;
+        int[]? toldSpecs = null;
         if (forbiddenSpecs.Length >= 4 && forbiddenSpecs[0] == -2 && forbiddenSpecs[1] == -2)
         {
             int bgLen = forbiddenSpecs[2] * RoleConstraintsKernel.ForbiddenStride;
