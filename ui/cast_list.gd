@@ -62,11 +62,13 @@ func _draw() -> void:
 		_rows.append({"rect": r, "id": n.id})
 		var sel = n.id == selected
 		# Your guess is the border's colour: blue for good, red for evil (Michael, Nov 22 and Jan 1). The roster only; the
-		# profile window keeps its own look. The dead lose all their colour, the mark's too (Michael, Jan 1; playtest 79944).
+		# profile window keeps its own look. The dead lose all their colour (Michael, Jan 1; playtest 79944) but that
+		# border's: "Keep alignment color even when dead" (Michael, Jan 2; playtest 11604).
 		var dead: bool = not n.alive
 		var lean: String = guess_lean(g.guesses.get(n.id, {}).get("guess", "?"))
-		var art: String = "ui/plaque_red" if sel else (("ui/plaque_gold" if n.id == _hover else "ui/plaque_cream") + ("_" + lean if lean != "" and not dead else ""))
-		var plaque = UITheme.grey_nine(art, ROW_H - 12, [12, 10, 12, 10]) if dead else UITheme.nine(art, ROW_H - 12, [12, 10, 12, 10])
+		var art: String = "ui/plaque_red" if sel else (("ui/plaque_gold" if n.id == _hover else "ui/plaque_cream") + ("_" + lean if lean != "" else ""))
+		var marked: bool = not sel and lean != ""
+		var plaque = UITheme.nine(art + "_dead", ROW_H - 12, [12, 10, 12, 10]) if dead and marked else UITheme.grey_nine(art, ROW_H - 12, [12, 10, 12, 10]) if dead else UITheme.nine(art, ROW_H - 12, [12, 10, 12, 10])
 		var pr = Rect2(r.position + Vector2(ROW_H * 0.55, 6), Vector2(r.size.x - ROW_H * 0.55, ROW_H - 12))
 		if plaque != null:
 			draw_style_box(plaque, pr)

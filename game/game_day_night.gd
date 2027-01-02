@@ -406,7 +406,7 @@ static func _search(g) -> void:
 		# Once the Revenant is dead there's no spirit left to move on (playtest triage 1.4).
 		var rv_alive: bool = g.w.by_id.has(tt.get("owner", "")) and g.w.by_id[tt["owner"]].alive
 		g._narr("Wedged out of sight at %s you find a crude totem of bone and twine, caked with %s. It reeks of the grave. You burn it.%s" % [g.w.loc_name(l), mat, " The Revenant will hide another." if rv_alive else ""])
-		g._headline("totem", "A Revenant's totem is burned", "The Revenant will hide another." if rv_alive else "Its maker is already dead.")
+		g._headline("totem", "A Revenant's totem is burned", "The Revenant will hide another." if rv_alive else (FREED if tt.get("freed", "") != "" else "Its maker is already dead."))
 		GameBoard._facts(g, [{"kind": "totem", "subject": [], "block": tt["material"], "loc": l, "source": "evidence", "day": g.w.day, "phase": g.w.phase,
 			"text": "A Revenant's totem, hidden at %s and found on day %d, caked with %s (from %s).%s" % [g.w.loc_name(l), g.w.day, mat, C.block_name(tt["material"]), " The Revenant will hide another." if rv_alive else ""]}])
 		if tt.get("freed", "") != "":
@@ -575,6 +575,9 @@ static func _night_command(g, verb: String, rest: String) -> void:
 			g._err("At night: %slookout <block> | sleep" % ("ward <name> | " if g.w.tools["ward"] > 0 else ""))
 
 
+## The headline when burning a totem really freed somebody (Michael, Jan 2; playtest 11604: it said only that the totem's maker was dead).
+const FREED := "The curse lifts. Whoever it turned is themselves again."
+
 ## "You saw A and B leave their homes." or "You didn't see A, B and C leave their homes.", for the watched block's
 ## residents, or "" for nobody. One alone left "her home" (or his, or their), by the cast's own pronouns. The words say
 ## what the player saw, on every script alike: someone unseen may still have been out (Michael, Dec 24).
@@ -615,16 +618,18 @@ static func _resolve_night(g) -> void:
 		# Everyone who lives there is in one list or the other (Michael, Dec 24; playtest 73956). That includes someone who
 		# was out unseen: a name in neither would give that away. A walker killed out there was seen leaving (Michael, Dec 29).
 		var seen: Array = g.w.player_vigil_seen.duplicate()
-		var unseen_line: String = lookout_line(g.w, watched.filter(func(i): return not i in seen), false)
+		var unseen: Array = watched.filter(func(i): return not i in seen)
+		var unseen_line: String = lookout_line(g.w, unseen, false)
 		var result: String = "You saw nobody go out." if seen.is_empty() else lookout_line(g.w, seen, true)
 		g._narr("You kept watch over %s all night. %s" % [C.block_name(vig), result])
 		if unseen_line != "":
 			g._narr(unseen_line)
 		var text: String = "Night %d lookout on %s: y%s" % [g.w.day, C.block_name(vig), result.substr(1)] + ((" " + unseen_line) if unseen_line != "" else "")
+		# `not_seen` is for their profile only, never `subject`, which the judge reads: unseen is no proof they stayed in (Michael, Jan 2; playtest 11604).
 		if seen.is_empty():
-			GameBoard._facts(g, [{"kind": "vigil", "subject": [], "block": vig, "source": "player", "day": g.w.day, "phase": C.NIGHT, "text": text}])
+			GameBoard._facts(g, [{"kind": "vigil", "subject": [], "not_seen": unseen, "block": vig, "source": "player", "day": g.w.day, "phase": C.NIGHT, "text": text}])
 		else:
-			GameBoard._facts(g, [{"kind": "sighting", "subject": seen, "block": vig, "source": "player",
+			GameBoard._facts(g, [{"kind": "sighting", "subject": seen, "not_seen": unseen, "block": vig, "source": "player",
 				"day": g.w.day, "phase": C.NIGHT, "vigil": true, "text": text}])
 	g.w.player_vigil = ""
 	if g.w.game_over:

@@ -17,6 +17,7 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_rung_after()
 	_rung_before()
+	_headline()
 	print("Bell and curse: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -36,7 +37,7 @@ func _hanged(rung: bool) -> Dictionary:
 	w.totem = {"loc": loc, "day": 2, "owner": f.rv.id, "material": f.rv.home_block}
 	var yes: Array = w.living_good().filter(func(m): return m != f.sx).slice(0, 5).map(func(m): return m.id)
 	w.execute(f.rv.id, {"yes": yes, "no": [], "by": yes[0]})
-	return {"w": w, "sx": f.sx, "loc": loc}
+	return {"g": f.g, "w": w, "sx": f.sx, "loc": loc}
 
 func _rung_after() -> void:
 	var s: Dictionary = _hanged(false)
@@ -63,6 +64,20 @@ func _rung_after() -> void:
 	w.find_totem(s.loc)
 	check(not v.is_evil() and not v.turned, "finding the totem still frees them, bell or no bell")
 	check(w.public_log.any(func(e): return e.get("kind", "") == "curse_lifted"), "and the town is told")
+
+## The headline for burning a dead Revenant's totem says it freed somebody, when it did (Michael, Jan 2; playtest 11604).
+func _headline() -> void:
+	for freed in [true, false]:
+		var s: Dictionary = _hanged(not freed)   # a bell at the hanging stops the curse, so there's nobody to free
+		if s.w.totem.is_empty():
+			s.w.totem = {"loc": s.loc, "day": 2, "owner": s.w.npcs.filter(func(m): return m.role == "revenant")[0].id, "material": "square"}
+		s.g.state = "day"
+		s.g.moved = true
+		s.g.loc = s.loc
+		s.g.events.clear()
+		preload("res://game/game_day_night.gd")._search(s.g)
+		var heads: Array = s.g.events.filter(func(e): return e.k == "headline" and e.kind == "totem").map(func(e): return e.subtitle)
+		check(heads == ["The curse lifts. Whoever it turned is themselves again." if freed else "Its maker is already dead."], "%s: %s" % ["somebody freed" if freed else "nobody to free", heads])
 
 func _rung_before() -> void:
 	var s: Dictionary = _hanged(true)

@@ -401,6 +401,17 @@ static func place_shortcut(m, loc: String) -> Dictionary:
 				"tip": "" if evening else "The gossip is in the evening."}
 	return {"label": "Go to %s" % w.loc_name(loc), "cmds": ["go " + loc]}
 
+## The same for a person picked on the block you're looking at (Michael, Jan 2; playtest 11604): "Travel to <block> > Talk to <name>", or {}. Only for
+## somebody you can make out there, or whose approach told you where they are, as with "Talk to" in the actions. It asks first, as that does.
+static func person_shortcut(m, id: String, block: String) -> Dictionary:
+	if id == "" or block == "" or m.g == null:
+		return {}
+	var n = m.g.w.by_id.get(id)
+	if n == null or not n.alive or not m.g.can_see_ui(n) or preload("res://ui/talk_confirm.gd").destination_block(m.g, id) != block:
+		return {}
+	var busy: bool = str(n.busy_with) != ""
+	return {"label": "Talk to %s" % n.name, "talk": id, "disabled": busy, "tip": TermDefs.TIPS.talk_busy if busy else TermDefs.TIPS.talk_chosen}
+
 ## The answers to an NPC's question (docs/design/npc_questions.md; game/game_questions.gd). Wording
 ## approved by Michael, Dec 17.
 static func question_buttons(m, n, rq: Dictionary) -> void:

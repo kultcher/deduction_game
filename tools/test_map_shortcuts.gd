@@ -77,6 +77,30 @@ func _run() -> void:
 	main._loc_pick = ""
 	main._sync_travel_button()
 	_check(bs[0].is_visible_in_tree() and not bs[1].is_visible_in_tree(), "nothing picked: only Travel")
+	# A person picked on the block: "Talk to <name>" (Michael, Jan 2; playtest 11604).
+	var out: Array = g.w.living().filter(func(n): return g.can_see_ui(n) and g.w.loc_block(n.loc) != "")
+	_check(not out.is_empty(), "somebody's out where the player can see them")
+	if not out.is_empty():
+		var who = out[0]
+		var blk: String = g.w.loc_block(who.loc)
+		var was_busy: String = str(who.busy_with)
+		who.busy_with = ""
+		main.map.zoom_to(blk, false)
+		main._loc_pick = g.w.player_locations_on(blk)[0]
+		main._on_map_clicked("npc", who.id)
+		main._sync_travel_button()
+		_check(bs[1].is_visible_in_tree() and bs[1].text == "Talk to %s" % who.name and not bs[1].disabled, "picking somebody offers talking to them, in place of a building picked before (%s)" % bs[1].text)
+		who.busy_with = "somebody"
+		_check(MainActions.person_shortcut(main, who.id, blk).disabled, "greyed while they're busy")
+		who.busy_with = was_busy
+		_check(MainActions.person_shortcut(main, who.id, "docks" if blk != "docks" else "hill").is_empty(), "not on another block")
+		var hidden: Array = g.w.living().filter(func(n): return not g.can_see_ui(n))
+		_check(not hidden.is_empty() and hidden.all(func(n): return C.BLOCKS.keys().all(func(b): return MainActions.person_shortcut(main, n.id, b).is_empty())), "nor for anyone the player can't make out, on any block")
+		main._on_map_clicked("location", main.g.w.player_locations_on(blk)[0])
+		main._sync_travel_button()
+		_check(bs[1].text != "Talk to %s" % who.name, "a building picked after them takes its place")
+		main._pick_person("")
+		main.map.zoom_to("square", false)
 	# The shortcut's commands walk there and act; a crime scene's is its search.
 	var sc: Dictionary = MainActions.place_shortcut(main, "town_hall")
 	_check(sc.cmds == ["go town_hall", "records"], "the records shortcut goes, then reads")
@@ -130,6 +154,34 @@ func _run() -> void:
 			await process_frame
 	_check(g.w.town_hall_uses_left == 2 and g.board.any(func(c): return c.get("kind", "") == "town_hall"), "Travel walks there and reads the records")
 	Travel.set_skip_confirm(skipped)
+	# Talking to somebody picked asks first too, by the talk's own question, then walks there and starts the talk. The same deal again.
+	var Talk = preload("res://ui/talk_confirm.gd")
+	var talk_skipped: bool = Talk.skip_confirm()
+	Talk.set_skip_confirm(false)
+	main._new_case()
+	for _i in range(6):
+		await process_frame
+	g = main.g
+	if g.state == "approach":
+		main._run("decline")
+		for _i in range(4):
+			await process_frame
+	var free: Array = g.w.living().filter(func(n): return g.can_see_ui(n) and g.w.loc_block(n.loc) != "" and str(n.busy_with) == "")
+	_check(not free.is_empty(), "somebody's free to talk")
+	if not free.is_empty():
+		main.map.zoom_to(g.w.loc_block(free[0].loc), false)
+		main._on_map_clicked("npc", free[0].id)
+		main._sync_travel_button()
+		main.shortcut_button.pressed.emit()
+		await process_frame
+		var asks = main.get_node_or_null("TalkConfirm")
+		_check(asks != null and asks.visible and not g.moved, "pressing it asks first, and nothing moves")
+		if asks != null:
+			_buttons(asks).filter(func(b): return b.text == "Talk")[0].pressed.emit()
+			for _i in range(12):
+				await process_frame
+		_check(g.moved and g.state == "talk" and g.talk_with == free[0], "Talk walks there and starts the conversation")
+	Talk.set_skip_confirm(talk_skipped)
 	main.queue_free()
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)

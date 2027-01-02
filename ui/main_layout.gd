@@ -291,7 +291,7 @@ static func build(m) -> void:
 		m.case_view.show_profile(id)
 		# Choosing from the name list counts as a pick, so the person action (Find, then
 		# Talk; Michael, Dec 20) follows the profile at once (Codex on #1137).
-		m._day_pick = id
+		m._pick_person(id)
 		if m.g != null and m.g.state == "day":
 			m.Actions.refresh(m))
 	m.profile.changed.connect(func(): m.cast_list.refresh())

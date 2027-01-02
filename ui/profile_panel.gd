@@ -486,7 +486,7 @@ func _render_page(id: String, p: Dictionary) -> void:
 				_append_profile(" (to you, or to the town)")
 			_render_entries(said, id)
 		2:
-			var about: Array = g.board.filter(func(c): return not c.get("deleted", false) and c.get("source", "") != id and id in CardModel.about(c))
+			var about: Array = g.board.filter(func(c): return not c.get("deleted", false) and c.get("source", "") != id and (id in CardModel.about(c) or id in c.get("not_seen", [])))   # a Lookout that didn't see them leave, too
 			_append_profile("What's been said or seen of %s" % p["name"], {"bold": true}) if not about.is_empty() else _append_profile("Nothing on your board about %s yet." % p["name"])
 			_render_entries(about, id)
 
