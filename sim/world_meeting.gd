@@ -349,11 +349,11 @@ func on_execution_reading_heard(listener, source, entry: Dictionary, weight: flo
 		return
 	var d: Dictionary = {}
 	var r_day: int = int(entry.get("day", -1))
-	if str(entry.get("role", "")) in ["gravedigger", "coroner"]:
+	if C.gift_has(str(entry.get("role", "")), "reads_the_dead"):
 		d = entry.get("data", {})
 	elif str(entry.get("role", "")) == "medium":
 		var item: Dictionary = entry.get("data", {}).get("item", {})
-		if str(item.get("type", "")) == "reading" and str(item.get("role", "")) in ["gravedigger", "coroner"]:
+		if str(item.get("type", "")) == "reading" and C.gift_has(str(item.get("role", "")), "reads_the_dead"):
 			d = item.get("data", {})
 	# A Gravedigger gives the role, a Coroner's list the side (Codex on #1517).
 	var side: String = str(d.get("align", ""))

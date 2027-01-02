@@ -333,6 +333,7 @@ test_review_fixes
 test_risen_scion
 test_role_check_doubt
 test_role_content_fixed
+test_role_properties
 test_roles_evil
 test_roles_night_sight
 test_roles_official

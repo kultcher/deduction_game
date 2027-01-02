@@ -72,7 +72,7 @@ static func view(g) -> Dictionary:
 		cards.append({"id": receipt.id, "fact_id": receipt.id, "kind": "report" if receipt.kind == "info" else receipt.kind,
 			"source": receipt.source, "subject": receipt.subjects[0] if not receipt.subjects.is_empty() else "", "subjects": receipt.subjects.duplicate(),
 			"role": content.get("role", ""), "data": content.get("data", {}).duplicate(true),
-			"night": receipt.observed_at.day if receipt.observed_at.phase == "night" or content.get("role") in ["martyr", "sexton"] else -1,
+			"night": receipt.observed_at.day if receipt.observed_at.phase == "night" or Assess.C.gift_has(content.get("role"), "evening_or_night") else -1,
 			"block": content.get("block", ""), "observed_at": receipt.observed_at,
 			"reported_at": receipt.reported_at if receipt.reported_at != null else {"day": "?"},
 			"learned_at": receipt.learned_at if receipt.learned_at != null else {"day": "?"},

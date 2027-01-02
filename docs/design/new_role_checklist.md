@@ -51,7 +51,8 @@ Vicar drafts the answers with Michael. Michael decides.
 8. **Script tags.** `first_night_info`, `ongoing_info`, `evil_id`, `demon_id`, `role_id`,
    `targeted_role_id`, `protection`, `kill_protection`, `night_walker`, `execution`. Tags drive the
    script editor's coverage, the caps, and the night-walker counts.
-   - **Also check:** whether it joins `START_ROLES` or `IDENTIFIER_ROLES` (the deal's guarantees).
+   - **Also check:** whether it joins `IDENTIFIER_ROLES` (the deal's guarantees; `first_night` puts it in `START_ROLES`),
+     and which yes-or-no properties of `RoleDef` it has (`C.gift_has`).
 9. **Strong and weak against.** Which roles, Burdens and Demon types it beats or is beaten by.
    This feeds the Storyteller's deal curation and the sweep (section 3).
 

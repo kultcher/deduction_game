@@ -16,6 +16,7 @@ func _init() -> void:
 	first_night = true
 	desc = "Starts knowing that one of two people is a particular minion."
 	shape = "ROLE_IN_GROUP"
+	names_a_gift = true
 	role_group_key = "pair"
 	role_target_pool = "minion"
 	marked_registers = true

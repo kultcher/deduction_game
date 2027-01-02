@@ -24,6 +24,8 @@ func _init() -> void:
 	tags = ["evil_id", "role_id"]
 	desc = "Once per case, before a meeting, secretly chooses someone. The morning after they die, learns their alignment, and every role whose ability chose them."
 	shape = "CORONER"
+	reads_the_dead = true
+	names_a_gift = true
 	marked_registers = true
 
 

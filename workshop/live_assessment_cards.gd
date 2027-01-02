@@ -466,7 +466,7 @@ static func medium_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 				"original_source": dead, "original_role": raw.role, "provenance": e.provenance.duplicate(true)}, true)
 			return context # Relay fidelity supplies no alignment likelihood for a legacy opinion.
 		card = {"kind": "report", "source": dead, "role": raw.role, "data": raw.data, "subject": "", "subjects": original.subjects,
-			"night": original.observed_at.day if original.observed_at.phase == "night" or raw.role in ["martyr", "sexton"] else -1, "observed_at": original.observed_at, "reported_at": original.observed_at}
+			"night": original.observed_at.day if original.observed_at.phase == "night" or C.gift_has(raw.role, "evening_or_night") else -1, "observed_at": original.observed_at, "reported_at": original.observed_at}
 		if WatchReports.own_face(raw.role, raw.data):
 			card["duty_only"] = true
 	else:

@@ -51,6 +51,13 @@ var quiet_night_effect: float = 0.0
 var quiet_night_claim_weight: float = 0.0
 var quiet_night_once: bool = false
 var requires_execution: bool = false
+## Its reading is about somebody's death: what a hanged person was, or how they came to die (the Gravedigger's and the Coroner's).
+var reads_the_dead: bool = false
+## Its reading says somebody holds a particular gift, so the judge's table for it checks whether that gift is on the script. Not
+## the Monitor's, though it names one too: its table asks only whether the gift is a Minion's, a Demon's or a townsperson's, the same on any script, and
+## the movement model weighs the rest (Lantern on #1831).
+var names_a_gift: bool = false
+## Its reading may come in the evening, and then it belongs to the night after: the Martyr's and the Sexton's.
 var evening_or_night: bool = false
 var min_gift_day: int = 0
 
@@ -112,6 +119,8 @@ func to_role_dict() -> Dictionary:
 		out["day"] = true
 	if minion:
 		out["minion"] = true
+	if status == "benched":
+		out["benched"] = true
 	return out
 
 

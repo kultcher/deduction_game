@@ -13,6 +13,8 @@ func _init() -> void:
 	tags = ["ongoing_info", "evil_id", "role_id", "targeted_role_id", "execution"]
 	desc = "Each night after an execution, learns the true role of the executed."
 	shape = "ROLE_IN_GROUP"
+	reads_the_dead = true
+	names_a_gift = true
 	role_group_key = "executed"
 	role_target_pool = "any"
 	marked_registers = true

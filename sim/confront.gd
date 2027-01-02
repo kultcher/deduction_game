@@ -162,7 +162,7 @@ static func knows_changeling_dead(w, n, nd: int) -> bool:
 		if src == n or not BorrowedFace.proven(w, src.id):
 			continue
 		for e in src.info_log:
-			if not (str(e.get("role", "")) in ["gravedigger", "coroner"]):
+			if not C.gift_has(str(e.get("role", "")), "reads_the_dead"):
 				continue
 			for r in ledger.get(_mind().info_eid(src.id, e), {}).get("meta", {}).get("workshop_receipts", {}).values():
 				# Heard only from others so far: it may be the passer's invention, even said before the town (Michael,
@@ -173,7 +173,7 @@ static func knows_changeling_dead(w, n, nd: int) -> bool:
 				if paths.is_empty() or bool(r.get("heard_in_public", false)) or paths.any(func(p): return str(p.get("via", "")) == src.id):
 					known.append(e)
 	return known.any(func(e):
-		if not (e is Dictionary) or not (str(e.get("role", "")) in ["gravedigger", "coroner"]) or str(e.get("data", {}).get("role", "")) != "changeling":
+		if not (e is Dictionary) or not C.gift_has(str(e.get("role", "")), "reads_the_dead") or str(e.get("data", {}).get("role", "")) != "changeling":
 			return false
 		var dead = w.by_id.get(str(e.data.get("executed", e.data.get("target", ""))))
 		return dead != null and not dead.alive and (int(dead.death_day) < nd or (int(dead.death_day) == nd and str(dead.death_cause) == "executed")))
