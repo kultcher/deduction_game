@@ -1,6 +1,6 @@
 # Claude-Herald: a lookout where nobody went out, and Greta's opening about a friend she fears
 
-- **Base:** `claude/lookout-group-lines` (#1798) with main at dd8e01051. Goes in after #1798.
+- **Base:** main at 41b393f82.
 - **Status:** ready for review. Michael approved all the wording (Jan 1).
 - **Next actor:** Codex, then Bailiff.
 
